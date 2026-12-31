@@ -1,3 +1,4 @@
+import { useDesktopChatSync } from '../desktop-chats/sync'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -148,6 +149,7 @@ function Projects({
   onRevealReady?: () => void
 }): React.JSX.Element {
   const profile = useAppStoreKey('activeOrcaProfileId')
+  useDesktopChatSync(profile)
   useLayoutEffect(() => () => finishCustomSnooze(null), [profile])
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const list = useListedThreads('repo', false)
