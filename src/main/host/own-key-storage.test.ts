@@ -42,11 +42,12 @@ async function startApp() {
   vi.resetModules()
   const { ElectronSecretStore } = await import('./electron-secret-store')
   const { createDesktopSecretsHost } = await import('./desktop-secrets-host')
-  const { OWN_KEY_FILE } = await import('./own-key-storage')
+  const { OWN_KEY_FILE, prepareOwnKey } = await import('./own-key-storage')
   const { keepChromiumOffMacosKeychain } =
     await import('../startup/chromium-policy/no-macos-keychain')
   const { PluginSecretsStore } = await import('../plugins/storage/plugin-secrets-store')
   keepChromiumOffMacosKeychain()
+  await prepareOwnKey()
   return {
     store: new ElectronSecretStore(),
     host: createDesktopSecretsHost(),

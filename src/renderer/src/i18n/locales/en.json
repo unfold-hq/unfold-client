@@ -37395,7 +37395,13 @@
     "setting": "Look for new versions",
     "settingDescription": "Unfold asks unfoldhq.dev when it starts and once a day. It never downloads or installs anything by itself.",
     "checkNow": "Check now",
-    "unreachable": "unfoldhq.dev did not answer. Try again later."
+    "wait": "The update is downloaded. Unfold will wait until local work can continue safely.",
+    "ready": "Update Unfold to {{version}} now?",
+    "reopen": "Unfold will close briefly and reopen automatically. Your background terminals will keep running.",
+    "later": "Later",
+    "now": "Update and reopen",
+    "checkFailed": "Unfold could not check or prepare the update. Try again later.",
+    "macUpdates": "When installed in Applications, Unfold downloads published versions, including pre-releases, and asks before reopening. Updates wait while local work could be interrupted."
   },
   "unfold": {
     "running": {

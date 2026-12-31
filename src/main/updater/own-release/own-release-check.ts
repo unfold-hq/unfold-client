@@ -97,6 +97,25 @@ export class OwnReleaseCheck {
     this.isRunning = true
     this.nextCheckAt = Date.now() + DAY_MS
     try {
+      if (
+        process.platform === 'darwin' &&
+        process.arch === 'arm64' &&
+        app.isPackaged &&
+        process.execPath === '/Applications/Unfold.app/Contents/MacOS/Unfold'
+      ) {
+        const { offerMacUpdate } = await import('./mac-restart')
+        const result = await offerMacUpdate(this.isPersonWaiting, this.updater.isWanted)
+        this.nextCheckAt =
+          Date.now() + (result === 'busy' ? 5 * 60_000 : result === 'later' ? DAY_MS : RETRY_MS)
+        if (this.isPersonWaiting) {
+          this.updater.sendStatus(
+            result === 'current'
+              ? { state: 'not-available', userInitiated: true }
+              : { state: 'idle' }
+          )
+        }
+        return
+      }
       this.publish(await fetchOwnRelease())
     } catch (error) {
       this.nextCheckAt = Date.now() + RETRY_MS
@@ -128,8 +147,8 @@ export class OwnReleaseCheck {
       this.updater.sendStatus({
         state: 'error',
         message: translateMain(
-          'ownRelease.unreachable',
-          'unfoldhq.dev did not answer. Try again later.'
+          'ownRelease.checkFailed',
+          'Unfold could not check or prepare the update. Try again later.'
         ),
         userInitiated: true
       })
