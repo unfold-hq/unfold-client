@@ -121,7 +121,7 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
               </p>
               <div className="flex items-center justify-between gap-2 text-muted-foreground">
                 {t('unfold.guide.reading', 'Thinking about your question…')}
-                <Button variant="outline" size="sm" onClick={chat.stop}>
+                <Button variant="outline" size="sm" disabled={saving} onClick={chat.stop}>
                   {t('unfold.guide.stop', 'Stop')}
                 </Button>
               </div>
@@ -153,6 +153,19 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
           onSend={() => void chat.send()}
           sendLabel={t('unfold.guide.send', 'Send message')}
         />
+        <label className="flex items-start gap-2 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={!!chat.routing}
+            disabled={busy}
+            onChange={(event) => chat.toggleRouting(event.target.checked)}
+          />
+          {t(
+            'unfold.guide.routing',
+            'Automatically route plain messages from this project lead and open chats while the project sidebar is active. {{provider}} checks up to 40 chat excerpts per message. Matching text can start work in another chat. Charges may apply.',
+            { provider: chat.routing ?? provider }
+          )}
+        </label>
         <p className="text-xs text-muted-foreground">
           {t(
             'unfold.guide.notice',

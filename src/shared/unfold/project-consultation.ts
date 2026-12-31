@@ -5,6 +5,7 @@ export type GuideEdit = { index: number; title?: string; folder?: string }
 export type GuideAnswer = { kind: 'guide'; answer: string; sources: number[]; edits: GuideEdit[] }
 export type LeadRequest = { agent: LeadAgent; question: string } & (
   | { kind: 'guide'; chats: GuideChat[]; folders: string[]; history: string[] }
+  | { kind: 'route'; chats: ChatExtract[]; source: number | null }
   | { kind: 'plan'; chats: ChatExtract[] }
   | { kind: 'consult'; chat: ChatExtract; focus: string }
   | { kind: 'combine'; replies: ChatExtract[] }
@@ -12,6 +13,8 @@ export type LeadRequest = { agent: LeadAgent; question: string } & (
 export type LeadPick = { index: number; reason: string; focus: string }
 export type LeadResult =
   | GuideAnswer
+  | { kind: 'local' | 'clarify' }
+  | { kind: 'forward'; index: number; fragment: string }
   | { kind: 'plan'; picks: LeadPick[] }
   | { kind: 'reply'; answer: string; quote: string }
   | { kind: 'summary'; answer: string }
