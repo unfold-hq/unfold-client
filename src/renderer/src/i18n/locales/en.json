@@ -38120,6 +38120,12 @@
       "show": "Tool names ({{total}})",
       "search": "Find a server or tool",
       "none": "No matching servers or tools."
+    },
+    "host": {
+      "local": "Local computer",
+      "cluster": "Kubernetes",
+      "last": "Personal hosts by last registration. A host may be offline.",
+      "show": "Show this computer on my other devices"
     }
   }
 }

@@ -6,7 +6,13 @@ export type ServiceAnswer = { status: number | null; body?: unknown; date?: stri
 /** One request to Unfold Cloud: a POST with a body, or a GET. Never logs, as each address and body can hold a secret. */
 export async function askService(
   url: string,
-  options: { body?: object; accessToken?: string; timeoutMs?: number; signal?: AbortSignal } = {}
+  options: {
+    unfoldRequest?: boolean
+    body?: object
+    accessToken?: string
+    timeoutMs?: number
+    signal?: AbortSignal
+  } = {}
 ): Promise<ServiceAnswer> {
   const { body, accessToken, timeoutMs = REQUEST_TIMEOUT_MS, signal } = options
   if (signal?.aborted) {
@@ -23,6 +29,7 @@ export async function askService(
       // Another address must never get what is sent here.
       redirect: 'error',
       headers: {
+        ...(options.unfoldRequest && { 'X-Unfold-Request': '1' }),
         ...(accessToken && { authorization: `Bearer ${accessToken}` }),
         ...(body && { 'content-type': 'application/json' })
       },
