@@ -1,3 +1,5 @@
+import { NativeChatLinkPeekContext } from '../../links/previews/native-chat-link-peek-context'
+import { recordSessionReviews, sessionReviewKey } from './session-pull-requests'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { readStructuredAgentSessionItem } from '@/runtime/native-chat/journal/structured-agent-session-journal-reads'
@@ -84,6 +86,16 @@ export function useNativeChatTurnOpenedPullRequests(
     return { ...found, byTurn }
   }, [enabled, messages, ownedOutputs, partialTurnKey, subagentRows, turnKeys])
 
+  const profile = useAppStoreKey('activeOrcaProfileId')
+  const { githubRoutingAuthorityKey } = useContext(NativeChatLinkPeekContext)
+  useEffect(() => {
+    if (owner && githubRoutingAuthorityKey && opened.byTurn.size) {
+      recordSessionReviews(
+        sessionReviewKey(profile, githubRoutingAuthorityKey, owner.worktreeId, owner.sessionId),
+        opened.byTurn
+      )
+    }
+  }, [owner, githubRoutingAuthorityKey, profile, opened.byTurn])
   const clippedKey = opened.clippedCreateOutputs.join('\n')
   // A hidden chat reads nothing; what is still pending is asked again when it is shown.
   const chatVisible = useContext(NativeChatMarkdownImageOwnerContext)?.isVisible ?? true
