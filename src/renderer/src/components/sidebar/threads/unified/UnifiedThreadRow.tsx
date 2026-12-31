@@ -64,6 +64,7 @@ export function UnifiedThreadRow({
   selected,
   revealed,
   view,
+  folderPath,
   about,
   moreMenuItems
 }: {
@@ -76,6 +77,7 @@ export function UnifiedThreadRow({
   selected: boolean
   revealed: boolean
   view: UnifiedSidebarView
+  folderPath?: string
   /** What the session works on: it names one without a name yet, and its place stands in for the workspace. */
   about?: { mark: ReactNode; title: string; place?: ReactNode }
   moreMenuItems?: ReactNode
@@ -153,7 +155,7 @@ export function UnifiedThreadRow({
     >
       <ThreadRowFrame
         layout="detailed"
-        label={facts.label}
+        label={folderPath ? `${facts.label}, ${folderPath}` : facts.label}
         selected={selected}
         revealed={revealed}
         dimmed={recedingBusy}
@@ -161,6 +163,7 @@ export function UnifiedThreadRow({
         onOpen={onSelectThread ?? (() => actions.open(thread))}
       >
         <ThreadRowLines
+          folderPath={folderPath}
           title={facts.title}
           titleClassName={cn(
             // Colour alone: a change of weight would wrap the title anew; hover and focus match selection.

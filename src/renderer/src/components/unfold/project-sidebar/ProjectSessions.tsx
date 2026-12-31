@@ -26,6 +26,7 @@ import { NoFolderYet } from './NoFolderYet'
 import { ProjectFolderSection } from './ProjectFolderSection'
 import { startInFolder } from './start-in-folder'
 import {
+  ancestry,
   moveProjectFolder,
   addProjectFolder,
   NO_PROJECT_FOLDERS,
@@ -144,12 +145,19 @@ export function ProjectSessions({
   const renderThread = (line: ThreadLine): ReactNode => {
     const keys = sessionKeysOf(line.thread, records)
     const folderId = keys.map((key) => own.placed[key]).find(Boolean) ?? null
+    const folderPath =
+      line.archived && folderId
+        ? ancestry(own.folders, folderId)
+            .map((folder) => folder.name)
+            .join(' / ')
+        : undefined
     const ticket = ticketOfSession(tickets, keys, line.thread.worktree.id)
     return (
       <SessionRow key={line.key} rowKey={line.key} projectKey={project.key} sessionKeys={keys}>
         <UnifiedThreadRow
           thread={line.thread}
           archived={line.archived}
+          folderPath={folderPath}
           snoozed={line.snoozed}
           namesHomeHosts={namesHomeHosts}
           actions={actions}
