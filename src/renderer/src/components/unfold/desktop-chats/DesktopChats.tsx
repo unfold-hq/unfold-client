@@ -23,6 +23,7 @@ import {
   type Conversation,
   type Status
 } from './connection'
+import { ShareChat } from './ShareChat'
 import { mask } from './sync'
 
 export function DesktopChats({ id, repo }: { id: string; repo: string | null }) {
@@ -324,6 +325,9 @@ function WorkspaceChats(props: Parameters<typeof useWorkspaceChats>[0]) {
               {chat && (
                 <ChatBody
                   key={chat.chat}
+                  mobileSharing={Boolean(
+                    info.personal?.registered && info.personal.mobileSharing === 1
+                  )}
                   chat={chat}
                   link={link}
                   perform={perform}
@@ -353,12 +357,14 @@ function WorkspaceChats(props: Parameters<typeof useWorkspaceChats>[0]) {
 }
 
 function ChatBody({
+  mobileSharing,
   chat,
   link,
   perform,
   busy,
   show
 }: {
+  mobileSharing: boolean
   chat: Conversation
   link: Binding
   perform: (action: () => Promise<void>) => Promise<void>
@@ -370,6 +376,9 @@ function ChatBody({
   const message = useRef('')
   return (
     <>
+      {mobileSharing && !chat.model && !chat.portable && (
+        <ShareChat chat={chat} link={link} busy={busy} perform={perform} />
+      )}
       {chat.entries.map((entry) => (
         <p key={entry.id} className="whitespace-pre-wrap break-words">
           <strong>

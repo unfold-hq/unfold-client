@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { instruction, personalSessions } from './project-session'
 import { checkTicket, projectOrigin } from './unfold-projects'
 
 it('binds browser approval to the chosen HTTPS server and the exact device ticket', () => {
@@ -24,4 +25,40 @@ it('binds browser approval to the chosen HTTPS server and the exact device ticke
     checkTicket(origin, { ...ticket, url: ticket.url.replace('work.example', 'elsewhere.example') })
   ).toThrow()
   expect(() => checkTicket(origin, { ...ticket, code: 'mnopqrstuvwx' })).toThrow()
+})
+
+it('binds an instruction to the displayed project and execution generation and rejects busy sessions', () => {
+  const row = {
+    chat: 'one',
+    holder: 'mac',
+    epoch: 2,
+    phase: 'active',
+    delivery: 'idle',
+    agent: 'codex',
+    synced: 20,
+    kind: 'local'
+  }
+  const session = personalSessions.parse({ protocol: 1, sessions: [row] }).sessions[0]!
+  expect(instruction('p', session, 'operation', ' review ')).toEqual({
+    version: 1,
+    op: 'portable',
+    protocol: 1,
+    action: 'steer',
+    id: 'p',
+    epoch: 2,
+    holder: 'mac',
+    chat: 'one',
+    operation: 'operation',
+    text: 'review'
+  })
+  expect(instruction('p', { ...session, access: 'current' }, 'operation', 'review').access).toBe(
+    'current'
+  )
+  expect(() =>
+    instruction('p', { ...session, phase: 'restoring' }, 'operation', 'review')
+  ).toThrow()
+  expect(() =>
+    instruction('p', { ...session, delivery: 'claimed' }, 'operation', 'review')
+  ).toThrow()
+  expect(() => personalSessions.parse({ protocol: 1, sessions: [{ ...row, epoch: 0 }] })).toThrow()
 })
