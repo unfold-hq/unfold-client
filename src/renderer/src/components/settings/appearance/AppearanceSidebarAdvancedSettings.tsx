@@ -98,16 +98,19 @@ export function AppearanceSidebarAdvancedSettings({
       </SearchableSetting>
 
       <SearchableSetting
-        title={t('auto.components.settings.AppearancePane.d2b4ddbea0', 'Show Orca Mobile button')}
+        title={t('auto.components.settings.AppearancePane.d2b4ddbea0', 'Show Unfold Remote button')}
         description={sidebarEntries[2]?.description}
         keywords={sidebarEntries[2]?.keywords}
       >
         <SettingsSwitchRow
-          label={t('auto.components.settings.AppearancePane.d2b4ddbea0', 'Show Orca Mobile button')}
+          label={t(
+            'auto.components.settings.AppearancePane.d2b4ddbea0',
+            'Show Unfold Remote button'
+          )}
           // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
           description={t(
             'auto.components.settings.AppearancePane.61d842eca0',
-            'Orca Mobile stays in Toolbox when hidden from the sidebar.'
+            'Unfold Remote stays in Toolbox when hidden from the sidebar.'
           )}
           checked={settings.showMobileButton === true}
           onChange={() => updateSettings({ showMobileButton: settings.showMobileButton !== true })}

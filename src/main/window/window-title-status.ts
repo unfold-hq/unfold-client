@@ -52,8 +52,8 @@ export const clearWindowTitleAgentStatus = (paneKey: string): void =>
 
 const formatFullWindowBaseTitle = (windowKey: string, ownedTitle: string): string =>
   windowKey === MAIN_WINDOW_KEY || !ownedTitle || ownedTitle === windowKey
-    ? 'Orca'
-    : translateMain('menu.windowTitleFormat', '{{title}} — Orca', { title: ownedTitle })
+    ? 'Unfold'
+    : translateMain('menu.windowTitleFormat', '{{title}} — Unfold', { title: ownedTitle })
 
 export type WindowTitleSource = {
   describeWindowTitle(windowKey: string): string
@@ -79,7 +79,7 @@ export function installWindowTitleCoordinator(source: WindowTitleSource): {
     getBaseTitle: (windowKey) =>
       formatFullWindowBaseTitle(windowKey, source.describeWindowTitle(windowKey)),
     getAllBaseTitles: () => {
-      const titles = new Map<string, string>([[MAIN_WINDOW_KEY, 'Orca']])
+      const titles = new Map<string, string>([[MAIN_WINDOW_KEY, 'Unfold']])
       for (const [windowKey, ownedTitle] of source.describeAllWindowTitles()) {
         titles.set(windowKey, formatFullWindowBaseTitle(windowKey, ownedTitle))
       }

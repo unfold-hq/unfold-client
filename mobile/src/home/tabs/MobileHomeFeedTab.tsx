@@ -13,7 +13,6 @@ import type { HomeComputer } from '../../account/computers/account-computers'
 import { MobileHomeAppUpdateCard } from '../MobileHomeAppUpdateCard'
 import { MobileHomeEmptyState } from '../MobileHomeEmptyState'
 import { MobileHomeHostList } from '../MobileHomeHostList'
-import { MobileHomeAppMoveBanner } from '../MobileHomeAppMoveBanner'
 import { FeedSkeletonRows } from './FeedSkeletonRows'
 import { FEED_WORKING_SHOWN, MobileHomeFeedAgents } from '../MobileHomeFeedAgents'
 import { MobileHomeBotStrip } from '../bots/MobileHomeBotStrip'
@@ -162,9 +161,6 @@ export function MobileHomeFeedTab(
           }
         >
           <FeedMotionContext value={animate}>
-            <FeedSection>
-              <MobileHomeAppMoveBanner />
-            </FeedSection>
             <FeedSection hold={!botsDone} bleed>
               <MobileHomeBotStrip
                 active={props.active}

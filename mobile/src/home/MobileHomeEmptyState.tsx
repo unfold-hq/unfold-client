@@ -13,7 +13,6 @@ import { TextInputModal } from '../components/sheets/TextInputModal'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
-import { MobileHomeAppMoveBanner } from './MobileHomeAppMoveBanner'
 import { MobileHomeTabEmpty } from './tabs/MobileHomeTabEmpty'
 
 /** Feed with nothing paired: what to open on the computer, then Scan code or Paste code above the tabs. */
@@ -54,14 +53,13 @@ export function MobileHomeEmptyState(props: {
     <>
       {/* Scrolls because a phone in landscape is shorter than the message and the buttons together. */}
       <ScrollView contentContainerStyle={[styles.content, wide]}>
-        <MobileHomeAppMoveBanner />
         <MobileHomeTabEmpty
           centred
           icon={Laptop}
           title={t('home.emptyState.connectComputer', 'Connect your computer')}
           message={t(
             'home.emptyState.openSettingsMobile',
-            'Open Orca on your computer, then Settings → Mobile.'
+            'Open Unfold on your computer, then Settings → Mobile.'
           )}
         />
       </ScrollView>
@@ -86,7 +84,7 @@ export function MobileHomeEmptyState(props: {
         )}
         placeholder={t(
           'app.pairScan.pasteCodePlaceholder',
-          'orca://pair?code=... or paste the code'
+          'unfold-remote://pair?code=... or paste the code'
         )}
         onSubmit={(code) => {
           setPasting(false)

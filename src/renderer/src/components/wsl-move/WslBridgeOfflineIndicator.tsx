@@ -95,7 +95,7 @@ export function WslBridgeOfflineMenu({
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem variant="destructive" onSelect={project.onRemove}>
-          {t('wslMove.offline.remove', 'Remove from Orca…')}
+          {t('wslMove.offline.remove', 'Remove from Unfold…')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

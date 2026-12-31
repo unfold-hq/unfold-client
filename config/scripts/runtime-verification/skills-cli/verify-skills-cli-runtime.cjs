@@ -220,8 +220,8 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   const list = parseJson('skills list', runCli(absoluteOutDir, ['skills', 'list', '--json']))
   const topicNames = new Set(list.topics?.map((topic) => topic.name))
   for (const [topic, heading] of [
-    ['orca-cli', '# Orca CLI'],
-    ['orca-computer-use', '# Orca Computer Use']
+    ['orca-cli', '# Unfold CLI'],
+    ['orca-computer-use', '# Unfold Computer Use']
   ]) {
     if (!topicNames.has(topic)) {
       throw new Error(`[verify-skills-cli-runtime] skills list omitted ${topic}`)

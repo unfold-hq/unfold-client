@@ -26,9 +26,9 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     id: 'workspaces',
     title: 'Workspaces',
     meta: 'Isolated work · Context kept together',
-    lede: 'Orca splits each task into an isolated workspace so agents can run in parallel.',
+    lede: 'Unfold splits each task into an isolated workspace so agents can run in parallel.',
     primaryTileId: 'tile-01',
-    docsUrl: 'https://orca.dev/docs/model/worktrees'
+    docsUrl: 'https://off.test/docs/model/worktrees'
   },
   {
     id: 'tasks',
@@ -36,23 +36,23 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     meta: 'GitHub · Linear',
     lede: 'Start work directly from GitHub or Linear.',
     primaryTileId: 'tile-03',
-    docsUrl: 'https://orca.dev/docs/review/linear'
+    docsUrl: 'https://off.test/docs/review/linear'
   },
   {
     id: 'agents-orchestration',
     title: 'Agents',
-    meta: 'Agents · Usage · Orca CLI',
-    lede: 'Run several agents at once, track their progress, and let automation drive Orca when it helps.',
+    meta: 'Agents · Usage · Unfold CLI',
+    lede: 'Run several agents at once, track their progress, and let automation drive Unfold when it helps.',
     primaryTileId: 'tile-04',
-    docsUrl: 'https://orca.dev/docs/agents/supported'
+    docsUrl: 'https://off.test/docs/agents/supported'
   },
   {
     id: 'workbench',
     title: 'Workbench',
     meta: 'Terminal · Editor · Browser · Files',
-    lede: 'Bring your terminal setup into Orca, then split panes to keep servers, tests, logs, and agents running side by side.',
+    lede: 'Bring your terminal setup into Unfold, then split panes to keep servers, tests, logs, and agents running side by side.',
     primaryTileId: 'tile-02',
-    docsUrl: 'https://orca.dev/docs/terminal'
+    docsUrl: 'https://off.test/docs/terminal'
   },
   {
     id: 'review',
@@ -60,7 +60,7 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     meta: 'Diffs · Comments · PRs',
     lede: 'Review what changed, leave focused feedback, and send it back to the agent.',
     primaryTileId: 'tile-08',
-    docsUrl: 'https://orca.dev/docs/review/annotate-ai-diff'
+    docsUrl: 'https://off.test/docs/review/annotate-ai-diff'
   }
 ] as const
 

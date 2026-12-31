@@ -110,8 +110,7 @@ export class AgentStateRulesLiveUpdater {
   async start(): Promise<void> {
     this.stop()
     const settings = this.deps.readSettings()
-    const live = this.deps.isPackaged && settings.agentStateRulesLiveUpdates !== false
-    const run = { channel: live ? agentStateRulesChannelForAppVersion(this.deps.appVersion) : null }
+    const run: { channel: AgentStateRulesChannel | null } = { channel: null }
     this.run = run
     const overridePath = settings.agentStateRulesPath
     const [override, cached] = await Promise.all([

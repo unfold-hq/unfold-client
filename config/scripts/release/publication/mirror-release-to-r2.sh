@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Needs bash 4+ (mapfile); on macOS use Homebrew bash.
-# Mirror Orca release assets from GitHub Releases to the public R2 bucket
-# served at https://downloads.orca.dev. orca.dev's "Download started" page
+# Mirror Unfold release assets from GitHub Releases to the public R2 bucket
+# served at https://downloads.off.test. off.test's "Download started" page
 # offers these as an opt-in "mirror link" for when GitHub returns 5xx.
 # Run by .github/workflows/release-mirror-r2.yml after each published release.
 #
@@ -28,9 +28,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="${REPO:-stablyai/orca}"
+REPO="${REPO:-unfold-hq/unfold-client}"
 BUCKET="${BUCKET:-orca-downloads}"
-PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.orca.dev}"
+PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.off.test}"
 WEBSITE_ASSETS=(orca-macos-arm64.dmg orca-macos-x64.dmg orca-windows-setup.exe orca-windows-setup-arm64.exe orca-linux.AppImage)
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-57e6ddd3bb755dbf8e8dc7ff557e9014}"
 R2_ENDPOINT="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"

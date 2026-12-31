@@ -1,10 +1,12 @@
-# Orca Mobile
+# Unfold Remote
 
-React Native companion app for Orca. Monitor worktrees, view terminal output, and send commands from your phone.
+The phone app of Unfold Desktop. Follow agents, read terminals and answer from your phone.
+
+The phone talks to the computer itself, over the same Wi-Fi or a private network such as Tailscale. There is no relay, no account, no push service and no usage data. [own-app/README.md](../config/scripts/own-app/README.md#the-phone-app) says how that is kept.
 
 Local development uses two processes:
 
-- Orca desktop/Electron from the repo root. This hosts the mobile WebSocket RPC server on port `6768`.
+- Unfold desktop/Electron from the repo root. This hosts the mobile WebSocket RPC server on port `6768`.
 - Expo Metro from `mobile/`. This serves the React Native app on port `8081`.
 
 Unless a command says otherwise, run mobile app commands from the `mobile/` directory.
@@ -19,7 +21,7 @@ The Node commands `pnpm android:check`, `pnpm rpc:diff` and `pnpm rpc:record` us
 - Expo Go on your phone, or a development client build when native modules are needed
 - Phone and desktop on the same LAN when testing a physical phone
 
-## Start Desktop Orca
+## Start Desktop Unfold
 
 From the repository root:
 
@@ -100,9 +102,9 @@ adb shell -n wm size
 CHECKS
 ```
 
-## Pair With Desktop Orca
+## Pair With Desktop Unfold
 
-1. Open Orca desktop.
+1. Open Unfold desktop.
 2. Go to Settings > Mobile.
 3. Scan the pairing QR code from the mobile app.
 4. Confirm the mobile host endpoint is `ws://<desktop-ip>:6768`.
@@ -222,45 +224,38 @@ other catalogs may lag and fall back to English. `pnpm verify:mobile-localizatio
 `ORCA_ANDROID_KEY_ALIAS` and `ORCA_ANDROID_KEY_PASSWORD` at build time; nothing is written into the
 project. Without them, local release builds keep Expo's debug key.
 
-The keystore in these secrets is the Play **upload key**. Google re-signs every upload with its own
-Play app signing key (SHA-256 `A0:A6:67:69:…:DA:07`), which no one outside Google holds. The
-workflow fails before building if any of these is missing:
-
-| Name                             | Kind   | Value                                                   |
-| -------------------------------- | ------ | ------------------------------------------------------- |
-| `ORCA_ANDROID_KEYSTORE_BASE64`   | secret | the upload keystore, base64-encoded                     |
-| `ORCA_ANDROID_KEYSTORE_PASSWORD` | secret | keystore password                                       |
-| `ORCA_ANDROID_KEY_ALIAS`         | secret | key alias                                               |
-| `ORCA_ANDROID_KEY_PASSWORD`      | secret | key password (same as the keystore password for PKCS12) |
-| `ORCA_PLAY_SERVICE_ACCOUNT_JSON` | secret | JSON key of a service account with release access       |
+A release build without them is for testing only: anybody has Expo's debug key. An app signed with
+another key does not install over it, so a phone that has the test build removes it once.
 
 ## Android Release
 
-Android ships as `dev.orca.app` (iOS keeps `com.stably.orca.mobile`). Pushing an `android-v<version>`
-tag, or running `.github/workflows/mobile-android-release.yml` by hand, does this:
+Unfold Remote ships as `dev.unfoldhq.remote`. From the repository root:
 
-- builds the AAB with the upload key and uploads it to Play's internal testing track
-- downloads Google's signed universal APK for that versionCode (`fastlane android download_signed_apk`)
-  and fails unless its `V3.0 Signer` is Google's app signing key. It also fails if the APK carries
-  Play's automatic-protection code (any `com.pairip` class, such as its license check): that check closes the app
-  wherever Google Play is disabled or unreachable, such as mainland China. Keep **automatic
-  protection off** in Play Console (Test and release > App integrity).
-- publishes that APK and its `.sha256` as the `android-v<version>` GitHub pre-release
+```bash
+mise run phone-app                                                  # an APK for a phone
+node config/scripts/own-app/build-phone-app.mjs --kind aab          # a bundle for Google Play
+node config/scripts/own-app/build-phone-app.mjs --processors x86_64 # an APK for the emulator
+node config/scripts/own-app/build-phone-app.mjs --version 0.2.0     # the app of a release
+```
 
-Play and GitHub installs are the same signed app, so either can update the other. Promotion to
-production is manual in Play Console. A manual run with `publish_github_release` off only builds the
-AAB and validates it with Play (`validate_only`); nothing is released.
+It generates the Android project, builds it, fails when the app still holds an address of Orca's
+makers, and writes the app with its checksum to `out/phone-app/`. It needs a JDK 17 and 21, the
+Android SDK and the NDK that Expo names.
 
-Play rejects a versionCode it has seen, so bump `expo.android.versionCode` for every release. The
-upload fails before anything is published when the bump is missing.
+The version of a release comes from its tag and is given with `--version`; nobody commits it. A build
+without it takes the version in `app.json`, the only place in the repository that holds one. Google
+Play refuses a versionCode it has seen, so `config/scripts/own-app/phone-app-version.cjs` works that
+number out from the version: a later version always gets a higher one, release candidates included.
+`fastlane android upload_internal` uploads a bundle to the internal testing track. Keep **automatic
+protection off** in Play Console (Test and release > App integrity): it closes the app on phones
+without Google Play.
 
-The app checks who installed it at runtime (`modules/orca-play-store-presence`). Installed by the
-Play Store, it shows no GitHub update card and no "Check for updates" row. Otherwise it checks
-GitHub for `android-v` releases. The retired `com.stably.orca.mobile` app checks `mobile-android-v`.
+The app asks nobody for updates. Google Play updates its own installs; anybody else installs the
+next APK from the download page.
 
 ## Crash Reports
 
-The app saves a report when its JS dies (`src/diagnostics/crash`), when a screen's error boundary or a desktop-served page faults, and when native code crashes (`modules/orca-crash-capture`). The user is asked about each crash, once for one that repeats on the same build; **Send report** posts the text to `orca.dev/v1/feedback` as a `crash`, which lands in the crashes Slack channel.
+The app saves a report when its JS dies (`src/diagnostics/crash`), when a screen's error boundary or a desktop-served page faults, and when native code crashes (`modules/orca-crash-capture`). The user is asked about each crash, once for one that repeats on the same build; **Share report** opens the phone's own share sheet with the text. The app sends nothing by itself.
 
 Frames in a report name minified scripts. To read them, run from the repository root (the script lives in the root package, not `mobile/`):
 
@@ -306,7 +301,7 @@ To exercise the block screen locally: set `MIN_COMPATIBLE_DESKTOP_VERSION = 999`
 
 ## Mock Server
 
-Develop the mobile app without a running Orca desktop instance:
+Develop the mobile app without a running Unfold desktop instance:
 
 ```bash
 pnpm mock-server           # starts mock WebSocket server on port 6768
@@ -329,10 +324,10 @@ Read on every request, so behaviour can be flipped mid-session without a restart
 - `MOCK_TERMINAL_LIST_MODE_FILE` (default `orca-mock-terminal-list-mode` in the system temporary directory) — `omit` returns an empty terminal list, `other` returns a list that omits the chat handle, anything else lists it.
 - `MOCK_TERMINAL_STREAM_MODE_FILE` (default `orca-mock-terminal-stream-mode` in the system temporary directory) — `dead` answers a subscribe with `subscribed` then `end` (a gone PTY), which is what exercises the rearm bound and terminal prune; anything else streams normally.
 
-## Connecting to Real Orca
+## Connecting to Real Unfold
 
-1. Start Orca desktop
-2. In Orca, go to Settings > Mobile and scan the QR code with this app
+1. Start Unfold desktop
+2. In Unfold, go to Settings > Mobile and scan the QR code with this app
 3. The QR encodes the connection endpoint, device token, and the desktop's public key for encryption
 
 ## Map Of The Code

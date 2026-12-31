@@ -7,8 +7,8 @@ import {
 } from '../ownership/floating-drag-row-window'
 import { isRendererDocumentNavigation } from './renderer-document-navigation'
 
-// Allow only Orca's plain support address (no query string, headers, or other recipients).
-const ALLOWED_PRIVILEGED_MAILTO_URLS = new Set(['mailto:help@stably.ai'])
+// Allow only Unfold's plain support address (no query string, headers, or other recipients).
+const ALLOWED_PRIVILEGED_MAILTO_URLS = new Set(['mailto:help@none.test'])
 
 export function normalizePrivilegedExternalUrl(rawUrl: string): string | null {
   const trimmed = rawUrl.trim()
@@ -18,7 +18,7 @@ export function normalizePrivilegedExternalUrl(rawUrl: string): string | null {
   return normalizeExternalBrowserUrl(rawUrl)
 }
 
-/** Keep remote documents from inheriting an Orca window's privileged preload. */
+/** Keep remote documents from inheriting an Unfold window's privileged preload. */
 export function installPrivilegedWindowNavigationPolicy(contents: WebContents): void {
   contents.setWindowOpenHandler((details) => {
     const floatingRow = floatingDragRowOpenResponse(contents, details)

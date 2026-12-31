@@ -9,6 +9,7 @@ import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { BrowserReloadTrigger } from '../navigate/browser-reload-action'
 import BrowserAddressBar from './address-bar/BrowserAddressBar'
 import { BrowserChromeToolbar } from './toolbar/browser-chrome-toolbar'
+import { PointButton } from '@/components/unfold/pointing/PointButton'
 import { BrowserPasswordSaveButton } from '../passwords/BrowserPasswordSaveButton'
 import { BrowserReloadControl } from './toolbar/browser-reload-control'
 import { BrowserToolbarMenu } from './toolbar/BrowserToolbarMenu'
@@ -250,6 +251,9 @@ export function BrowserPageToolbar({
             fallbackAnchorRef={menuTriggerRef}
           />
         ))
+      }
+      shareControl={
+        <PointButton browserPageId={browserPageId} disabled={isBlankTab || loadFailed} />
       }
       elementTools={elementTools}
       markup={{

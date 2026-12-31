@@ -74,7 +74,7 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixScrubSafeEnvRestoreLines(),
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('dsh'),
-    // Refresh endpoint credentials for PTYs that outlive an Orca restart.
+    // Refresh endpoint credentials for PTYs that outlive an Unfold restart.
     'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
     '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
@@ -114,10 +114,10 @@ function writePatchText(configPath: string, text: string): void {
 }
 
 const FLOW_STYLE_DETAIL =
-  'The DSH home patch is a flow-style sequence ([…]); rewrite it as a block sequence (one `- ` entry per line) so Orca can add its hooks without breaking it'
+  'The DSH home patch is a flow-style sequence ([…]); rewrite it as a block sequence (one `- ` entry per line) so Unfold can add its hooks without breaking it'
 
 const WITHHELD_DETAIL =
-  'Orca keeps its hooks out of the DSH patch until then: afterwards, restart Orca on this machine to add them.'
+  'Unfold keeps its hooks out of the DSH patch until then: afterwards, restart Unfold on this machine to add them.'
 
 function status(
   configPath: string,
@@ -143,7 +143,7 @@ async function buildStatus(
   checkPackages: () => Promise<DshHookPackagesCheck>
 ): Promise<AgentHookInstallStatus> {
   if (managedText === null) {
-    return status(configPath, 'error', 'Could not read Orca managed hooks file')
+    return status(configPath, 'error', 'Could not read Unfold managed hooks file')
   }
   // Check refusal first: an absent managed pointer would otherwise hide the actionable error.
   if (isDshPatchFileUnappendable(patchText)) {
@@ -167,11 +167,11 @@ async function buildStatus(
       'not_installed',
       pointer === undefined
         ? null
-        : `The Orca patch block points at ${pointer}, not the Orca managed hooks file`
+        : `The Unfold patch block points at ${pointer}, not the Unfold managed hooks file`
     )
   }
   if (missing.length === 0) {
-    // Orca's files alone do not activate the row: DSH must also load the package it names.
+    // Unfold's files alone do not activate the row: DSH must also load the package it names.
     const { detail } = await checkPackages()
     return status(configPath, detail === null ? 'installed' : 'partial', detail, true)
   }
@@ -180,7 +180,7 @@ async function buildStatus(
     : status(configPath, 'partial', `Managed hook missing for events: ${missing.join(', ')}`, true)
 }
 
-/** Installs hooks as an Orca-owned block in the DSH patch layer; user entries outside it are preserved. */
+/** Installs hooks as an Unfold-owned block in the DSH patch layer; user entries outside it are preserved. */
 export class DshHookService {
   async refreshManagedScripts(): Promise<void> {
     await refreshManagedScriptIfPresent(getDshManagedScriptPath(), getManagedScript())
@@ -227,7 +227,7 @@ export class DshHookService {
       { hooks: {} },
       { serialized: buildDshManagedHooksFile(getDshManagedCommand(scriptPath)) }
     )
-    // DSH warns about a row it cannot import, so Orca's block stays out while no profile can load it.
+    // DSH warns about a row it cannot import, so Unfold's block stays out while no profile can load it.
     const nextText = packages.noProfileCanLoad
       ? removeManagedDshPatch(patchText).text
       : applyManagedDshPatch(patchText, managedHooksPath)

@@ -38,7 +38,7 @@ export type BotShareDevice = BotShareGrant & {
   pairedAt: number
   relayBinding?: RelayDeviceBinding
   parentDeviceId?: string
-  /** A phone's: the share its credential was installed with Orca Cloud under, to remove it there. */
+  /** A phone's: the share its credential was installed with Unfold Cloud under, to remove it there. */
   shareId?: string
 }
 

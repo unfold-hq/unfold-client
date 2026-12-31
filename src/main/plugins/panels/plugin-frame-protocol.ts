@@ -282,7 +282,7 @@ export function createPluginFrameRequestHandler(
   }
 }
 
-/** `__orca/*`: only files Orca ships, never the plugin's own files under that name. */
+/** `__orca/*`: only files Unfold ships, never the plugin's own files under that name. */
 async function readOrcaFile(
   dependencies: PluginFrameProtocolDependencies,
   plugin: ValidDiscoveredPlugin,

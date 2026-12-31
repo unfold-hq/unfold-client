@@ -4,14 +4,14 @@ import { isRecord } from '#shared/validation/record'
 import { lfNormalizedSkillText } from './bundled-skill-classification'
 import type { BundledSkillFilesystem } from './bundled-skill-filesystem'
 
-const ORCA_SOURCE = 'stablyai/orca'
+const ORCA_SOURCE = 'unfold-hq/unfold-client'
 const MAX_LOCK_BYTES = 4 * 1024 * 1024
 
 function gitObjectId(type: 'blob' | 'tree', body: Uint8Array): Buffer {
   return createHash('sha1').update(`${type} ${body.length}\0`).update(body).digest()
 }
 
-/** The git tree SHA of a skill folder that holds only this SKILL.md, as every published Orca skill does. */
+/** The git tree SHA of a skill folder that holds only this SKILL.md, as every published Unfold skill does. */
 function skillFolderTreeSha(skillBytes: Uint8Array): string {
   const blob = gitObjectId('blob', lfNormalizedSkillText(skillBytes))
   return gitObjectId('tree', Buffer.concat([Buffer.from('100644 SKILL.md\0'), blob])).toString(
@@ -40,7 +40,7 @@ async function lockedOrcaFolderHash(
   }
 }
 
-/** Whether `npx skills` installed exactly this SKILL.md from Orca's repository. */
+/** Whether `npx skills` installed exactly this SKILL.md from Unfold's repository. */
 export async function isSkillsUpdaterCopy(
   filesystem: BundledSkillFilesystem,
   homeDirectory: string,

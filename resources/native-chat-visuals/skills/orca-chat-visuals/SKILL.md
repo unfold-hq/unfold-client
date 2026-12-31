@@ -1,14 +1,14 @@
 ---
 name: orca-chat-visuals
-description: Show a chart, diagram, table, report or mockup in this Orca chat as a standalone HTML
+description: Show a chart, diagram, table, report or mockup in this Unfold chat as a standalone HTML
   page. Use when a visual would help the user understand your answer. Only available when the
   ORCA_CHAT_SCRATCH_DIR environment variable is set.
 user-invocable: false
 ---
 
-# Visuals in an Orca chat
+# Visuals in an Unfold chat
 
-Orca can show a standalone HTML page with your reply, and people also open that page on its own in a
+Unfold can show a standalone HTML page with your reply, and people also open that page on its own in a
 browser, so give it normal page padding. Use one whenever a visual would make the answer clearer.
 
 ## Writing the page
@@ -22,7 +22,7 @@ browser, so give it normal page padding. Use one whenever a visual would make th
 - Inline your styles, scripts and data. Libraries and fonts may load only from cdn.jsdelivr.net,
   unpkg.com, cdnjs.cloudflare.com, esm.sh, fonts.googleapis.com and fonts.gstatic.com. The page
   can't make network requests.
-- For screenshots and other images, name the file by path and Orca fills in the bytes when it shows
+- For screenshots and other images, name the file by path and Unfold fills in the bytes when it shows
   the page: `<img src="shot.png">`, `background: url('shots/bg.jpg')`. Relative paths resolve in the
   `ORCA_CHAT_SCRATCH_DIR` folder; absolute paths, `file://` URLs and `C:\...` paths work too. In a
   `<script>`, only `file://` URLs are filled in (`'file:///abs/path/shot.png'`). Never base64-encode
@@ -39,13 +39,13 @@ browser, so give it normal page padding. Use one whenever a visual would make th
 - Don't size anything to the viewport height (`100vh`).
 - If a box needs its own background (a mock of a screen, a panel that must stand apart), give it at
   least 16px of padding and `var(--radius)` corners.
-- Use Orca's theme variables for surfaces, text, and controls; pair hover `--accent` with
-  `--accent-foreground`. Scope fixed-palette CSS to its mockup. Orca updates tokens and
+- Use Unfold's theme variables for surfaces, text, and controls; pair hover `--accent` with
+  `--accent-foreground`. Scope fixed-palette CSS to its mockup. Unfold updates tokens and
   `color-scheme` live. Charts use `--chart-1` to `--chart-5`.
 - Make the saved HTML readable in an ordinary browser too: use paired fallback values such as
   `background:var(--background,#fff);color:var(--foreground,#171717)` for every theme-token use.
   Scripts reading chart colors need a fallback too: `getComputedStyle(document.documentElement)
-  .getPropertyValue('--chart-1').trim() || '#2563eb'`. Never redefine Orca's tokens on `:root`:
+  .getPropertyValue('--chart-1').trim() || '#2563eb'`. Never redefine Unfold's tokens on `:root`:
   those declarations would override the viewer's live theme. Use separate names for local colors.
 - Exposed tokens: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`,
   `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`,

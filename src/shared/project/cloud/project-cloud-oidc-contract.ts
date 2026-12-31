@@ -1,4 +1,4 @@
-export const ORCA_CLOUD_OIDC_ISSUER = 'https://oidc.orca.dev'
+export const ORCA_CLOUD_OIDC_ISSUER = 'https://oidc.off.test'
 export const ORCA_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
 export const ORCA_CLOUD_OIDC_TTL_SECONDS = 300
 
@@ -50,7 +50,7 @@ export function buildProjectOidcClaims(args: {
   }
 }
 
-/** Generates a least-privilege AWS IAM OIDC trust policy scoped to a single Orca Project. */
+/** Generates a least-privilege AWS IAM OIDC trust policy scoped to a single Unfold Project. */
 export function buildAwsOidcTrustPolicyJson(args: {
   projectId: string
   orgId?: string

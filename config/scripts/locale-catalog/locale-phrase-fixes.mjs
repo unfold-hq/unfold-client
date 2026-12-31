@@ -3,7 +3,7 @@ import { ZH_PHRASE_FIXES_ROUND5 } from './locale-zh-phrase-fixes-round5.mjs'
 
 import { JA_PHRASE_FIXES } from './locale-ja-phrase-fixes.mjs'
 
-// Why: Orca names the Agent concept 智能体; 代理 stays for proxy, SSH (key) and authentication agents
+// Why: Unfold names the Agent concept 智能体; 代理 stays for proxy, SSH (key) and authentication agents
 // (the OpenSSH/keychain kind, agent forwarding included), and user-agent copy. "SSH agent" as the
 // remote AI agent of an SSH workspace is pinned by key in locale-key-overrides.mjs.
 // The leading \b keeps placeholder names such as {{targetAgent}} from reading as the word "agent".
@@ -202,11 +202,11 @@ export const LOCALE_PHRASE_FIXES = {
       whenEnIncludes: 'Listening for shortcut'
     },
     { pattern: /寻找捷径/g, replacement: '搜索快捷键', whenEnIncludes: 'Find shortcuts' },
-    { pattern: /连接到Orca/g, replacement: '连接到 Orca', whenEnIncludes: 'Connect to Orca' },
+    { pattern: /连接到Unfold/g, replacement: '连接到 Unfold', whenEnIncludes: 'Connect to Unfold' },
     {
-      pattern: /开始使用Orca/g,
-      replacement: '开始使用 Orca',
-      whenEnIncludes: 'get started with Orca'
+      pattern: /开始使用Unfold/g,
+      replacement: '开始使用 Unfold',
+      whenEnIncludes: 'get started with Unfold'
     },
     { pattern: /本机桌面/g, replacement: '原生桌面', whenEnIncludes: 'Native desktop' },
     { pattern: /当前的/g, replacement: '当前', whenEnIncludes: 'Current' },

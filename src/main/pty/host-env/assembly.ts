@@ -187,7 +187,7 @@ export function buildPtyHostEnv(
     }
   }
 
-  // Preserve the user's Pi config/session root; install only Orca-owned extension files.
+  // Preserve the user's Pi config/session root; install only Unfold-owned extension files.
   const locate = (agent: 'pi' | 'omp') => opts.awaitingHookDecision && !allowLocalHook?.(agent)
   if (opts.agentStatusHooksEnabled || opts.awaitingHookDecision) {
     clearPiAgentShadowEnv(baseEnv, 'pi')

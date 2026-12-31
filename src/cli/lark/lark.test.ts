@@ -47,7 +47,7 @@ describe('orca lark CLI registration', () => {
           })
         ).rejects.toMatchObject({
           code: 'invalid_argument',
-          message: expect.stringContaining('outside the Orca attachment store')
+          message: expect.stringContaining('outside the Unfold attachment store')
         })
         expect(existsSync(outPath)).toBe(false)
       }
@@ -92,7 +92,7 @@ describe('orca lark CLI registration', () => {
           })
         ).rejects.toMatchObject({
           code: 'invalid_argument',
-          message: expect.stringContaining('outside the Orca attachment store')
+          message: expect.stringContaining('outside the Unfold attachment store')
         })
         expect(existsSync(outPath)).toBe(false)
       } finally {
@@ -117,7 +117,7 @@ describe('orca lark CLI registration', () => {
       })
     ).rejects.toMatchObject({
       code: 'invalid_environment',
-      message: expect.stringContaining('machine running the Orca host')
+      message: expect.stringContaining('machine running the Unfold host')
     })
     expect(call).not.toHaveBeenCalled()
   })

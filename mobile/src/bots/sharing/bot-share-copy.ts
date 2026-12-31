@@ -41,11 +41,11 @@ function copyFor(code: BotShareErrorCode): string {
         'This link was updated somewhere else. Open Share bot again to see it.'
       )
     case BOT_SHARE_ERRORS.unavailable:
-      return translate('bots.share.error.unavailable', 'Orca Cloud doesn’t accept bot shares yet.')
+      return translate('bots.share.error.unavailable', 'Unfold Cloud doesn’t accept bot shares yet.')
     case BOT_SHARE_ERRORS.avatarRefused:
       return translate(
         'bots.share.error.avatarRefused',
-        'Orca Cloud refused the bot’s picture. Pick another picture, then try again.'
+        'Unfold Cloud refused the bot’s picture. Pick another picture, then try again.'
       )
     case BOT_SHARE_ERRORS.tooLarge:
       return translate(
@@ -53,16 +53,16 @@ function copyFor(code: BotShareErrorCode): string {
         'This bot is too large to share. Leave out some memory or skills, then try again.'
       )
     case BOT_SHARE_ERRORS.signIn:
-      return translate('bots.share.signIn', 'Sign in to Orca to share.')
+      return translate('bots.share.signIn', 'Sign in to Unfold to share.')
     case BOT_SHARE_ERRORS.reconnect:
-      return translate('bots.share.reconnect', 'Sign in to Orca again to share.')
+      return translate('bots.share.reconnect', 'Sign in to Unfold again to share.')
     case BOT_SHARE_ERRORS.unreachable:
       return translate(
         'bots.share.error.unreachable',
-        "Couldn't reach Orca Cloud. Check your connection and try again."
+        "Couldn't reach Unfold Cloud. Check your connection and try again."
       )
     case BOT_SHARE_ERRORS.newerSchema:
-      return translate('bots.share.error.newerSchema', 'Update Orca to open this shared bot.')
+      return translate('bots.share.error.newerSchema', 'Update Unfold to open this shared bot.')
     case BOT_SHARE_ERRORS.packageInvalid:
       return translate(
         'bots.share.error.packageInvalid',

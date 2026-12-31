@@ -1,5 +1,5 @@
-// Inspects raw agent MCP config entries for tool restrictions and Orca-owned stdio bridges,
-// including entries carrying user-added flags or filters that Orca intentionally refuses to import.
+// Inspects raw agent MCP config entries for tool restrictions and Unfold-owned stdio bridges,
+// including entries carrying user-added flags or filters that Unfold intentionally refuses to import.
 import {
   agentMcpConfigEntryDisabled,
   hasOrcaBridgeWords,
@@ -53,7 +53,7 @@ function stringEntries(value: unknown): Record<string, string> | undefined {
 }
 
 /**
- * Recognizes an Orca-owned stdio bridge entry even when the user added fields Orca won't import
+ * Recognizes an Unfold-owned stdio bridge entry even when the user added fields Unfold won't import
  * (such as `disabledTools` or `enabledTools`), so delivery can keep its disable/filter intact.
  */
 export function rawOrcaBridgeEntry(

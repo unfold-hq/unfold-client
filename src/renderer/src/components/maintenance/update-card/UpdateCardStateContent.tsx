@@ -18,6 +18,7 @@ import {
   UpdateAvailableSimpleContent
 } from './UpdateAvailableCardContent'
 import { UpdateDownloadingContent, UpdateReadyToInstallContent } from './UpdateDownloadCardContent'
+import { OwnReleaseCardContent } from './OwnReleaseCardContent'
 import { RequiredUpdateRestartContent } from './RequiredUpdateRestartContent'
 
 function DelayedUpdateFeedback({
@@ -99,7 +100,7 @@ export function UpdateCardStateContent({
           unsupported
             ? t(
                 'macosUpdateRequirement.settingsStatus',
-                'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
+                'Unfold {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
                 { version: unsupported.version, macos: unsupported.minimumMacosVersion }
               )
             : t('auto.components.UpdateCard.ea2a41adbe', "You're on the latest version.")
@@ -139,7 +140,7 @@ export function UpdateCardStateContent({
           <p className="text-sm text-muted-foreground">
             {t(
               'updates.installBlock.preparingSummary',
-              'Checking running Orca instances before restarting.'
+              'Checking running Unfold instances before restarting.'
             )}
           </p>
         </div>
@@ -192,6 +193,11 @@ export function UpdateCardStateContent({
   }
   if (status.state !== 'available') {
     return null
+  }
+  if (status.opensDownloadPage) {
+    return (
+      <OwnReleaseCardContent version={status.version} onOpenPage={onUpdate} onClose={onDismiss} />
+    )
   }
   const releaseUrl = isLocalBuild
     ? undefined

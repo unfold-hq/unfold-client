@@ -140,7 +140,7 @@ export class PiTitlebarExtensionService {
     return this.writeManagedExtension(path, source, report) === 'written' ? path : undefined
   }
 
-  /** Refreshes Orca-owned extension files in a Pi agent dir; user-owned files with these names stay. */
+  /** Refreshes Unfold-owned extension files in a Pi agent dir; user-owned files with these names stay. */
   installManagedExtensions(
     sourceAgentDir: string,
     kind: PiAgentKind,

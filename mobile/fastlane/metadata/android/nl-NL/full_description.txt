@@ -1,0 +1,22 @@
+Je codeeragents draaien op je computer. In deze app volg je ze op je telefoon, dus je kunt van je bureau weg terwijl zij doorwerken.
+
+Wat je ermee doet
+• Zien welke agent bezig is, welke klaar is en welke op jouw antwoord wacht
+• Het gesprek of de terminal lezen en antwoord typen
+• Per bestand lezen wat een agent heeft veranderd
+• Nieuw werk starten in een repository op je computer
+• Je bericht inspreken in plaats van typen
+
+Wat je nodig hebt
+Unfold Desktop op een Mac, Windows- of Linux-computer, versie 1.4.327 of nieuwer. Zonder dat programma doet de app niets. Open Mobile in Unfold Desktop en scan de code met deze app. Dan zijn de twee gekoppeld.
+
+Hoe de verbinding loopt
+Je telefoon praat rechtstreeks met je computer, via je eigen wifi. Buiten de deur werkt het via een eigen privénetwerk, zoals Tailscale. De verbinding is versleuteld van telefoon tot computer. Een account heb je niet nodig en er zit geen server van ons tussen.
+
+Goed om te weten
+• Je computer moet aan staan, met Unfold Desktop open.
+• Meldingen komen binnen zolang de app verbinding heeft met je computer. Sluit Android de app op de achtergrond, dan krijg je ze pas weer als je hem opent.
+• We verzamelen geen gebruiksgegevens. Een crashrapport blijft op je telefoon tot je het zelf deelt.
+• De app is in het Engels.
+
+Unfold Desktop Remote is van Webgrip.

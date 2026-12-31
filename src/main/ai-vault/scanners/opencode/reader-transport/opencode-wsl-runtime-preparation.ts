@@ -201,7 +201,7 @@ async function prepare(
     }
   }
   if (!reader) {
-    throw new Error('The bundled WSL SQLite reader is missing. Reinstall Orca to repair it.')
+    throw new Error('The bundled WSL SQLite reader is missing. Reinstall Unfold to repair it.')
   }
   const hasDatabase = await run({
     script: WSL_READER_DATABASE_PROBE,

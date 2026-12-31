@@ -1,3 +1,4 @@
+import { OWN_PUBLIC_REPOSITORY_URL } from '#shared/own-release/own-links'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { ExternalLink, Loader2, Star } from 'lucide-react'
@@ -9,7 +10,7 @@ import { Button } from '../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
-const ORCA_GITHUB_URL = 'https://github.com/stablyai/orca'
+const ORCA_GITHUB_URL = OWN_PUBLIC_REPOSITORY_URL
 
 type SupportState =
   | 'loading'
@@ -101,7 +102,7 @@ export function GeneralSupportStarAction(): React.JSX.Element | null {
       disabled={pending}
       aria-label={t(
         'auto.components.settings.GeneralSupportSection.6922c1fa2b',
-        'Star Orca on GitHub'
+        'Star Unfold on GitHub'
       )}
     >
       {pending ? (

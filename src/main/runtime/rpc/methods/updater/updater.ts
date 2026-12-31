@@ -17,7 +17,7 @@ export const UPDATER_METHODS = [
     name: 'updater.getStatus',
     permission: 'workspace',
     share: 'not-shared',
-    // Phones gate their Orca update sheet on updater.mobile.v1.
+    // Phones gate their Unfold update sheet on updater.mobile.v1.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }): Promise<RpcResultByMethod['updater.getStatus']> =>

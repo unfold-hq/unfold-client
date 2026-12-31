@@ -18,7 +18,7 @@ function seedValidWorkspace(
   ].filter(([arch]) => arches.includes(arch))) {
     const unpacked = join(rootDir, 'dist', unpackedName)
     for (const rel of [
-      'Orca.exe',
+      'Unfold.exe',
       'resources/bin/orca.exe',
       'resources/bin/orca-agent-hook.exe',
       'resources/bin/orca-terminal-host.exe',
@@ -37,7 +37,7 @@ function seedValidWorkspace(
     )
 
     const listRelPaths = [
-      'Orca.exe',
+      'Unfold.exe',
       'resources/bin/orca.exe',
       'resources/bin/orca-agent-hook.exe',
       'resources/bin/orca-terminal-host.exe',

@@ -51,6 +51,7 @@ export type ActivityBarItem = {
   countLabel?: string
   /** In the top bar, a pill with its icon, title and count (shown even while open), as on a bot's page. */
   labeledTab?: boolean
+  leadsBar?: boolean
 }
 
 export const ACTIVITY_BAR_STATUS_DOT_COLOR: Record<CheckStatus, string> = {

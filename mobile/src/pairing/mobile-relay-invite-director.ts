@@ -1,6 +1,7 @@
 import type { PairingRelay } from '../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { relayConnectWebSocketUrl } from '../../../src/shared/remote-runtime/relay/client/relay-connect-url'
 import { RelayMovedSchema } from '../../../src/shared/remote-runtime/relay/mobile-relay-phone-protocol'
+import { refuseRelaySocket } from '../transport/relay/refuse-relay-socket'
 
 export class RelayDirectorMoveNotNewerError extends Error {
   readonly cellUrl: string
@@ -28,7 +29,7 @@ export function resolvePairingInviteThroughDirector(args: {
   timeoutMs?: number
   createSocket?: (url: string) => WebSocket
 }): Promise<PairingRelay> {
-  const socket = (args.createSocket ?? ((url) => new WebSocket(url)))(
+  const socket = (args.createSocket ?? refuseRelaySocket)(
     relayConnectWebSocketUrl(args.relay.directorUrl, args.relay.relayHostId)
   )
   return new Promise((resolve, reject) => {

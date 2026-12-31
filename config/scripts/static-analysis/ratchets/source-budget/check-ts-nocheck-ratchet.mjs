@@ -15,6 +15,9 @@ const SELF_FILES = new Set([
   'config/scripts/static-analysis/ratchets/source-budget/check-ts-nocheck-ratchet.test.mjs'
 ])
 
+// The bytes of a plugin's release, which its own repository checks.
+const BUNDLED_PLUGINS = 'resources/plugins/launch/'
+
 // True if `@ts-nocheck` appears in a comment before the first statement, matching the
 // TypeScript rule. Limitation: only the leading run of blank lines / line comments /
 // block comments at the top of the file is scanned, so a directive-looking string deeper
@@ -59,7 +62,7 @@ export function collectCurrentTsNoCheckFiles(root = process.cwd()) {
     root,
     ['*.ts', '*.tsx', '*.mts', '*.cts'],
     ['@ts-nocheck'],
-    (rel) => !SELF_FILES.has(rel)
+    (rel) => !SELF_FILES.has(rel) && !rel.startsWith(BUNDLED_PLUGINS)
   )
   return [...sources]
     .filter(([, src]) => hasTsNoCheck(src))

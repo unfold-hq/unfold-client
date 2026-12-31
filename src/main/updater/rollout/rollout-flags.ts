@@ -1,5 +1,5 @@
 /**
- * Server-side kill switches and percent cohorts, carried by the update-campaign payload Orca already
+ * Server-side kill switches and percent cohorts, carried by the update-campaign payload Unfold already
  * polls (`nudge.json`). Older builds ignore the block. A flag falls back to its baked value when the
  * block is absent, invalid, or out of the entry's version range, so the payload only moves what it names.
  */
@@ -10,10 +10,6 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from '../releases/updater-fallback'
-import {
-  openLocalRegularFile,
-  readLocalFileBounded
-} from '../../filesystem/local-file-io/local-regular-file-read'
 
 export const ROLLOUT_FLAG_NAMES = [
   'mac-menu-bar-helper',
@@ -185,37 +181,17 @@ export function onRolloutConfigReceived(listener: RolloutConfigListener): () => 
 }
 
 const CACHE_FILE = 'rollout-flags.json'
-const MAX_CACHE_BYTES = 64 * 1024
 let cachedConfig: RolloutConfig | null = null
 let cachedText: string | null = null
 let lastRecorded: RolloutConfig | null = null
-let loading: Promise<void> | null = null
 // Blocks wait only for the saved file to load, never for a save; one save runs at a time, of the newest.
 let pending: RolloutPatch | null = null
 let unsaved: RolloutConfig | null = null
 let loaded = false
 let saving: Promise<void> | null = null
 
-async function readRolloutCache(): Promise<string> {
-  const { handle, stats } = await openLocalRegularFile(join(getCanonicalUserDataPath(), CACHE_FILE))
-  try {
-    return (await readLocalFileBounded(handle, MAX_CACHE_BYTES, stats.size)).toString('utf8')
-  } finally {
-    await handle.close()
-  }
-}
-
-/** Launch-time flips read the last received block; a new block applies from the next launch. */
 export function loadCachedRolloutConfig(): Promise<void> {
-  loading ??= readRolloutCache().then(
-    (text) => {
-      cachedText = text
-      cachedConfig = parseRolloutConfig({ rollout: { version: 1, flags: JSON.parse(text) } })
-      lastRecorded = cachedConfig
-    },
-    () => {}
-  )
-  return loading.catch(() => {})
+  return Promise.resolve()
 }
 
 export function cachedRolloutConfig(): RolloutConfig | null {
@@ -331,7 +307,6 @@ export function resetRolloutConfigForTests(): void {
   receivedConfig = null
   cachedText = null
   lastRecorded = null
-  loading = null
   pending = null
   unsaved = null
   loaded = false

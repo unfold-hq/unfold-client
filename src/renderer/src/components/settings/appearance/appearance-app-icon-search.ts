@@ -16,8 +16,8 @@ export const getAppIconEntries = createLocalizedCatalog((): SettingsSearchEntry[
       ['auto.components.settings.appearance.search.d18b54ca90', 'dock'],
       ['auto.components.settings.appearance.search.e5bc35d59e', 'window'],
       ['auto.components.settings.appearance.search.651f35b2c6', 'switcher'],
-      ['auto.components.settings.appearance.search.f586abfa35', 'blue'],
-      ['auto.components.settings.appearance.search.468448bba4', 'watercolor'],
+      ['auto.components.settings.appearance.search.f586abfa35', 'red'],
+      ['auto.components.settings.appearance.search.468448bba4', 'paper'],
       ['settings.appearance.appIcon.customKeyword', 'custom'],
       ['settings.appearance.appIcon.importKeyword', 'import']
     ])

@@ -7,7 +7,7 @@ import {
   setRailDestinationShown
 } from '@/components/app-rail/app-rail-destinations'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
-import type { Platform, StepIndex } from './MobileHero'
+import type { StepIndex } from './MobileHero'
 import type { PairingNetworkInterface } from '../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
 import { translate } from '@/i18n/i18n'
 import { useMobilePageEscape } from './use-mobile-page-escape'
@@ -36,8 +36,6 @@ type NetworkLookup = { manualChoice?: Promise<boolean> }
 
 export default function MobilePage(): React.JSX.Element {
   const [stepIdx, setStepIdx] = useState<StepIndex>(0)
-
-  const [platform, setPlatform] = useState<Platform>('ios')
 
   const [pairQrDataUrl, setPairQrDataUrl] = useState<string | null>(null)
   const [pairQrSize, setPairQrSize] = useState<number | null>(null)
@@ -97,8 +95,8 @@ export default function MobilePage(): React.JSX.Element {
     showPairedDevices,
     stage
   } = useMobilePagePairedDevices({ stepIdx, setStepIdx })
-  const installQrUrl = useMobileInstallQr(stage, platform)
-  const { openAndroidInstallGuide, openInstallUrl } = useMobileInstallActions(platform)
+  const installQrUrl = useMobileInstallQr(stage)
+  const { openInstallUrl } = useMobileInstallActions()
 
   const { generatePairing } = useMobilePairingGeneration({
     connectionMode,
@@ -359,12 +357,10 @@ export default function MobilePage(): React.JSX.Element {
       installQrUrl={installQrUrl}
       loadNetworkInterfaces={() => void loadNetworkInterfaces()}
       networkInterfaces={networkInterfaces}
-      openAndroidInstallGuide={openAndroidInstallGuide}
       openInstallUrl={openInstallUrl}
       pairAnotherDevice={pairAnotherDevice}
       pairLoading={pairLoading || awaitingPairingAddress}
       connectionMode={connectionMode}
-      handleConnectionModeChange={handleConnectionModeChange}
       pairQrDataUrl={pairQrDataUrl}
       pairQrSize={pairQrSize}
       pairingUrl={pairingUrl}
@@ -376,12 +372,10 @@ export default function MobilePage(): React.JSX.Element {
       onUseLan={() => handleConnectionModeChange('local-only')}
       onRetryRelay={() => void generatePairing(true)}
       onCopyRelayDiagnostics={copyRelayDiagnostics}
-      platform={platform}
       refreshingNetworkInterfaces={refreshingNetworkInterfaces}
       revokeDevice={(id) => void revokeDevice(id)}
       revokingDeviceIds={revokingDeviceIds}
       selectedAddress={selectedAddress}
-      setPlatform={setPlatform}
       showMobileButton={showMobileButton}
       showPairedDevices={showPairedDevices}
       stage={stage}

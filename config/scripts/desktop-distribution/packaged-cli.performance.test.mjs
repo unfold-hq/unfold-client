@@ -11,11 +11,11 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const home = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cli-')))
       onTestFinished(() => rmSync(home, { recursive: true, force: true }))
       const mac = platform === 'darwin'
-      const app = join(home, 'Orca.app', 'Contents')
+      const app = join(home, 'Unfold.app', 'Contents')
       const resources = join(app, mac ? 'Resources' : 'resources')
       const name = mac ? 'orca' : 'orca-ide'
       const launcher = join(resources, 'bin', name)
-      const electron = join(app, mac ? 'MacOS/Orca' : 'orca-ide')
+      const electron = join(app, mac ? 'MacOS/Unfold' : 'orca-ide')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
@@ -56,10 +56,10 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       writeFileSync(join(runtime, 'orca-runtime.libsqlite3.dylib'), '')
     }
 
-    it('reads the version once and falls back to the capital-Orca runtime', () => {
+    it('reads the version once and falls back to the runtime in our own data folder', () => {
       const { custom, config, run } = fixture()
       mkdirSync(join(custom, 'runtime/bun-aot'), { recursive: true })
-      install(join(config, 'Orca'), '$@')
+      install(join(config, 'unfold-desktop'), '$@')
       const { stdout, stderr, status } = run()
       expect(status).toBe(0)
       expect(stdout.trim()).toBe('--orca-internal-child cli status')

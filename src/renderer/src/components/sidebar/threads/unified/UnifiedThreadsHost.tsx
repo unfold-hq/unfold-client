@@ -15,6 +15,7 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { SavedThread, SidebarThread } from '../thread-record'
 import { useThreadsEngine } from '../use-threads-engine'
 import { unifiedSidebarView } from '#shared/settings/unified-sidebar-view'
+import { showsProjectView } from '#shared/unfold/project-view-settings'
 import { canReopenThread } from './close-archived-pane'
 import { useThreadCommands } from './use-thread-commands'
 import { combineListedThreads, workerAttention } from './worker-attention'
@@ -96,7 +97,8 @@ function useUnifiedThreadSources() {
       const view = unifiedSidebarView(settings)
       return {
         threadListOnly: view?.workspaces === false,
-        listsTerminals: view?.plainTerminals === true,
+        // A project shows everything that is open in it; a hidden terminal looks lost.
+        listsTerminals: view?.plainTerminals === true || showsProjectView(settings),
         listsEarlier: view?.workspaces === true && view.closedThreads
       }
     })

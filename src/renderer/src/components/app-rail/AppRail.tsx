@@ -13,7 +13,6 @@ import {
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import { useHelpMenuController } from '@/components/sidebar/chrome/help-menu-controller'
 import { useSetupGuideProgressSnapshot } from '@/components/setup-guide/setup-guide-progress-snapshot'
 import { nextAppRailFocusIndex } from './app-rail-roving-focus'
 import { WORKSPACE_LIST_REGION_ID, selectAppRailAutoHide } from './app-rail-layout'
@@ -89,7 +88,6 @@ export function AppRail({
   )
   // Milestones sits at the top of the account menu, so Help's own list leaves it out; the menu has its own groups, so
   // Help's rows come grouped. The rail owns the controller so its feedback dialog outlives the account menu closing.
-  const help = useHelpMenuController(null, 'grouped')
 
   const toolbarRef = useRef<HTMLDivElement | null>(null)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
@@ -250,7 +248,7 @@ export function AppRail({
       case 'plugins':
         return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
       case 'mobile':
-        return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')
+        return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Unfold Remote')
     }
   }
   const destinationIcon = (
@@ -277,7 +275,10 @@ export function AppRail({
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
-    (id) => (id !== 'plugins' || !isWebClientLocation()) && (id !== 'skills' || skillsPageAvailable)
+    (id) =>
+      id !== 'artifacts' &&
+      (id !== 'plugins' || !isWebClientLocation()) &&
+      (id !== 'skills' || skillsPageAvailable)
   ).map((id) => ({
     id,
     label: destinationLabel(id),
@@ -425,15 +426,12 @@ export function AppRail({
             <WorkspaceBoardRailButton tabStop={tabStopItem === 'workspaceBoard'} />
           ) : null}
           <AppRailAccountMenu
-            help={help}
             milestones={milestones}
             settingsActive={settingsActive}
             onOpenSettings={openSettings}
             tabStop={tabStopItem === 'account'}
           />
         </div>
-        {/* Rendered outside the account menu so Send Feedback's dialog survives the menu closing. */}
-        {help.dialog}
       </div>
     </AppRailFrame>
   )

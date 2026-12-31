@@ -143,7 +143,7 @@ describe('Relay credential recovery', () => {
     expect(pending).toBeDefined()
 
     vi.useFakeTimers()
-    const moved = { ...relay, cellUrl: 'https://relay-c2.onorca.dev', assignmentEpoch: 8 }
+    const moved = { ...relay, cellUrl: 'https://relay-c2.onoff.test', assignmentEpoch: 8 }
     const openRelay = vi.fn((cell: typeof relay, credential: { token: string }) => {
       if (cell.cellUrl !== moved.cellUrl || credential.token !== pending?.token) {
         return new FakeRelaySession('disconnected', new RelayOuterError(4409))

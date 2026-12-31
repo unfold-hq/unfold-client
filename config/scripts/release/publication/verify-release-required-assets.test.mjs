@@ -126,7 +126,7 @@ describe('verify-release-required-assets', () => {
     }
 
     const okResult = await verifyRequiredReleaseAssets({
-      repo: 'stablyai/orca',
+      repo: 'unfold-hq/unfold-client',
       tag,
       token: 'test-token',
       requireFreshWindowsArm64: false,
@@ -141,7 +141,7 @@ describe('verify-release-required-assets', () => {
 
     await expect(
       verifyRequiredReleaseAssets({
-        repo: 'stablyai/orca',
+        repo: 'unfold-hq/unfold-client',
         tag,
         token: 'test-token',
         requireFreshWindowsArm64: true,
@@ -153,7 +153,7 @@ describe('verify-release-required-assets', () => {
     wrongExe[0] ^= 0xff
     await expect(
       verifyRequiredReleaseAssets({
-        repo: 'stablyai/orca',
+        repo: 'unfold-hq/unfold-client',
         tag,
         token: 'test-token',
         requireFreshWindowsArm64: false,
@@ -163,7 +163,7 @@ describe('verify-release-required-assets', () => {
 
     await expect(
       verifyRequiredReleaseAssets({
-        repo: 'stablyai/orca',
+        repo: 'unfold-hq/unfold-client',
         tag,
         token: 'test-token',
         requireFreshWindowsArm64: false,
@@ -175,7 +175,7 @@ describe('verify-release-required-assets', () => {
 
     await expect(
       verifyRequiredReleaseAssets({
-        repo: 'stablyai/orca',
+        repo: 'unfold-hq/unfold-client',
         tag,
         token: 'test-token',
         fetchImpl: buildMockFetch({ omitAssets: [WINDOWS_X64_BRIDGE_MANIFEST_ASSET] })
@@ -184,7 +184,7 @@ describe('verify-release-required-assets', () => {
 
     await expect(
       verifyRequiredReleaseAssets({
-        repo: 'stablyai/orca',
+        repo: 'unfold-hq/unfold-client',
         tag,
         token: 'test-token',
         fetchImpl: buildMockFetch({ omitAssets: [WINDOWS_ARM64_BRIDGE_MANIFEST_ASSET] })
@@ -193,7 +193,7 @@ describe('verify-release-required-assets', () => {
 
     await expect(
       verifyRequiredReleaseAssets({
-        repo: 'stablyai/orca',
+        repo: 'unfold-hq/unfold-client',
         tag,
         token: 'test-token',
         fetchImpl: buildMockFetch({
@@ -204,7 +204,7 @@ describe('verify-release-required-assets', () => {
 
     await expect(
       verifyRequiredReleaseAssets({
-        repo: 'stablyai/orca',
+        repo: 'unfold-hq/unfold-client',
         tag,
         token: 'test-token',
         fetchImpl: buildMockFetch({

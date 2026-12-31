@@ -10,6 +10,14 @@ import {
   PAIRING_INPUT_MAX_CHARACTERS
 } from './mobile-pairing-protocol-limits'
 import { isPlainRecord } from '../../validation/plain-record'
+import { PHONE_LINK_SCHEME } from '../../app-lifecycle/identity/phone-app'
+
+const COMPUTER_LINK_SCHEME = 'orca'
+const PAIRING_LINK_PREFIX = new RegExp(`^(?:${COMPUTER_LINK_SCHEME}|${PHONE_LINK_SCHEME})://`, 'i')
+const PAIRING_LINK_ANYWHERE = new RegExp(
+  `(?:${COMPUTER_LINK_SCHEME}|${PHONE_LINK_SCHEME})://pair`,
+  'i'
+)
 
 export type PairingCodeParseFailureReason =
   | 'empty'
@@ -39,7 +47,8 @@ export function encodePairingOffer(offer: PairingOffer, now?: () => number): str
     throw new Error('Pairing offer exceeds safe size')
   }
   // Android camera intents and Expo Router retain custom-scheme query parameters more reliably than fragments.
-  return `orca://pair?code=${base64url}`
+  const scheme = offer.scope === 'mobile' ? PHONE_LINK_SCHEME : COMPUTER_LINK_SCHEME
+  return `${scheme}://pair?code=${base64url}`
 }
 
 export function decodePairingOffer(url: string): PairingOffer {
@@ -61,7 +70,7 @@ function extractPairingCodeFromUrl(url: string): string | null {
     return null
   }
   // Exact pairing host prevents prefix matches such as orca://pairing from carrying runtime credentials.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
+  if (!PAIRING_LINK_PREFIX.test(url.trim()) || parsed.hostname !== 'pair') {
     return null
   }
   if (parsed.pathname !== '' && parsed.pathname !== '/') {
@@ -84,7 +93,7 @@ export function parsePairingCode(input: string): PairingOffer | null {
     return null
   }
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
+    if (PAIRING_LINK_PREFIX.test(trimmed)) {
       return decodePairingOffer(trimmed)
     }
     return decodePairingBase64(trimmed)
@@ -105,9 +114,9 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return { ok: false, reason: 'extra-text-or-quotes' }
   }
 
-  const isOrcaUrl = trimmed.toLowerCase().startsWith('orca://')
+  const isPairingUrl = PAIRING_LINK_PREFIX.test(trimmed)
   let code: string
-  if (isOrcaUrl) {
+  if (isPairingUrl) {
     const extracted = extractPairingCodeFromUrl(trimmed)
     if (!extracted) {
       return { ok: false, reason: 'invalid-input' }
@@ -124,7 +133,9 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return {
       ok: false,
       reason:
-        isOrcaUrl || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(code) ? 'whitespace-in-code' : 'invalid-input'
+        isPairingUrl || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(code)
+          ? 'whitespace-in-code'
+          : 'invalid-input'
     }
   }
 
@@ -135,7 +146,9 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return {
       ok: false,
       reason:
-        isOrcaUrl || /^eyJ[A-Za-z0-9+/_-]+={0,2}$/.test(code) ? 'incomplete-code' : 'invalid-input'
+        isPairingUrl || /^eyJ[A-Za-z0-9+/_-]+={0,2}$/.test(code)
+          ? 'incomplete-code'
+          : 'invalid-input'
     }
   }
 
@@ -147,7 +160,7 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
   } catch {
     return {
       ok: false,
-      reason: isOrcaUrl || json.trimStart().startsWith('{') ? 'incomplete-code' : 'invalid-input'
+      reason: isPairingUrl || json.trimStart().startsWith('{') ? 'incomplete-code' : 'invalid-input'
     }
   }
 
@@ -171,8 +184,7 @@ function stripOuterWrappers(value: string): string {
 }
 
 function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
-  const lower = trimmed.toLowerCase()
-  const pairIndex = lower.indexOf('orca://pair')
+  const pairIndex = trimmed.search(PAIRING_LINK_ANYWHERE)
   if (pairIndex > 0) {
     return true
   }
@@ -182,7 +194,7 @@ function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
   const unwrapped = stripOuterWrappers(trimmed).trim()
   if (
     unwrapped !== trimmed &&
-    (unwrapped.toLowerCase().startsWith('orca://') || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
+    (PAIRING_LINK_PREFIX.test(unwrapped) || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
   ) {
     return true
   }

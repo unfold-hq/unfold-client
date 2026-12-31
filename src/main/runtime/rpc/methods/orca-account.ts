@@ -18,7 +18,7 @@ let subscriptionSeq = 0
 async function server(): Promise<OrcaServerSignIn> {
   const installed = await resolveOrcaServerSignIn()
   if (!installed) {
-    throw new Error('Signing in to Orca is not available on this host. Update Orca on it.')
+    throw new Error('Signing in to Unfold is not available on this host. Update Unfold on it.')
   }
   return installed
 }

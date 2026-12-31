@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Provision stablyai/orca-adhoc for adhoc-mac-build.yml. Keep unlanded branch builds out of main’s hourly feed.
+# Provision unfold-hq/unfold-client-adhoc for adhoc-mac-build.yml. Keep unlanded branch builds out of main’s hourly feed.
 # Reuse hourly’s App credentials; this only widens its installation.
 # Run once after setup-hourly-release-token.sh: bash config/scripts/release/operations/setup-adhoc-release-repo.sh
 set -euo pipefail
@@ -25,7 +25,7 @@ else
   # --add-readme supplies the commit required to create a release tag in a new repo.
   gh repo create "$ADHOC_REPO" \
     --public \
-    --description "Adhoc macOS dev builds of Orca, cut from unlanded branches. Not a source repo." \
+    --description "Adhoc macOS dev builds of Unfold, cut from unlanded branches. Not a source repo." \
     --add-readme \
     --disable-issues \
     --disable-wiki ||

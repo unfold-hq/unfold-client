@@ -41,7 +41,7 @@ async function initReplacementFixture() {
   await git(['init', '-q', '-b', 'main'])
   await git([
     '-c',
-    'user.name=Orca',
+    'user.name=Unfold',
     '-c',
     'user.email=test@example.invalid',
     'commit',

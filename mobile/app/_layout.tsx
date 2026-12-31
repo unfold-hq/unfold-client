@@ -40,10 +40,9 @@ import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
 import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
-import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/app-update-runtime'
+import { appUpdateChecker } from '../src/app-update/app-update-runtime'
 import { phoneAccount } from '../src/account/phone-account'
 import { PhoneComputersUpkeep } from '../src/account/computers/PhoneComputersUpkeep'
-import { AppMoveScreen } from '../src/app-move/AppMoveScreen'
 import { SideSafeArea } from '../src/layout/side-safe-area'
 import { BotLinkRouter } from '../src/bots/links/BotLinkRouter'
 import { SideRailProvider } from '../src/layout/side-rail'
@@ -351,7 +350,6 @@ export default function RootLayout() {
                 <BotLinkRouter />
               </SideRailProvider>
             </ThemeProvider>
-            {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
           </NativeScreenErrorBoundary>
           {/* Outside the boundary: it asks over the recovery screen a failed render leaves. */}
           <MobileCrashReportPrompt />

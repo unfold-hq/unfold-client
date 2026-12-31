@@ -58,7 +58,7 @@ beforeEach(() => {
 })
 
 it('blocks a user-less SSH alias that expands to another host', async () => {
-  state.remotes = { origin: 'https://github.com/me/orca', upstream: 'ghe-work:stablyai/orca' }
+  state.remotes = { origin: 'https://github.com/me/orca', upstream: 'ghe-work:unfold-hq/unfold-client' }
 
   const result = await gitSyncForkDefaultBranch('/repo', {
     owner: 'stablyai',

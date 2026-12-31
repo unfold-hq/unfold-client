@@ -1,0 +1,351 @@
+import { useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { ChevronRight, FolderPlus, Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
+import { ThreadListWorkspaceRow } from '../../sidebar/threads/unified/UnifiedThreadListLines'
+import { ThreadPlace } from '../../sidebar/threads/unified/ThreadRowLines'
+import { UnifiedThreadRow } from '../../sidebar/threads/unified/UnifiedThreadRow'
+import type { ThreadRecords } from '../../sidebar/threads/unified/thread-sort'
+import {
+  ARCHIVED_GROUP_KEY,
+  SNOOZED_GROUP_KEY
+} from '../../sidebar/threads/unified/unified-thread-rows'
+import type { UnifiedThreadActions } from '../../sidebar/threads/unified/unified-threads-store'
+import { PendingWorktreeRow } from '../../sidebar/worktree-list/rows/PendingWorktreeRow'
+import { ticketOfSession } from '../session-tickets'
+import { FolderMenuItems } from './FolderMenuItems'
+import { NoFolderYet } from './NoFolderYet'
+import { ProjectFolderSection } from './ProjectFolderSection'
+import { addProjectFolder, NO_PROJECT_FOLDERS, placeSession } from './project-folders'
+import {
+  lacksFolder,
+  NO_PROJECT,
+  projectNameOf,
+  sessionKeysOf,
+  threadsByFolder,
+  type SidebarProject,
+  type ThreadLine
+} from './project-rows'
+import { SessionTicketMark } from './SessionTicketMark'
+import { useSessionDrag, useSessionDrop } from './session-drag'
+import { startInProject } from './use-open-project'
+import { useRowGlide } from './use-row-glide'
+import { useSessionTicketKeys } from './use-session-ticket-keys'
+
+const belongsTo =
+  (project: SidebarProject) =>
+  ({ thread }: ThreadLine): boolean =>
+    project.key === NO_PROJECT
+      ? thread.repo === null || thread.repo === undefined
+      : project.repoIds.has(thread.worktree.repoId)
+
+export function ProjectSessions({
+  project,
+  snoozed,
+  done,
+  records,
+  view,
+  visible,
+  folds,
+  namesHomeHosts,
+  actions,
+  frontKey,
+  revealedKey,
+  scrollerRef
+}: {
+  project: SidebarProject
+  /** Of every project; only this one's are drawn. */
+  snoozed: readonly ThreadLine[]
+  done: readonly ThreadLine[]
+  records: ThreadRecords
+  view: UnifiedSidebarView
+  visible: boolean
+  folds: ReadonlySet<string>
+  namesHomeHosts: boolean
+  actions: UnifiedThreadActions
+  /** Undefined while the start page covers the session behind it. */
+  frontKey: string | undefined
+  revealedKey: string | null
+  scrollerRef: Ref<HTMLDivElement>
+}): React.JSX.Element {
+  const t = useTranslate()
+  const [naming, setNaming] = useState<string | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const own = useAppStoreKey(
+    'settings',
+    (settings) => settings?.projectFolders?.[project.key] ?? NO_PROJECT_FOLDERS
+  )
+  const tickets = useAppStoreKey('settings', (settings) => settings?.sessionTickets)
+  const { byFolder, loose } = useMemo(
+    () => threadsByFolder(project.threads, own, records),
+    [project.threads, own, records]
+  )
+  const aside = useMemo(
+    () => ({
+      snoozed: snoozed.filter(belongsTo(project)),
+      done: done.filter(belongsTo(project))
+    }),
+    [snoozed, done, project]
+  )
+  useRowGlide(
+    listRef,
+    [
+      ...own.folders.flatMap(({ id }) => [id, ...(byFolder.get(id) ?? []).map(({ key }) => key)]),
+      '|',
+      ...loose.map(({ key }) => key)
+    ].join('\n')
+  )
+  useSessionTicketKeys(project.key, project.threads, records)
+  const label = projectNameOf(project) ?? t('startPage.noProject', 'No project')
+  const place = (keys: readonly string[], folderId: string | null): void =>
+    placeSession(project.key, keys, folderId)
+  const newFolder = (keys?: readonly string[]): void =>
+    setNaming(addProjectFolder(project.key, t('unfold.folders.untitled', 'New folder'), keys?.[0]))
+  const drop = useSessionDrop(project.key, (keys) => place(keys, null))
+  // The project's own checkout goes without saying; only a copy of it is worth a second line.
+  const shortView = useMemo(() => ({ ...view, workspaceName: false }), [view])
+
+  const renderThread = (line: ThreadLine): ReactNode => {
+    const keys = sessionKeysOf(line.thread, records)
+    const folderId = keys.map((key) => own.placed[key]).find(Boolean) ?? null
+    const ticket = ticketOfSession(tickets, keys, line.thread.worktree.id)
+    return (
+      <SessionRow key={line.key} rowKey={line.key} projectKey={project.key} sessionKeys={keys}>
+        <UnifiedThreadRow
+          thread={line.thread}
+          archived={line.archived}
+          snoozed={line.snoozed}
+          namesHomeHosts={namesHomeHosts}
+          actions={actions}
+          selected={line.key === frontKey}
+          revealed={line.key === revealedKey}
+          view={line.thread.worktree.isMainWorktree ? shortView : view}
+          about={
+            ticket && {
+              mark: <SessionTicketMark ticket={ticket} />,
+              title: ticket.title,
+              place: ticket.identifier ? <ThreadPlace name={ticket.identifier} /> : undefined
+            }
+          }
+          moreMenuItems={
+            line.archived || line.snoozed ? undefined : (
+              <FolderMenuItems
+                folders={own.folders}
+                folderId={folderId}
+                onMove={(id) => place(keys, id)}
+                onNewFolder={() => newFolder(keys)}
+              />
+            )
+          }
+        />
+      </SessionRow>
+    )
+  }
+
+  const isEmpty =
+    project.threads.length === 0 &&
+    own.folders.length === 0 &&
+    !project.others.some(({ kind }) => kind === 'pending' || project.key === NO_PROJECT)
+  return (
+    <div
+      className="flex min-h-0 flex-1 flex-col border-t border-worktree-sidebar-section-divider"
+      data-project-sessions={project.key}
+    >
+      <div className="group/project-sessions flex h-9 shrink-0 items-center gap-0.5 pr-2 pl-3.5">
+        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground/80">
+          {label}
+        </span>
+        {lacksFolder(project) ? null : (
+          <>
+            <HeadingButton
+              label={t('unfold.folders.new', 'New folder')}
+              onClick={() => newFolder()}
+              icon={<FolderPlus className="size-3.5" />}
+            />
+            <HeadingButton
+              label={t('unfold.sessions.new', 'New session in {{project}}', { project: label })}
+              onClick={() => startInProject(project)}
+              icon={<Plus className="size-3.5" />}
+            />
+          </>
+        )}
+      </div>
+      <div
+        ref={scrollerRef}
+        data-unified-thread-list=""
+        data-thread-workspaces=""
+        className="worktree-sidebar-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-2"
+      >
+        <div ref={listRef}>
+          {own.folders.map((folder) => (
+            <ProjectFolderSection
+              key={folder.id}
+              projectKey={project.key}
+              folder={folder}
+              threads={(byFolder.get(folder.id) ?? []).map(({ thread }) => thread)}
+              records={records}
+              naming={naming === folder.id}
+              onNamingChange={(on) => setNaming(on ? folder.id : null)}
+              onDropSession={(keys) => place(keys, folder.id)}
+            >
+              {(byFolder.get(folder.id) ?? []).map(renderThread)}
+            </ProjectFolderSection>
+          ))}
+          <div
+            {...drop.handlers}
+            data-unfold-sessions=""
+            className={cn(
+              'rounded-lg transition-colors duration-150 motion-reduce:transition-none',
+              own.folders.length > 0 && 'min-h-6 pt-1',
+              drop.over && 'bg-worktree-sidebar-accent/60'
+            )}
+          >
+            {project.others.map((line) =>
+              line.kind === 'pending' ? (
+                <div key={line.key} className="pb-1">
+                  <PendingWorktreeRow
+                    layout="threads"
+                    creationId={line.creationId}
+                    repoName={label}
+                  />
+                </div>
+              ) : line.kind === 'workspace' && project.key === NO_PROJECT ? (
+                <ThreadListWorkspaceRow
+                  key={line.key}
+                  worktree={line.worktree}
+                  repo={undefined}
+                  namesHomeHosts={namesHomeHosts}
+                  selected={false}
+                  revealed={line.key === revealedKey}
+                  ungrouped
+                />
+              ) : null
+            )}
+            {loose.map(renderThread)}
+          </div>
+        </div>
+        {lacksFolder(project) && project.unfold ? (
+          <NoFolderYet unfold={project.unfold} />
+        ) : isEmpty ? (
+          <p className="px-2 py-1 text-xs text-muted-foreground">
+            {t('unfold.sessions.none', 'No sessions in this project yet.')}
+          </p>
+        ) : null}
+        <AsideSection
+          foldKey={SNOOZED_GROUP_KEY}
+          title={t('threads.snooze.section', 'Snoozed')}
+          open={visible && folds.has(SNOOZED_GROUP_KEY)}
+          lines={aside.snoozed}
+          renderThread={renderThread}
+        />
+        <AsideSection
+          foldKey={ARCHIVED_GROUP_KEY}
+          title={t('threads.done', 'Done')}
+          open={visible && folds.has(ARCHIVED_GROUP_KEY)}
+          lines={aside.done}
+          renderThread={renderThread}
+        />
+      </div>
+    </div>
+  )
+}
+
+function HeadingButton({
+  label,
+  icon,
+  onClick
+}: {
+  label: string
+  icon: ReactNode
+  onClick: () => void
+}): React.JSX.Element {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost-muted"
+          size="icon-xs"
+          aria-label={label}
+          onClick={onClick}
+        >
+          {icon}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={4}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+function SessionRow({
+  rowKey,
+  projectKey,
+  sessionKeys,
+  children
+}: {
+  rowKey: string
+  projectKey: string
+  sessionKeys: readonly string[]
+  children: ReactNode
+}): React.JSX.Element {
+  const drag = useSessionDrag(projectKey, sessionKeys)
+  return (
+    <div
+      data-thread-list-row={rowKey}
+      data-glide-key={rowKey}
+      className={cn(
+        'transition-opacity duration-150 motion-reduce:transition-none',
+        drag.dragging && 'opacity-40'
+      )}
+      {...drag.handlers}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function AsideSection({
+  foldKey,
+  title,
+  open,
+  lines,
+  renderThread
+}: {
+  foldKey: string
+  title: string
+  open: boolean
+  lines: readonly ThreadLine[]
+  renderThread: (line: ThreadLine) => ReactNode
+}): React.JSX.Element | null {
+  if (lines.length === 0) {
+    return null
+  }
+  return (
+    <div className="mt-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => appStoreActions.toggleCollapsedGroup(foldKey)}
+        className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
+      >
+        <ChevronRight
+          className={cn(
+            'size-3 transition-transform duration-150 motion-reduce:transition-none',
+            open && 'rotate-90'
+          )}
+        />
+        <span className="flex-1 text-left">{title}</span>
+        <span className="text-3xs tabular-nums">{lines.length}</span>
+      </button>
+      <Collapse open={open}>{lines.map(renderThread)}</Collapse>
+    </div>
+  )
+}

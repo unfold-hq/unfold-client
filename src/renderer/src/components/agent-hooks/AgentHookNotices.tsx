@@ -226,11 +226,11 @@ function failureBody(failed: FailedAgentHook[], vars: { agent: string }, t: Tran
   let fileSentence: string
   switch (cause) {
     case 'save':
-      return t('agentHooks.failedSave', 'Orca couldn’t save your settings.')
+      return t('agentHooks.failedSave', 'Unfold couldn’t save your settings.')
     case 'disk_full':
       return t('agentHooks.failedDiskFull', 'Your disk is full.')
     case 'not_found':
-      return t('agentHooks.failedNotFound', 'Orca couldn’t find {{agent}} on this computer.', vars)
+      return t('agentHooks.failedNotFound', 'Unfold couldn’t find {{agent}} on this computer.', vars)
     case 'version':
       return t(
         'agentHooks.failedVersion',
@@ -252,17 +252,17 @@ function failureBody(failed: FailedAgentHook[], vars: { agent: string }, t: Tran
       fileSentence = many
         ? t(
             'agentHooks.failedPermissionMany',
-            'Orca doesn’t have permission to change their <file>settings files</file>.'
+            'Unfold doesn’t have permission to change their <file>settings files</file>.'
           )
         : t(
             'agentHooks.failedPermission',
-            'Orca doesn’t have permission to change the <file>{{agent}} settings file</file>.'
+            'Unfold doesn’t have permission to change the <file>{{agent}} settings file</file>.'
           )
       break
     case 'read':
       fileSentence = many
-        ? t('agentHooks.failedReadMany', 'Orca couldn’t read their <file>settings files</file>.')
-        : t('agentHooks.failedRead', 'Orca couldn’t read the <file>{{agent}} settings file</file>.')
+        ? t('agentHooks.failedReadMany', 'Unfold couldn’t read their <file>settings files</file>.')
+        : t('agentHooks.failedRead', 'Unfold couldn’t read the <file>{{agent}} settings file</file>.')
       break
   }
   const paths = failed.flatMap(({ configPath }) => configPath || [])

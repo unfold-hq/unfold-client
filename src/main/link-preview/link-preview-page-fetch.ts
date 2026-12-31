@@ -17,8 +17,7 @@ import { guardedLookup, linkPreviewTarget } from './link-preview-address-guard'
 import { linkPreviewRoute, type LinkPreviewRoute } from './link-preview-route'
 
 const MAX_REDIRECTS = 4
-const USER_AGENT =
-  'Mozilla/5.0 (compatible; OrcaLinkPreview/1.0; +https://github.com/stablyai/orca)'
+const USER_AGENT = 'Mozilla/5.0 (compatible; OrcaLinkPreview/1.0; +https://unfoldhq.dev/desktop)'
 
 export type LinkPreviewResource = {
   /** The URL that answered, after redirects. */

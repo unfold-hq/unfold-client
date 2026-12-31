@@ -4,6 +4,8 @@ import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
 import { ArrowUp, CircleStop, CornerDownRight, ListEnd, Loader2, Save, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useAsidePlace } from '@/components/unfold/aside/use-aside-place'
+import { AsideOrHandOver } from '@/components/unfold/ticket-sheet/AsideOrHandOver'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
@@ -82,6 +84,9 @@ export type NativeChatComposerActionsProps = {
   agent?: string
   /** A launch prompt: dictation is its only control, or the page's own row; launching is the panel's. */
   launchPrompt?: boolean | NativeChatLaunchToolbar
+  /** A chat whose words can leave as a ticket: its draft and its tab. */
+  asideDraftScopeKey?: string
+  asideTabId?: string
 }
 
 // Memoized: typing re-renders the composer per keystroke, and these controls rarely change with it.
@@ -118,7 +123,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   contextUsage,
   focusComposer,
   agent,
-  launchPrompt = false
+  launchPrompt = false,
+  asideDraftScopeKey,
+  asideTabId
 }: NativeChatComposerActionsProps): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -126,6 +133,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const saveReason =
     editSession && sendDisabled && saveReasonId ? editSession.saveBlockedReason : undefined
   const room = useContext(NativeChatRoomContext)
+  const asidePlace = useAsidePlace(asideTabId)
   const roomReplies = room?.replies
   const mode = useNativeChatPlanMode({
     surface: sessionOptionsSurface,
@@ -358,6 +366,22 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     { id: 'dictation', priority: 2, content: dictation },
     ...(draftNotSaved
       ? [{ id: 'draft', priority: 1, content: <NativeChatComposerDraftNotSavedIcon shown /> }]
+      : []),
+    ...(asidePlace && asideTabId && asideDraftScopeKey
+      ? [
+          {
+            id: 'aside',
+            priority: 3,
+            content: (
+              <AsideOrHandOver
+                draftScopeKey={asideDraftScopeKey}
+                tabId={asideTabId}
+                place={asidePlace}
+                focusComposer={focusComposer}
+              />
+            )
+          }
+        ]
       : []),
     ...(editSession
       ? [

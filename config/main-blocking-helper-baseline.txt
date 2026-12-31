@@ -13,7 +13,7 @@
 2 src/main/agent-hooks/installation/configuration/crash-nul-filled-hook-config-backup.ts # one-shot hook install/status read; the .bak is read only when a crash NUL-filled the hook config (#53927)
 3 src/main/agent-hooks/installation/configuration/hooks-json-read.ts # readCrashNulFilledHookConfigBackup: the .bak is read only when a crash NUL-filled the hook config (#53927)
 6 src/main/agent-hooks/installation/configuration/hooks-json-write.ts # renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
-1 src/main/agent-hooks/installation/orca-root-trace.ts # one-shot at process entry, consent builds only: must read Orca's folders before this process writes into them
+1 src/main/agent-hooks/installation/orca-root-trace.ts # one-shot at process entry, consent builds only: must read Unfold's folders before this process writes into them
 4 src/main/agent-hooks/installation/scripts/locked-executable-rename.ts # renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 2)
 6 src/main/agent-hooks/installation/scripts/managed-hook-script-write.ts
 2 src/main/agent-hooks/observations/windows-hook-root-evidence.ts # one-shot: shared table loader reads the relay addon once (cached); identity snapshots themselves are asynchronous
@@ -281,7 +281,7 @@
 1 src/main/codex/configuration/shared-server/codex-shared-server-fix.ts
 3 src/main/codex/configuration/shared-server/codex-shared-server-pane.ts
 2 src/main/codex/configuration/shared-server/codex-shared-server-probe.ts
-8 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Orca read it is never overwritten (moved here from the worker-only trust transaction); +1 resolvesIntoWslShare only with refuseWslTarget (promotion write-back), realpath.native only for a Windows drive-letter target (#45247)
+8 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Unfold read it is never overwritten (moved here from the worker-only trust transaction); +1 resolvesIntoWslShare only with refuseWslTarget (promotion write-back), realpath.native only for a Windows drive-letter target (#45247)
 7 src/main/codex/history/backfill/codex-session-backfill-marker.ts
 1 src/main/codex/history/backfill/codex-session-backfill-paths.ts # moved managed-home creation from codex-session-backfill.ts for launch and resume only
 3 src/main/codex/history/backfill/codex-session-backfill.ts
@@ -662,7 +662,7 @@
 1 src/main/managed-server/lifecycle/orcad-runtime-decommission.ts
 1 src/main/managed-server/migration/cutover/orcad-unreachable-setup-release.ts
 2 src/main/managed-server/orcad-serve-update-runtime.ts # plain-Node CLI supervisor entrypoint only: re-exports withOrcadActivationLock and the profile maintenance admission a supervisor holds while it restores a snapshot
-3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per orca mcp connect; +2 the saved-values digests, read at launch and after Orca writes the list
+3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per orca mcp connect; +2 the saved-values digests, read at launch and after Unfold writes the list
 1 src/main/mcp-servers/mcp-host-list-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does; +1 commitBotToolOAuth: Sign in replaces a saved entry that doesn't open on this computer, once per press
 8 src/main/mcp-servers/mcp-host-list.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/mcp-servers/mcp-shared-process-servers.ts # a shared server's relay request reads the host list as a launch does; only its one-time inline-header migration is synchronous
@@ -977,7 +977,6 @@
 2 src/main/rate-limits/providers/zcode/zcode-usage-fetcher.ts
 1 src/main/rate-limits/service/service-full-cycle-application.ts
 1 src/main/rate-limits/service/sibling-providers/grok-usage.ts # one-shot: readGrokAuthSession moved here unchanged from service-state.ts, whose row dropped
-1 src/main/remote-policies/release-asset-policy-live-update.ts
 2 src/main/ripgrep/bundled-ripgrep-path.ts
 1 src/main/ripgrep/bundled-ripgrep-spawn.ts
 1 src/main/ripgrep/bundled-ripgrep-text-search.ts
@@ -1518,7 +1517,7 @@
 3 src/main/ssh/targets/ssh-target-route-resolution.ts
 1 src/main/startup/agent-accounts/codex-launch-preparation.ts
 1 src/main/startup/agent-accounts/codex-session-resume-launch.ts
-9 src/main/startup/configure-process.ts # one-time i915 driver probe before Wayland GPU launch; +1 one-shot at process entry: must read Orca's folders before the instance lock writes into them (a saved profile stops at one marker stat)
+9 src/main/startup/configure-process.ts # one-time i915 driver probe before Wayland GPU launch; +1 one-shot at process entry: must read Unfold's folders before the instance lock writes into them (a saved profile stops at one marker stat)
 10 src/main/startup/desktop-core-owner-store.ts # pre-Store startup read/crash-loop guard, one-shot ready/quit clear, and explicit user toggle for desktop-core-owner.json
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
 3 src/main/startup/gpu-recovery/gpu-fallback-marker.ts
@@ -1583,6 +1582,7 @@
 4 src/main/text-generation/models/commit-message-model-discovery.ts
 1 src/main/text-generation/requests/jira-issue-summary-requests.ts
 1 src/main/tray/system-tray.ts
+1 src/main/unfold/ask-small-model.ts # call moved unchanged from unfold/ticket-writer-ipc.ts
 1 src/main/updater/checks/update-check-run.ts # call moved unchanged from lifecycle/updater-check-state.ts
 1 src/main/updater/install/install-handoff.ts # call moved unchanged from lifecycle/updater-install-execution.ts
 1 src/main/updater/install/install-requests.ts # call moved unchanged from lifecycle/updater-remote-status.ts
@@ -1674,7 +1674,6 @@
 5 src/main/wsl/host-lifecycle/wsl-host-kept-for-peers.ts
 2 src/main/wsl/host-lifecycle/wsl-host-removal.ts
 1 src/main/wsl/host-lifecycle/wsl-host-uninstall-server-stop.ts
-1 src/main/wsl/host-lifecycle/wsl-hosts-policy-live-update.ts
 1 src/main/wsl/orcad/wsl-orcad-account-facts.ts # per connect of a pinned host: one default-user wsl.exe transport; its only sync step is the cached wsl.exe existsSync
 1 src/main/wsl/orcad/wsl-orcad-connection.ts
 3 src/main/wsl/orcad/wsl-orcad-deploy.ts
@@ -1690,7 +1689,7 @@
 3 src/main/zcode/zcode-plan-credential-commands.ts
 3 src/main/zcode/zcode-v2-plan-credentials.ts
 2 src/shared/agent-hook-listener/command-code-transcript.ts
-1 src/shared/agent-hook-listener/configuration/orca-root-trace-read.ts # one-shot at process entry, consent builds only: must read Orca's folders before this process writes into them
+1 src/shared/agent-hook-listener/configuration/orca-root-trace-read.ts # one-shot at process entry, consent builds only: must read Unfold's folders before this process writes into them
 3 src/shared/agent-hook-listener/grok-result-discovery.ts
 1 src/shared/agent-hook-listener/normalization/normalize-hook-payload.ts
 4 src/shared/agent-hook-listener/pane-provider-session.ts

@@ -21,9 +21,9 @@ const utf8Bytes = (text: string) => textEncoder.encode(text).byteLength
 
 // Who raised a prompt, sent with a bot link's prompts only to a cloud that lists prompts.audience.
 // 'conversation': the turn its conversation asked for; 'orca': anything else (mail from another bot,
-// a turn typed in Orca, a conversation the chat no longer answers). Absent (an older machine) reads
+// a turn typed in Unfold, a conversation the chat no longer answers). Absent (an older machine) reads
 // 'conversation', as before; a value this cloud can't read reads 'orca', the most restrictive.
-// wokenBy: with 'orca', who woke the turn. open: the chat (and its item) an Orca link opens.
+// wokenBy: with 'orca', who woke the turn. open: the chat (and its item) an Unfold link opens.
 // byReply: answerable by replying in thread — either a single option-less free-text question or
 // a non-blocking question whose options can also be answered by button or thread reply.
 const PromptAudience = {
@@ -59,8 +59,8 @@ export const ConnectorPendingPromptSchema = z.discriminatedUnion('kind', [
     options: z.array(PromptOptionSchema),
     ...PromptAudience
   }),
-  // Only Orca's own views can answer it. text: what it asks (its header, each question and its
-  // options), for a card that links to Orca; one too long is dropped.
+  // Only Unfold's own views can answer it. text: what it asks (its header, each question and its
+  // options), for a card that links to Unfold; one too long is dropped.
   z.object({
     kind: z.literal('unsupported'),
     promptId: OpaqueIdSchema,
@@ -183,11 +183,11 @@ export const ConnectorEventSchema = z.discriminatedUnion('kind', [
     ...PaneEvent,
     kind: z.literal('prompt'),
     prompt: ConnectorPendingPromptSchema,
-    // The agent worked past this prompt in Orca; its card closes as answered there.
+    // The agent worked past this prompt in Unfold; its card closes as answered there.
     answered: z.literal(true).optional(),
     // With answered: no answer in the conversation is known. Only to a cloud listing prompts.closed.
     closed: z.literal(true).optional().catch(undefined),
-    // With answered: the option labels chosen in Orca; absent for free text or when unreadable.
+    // With answered: the option labels chosen in Unfold; absent for free text or when unreadable.
     answeredWith: z
       .string()
       .min(1)
@@ -214,7 +214,7 @@ export const ConnectorEventSchema = z.discriminatedUnion('kind', [
       .string()
       .refine((text) => utf8Bytes(text) <= CONNECTOR_LIMITS.maxLongAnswerBytes)
       .optional(),
-    // A chat turn's cause; someone typing in Orca ('local') is not mirrored back.
+    // A chat turn's cause; someone typing in Unfold ('local') is not mirrored back.
     origin: z.enum(['delivery', 'local']).optional(),
     // Why a failed turn failed; absent from older machines and turns that didn't fail.
     failure: OptionalConnectorFailureSchema,
@@ -334,7 +334,7 @@ export const ConnectorReplyRequestSchema = z.object({
     .optional()
 })
 
-// notices: why the reply can't wake an Orca bot it mentions; an older machine drops them.
+// notices: why the reply can't wake an Unfold bot it mentions; an older machine drops them.
 export const ConnectorReplyResponseSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('posted'),

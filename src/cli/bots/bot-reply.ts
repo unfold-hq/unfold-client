@@ -139,7 +139,7 @@ async function stageReplyFiles(
     if (!slot.result.upload) {
       throw new RuntimeClientError(
         'cloud_lacks_direct_files',
-        "Orca Cloud didn't say where to send the file; nothing was posted. Update Orca and try again."
+        "Unfold Cloud didn't say where to send the file; nothing was posted. Update Unfold and try again."
       )
     }
     await uploadFile(slot.result.upload.url, file)
@@ -239,7 +239,7 @@ export const BOT_REPLY_HANDLERS: Record<string, CommandHandler> = {
     const reply = (pagesAsFiles: boolean) =>
       client.call(
         'connector.reply',
-        // Minted once here, so Orca Cloud posts it once however often the host retries.
+        // Minted once here, so Unfold Cloud posts it once however often the host retries.
         {
           ...caller,
           replyId: randomUUID(),

@@ -10,6 +10,8 @@ import { RemoteServerUpdates } from '../../../updater/lifecycle/remote-server-up
 import { createUpdaterCollaborators } from '../../../updater/updater-collaborators'
 import { enforceRemoteServerUpdaterPolicy } from './remote-server-updater-policy-gate'
 
+vi.mock('../../../updater/releases/looks-for-updates', () => ({ looksForUpdates: () => true }))
+
 const FIXED_NOW = Date.UTC(2026, 11, 1)
 
 vi.mock('electron', () => ({

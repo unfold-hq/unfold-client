@@ -64,10 +64,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
       footer={
         <>
           <SettingsNote>
-            {t(
-              'settings.notificationDisplayTest.description',
-              'Test push delivery, or a local notification when push is unavailable.'
-            )}
+            {t('settings.notificationDisplayTest.showsHere', 'Shows a notification on this phone.')}
           </SettingsNote>
           {message ? <SettingsNote alert>{message}</SettingsNote> : null}
         </>

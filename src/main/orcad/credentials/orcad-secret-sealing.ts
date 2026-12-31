@@ -4,6 +4,7 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } f
 const MAGIC = Buffer.from([0x00, 0x4f, 0x48, 0x01])
 const IV_BYTES = 12
 const TAG_BYTES = 16
+const HEADER_BYTES = MAGIC.length + IV_BYTES + TAG_BYTES
 const KEY_INFO = 'orca-headless-secret-store/v1'
 
 export const ORCAD_MASTER_KEY_BYTES = 32
@@ -26,9 +27,12 @@ export function sealOrcadSecret(key: Buffer, plainText: string): Buffer {
   return Buffer.concat([MAGIC, iv, cipher.getAuthTag(), body])
 }
 
+export function isOrcadSealed(sealed: Buffer): boolean {
+  return sealed.length >= HEADER_BYTES && sealed.subarray(0, MAGIC.length).equals(MAGIC)
+}
+
 export function openOrcadSecret(key: Buffer, sealed: Buffer): string {
-  const header = MAGIC.length + IV_BYTES + TAG_BYTES
-  if (sealed.length < header || !sealed.subarray(0, MAGIC.length).equals(MAGIC)) {
+  if (!isOrcadSealed(sealed)) {
     throw new Error('orcad_secret_not_sealed_by_this_host')
   }
   const decipher = createDecipheriv(
@@ -37,8 +41,8 @@ export function openOrcadSecret(key: Buffer, sealed: Buffer): string {
     sealed.subarray(MAGIC.length, MAGIC.length + IV_BYTES)
   )
   decipher.setAAD(MAGIC)
-  decipher.setAuthTag(sealed.subarray(MAGIC.length + IV_BYTES, header))
-  return Buffer.concat([decipher.update(sealed.subarray(header)), decipher.final()]).toString(
+  decipher.setAuthTag(sealed.subarray(MAGIC.length + IV_BYTES, HEADER_BYTES))
+  return Buffer.concat([decipher.update(sealed.subarray(HEADER_BYTES)), decipher.final()]).toString(
     'utf8'
   )
 }

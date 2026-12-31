@@ -137,8 +137,8 @@ export function MobilePairingSetupSection({
         </h3>
         <p className="text-xs text-muted-foreground">
           {t(
-            'auto.components.settings.MobilePairingSetupSection.overview',
-            'Generate a QR code, then scan it in Orca Mobile under Pair Desktop.'
+            'auto.components.settings.MobilePairingSetupSection.howToPair',
+            'Generate a QR code, then tap Scan code in Unfold Remote.'
           )}
         </p>
       </div>

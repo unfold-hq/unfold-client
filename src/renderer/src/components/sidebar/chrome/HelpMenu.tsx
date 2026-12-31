@@ -19,7 +19,7 @@ const LazyHelpMenuItems = lazyWithRetry(
   { reloadKey: 'help-menu-items' }
 )
 
-/** Help's dropdown around an existing controller; the controller's owner renders `controller.dialog` once. */
+/** Help's dropdown around an existing controller. */
 export function HelpMenuView({
   controller,
   trigger,
@@ -33,12 +33,8 @@ export function HelpMenuView({
 }): React.JSX.Element {
   const t = useTranslate()
   const [menuOpen, setMenuOpen] = useState(false)
-  const handleOpenChange = (open: boolean): void => {
-    controller.handleMenuOpenChange(open)
-    setMenuOpen(open)
-  }
   return (
-    <DropdownMenu modal={false} open={menuOpen} onOpenChange={handleOpenChange}>
+    <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
@@ -70,10 +66,5 @@ export function HelpMenu({
   milestones: SetupMilestones | null
 }): React.JSX.Element {
   const controller = useHelpMenuController(milestones)
-  return (
-    <>
-      <HelpMenuView controller={controller} trigger={trigger} side={side} align={align} />
-      {controller.dialog}
-    </>
-  )
+  return <HelpMenuView controller={controller} trigger={trigger} side={side} align={align} />
 }

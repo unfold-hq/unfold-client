@@ -1,4 +1,4 @@
-// Runs inside a self-signed Orca.app stand-in and drives the real launcher; see run-launchd-daemon-proof.mjs.
+// Runs inside a self-signed Unfold.app stand-in and drives the real launcher; see run-launchd-daemon-proof.mjs.
 import { getLastMacDaemonForkReason } from '../../../../src/main/daemon/executable-host/macos/macos-daemon-fork-reason'
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -90,7 +90,7 @@ async function lifecycle(): Promise<void> {
       'Bun opens a terminal while the app bundle is gone'
     )
     check(
-      codeIdentity(bunPid).identifier === 'com.stablyai.orca',
+      codeIdentity(bunPid).identifier === 'dev.unfoldhq.desk',
       'its identity survives the replacement'
     )
   } finally {

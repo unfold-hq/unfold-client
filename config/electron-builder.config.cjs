@@ -197,7 +197,7 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'com.stablyai.orca'
+const appId = 'dev.unfoldhq.desk'
 // Freshness checks need immutable build identity, not skill bytes or runtime network access.
 const skillFreshnessResources = {
   from: 'resources/skills',
@@ -278,7 +278,7 @@ const commonExtraResources = [
   emojiShortcodeDatasetResource
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain
-// Electron's loader requirements alongside Orca's headless-host dependencies.
+// Electron's loader requirements alongside Unfold's headless-host dependencies.
 const debElectronRuntimeDependencies = [
   'libgtk-3-0',
   'libnotify4',
@@ -325,29 +325,29 @@ const windowsRuntimeResources = existsSync(
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
 const macUsageDescriptions = {
   NSAppleEventsUsageDescription:
-    'Orca allows terminal-launched developer tools to automate local apps when you request it.',
+    'Unfold allows terminal-launched developer tools to automate local apps when you request it.',
   NSBluetoothAlwaysUsageDescription:
-    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Unfold allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSBluetoothPeripheralUsageDescription:
-    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Unfold allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSCalendarsUsageDescription:
-    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
+    'Unfold allows terminal-launched developer tools to access your calendars when you request it.',
   NSCalendarsFullAccessUsageDescription:
-    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
+    'Unfold allows terminal-launched developer tools to access your calendars when you request it.',
   NSCameraUsageDescription: "Application requests access to the device's camera.",
   NSContactsUsageDescription:
-    'Orca allows terminal-launched developer tools to access your contacts when you request it.',
+    'Unfold allows terminal-launched developer tools to access your contacts when you request it.',
   NSLocationUsageDescription:
-    'Orca allows terminal-launched developer tools to access location when you request it.',
+    'Unfold allows terminal-launched developer tools to access location when you request it.',
   NSLocalNetworkUsageDescription:
-    'Orca allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
+    'Unfold allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
   NSMicrophoneUsageDescription: "Application requests access to the device's microphone.",
   NSRemindersUsageDescription:
-    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
+    'Unfold allows terminal-launched developer tools to access your reminders when you request it.',
   NSRemindersFullAccessUsageDescription:
-    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
+    'Unfold allows terminal-launched developer tools to access your reminders when you request it.',
   NSAudioCaptureUsageDescription:
-    'Orca allows terminal-launched developer tools to capture desktop audio when you request it.',
+    'Unfold allows terminal-launched developer tools to capture desktop audio when you request it.',
   NSBonjourServices: ['_http._tcp', '_https._tcp'],
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }
@@ -357,12 +357,12 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'Orca',
-  protocols: [{ name: 'Orca', schemes: ['orca'] }],
+  productName: 'Unfold',
+  protocols: [{ name: 'Unfold', schemes: ['orca'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
-  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
-  // so Orca.exe stays byte-identical across patch releases and hits the signed PE cache.
+  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Unfold.exe
+  // so Unfold.exe stays byte-identical across patch releases and hits the signed PE cache.
   // Re-enable once Windows signing moves to Azure Artifact Signing.
   // electron-builder only accepts disableAsarIntegrity at top level, so scope it to Windows builds.
   ...(isWindowsBuild ? { disableAsarIntegrity: true } : {}),
@@ -886,17 +886,17 @@ module.exports = {
       await signMacStandaloneHelper(packagedTerminalHostBin, 'orca terminal host', context.packager)
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
       thinMacFatResourceBinaries(resourcesDir, macSliceArch(context.arch, 'macOS binary thinning'))
-      await signMacComputerUseHelper(join(resourcesDir, 'Orca Computer Use.app'), context.packager)
-      const menuBarApp = join(resourcesDir, 'Orca Menu Bar.app')
+      await signMacComputerUseHelper(join(resourcesDir, 'Unfold Computer Use.app'), context.packager)
+      const menuBarApp = join(resourcesDir, 'Unfold Menu Bar.app')
       if (!existsSync(join(menuBarApp, 'Contents', 'MacOS', 'orca-menu-bar'))) {
-        throw new Error('Missing Orca Menu Bar helper app')
+        throw new Error('Missing Unfold Menu Bar helper app')
       }
       await signMacStandaloneHelper(
         join(menuBarApp, 'Contents', 'MacOS', 'orca-menu-bar'),
         'orca-menu-bar',
         context.packager
       )
-      await signMacStandaloneHelper(menuBarApp, 'Orca Menu Bar app', context.packager)
+      await signMacStandaloneHelper(menuBarApp, 'Unfold Menu Bar app', context.packager)
       await signMacStandaloneHelper(
         join(resourcesDir, '..', 'MacOS', 'orca-notification-status'),
         'orca-notification-status',
@@ -952,7 +952,7 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'Orca',
+    executableName: 'Unfold',
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
@@ -1039,21 +1039,19 @@ module.exports = {
       // afterPack signs it before the orcad template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
       // afterPack signs this permission-free nested app before sealing the outer bundle.
-      '/Contents/Resources/Orca Menu Bar\\.app(?:/|$)',
+      '/Contents/Resources/Unfold Menu Bar\\.app(?:/|$)',
       // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
-      '/Contents/Resources/Orca Computer Use\\.app(?:/|$)',
+      '/Contents/Resources/Unfold Computer Use\\.app(?:/|$)',
       '/Contents/MacOS/orca-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec|process-query)$',
       ...macTerminalHostSignIgnore
     ],
-    // Assets.car lets macOS 26+ render the layered icon; icon.icns alone freezes in an old bevel.
-    extendInfo: { ...macUsageDescriptions, CFBundleIconName: 'icon' },
+    extendInfo: macUsageDescriptions,
     // Local macOS builds need no release credentials; hardening/notarization stay on explicit release paths.
     hardenedRuntime: isMacRelease,
     // Dev notarization preserves TCC identifier/team identity across cdhash changes; unticketed hourly updates otherwise lose folder grants with EPERM and no prompt.
     notarize: isMacRelease,
     extraResources: [
       ...commonExtraResources,
-      { from: 'resources/build/Assets.car', to: 'Assets.car' },
       browserRelayResource,
       worktreeCowCloneExtraResource,
       ...createPlatformRustHelperResources('darwin'),
@@ -1067,12 +1065,12 @@ module.exports = {
         to: 'agent-browser-darwin-${arch}'
       },
       {
-        from: 'native/computer-use-macos/.build/release/Orca Computer Use.app',
-        to: 'Orca Computer Use.app'
+        from: 'native/computer-use-macos/.build/release/Unfold Computer Use.app',
+        to: 'Unfold Computer Use.app'
       },
       {
-        from: 'native/menu-bar-macos/.build/release/Orca Menu Bar.app',
-        to: 'Orca Menu Bar.app'
+        from: 'native/menu-bar-macos/.build/release/Unfold Menu Bar.app',
+        to: 'Unfold Menu Bar.app'
       }
     ],
     // macOS 26 UNUserNotificationCenter aborts helpers launched from Resources; execute from Contents/MacOS (#7929).
@@ -1122,7 +1120,6 @@ module.exports = {
     // LZFSE (macOS 10.11+, app requires 13.4+) is smaller and faster to mount than UDZO.
     format: 'ULFO',
     // The 1x size sets the Finder window frame; its last 28pt allow for the title bar.
-    background: 'resources/build/dmg-background.png',
     iconSize: 96,
     contents: [
       { x: 132, y: 133 },
@@ -1131,9 +1128,9 @@ module.exports = {
   },
   linux: {
     // No document MIME types: registering a handler for a subtype no other app claims (like text/markdown on stock GNOME)
-    // makes Orca the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
+    // makes Unfold the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
     // The orca:// scheme still registers via `protocols`.
-    // Avoid GNOME Orca’s orca package and /usr/bin/orca names.
+    // Avoid GNOME Unfold’s orca package and /usr/bin/orca names.
     executableName: 'orca-ide',
     // Keep the desktop filename aligned with Electron's Wayland app_id and X11 WM_CLASS (#29171).
     syncDesktopName: true,
@@ -1141,7 +1138,7 @@ module.exports = {
     icon: 'resources/build/icon.icns',
     desktop: {
       entry: {
-        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Orca,
+        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Unfold,
         // and the bare name collides with the GNOME screen reader.
         GenericName: 'IDE',
         Keywords: 'IDE;agent;agents;AI;coding;terminal;git;worktree;'
@@ -1292,7 +1289,7 @@ function stripGroupWorldWritePermissions(rootDir) {
 async function signMacComputerUseHelper(helperAppPath, packager) {
   if (!existsSync(helperAppPath)) {
     if (isMacRelease) {
-      throw new Error(`Missing Orca Computer Use helper app at ${helperAppPath}`)
+      throw new Error(`Missing Unfold Computer Use helper app at ${helperAppPath}`)
     }
     return
   }
@@ -1306,10 +1303,10 @@ async function signMacComputerUseHelper(helperAppPath, packager) {
     findInstalledMacSigningIdentity(codeSigningInfo?.keychainFile) ??
     (isMacRelease ? null : '-')
   if (!identity) {
-    throw new Error('Missing signing identity for Orca Computer Use helper app')
+    throw new Error('Missing signing identity for Unfold Computer Use helper app')
   }
   // Why: TCC grants attach to this nested app's code identity. Sign it before
-  // the outer Orca.app is sealed so production builds preserve that identity.
+  // the outer Unfold.app is sealed so production builds preserve that identity.
   execFileSync('codesign', codesignArgs(identity, helperAppPath), { stdio: 'inherit' })
   execFileSync('codesign', ['--verify', '--deep', '--strict', helperAppPath], {
     stdio: 'inherit'

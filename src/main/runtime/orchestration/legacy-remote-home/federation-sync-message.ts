@@ -21,7 +21,7 @@ export type RelayedMessage = {
   type: MessageType
   priority: MessagePriority
   threadId: string | null
-  /** The message a reply answers; an older worker's Orca omits it. */
+  /** The message a reply answers; an older worker's Unfold omits it. */
   replyTo?: string
   payload: string | null
 }

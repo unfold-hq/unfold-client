@@ -21,7 +21,6 @@ import {
   readLocalNetworkFingerprint,
   recordHostGoodPath
 } from './host-path-memory'
-import { upgradeDirectMobileRelay } from '../relay/mobile-relay-direct-upgrade'
 import { verificationProbeLog } from '../../diagnostics/connection/direct-connection-log'
 import { directPathForEndpoint } from '../relay/mobile-direct-endpoint-probe'
 import { directProbeTimeoutMsForEndpoint } from '../relay/mobile-direct-return-probe'
@@ -97,12 +96,7 @@ export function startMobileEndpointLifecycle(
     void owner.start()
   } else {
     owner = new MobileRelayDirectUpgradeController(logical, initialHost, {
-      upgrade: (client, host) =>
-        upgradeDirectMobileRelay({
-          client,
-          host,
-          dependencies: { randomBytes: randomSecureBytes }
-        }),
+      upgrade: async () => null,
       onUpgraded: ({ relay }) => startSupervisor(relay)
     })
     void owner.start()

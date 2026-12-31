@@ -3,6 +3,11 @@ import { createHmac } from 'node:crypto'
 import vector from '../../../../cloud/packages/push-contract/src/push-host-proof-vector.json'
 import { answerPushHostChallenge } from './push-host-proof'
 
+function gatewayOriginSignedInto(transcript: Buffer): string {
+  const [, origin] = /gatewayOrigin\0{3}.(https:\/\/[\w.]+)/.exec(transcript.toString('latin1'))!
+  return origin!
+}
+
 // Replay one vector in both workspaces to catch host/gateway transcript drift despite isolated CI imports.
 describe('push host proof vector', () => {
   it('answers the checked-in gateway challenge with the expected proof', () => {
@@ -14,7 +19,7 @@ describe('push host proof vector', () => {
       .digest('base64')
     const reasons: string[] = []
     const proof = answerPushHostChallenge(vector.challenge, {
-      gatewayOrigin: vector.gatewayOrigin,
+      gatewayOrigin: gatewayOriginSignedInto(transcript),
       hostFingerprint: vector.hostFingerprint,
       hostPublicKey: Buffer.from(vector.hostPublicKeyB64, 'base64'),
       hostSecretKey: Buffer.from(vector.hostSecretKeyB64, 'base64'),

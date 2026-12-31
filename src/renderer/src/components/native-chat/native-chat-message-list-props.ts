@@ -1,3 +1,4 @@
+import type { Stripes } from '@/components/unfold/stripes/stripes-types'
 import type { BotChatIdentity } from '../bots/chats/use-bot-chat-identity'
 import type { NativeChatLiveSession } from './session/terminal/read/native-chat-live-session-contract'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
@@ -49,6 +50,8 @@ export type NativeChatMessageListProps = {
   deliveryNotices?: ReadonlyMap<string, NativeChatDeliveryNotice>
   /** Rows that are not part of the conversation but happened during it, such as workers' approvals. */
   timedRows?: readonly NativeChatTimedRow[]
+  /** Going back in this chat by its stripes; null where the chat can't, or the user turned them off. */
+  stripes?: Stripes | null
   /** Set while the turn waits on the reader; the live activity line yields to it. */
   awaitingInput?: NativeChatAwaitingInput | null
   turnActivity?: NativeChatTurnActivity | null

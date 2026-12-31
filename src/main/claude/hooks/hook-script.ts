@@ -63,7 +63,7 @@ export function getManagedScript(
       ...(skipExternal ? buildWindowsClaudeVSCodeHookGuardLines() : []),
       // CLAUDE_CODE_SUBPROCESS_ENV_SCRUB drops ORCA_PANE_KEY; restore it before any guard reads it.
       ...buildWindowsScrubSafeEnvRestoreLines(),
-      // Exit before endpoint load or stdin reads outside Orca (#11549).
+      // Exit before endpoint load or stdin reads outside Unfold (#11549).
       buildWindowsCmdPaneEarlyExitLine(),
       WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
       ...(skipExternal
@@ -89,7 +89,7 @@ export function getManagedScript(
     // CLAUDE_CODE_SUBPROCESS_ENV_SCRUB drops ORCA_PANE_KEY; restore it before any guard or spool reads it.
     ...buildPosixScrubSafeEnvRestoreLines(),
     ...buildPosixHookPayloadCapture('exit', POSIX_HOOK_STDIN_EXEC),
-    // A VS Code extension session can inherit the launching Orca pane's hook credentials.
+    // A VS Code extension session can inherit the launching Unfold pane's hook credentials.
     ...(skipExternal
       ? [...buildPosixClaudeVSCodeHookGuardLines(), ...buildPosixClaudeHookPluginGuardLines()]
       : []),

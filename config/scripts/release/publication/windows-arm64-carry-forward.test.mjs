@@ -292,7 +292,7 @@ describe('windows-arm64-carry-forward', () => {
     }
 
     const result = await downloadCarryForwardWindowsArm64Assets({
-      repo: 'stablyai/orca',
+      repo: 'unfold-hq/unfold-client',
       targetTag: 'v1.4.306',
       destDir: rootDir,
       token: 'test-token',

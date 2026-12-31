@@ -16,7 +16,7 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
     if (!metadata || !findTransport(metadata, 'unix', 'named-pipe') || !metadata.authToken) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        `Orca runtime metadata is incomplete at ${metadataPath}`,
+        `Unfold runtime metadata is incomplete at ${metadataPath}`,
         { requestSent: false }
       )
     }
@@ -30,7 +30,7 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
       denied ??
       new RuntimeClientError(
         'runtime_unavailable',
-        `Could not read Orca runtime metadata at ${metadataPath}.`,
+        `Could not read Unfold runtime metadata at ${metadataPath}.`,
         { requestSent: false }
       )
     )
@@ -87,18 +87,18 @@ export function getPlatformUserDataPath(
   homeDir = homedir()
 ): string {
   if (platform === 'darwin') {
-    return join(homeDir, 'Library', 'Application Support', 'orca')
+    return join(homeDir, 'Library', 'Application Support', 'unfold-desktop')
   }
   if (platform === 'win32') {
     const appData = process.env.APPDATA
     if (!appData) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        'APPDATA is not set, so the Orca runtime metadata path cannot be resolved.'
+        'APPDATA is not set, so the Unfold runtime metadata path cannot be resolved.'
       )
     }
-    return join(appData, 'orca')
+    return join(appData, 'unfold-desktop')
   }
   // Match Electron’s packaged userData path.
-  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orca')
+  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'unfold-desktop')
 }

@@ -4,24 +4,18 @@ import { ArrowLeft, ArrowRight, Check, Copy } from 'lucide-react'
 import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-text-copy-feedback'
 import { cn } from '../../lib/class-names'
 import type { PairingNetworkInterface } from '../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
-import { AndroidLogo, IosBrandIcon } from './MobileBrandIcons'
 import type { InstallCopy } from './mobile-platform-copy'
 import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { MobileHeroPairingStep } from './MobileHeroPairingStep'
-import { MobileAndroidInstallHelp } from './MobileAndroidInstallHelp'
 import { useTranslate } from '@/i18n/use-translate'
 
-export type Platform = 'ios' | 'android'
 export type StepIndex = 0 | 1
 
 type HeroFlowProps = {
   stepIdx: StepIndex
-  platform: Platform
-  onPlatformChange: (next: Platform) => void
   installQrUrl: string | null
   installCopy: InstallCopy
-  onOpenAndroidInstallGuide: () => void
   onOpenInstallUrl: () => void
   pairQrDataUrl: string | null
   pairQrSize?: number | null
@@ -34,7 +28,6 @@ type HeroFlowProps = {
   onCopyRelayDiagnostics: () => Promise<boolean>
   pairLoading: boolean
   connectionMode: MobilePairingConnectionMode
-  onConnectionModeChange: (mode: MobilePairingConnectionMode) => void
   onRegeneratePairing: () => void
   canGeneratePairing: boolean
   networkInterfaces: readonly PairingNetworkInterface[]
@@ -54,11 +47,8 @@ type HeroFlowProps = {
 
 export function HeroFlow({
   stepIdx,
-  platform,
-  onPlatformChange,
   installQrUrl,
   installCopy,
-  onOpenAndroidInstallGuide,
   onOpenInstallUrl,
   pairQrDataUrl,
   pairQrSize = null,
@@ -71,7 +61,6 @@ export function HeroFlow({
   onCopyRelayDiagnostics,
   pairLoading,
   connectionMode,
-  onConnectionModeChange,
   onRegeneratePairing,
   canGeneratePairing,
   networkInterfaces,
@@ -146,29 +135,9 @@ export function HeroFlow({
               <p className="mp-lead-sm">
                 {t(
                   'auto.components.mobile.MobileHero.e75647ace0',
-                  "Scan this download QR with your phone's camera. Already have Orca Mobile? Continue to step 2 for the pairing QR."
+                  "Scan this download QR with your phone's camera. Already have Unfold Remote? Continue to step 2 for the pairing QR."
                 )}
               </p>
-              <div className="mp-tab-toggle">
-                <button
-                  type="button"
-                  className={cn(platform === 'ios' && 'is-active')}
-                  aria-pressed={platform === 'ios'}
-                  onClick={() => onPlatformChange('ios')}
-                >
-                  <IosBrandIcon />
-                  {t('auto.components.mobile.MobileHero.711e6f4b47', 'iOS')}
-                </button>
-                <button
-                  type="button"
-                  className={cn(platform === 'android' && 'is-active')}
-                  aria-pressed={platform === 'android'}
-                  onClick={() => onPlatformChange('android')}
-                >
-                  <AndroidLogo />
-                  {t('auto.components.mobile.MobileHero.ac1eb64952', 'Android')}
-                </button>
-              </div>
               <div className="mp-inline-actions">
                 <button type="button" className="mp-ghost-action" onClick={onOpenInstallUrl}>
                   {installCopy.ctaLabel}
@@ -182,9 +151,6 @@ export function HeroFlow({
                     t('auto.components.mobile.MobilePage.fad833de8d', 'Install link copied')}
                 </span>
               </div>
-              {platform === 'android' ? (
-                <MobileAndroidInstallHelp onOpenGuide={onOpenAndroidInstallGuide} />
-              ) : null}
             </div>
             <div className="mp-qr mp-qr-large">
               {installQrUrl ? (
@@ -217,7 +183,6 @@ export function HeroFlow({
             onCopyRelayDiagnostics={onCopyRelayDiagnostics}
             pairLoading={pairLoading}
             connectionMode={connectionMode}
-            onConnectionModeChange={onConnectionModeChange}
             onRegeneratePairing={onRegeneratePairing}
             canGeneratePairing={canGeneratePairing}
             networkInterfaces={networkInterfaces}

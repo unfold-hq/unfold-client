@@ -1,0 +1,59 @@
+name: Walks
+
+on:
+  pull_request:
+    paths:
+      - src/**
+      - resources/plugins/**
+      - tests/e2e/unfold/**
+      - tests/e2e/desktop/electron-fixtures/**
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/walks.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: walks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_OPTIONS: --max-old-space-size=4096
+  TOOLS: config/scripts/own-app
+
+jobs:
+  projects:
+    name: Walk through the projects as a first user
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the tools and dependencies
+        run: |
+          npm install --prefix "$HOME/pnpm" --no-audit --no-fund pnpm@12.18.0
+          echo "$HOME/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/pnpm/node_modules/.bin:$PATH"
+          pnpm install --frozen-lockfile --ignore-scripts
+          node node_modules/electron/install.js
+          pnpm run build:packages
+      - name: Take the native parts from the official app
+        run: |
+          node "$TOOLS"/fetch-official-app.mjs --for linux-x64 --out "$HOME/official"
+          node "$TOOLS"/take-server-parts.mjs --official "$HOME/official/squashfs-root"
+          cp -R "$HOME/official/squashfs-root/resources/node_modules/node-pty/build" node_modules/node-pty/
+      - name: Walk
+        env:
+          ORCA_BACKGROUND_LAUNCH: '1'
+        run: |
+          xvfb-run --auto-servernum pnpm exec playwright test tests/e2e/unfold --config tests/playwright.config.ts --project electron-headless --workers=1 --trace off --reporter=list
+      - if: failure()
+        name: Show what stood on the page
+        run: |
+          find test-results -name error-context.md -exec head -c 6000 {} \;

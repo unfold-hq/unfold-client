@@ -240,7 +240,7 @@ describe('a copy the skills updater installed from the main branch', () => {
     expect(await planned(published)).toEqual({ reason: 'edited', asks: 1 })
     await lock('someone/orca-fork')
     expect(await planned(published)).toEqual({ reason: 'edited', asks: 1 })
-    await lock('stablyai/orca')
+    await lock('unfold-hq/unfold-client')
     expect(await planned(published)).toEqual({ reason: 'other-build', asks: 0 })
     expect(await planned(published.replaceAll('\n', '\r\n'))).toEqual({
       reason: 'other-build',

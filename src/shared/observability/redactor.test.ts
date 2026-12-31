@@ -200,7 +200,7 @@ describe('redactor — server-mode path redaction', () => {
         socketPath: '/tmp/orca-alice/daemon.sock',
         'repo.maintenance_key': 'local::/Users/alice smith/secret-repo/.git',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback',
+        endpoint: 'https://off.test/v1/feedback',
         note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\orca"
       }
     }
@@ -223,7 +223,7 @@ describe('redactor — server-mode path redaction', () => {
         socketPath: '[redacted:path]',
         'repo.maintenance_key': '[redacted:path]',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback'
+        endpoint: 'https://off.test/v1/feedback'
       }
     })
     const serializedServer = JSON.stringify(serverOut)
@@ -262,7 +262,7 @@ describe('redactor — server-mode path redaction', () => {
       expected: 'open [redacted:path] and [redacted:path] now'
     },
     {
-      name: "Orca's own //wsl/<distro> alias",
+      name: "Unfold's own //wsl/<distro> alias",
       input: 'remap //wsl/ubuntu/home/alice/repo done',
       expected: 'remap [redacted:path] done'
     },
@@ -285,9 +285,9 @@ describe('redactor — server-mode path redaction', () => {
     {
       name: 'lookalike hosts and https URLs',
       input:
-        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/stablyai/orca',
+        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/unfold-hq/unfold-client',
       expected:
-        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/stablyai/orca'
+        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/unfold-hq/unfold-client'
     }
   ])('redacts forward-slash WSL paths in server mode: $name', ({ input, expected }) => {
     const once = redactString(input, 'server')
@@ -390,8 +390,8 @@ describe('redactor — URL userinfo', () => {
     ['https://user:pa?ss@host/r', 'https://[redacted]@host/r'],
     ['https://user:pa"ss@host/r', 'https://[redacted]@host/r'],
     [
-      'GET https://api.example.com?email=alice@example.com {"endpoint":"https://orca.dev","email":"alice@corp.com"} https://docs.example.com#section@v2',
-      'GET https://api.example.com?email=alice@example.com {"endpoint":"https://orca.dev","email":"alice@corp.com"} https://docs.example.com#section@v2'
+      'GET https://api.example.com?email=alice@example.com {"endpoint":"https://off.test","email":"alice@corp.com"} https://docs.example.com#section@v2',
+      'GET https://api.example.com?email=alice@example.com {"endpoint":"https://off.test","email":"alice@corp.com"} https://docs.example.com#section@v2'
     ]
   ])(
     'redacts full HTTP(S) userinfo without crossing authority delimiters %#',

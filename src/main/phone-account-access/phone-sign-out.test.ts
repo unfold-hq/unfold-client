@@ -1,4 +1,4 @@
-// What the computer asks of Orca Cloud when a phone is removed, or its own sign-in ends.
+// What the computer asks of Unfold Cloud when a phone is removed, or its own sign-in ends.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -82,7 +82,7 @@ it('leaves an account with the ending sign-in: off the list, its waiting phones 
   }
   await leave({ 'mobile.signInWithPass': true })
   expect(requests.toSorted()).toEqual([
-    'DELETE https://connector.orca.dev/v1/computers/this Bearer mine',
+    'DELETE https://connector.invalid/v1/computers/this Bearer mine',
     'POST https://login.example.test/v1/desktop/auth/sessions/rtf_waiting/revoke Bearer mine'
   ])
 })

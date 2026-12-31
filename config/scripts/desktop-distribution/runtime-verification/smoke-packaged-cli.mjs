@@ -15,7 +15,7 @@ function readAppDirArg(argv) {
     return explicit.slice('--app-dir='.length)
   }
   if (process.platform === 'darwin') {
-    return 'dist/mac-arm64/Orca.app'
+    return 'dist/mac-arm64/Unfold.app'
   }
   if (process.platform === 'win32') {
     return 'dist/win-unpacked'
@@ -70,9 +70,9 @@ try {
   ])
   const list = JSON.parse(listResult.stdout)
   assert(list.topics.some((topic) => topic.name === 'orca-cli'))
-  assert.match(orcaCliResult.stdout, /^# Orca CLI/)
-  assert.match(orcaComputerUseResult.stdout, /^# Orca Computer Use/)
-  assert.match(computerUseResult.stdout, /^# Orca Computer Use/)
+  assert.match(orcaCliResult.stdout, /^# Unfold CLI/)
+  assert.match(orcaComputerUseResult.stdout, /^# Unfold Computer Use/)
+  assert.match(computerUseResult.stdout, /^# Unfold Computer Use/)
   const install = JSON.parse(installResult.stdout)
   const update = JSON.parse(updateResult.stdout)
   assert.equal(install.executed, false)
@@ -82,7 +82,7 @@ try {
   smokeFailure = error
 }
 
-// Retry Windows cleanup locks from just-exited Orca.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
+// Retry Windows cleanup locks from just-exited Unfold.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
 const cleanupFailure = await rm(tempRoot, {
   recursive: true,
   force: true,

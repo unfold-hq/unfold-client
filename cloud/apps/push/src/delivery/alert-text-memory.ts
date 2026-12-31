@@ -83,13 +83,13 @@ export function otherTextHolder(
 }
 
 const GENERAL_BODIES = {
-  finished: 'New reply. Open Orca to view.',
-  'needs-input': 'An agent needs your attention. Open Orca to view.'
+  finished: 'New reply. Open Unfold to view.',
+  'needs-input': 'An agent needs your attention. Open Unfold to view.'
 }
 
 // The title goes too: for a workspace without a name it can be the terminal's, which quotes the chat.
 export function withoutText<T extends PushNotification>(notification: T): T {
   const { agentState } = notification
-  const body = agentState ? GENERAL_BODIES[agentState] : 'New notification. Open Orca to view.'
-  return { ...notification, title: 'Orca', body }
+  const body = agentState ? GENERAL_BODIES[agentState] : 'New notification. Open Unfold to view.'
+  return { ...notification, title: 'Unfold', body }
 }

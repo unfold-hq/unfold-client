@@ -2,6 +2,6 @@
 export type AgentSessionNamingError = {
   message: string
   failedAt: number
-  /** Names Orca-authored copy; `message` stays English for older clients. */
+  /** Names Unfold-authored copy; `message` stays English for older clients. */
   messageCode?: string
 }

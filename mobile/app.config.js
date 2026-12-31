@@ -3,8 +3,14 @@
 const APS_ENVIRONMENT =
   process.env.ORCA_IOS_APS_ENVIRONMENT === 'production' ? 'production' : 'development'
 
+const { phoneAppVersion } = require('../config/scripts/own-app/phone-app-version.cjs')
+
+const releaseOf = (config) => phoneAppVersion(process.env.PHONE_APP_VERSION || config.version)
+
 module.exports = ({ config }) => ({
   ...config,
+  version: releaseOf(config).version,
+  android: { ...config.android, versionCode: releaseOf(config).androidVersionCode },
   // `expo run` installs a dev-client build cached for the current native fingerprint instead of
   // rebuilding; scripts/native-client.mjs populates the cache.
   buildCacheProvider: { plugin: './scripts/native-build-cache.cjs' },

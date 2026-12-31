@@ -3,7 +3,7 @@ import { File, Paths } from 'expo-file-system'
 import { Platform } from 'react-native'
 import { OrcaCrashCapture } from '../../../modules/orca-crash-capture/src'
 import { randomV4Uuid } from '../../platform/random-v4-uuid'
-import { postMobileFeedback, type MobileFeedbackPostResult } from '../mobile-feedback-post'
+import { shareReport } from '../share-report'
 import { crashErrorName, crashMessageLine, crashRouteLabel } from './crash-message-line'
 import { normalizeCrashStack } from './crash-stack-frames'
 import {
@@ -282,18 +282,11 @@ function installFatalJsCrashCapture(): void {
   })
 }
 
-export async function submitMobileCrashReport(
+export async function shareMobileCrashReport(
   report: MobileCrashReport,
   notes: string
-): Promise<MobileFeedbackPostResult> {
-  return postMobileFeedback({
-    feedback: formatMobileCrashReportText(report, notes),
-    submissionType: 'crash',
-    appVersion: report.appVersion,
-    platform: report.platform,
-    osRelease: report.osRelease,
-    arch: report.device
-  })
+): Promise<{ ok: boolean }> {
+  return shareReport('Unfold Remote', formatMobileCrashReportText(report, notes))
 }
 
 // On import: the app entry imports this before the router, whose own modules can throw while loading.

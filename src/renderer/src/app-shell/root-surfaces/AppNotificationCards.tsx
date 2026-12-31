@@ -16,7 +16,6 @@ import { SidebarSectionsIntroHost } from '../../components/sidebar/sections-intr
 import { UnifiedSidebarIntroHost } from '../../components/sidebar/unified-intro/UnifiedSidebarIntroHost'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
-import { StarNagCard } from '../../components/star-nag/StarNagCard'
 import { WorkspaceCleanupRunCard } from '../../components/workspace-cleanup/removal/run/WorkspaceCleanupRunCard'
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { OverlayBoundary } from './app-root-surface-boundaries'
@@ -193,11 +192,6 @@ export function AppNotificationCards({
         <OverlayBoundary boundaryId="overlay.workspace-cleanup-run" resetKey={activeView}>
           <WorkspaceCleanupRunCard />
         </OverlayBoundary>
-        {mainWindow ? (
-          <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
-            <StarNagCard />
-          </OverlayBoundary>
-        ) : null}
         {mainWindow ? (
           <OverlayBoundary boundaryId="overlay.codex-shared-settings-notice" resetKey={activeView}>
             <CodexSharedSettingsNoticeCard />

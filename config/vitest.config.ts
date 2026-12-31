@@ -36,7 +36,7 @@ const isNodeRuntimeFile = (file: string) =>
 const scopedRuntimeFiles = scopedFiles?.filter((file) => !isNodeRuntimeFile(file))
 const runtimeInclude = scopedRuntimeFiles ? workerFilePatterns(scopedRuntimeFiles) : UNIT_INCLUDE
 const balancedShards = process.env.ORCA_BALANCE_UNIT_SHARDS === '1'
-// An Orca terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
+// An Unfold terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
 // Direct vitest runs must not reveal or focus windows, as `pnpm test` already ensures.
 const testEnv = {
   ...gitFixtureConfigEnv(),
@@ -171,6 +171,7 @@ const transforms = {
     ORCA_FEATURE_WALL_ENABLED: 'true',
     // Why: tests only interpolate it; they must not depend on the checkout's HEAD.
     ORCA_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
+    UNFOLD_DESKTOP_VERSION: JSON.stringify('0.1.0'),
     // A dark switch set to 'main' in the env (`ORCA_SIDEBAR_INPUTS=main pnpm vitest`) is on in tests.
     ...createRequire(import.meta.url)('./dark-build-switches.cjs').turnedOnDarkBuildDefines()
   },

@@ -68,7 +68,7 @@ it('stores no usage-sharing choice for a new server profile, and a desktop still
   }
   const first = await openThenClose(userDataPath, (store) => store.getSettings())
   expect(first.telemetry).not.toHaveProperty('optedIn')
-  expect(resolveConsent(first).effective).toBe('pending_banner')
+  expect(resolveConsent(first).effective).toBe('disabled')
 
   const restarted = await openThenClose(userDataPath, (store) => store.getSettings().telemetry)
   expect(restarted).toEqual(first.telemetry)

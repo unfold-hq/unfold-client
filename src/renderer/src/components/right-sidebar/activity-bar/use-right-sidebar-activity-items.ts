@@ -33,6 +33,10 @@ import {
 import { getActiveChecksStatus } from '../checks-panel/status/active-checks-status'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { useUnseenWords } from '../../unfold/agents/tell-all'
+import { usePointedIn } from '../../unfold/pointing/pointed-changes'
+import { unfoldActivityItems } from '../../unfold/project-panel/unfold-activity-items'
+import { showsProjectView } from '#shared/unfold/project-view-settings'
 import type { ActivityBarItem } from './activity-bar-buttons'
 import { activityItemStatus } from './activity-bar-item-names'
 import { useBotForWorkspace, useBotGroupForWorkspace } from '@/lib/bots/workspaces/bot-workspace'
@@ -113,7 +117,7 @@ export function useRightSidebarActivityItems({
   const group = useBotGroupForWorkspace(isFolderWorkspace ? physicalActiveWorktreeId : null)
   const isGroupHome = group !== null
   const groupMembers = useBotGroupMembers(group)
-  // A bot's first tab is Home: its badge counts Orca's asks and items in Needs you. A group's counts
+  // A bot's first tab is Home: its badge counts Unfold's asks and items in Needs you. A group's counts
   // its members' as their own tabs do, even while a plugin replaces Home.
   const groupNeedsYou = usePublishedBotsNeedsYou(groupMembers)
   const needsYou = isGroupHome ? groupNeedsYou : botBadges.needsYou
@@ -134,6 +138,9 @@ export function useRightSidebarActivityItems({
     'settings',
     (settings) => settings?.pluginSystemEnabled === true
   )
+  const showsUnfold = useAppStoreKey('settings', showsProjectView)
+  const unseenWords = useUnseenWords()
+  const pointed = usePointedIn(activeWorktreeId)
   const pluginPanels = usePluginPanels()
   const visiblePluginPanels = useMemo(
     () => (pluginSystemEnabled ? pluginPanels : []),
@@ -166,6 +173,7 @@ export function useRightSidebarActivityItems({
       showsPeopleTab
     })
     return [
+      ...unfoldActivityItems(t, showsUnfold, unseenWords, pointed),
       ...builtInItems,
       // Append plugin tabs to preserve built-in navigation positions. Checked against every built-in
       // label, not only the visible ones, so a plugin tab's name never depends on what is shown.
@@ -191,6 +199,9 @@ export function useRightSidebarActivityItems({
     needsYou,
     connectorsNeedingOwner,
     showsPeopleTab,
+    showsUnfold,
+    unseenWords,
+    pointed,
     languageRevision,
     t
   ])

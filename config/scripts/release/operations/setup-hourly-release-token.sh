@@ -13,8 +13,8 @@ if [[ -o xtrace ]]; then
 fi
 set +x
 
-MAIN_REPO="stablyai/orca"
-HOURLY_REPO="stablyai/orca-hourly"
+MAIN_REPO="unfold-hq/unfold-client"
+HOURLY_REPO="unfold-hq/unfold-client-hourly"
 APP_ID_SECRET="HOURLY_RELEASE_APP_ID"
 APP_KEY_SECRET="HOURLY_RELEASE_APP_PRIVATE_KEY"
 

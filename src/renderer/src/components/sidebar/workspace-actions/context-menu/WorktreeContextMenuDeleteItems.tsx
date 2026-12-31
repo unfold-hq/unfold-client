@@ -37,7 +37,7 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
             : removesProject
               ? t(
                   'auto.components.sidebar.WorktreeContextMenu.f5ac91531d',
-                  'Remove Project from Orca'
+                  'Remove Project from Unfold'
                 )
               : lineageDescendantCount > 0
                 ? t(

@@ -38,14 +38,14 @@ function createCardGenerator(seed: number): () => unknown {
     rarely()
       ? pick([
           '',
-          'orca.dev',
-          'ftp://orca.dev/a',
-          `https://orca.dev/${'x'.repeat(LIMITS.maxLinkUrlChars)}`
+          'off.test',
+          'ftp://off.test/a',
+          `https://off.test/${'x'.repeat(LIMITS.maxLinkUrlChars)}`
         ])
       : pick([
-          'https://orca.dev/a',
-          ' https://orca.dev/a ',
-          'http://orca.dev/a',
+          'https://off.test/a',
+          ' https://off.test/a ',
+          'http://off.test/a',
           'https://localhost/a'
         ])
   const wrongLength = (max: number, item: (index: number) => unknown): unknown[] =>
@@ -180,7 +180,7 @@ describe('src/shared/connector-slack-card, the copy of cloud/packages/connector-
     const firstOctets = [0, 1, 10, 11, 100, 127, 169, 172, 192, 198, 203, 223, 224]
     const words = '0 1 1ff 200 db8 fff 1000 1fff 2000 2001 2002 3fff 4000'.split(' ')
     const names = [
-      'orca.dev',
+      'off.test',
       'localhost',
       'home.arpa',
       'invalid',

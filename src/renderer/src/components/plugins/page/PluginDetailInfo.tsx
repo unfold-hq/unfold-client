@@ -148,12 +148,12 @@ export function PluginDetailInfo({
               value={formatPluginInstallCount(installCount, intlLocale)}
             />
           ) : null}
-          {entry.minimumOrca ? (
+          {entry.minimumOrca && !plugin?.bundled ? (
             <InfoRow
               label={t('auto.components.settings.PluginDetailPage.requires', 'Requires')}
               value={t(
                 'auto.components.settings.PluginDetailPage.requiresValue',
-                'Orca {{value0}} or later',
+                'Unfold {{value0}} or later',
                 { value0: entry.minimumOrca }
               )}
             />
@@ -180,7 +180,7 @@ export function PluginDetailInfo({
           <div className="mt-2 flex flex-col items-start border-t border-border/50 pt-2">
             <ExternalLink
               url={webPage}
-              label={t('auto.components.settings.PluginDetailInfo.webPage', 'View on orca.dev')}
+              label={t('unfold.plugins.website', 'Website')}
               systemBrowser
             />
             <ExternalLink

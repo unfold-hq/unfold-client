@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 describe('reconcileCodexHookEntriesInHome', () => {
-  it('rebuilds a NUL-filled hooks.json from its .bak even when Orca hooks are already there', async () => {
+  it('rebuilds a NUL-filled hooks.json from its .bak even when Unfold hooks are already there', async () => {
     const home = createHome('nul-filled')
     const args = { hashes: HASHES, isEnabled: () => true, convertOlderForms: false }
     writeFileSync(

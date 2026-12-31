@@ -60,13 +60,13 @@ const installedExcalidraw: PluginHostListEntry = {
   restarts: 0,
   source: {
     kind: 'marketplace',
-    reference: 'https://github.com/stablyai/orca-plugins.git (plugins/excalidraw)',
-    url: 'https://github.com/stablyai/orca-plugins.git',
+    reference: 'https://github.com/unfold-hq/unfold.git (plugins/excalidraw)',
+    url: 'https://github.com/unfold-hq/unfold.git',
     path: 'plugins/excalidraw',
     resolvedCommit: 'a'.repeat(40),
     contentHash: 'b'.repeat(64),
     marketplace: {
-      reference: 'https://github.com/stablyai/orca-plugins.git',
+      reference: 'https://github.com/unfold-hq/unfold.git',
       ref: 'main',
       resolvedCommit: 'c'
     }
@@ -92,11 +92,15 @@ function preview(
 ): PluginMarketplaceHostInstallPreview {
   return {
     marketplaceSourceId: 'official',
-    marketplaceName: 'Orca Plugins',
+    marketplaceName: 'Unfold Plugins',
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c',
     pluginKey: official ? entry.pluginKey : mermaidEntry.pluginKey,
-    source: { kind: 'git', url: 'https://github.com/stablyai/orca-excalidraw.git', ref: 'v2.3.1' },
+    source: {
+      kind: 'git',
+      url: 'https://github.com/unfold-hq/unfold-client-excalidraw.git',
+      ref: 'v2.3.1'
+    },
     resolvedCommit: 'd'.repeat(40),
     contentHash: 'e'.repeat(64),
     consentFingerprint: 'next',

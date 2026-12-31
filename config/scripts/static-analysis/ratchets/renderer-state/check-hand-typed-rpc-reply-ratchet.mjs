@@ -40,7 +40,7 @@ const RENDERER_CALLS = new Set([
   'callRuntimeRpcResponse',
   'callStructuredAgentSession'
 ])
-/** Orca Web's helpers, which take the method first; one name per line, sorted. */
+/** Unfold Web's helpers, which take the method first; one name per line, sorted. */
 const WEB_CALLS = new Set([
   'callRuntimeEnvelope',
   'callRuntimeResult',

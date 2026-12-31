@@ -74,7 +74,7 @@ function parseTrailer(commitMessage: string, trailer: string): string[] {
     : []
 }
 
-/** Parse capture-time LFS filter names from an Orca checkpoint commit message, returning `[]` if absent or malformed. */
+/** Parse capture-time LFS filter names from an Unfold checkpoint commit message, returning `[]` if absent or malformed. */
 export function parseCheckpointLfsFilters(commitMessage: string): string[] {
   return parseTrailer(commitMessage, CHECKPOINT_LFS_FILTERS_TRAILER).filter(
     isRecordableLfsFilterName

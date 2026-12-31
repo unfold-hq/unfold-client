@@ -1,0 +1,3 @@
+declare const UNFOLD_DESKTOP_VERSION: string
+
+export const OWN_VERSION = UNFOLD_DESKTOP_VERSION

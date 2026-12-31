@@ -1,0 +1,43 @@
+/* A line of an agent's work writes itself from left to right, after the one above it. */
+[data-written-in] {
+  clip-path: inset(0);
+  animation: unfold-written 340ms steps(28) backwards;
+  animation-delay: calc(var(--line, 0) * 70ms);
+}
+
+@keyframes unfold-written {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Talks trade places inside the stage: each one's box moves, and its text keeps its size on the way. */
+[data-agent-stage]:active-view-transition-type(list-fold)::view-transition-group(*) {
+  overflow: clip;
+  border-radius: var(--radius-xl);
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-agent-stage]:active-view-transition-type(list-fold)::view-transition-old(*),
+[data-agent-stage]:active-view-transition-type(list-fold)::view-transition-new(*) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+  animation-duration: 260ms;
+}
+
+[data-agent-stage]:active-view-transition-type(list-fold)::view-transition-old(root) {
+  display: none;
+}
+
+[data-agent-stage]:active-view-transition-type(list-fold)::view-transition-new(root) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-written-in] {
+    animation: none;
+  }
+}

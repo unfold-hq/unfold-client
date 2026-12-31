@@ -1,9 +1,11 @@
 {
-  "name": "orca",
+  "name": "unfold-desktop",
   "version": "1.4.327",
-  "description": "Next-gen IDE for parallel agentic development",
-  "homepage": "https://github.com/stablyai/orca",
-  "author": "stablyai",
+  "private": true,
+  "description": "Unfold Desktop: work with agents on your own machine",
+  "homepage": "https://unfoldhq.dev/desktop",
+  "license": "MIT",
+  "author": "WebGrip",
   "bin": {
     "orca": "./out/cli/index.js",
     "orca-dev": "./config/scripts/development/launch/orca-dev.mjs"
@@ -194,11 +196,12 @@
     "build:unpack": "pnpm run build && pnpm run ensure:electron-runtime && electron-builder --config config/electron-builder.config.cjs --dir",
     "build:win": "pnpm run build:desktop && pnpm run ensure:electron-runtime && electron-builder --config config/electron-builder.config.cjs --win",
     "build:win:arm64": "pnpm run build:desktop && pnpm run ensure:electron-runtime && node config/scripts/build-windows-arm64.mjs",
-    "build:icons": "bash resources/icon-source/generate.sh",
+    "build:icons": "node config/scripts/own-app/make-icons.mjs",
     "build:mac": "pnpm run build:desktop && pnpm run build:native && pnpm run ensure:electron-runtime && node config/scripts/desktop-distribution/macos/build-mac-local.mjs",
     "build:mac:release": "node config/scripts/desktop-distribution/macos/verify-macos-release-env.mjs && ORCA_MAC_RELEASE=1 pnpm run build:desktop && ORCA_MAC_RELEASE=1 pnpm run build:native && pnpm run ensure:electron-runtime && ORCA_MAC_RELEASE=1 electron-builder --config config/electron-builder.config.cjs --mac",
     "build:linux": "pnpm run build:desktop && pnpm run ensure:electron-runtime && node config/scripts/desktop-distribution/linux/build-linux-local.mjs",
     "test:e2e": "pnpm run ensure:electron-runtime && npx playwright test --config tests/playwright.config.ts --project=electron-headless",
+    "test:e2e:projects": "pnpm run ensure:electron-runtime && npx playwright test tests/e2e/unfold --config tests/playwright.config.ts --project electron-headless --workers=1",
     "test:e2e:workspace-session-golden": "pnpm run ensure:electron-runtime && npx playwright test tests/e2e/golden-journeys/golden-worktree-create-switch.spec.ts --config tests/playwright.config.ts --project electron-headless --workers=1",
     "test:e2e:source-control-golden": "pnpm run ensure:electron-runtime && npx playwright test tests/e2e/golden-journeys/golden-file-open-edit-save.spec.ts tests/e2e/golden-journeys/golden-source-control-commit.spec.ts tests/e2e/golden-journeys/golden-source-control-open-diff.spec.ts --grep @golden --config tests/playwright.config.ts --project electron-headless --workers=1",
     "test:e2e:posix-profile-index-golden": "pnpm run ensure:electron-runtime && npx playwright test tests/e2e/golden-journeys/golden-posix-profile-index-fsync.spec.ts --grep @posix-profile-index-golden --config tests/playwright.config.ts --project electron-headless --workers=1",
@@ -367,7 +370,6 @@
     "pele": "1.13.0",
     "playwright-core": "1.66.1",
     "pngjs": "^7.0.0",
-    "posthog-node": "^5.52.5",
     "qrcode": "^1.5.4",
     "radix-ui": "^1.6.7",
     "react": "~19.3.1",
@@ -440,6 +442,7 @@
   },
   "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
   "desktopName": "orca-ide.desktop",
+  "productName": "unfold-desktop",
   "reactDoctor": {
     "ignore": {
       "overrides": [

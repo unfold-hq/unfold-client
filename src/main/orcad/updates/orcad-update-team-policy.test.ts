@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { OrcaCloudTeamPolicy } from '#shared/orca-profiles/orca-cloud-team-policy'
 import { createDefaultLocalOrcaProfile } from '#shared/orca-profiles/orca-profiles'
 import {
@@ -6,6 +6,8 @@ import {
   observeActiveTeamSession
 } from '../../orca-profiles/cloud-auth/active-team-capabilities'
 import { checkOrcadPinnedVersion, type OrcadUpdatePolicyFetch } from './orcad-update-team-policy'
+
+vi.mock('../../updater/releases/looks-for-updates', () => ({ looksForUpdates: () => true }))
 
 const ROOT = '/orca-orcad-update-policy-test'
 const NOW_MS = Date.parse('2026-12-11T12:00:00.000Z')

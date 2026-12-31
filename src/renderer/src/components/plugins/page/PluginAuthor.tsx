@@ -37,6 +37,8 @@ export function PluginAuthorByline({ author }: { author: PluginAuthor }): React.
 
 function pluginAuthorClaim(author: PluginAuthor, t: Translate = translate): string {
   switch (author.provenance) {
+    case 'bundled':
+      return t('unfold.plugins.comesWithTheApp', 'Comes with this app, and is updated with it.')
     case 'catalog':
       return author.catalog
         ? t(
@@ -51,7 +53,7 @@ function pluginAuthorClaim(author: PluginAuthor, t: Translate = translate): stri
     case 'git':
       return t(
         'auto.components.settings.PluginAuthor.gitClaim',
-        'Publisher derived by Orca from the repository URL. Authorship is not verified.'
+        'Publisher derived by Unfold from the repository URL. Authorship is not verified.'
       )
     case 'manifest':
       return t(

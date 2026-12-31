@@ -128,7 +128,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** Orca quits: its timers go with it. */
+  /** Unfold quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }

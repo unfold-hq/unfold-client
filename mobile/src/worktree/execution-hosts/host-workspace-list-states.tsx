@@ -42,7 +42,7 @@ export function HostWorkspaceListStates(
         title={t('worktree.hostWorkspaceListStates.pairingRefused', 'Pairing was refused')}
         message={t(
           'worktree.hostWorkspaceListStates.pairAgain',
-          'Pair again from Orca on your computer.'
+          'Pair again from Unfold on your computer.'
         )}
         action={{
           label: t('components.authFailedBannerActions.repair', 'Re-pair'),
@@ -81,7 +81,7 @@ export function HostWorkspaceListStates(
           (isConnectionOutage(connectionVerdict) ? connectionVerdict.detail : undefined) ??
           t(
             'worktree.hostWorkspaceListStates.checkHost',
-            'Check that your computer is awake and Orca is running'
+            'Check that your computer is awake and Unfold is running'
           )
         }
         action={

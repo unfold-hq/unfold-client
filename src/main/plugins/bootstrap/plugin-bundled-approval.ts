@@ -8,9 +8,13 @@ import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import { applyPluginConsent } from '../activation/plugin-enablement'
 import type { PluginService } from '../plugin-service'
 
+/** The part of Unfold that ships as a plugin. Its code is as much this app's own as the rest. */
+const UNFOLD_ITSELF = 'unfold-hq.unfold'
+
 /**
- * Turns on shipped plugins that are content only, as a catalog click would; Orca's own release
- * vouches for their bytes. One the user turned off stays off, and code still waits for review.
+ * Turns on Unfold itself and the shipped plugins that are content only, as a catalog click would;
+ * Unfold's own release vouches for their bytes. One the user turned off stays off, and other code
+ * still waits for review.
  */
 export async function approveBundledContentPlugins(input: {
   pluginKeys: readonly string[]
@@ -33,6 +37,10 @@ export async function approveBundledContentPlugins(input: {
       continue
     }
     try {
+      if (pluginKey === UNFOLD_ITSELF && !plugin.isDev) {
+        await input.approve(pluginKey, plugin.consentFingerprint)
+        continue
+      }
       await enableIfDataPlugin({
         pluginKey,
         installedFingerprint: plugin.consentFingerprint,

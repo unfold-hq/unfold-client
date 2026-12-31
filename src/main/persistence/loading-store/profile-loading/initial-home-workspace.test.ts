@@ -69,5 +69,5 @@ it('never adopts an existing Home when the parent is restored before the first i
     }
   }
 
-  expect((await createInitialHomeProject())?.path).toBe(join(home, 'Orca Home'))
+  expect((await createInitialHomeProject())?.path).toBe(join(home, 'Unfold Home'))
 })

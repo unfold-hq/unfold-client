@@ -71,7 +71,7 @@ const composerProjects: NewWorkspaceProjectOption[] = [
     projectId: 'orca',
     displayName: 'orca',
     badgeColor: 'var(--muted-foreground)',
-    detail: 'stablyai/orca'
+    detail: 'unfold-hq/unfold-client'
   },
   {
     kind: 'project',

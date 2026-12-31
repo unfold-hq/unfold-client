@@ -69,8 +69,8 @@ export function MobileOnboardingPage({
                 'You can change this any time in Settings → Chat.'
               )
             : t(
-                'onboarding.onboardingPage.notificationsLine',
-                'Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle.'
+                'onboarding.onboardingPage.notificationsWhileConnected',
+                'This phone tells you when an agent finishes or needs you, while the app is connected to your computer.'
               )}
         </Text>
       </View>

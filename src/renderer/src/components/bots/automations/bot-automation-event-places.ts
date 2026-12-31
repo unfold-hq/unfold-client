@@ -129,7 +129,7 @@ function eitherOf(names: string[], unnamed: number, unnamedWords: string): strin
       })
 }
 
-/** "in #orca", "in stablyai/orca", or "in a Slack channel" for a rule saved before names. */
+/** "in #orca", "in unfold-hq/unfold-client", or "in a Slack channel" for a rule saved before names. */
 export function placesPhrase(rule: Rule): string | null {
   if (!rule.in?.length) {
     return null

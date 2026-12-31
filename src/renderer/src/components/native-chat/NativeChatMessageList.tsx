@@ -9,6 +9,13 @@ import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useNativeChatShownRows } from './conversation/slots/use-native-chat-shown-rows'
 import { useCallback, useMemo, useRef } from 'react'
+import { FoldBar } from '@/components/unfold/stripes/FoldBar'
+import { StripesOrRail } from '@/components/unfold/stripes/StripesRail'
+import {
+  useFoldedTranscript,
+  useGlidingFold,
+  useStripesBeside
+} from '@/components/unfold/stripes/use-folded-transcript'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsTurnDiffSummary } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useNativeChatTranscriptProjection } from './conversation/projection/use-native-chat-transcript-projection'
@@ -90,7 +97,8 @@ export function NativeChatMessageList({
   workingStartedAt,
   settledTurns: journalSettledTurns,
   deliveryNotices,
-  timedRows,
+  timedRows: rowsBeside,
+  stripes: paneStripes,
   awaitingInput = null,
   turnActivity,
   stopping: stopRequested = false,
@@ -137,6 +145,7 @@ export function NativeChatMessageList({
     isWorking
   })
   const { agentId: subagentId, messages, turnRows, working, rowsInOrder } = scope
+  const { stripes, timedRows } = useStripesBeside(subagentId, paneStripes, rowsBeside)
   useRereadWorkersOnNewRows(journalItems?.length ?? 0)
   // Pending reads cannot page, and failed ones only by hand; recovery remounts the sentinel to recheck its range.
   const showOlderHistory =
@@ -224,7 +233,7 @@ export function NativeChatMessageList({
   useNativeChatSettledTurnFold(turnChange, transcript.quietTurnKeys)
   useNativeChatSideChatForkPointReport(transcript.forkPoint)
   // A message waiting behind the live turn draws after that turn's live activity, not inside it.
-  const { slots, waitingSlots } = useMemo(
+  const { slots: allSlots, waitingSlots } = useMemo(
     () =>
       splitNativeChatSlotsWaitingBehindLiveTurn(
         transcript.slots,
@@ -235,6 +244,11 @@ export function NativeChatMessageList({
       ),
     [transcript.slots, journalItems, stopping, journalSubmissions, latestTurn, hostWork]
   )
+  const {
+    slots,
+    timedRows: shownTimedRows,
+    fold
+  } = useFoldedTranscript(stripes, allSlots, timedRows)
   const barLine =
     tail.waitingFor !== null && nativeChatLiveBarHoldsLine(slots) ? transcript.liveLine : null
   const navigationRequest = useNativeChatNavigationRequest(slots, transcriptKey, isVisible)
@@ -280,6 +294,7 @@ export function NativeChatMessageList({
   const { showJump, onScroll, scrollToBottom, readerAtEnd, scrollMessageToTop, readerLeavesEnd } =
     transcriptScroll
   const toolRunScroll = useToolRunScroll(scrollRef, isVisible, transcriptWindow, transcriptScroll)
+  const foldTo = useGlidingFold(stripes, { scrollRef, columnRef: contentRef, scrollToBottom })
   const olderHistory = useNativeChatOlderHistoryAutoload({
     scrollRef,
     contentRef,
@@ -295,7 +310,7 @@ export function NativeChatMessageList({
   const rail = useNativeChatMessageRail({
     scrollRef,
     // The rail outlines the conversation's prompts; a subagent's view has none.
-    slots: subagentId === null ? slots : NO_SLOTS,
+    slots: subagentId === null ? allSlots : NO_SLOTS,
     turnRows,
     virtualItems: transcriptWindow.virtualItems,
     outline: railOutline
@@ -405,13 +420,21 @@ export function NativeChatMessageList({
             memoryKey={transcriptKey}
             overlays={
               <>
-                <NativeChatMessageRail
-                  key={session.transcriptIdentity ?? session.sessionId}
+                <StripesOrRail
+                  stripes={stripes}
                   rail={rail}
-                  onSelect={navigation.selectRailItem}
-                  pendingId={navigation.pendingRailId}
-                  listEnabled={isVisible}
-                />
+                  turnRows={turnRows}
+                  foldTo={foldTo}
+                  jumpTo={navigation.selectRailItem}
+                >
+                  <NativeChatMessageRail
+                    key={session.transcriptIdentity ?? session.sessionId}
+                    rail={rail}
+                    onSelect={navigation.selectRailItem}
+                    pendingId={navigation.pendingRailId}
+                    listEnabled={isVisible}
+                  />
+                </StripesOrRail>
                 <NativeChatNewRowsAnnouncement marked={newRows.marker !== undefined} />
               </>
             }
@@ -429,13 +452,14 @@ export function NativeChatMessageList({
                   transcriptKey={transcriptKey}
                   navigationRequest={navigationRequest}
                   slots={slots}
-                  timedRows={timedRows}
+                  timedRows={shownTimedRows}
                   loadedMessageIds={loadedMessageIds}
                   context={rowContext}
                   window={transcriptWindow}
                   isFollowingEnd={transcriptScroll.isFollowingEnd}
                   newRowsMarker={newRows.marker}
                 />
+                <FoldBar {...{ stripes, fold, foldTo, turnDiffs }} items={rail.items} />
                 {barLine ? null : transcript.liveLine ? (
                   <NativeChatTurnActivityLine
                     line={transcript.liveLine}

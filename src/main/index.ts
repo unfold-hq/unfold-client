@@ -67,6 +67,7 @@ import { clearWindowsStdHandleInheritance } from './startup/windows-startup/wind
 import { holdWindowsParentProcess } from './windows/windows-host-job'
 import { installWindowsIsolatedSpawner } from './startup/windows-startup/windows-isolated-spawner'
 import { removeWin32OpenSshPosixFdStateEnv } from '../shared/shell/launch/win32-openssh-posix-fd-state-env'
+import { turnOffDownloadedRuntime } from './startup/downloaded-runtime-off'
 import { dropE2eSpawnLogOutsideE2e } from './startup/testing/e2e-spawn-log-env'
 import {
   argvRequestsBackgroundOpen,
@@ -90,6 +91,7 @@ import { ELECTRON_EMITTER_MAX_LISTENERS_PER_EVENT } from './window/electron-emit
 dropE2eSpawnLogOutsideE2e()
 // `orca serve` over Windows SSH inherits sshd's fd state, which hangs Git's ssh.exe.
 removeWin32OpenSshPosixFdStateEnv(process.env)
+turnOffDownloadedRuntime(process.env)
 // A fatal OOM must crash with a report, never spin on its own trap.
 installFatalSignalListenerGuard()
 // A dead terminal or full log volume must not turn a console line into a modal crash dialog.
@@ -189,9 +191,9 @@ const handleMacAppActivation = createMacAppActivationHandler({
   requestActivation: () => requestDesktopActivation([], 'activate')
 })
 
-// Early, while the process that launched Orca may still run.
+// Early, while the process that launched Unfold may still run.
 holdWindowsParentProcess()
-// Before anything spawns: no child may inherit Orca's std handles.
+// Before anything spawns: no child may inherit Unfold's std handles.
 clearWindowsStdHandleInheritance()
 installWindowsIsolatedSpawner()
 // A relaunch or installer inherits the parent's published WSL gate state; this process recomputes.
@@ -273,7 +275,7 @@ if (preflightReady) {
     } catch (error) {
       const detail = errorMessage(error)
       const message =
-        formatProfileStateStartupFailure(error) ?? `Orca could not finish starting: ${detail}`
+        formatProfileStateStartupFailure(error) ?? `Unfold could not finish starting: ${detail}`
       const failureClass = profileStateStartupFailureClass(error)
       if (failureClass !== undefined) {
         recordDurableCrashBreadcrumb(
@@ -338,7 +340,7 @@ if (preflightReady) {
               formatProfileStateStartupFailure(error, translateMain) ??
               translateMain(
                 'startupFailure.finishFailed',
-                'Orca could not finish starting: {{detail}}',
+                'Unfold could not finish starting: {{detail}}',
                 { detail }
               ),
             ...(failureClass === 'recovery-required' || failureClass === 'ambiguous-authority'

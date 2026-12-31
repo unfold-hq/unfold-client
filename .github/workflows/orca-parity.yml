@@ -1,0 +1,29 @@
+name: Check Orca release
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Compare our baseline with Orca's latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baseline="v$(node -p "require('./package.json').version")"
+          latest=$(gh api repos/stablyai/orca/releases/latest --jq .tag_name)
+          [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "Orca baseline $baseline, latest stable $latest" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$latest" != "$baseline" ]]; then
+            echo "[Review upstream changes](https://github.com/stablyai/orca/compare/$baseline...$latest)" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Review the upstream release against our desktop and phone clients."
+          fi

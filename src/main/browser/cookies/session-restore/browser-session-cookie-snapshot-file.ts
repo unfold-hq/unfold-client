@@ -99,7 +99,7 @@ type SessionCookieSnapshotReadOutcome =
   | { ok: false; reason: SessionCookieSnapshotUnreadReason }
 
 /**
- * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later Orca
+ * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later Unfold
  * can read those bytes, so live cookies may replace them. `{ ok: false, reason }` means a file that
  * might read on a later launch (an I/O error, a newer format, mixed/unusable rows, or a locked
  * keychain): keep it intact for a later retry.
@@ -180,14 +180,15 @@ function unsealSnapshot(sealed: Buffer): unknown {
   }
 }
 
-// Only a working, non-mock OS keychain can prove we need a separate slot.
+// Only a working key that outlives this run, never a mock keychain, can prove we need a separate slot.
 function keychainProbeFailure(): 'keychain_unavailable' | 'keychain_locked' | null {
   if (!hasSecretStore()) {
     return 'keychain_unavailable'
   }
   try {
     const store = getSecretStore()
-    if (store.describeSealing?.().kind !== 'os-keychain' || store.mockKeychain?.() === true) {
+    const sealing = store.describeSealing?.().kind ?? 'none'
+    if (sealing === 'none' || store.mockKeychain?.() === true) {
       return 'keychain_unavailable'
     }
     const probe = 'orca-browser-session-cookies-probe'

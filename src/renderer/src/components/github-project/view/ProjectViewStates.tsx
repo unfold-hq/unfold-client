@@ -1,3 +1,4 @@
+import { OWN_ISSUES_URL } from '#shared/own-release/own-links'
 import React from 'react'
 import { ExternalLink, KanbanSquare, Map as MapIcon, Table as TableIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -15,7 +16,7 @@ import type { GitHubProjectViewError } from '../../../../../shared/github/projec
 import type { VisibleProjectTable } from './project-row-filtering'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-const ORCA_FEATURE_REQUEST_URL = 'https://github.com/stablyai/orca/issues/new'
+const ORCA_FEATURE_REQUEST_URL = `${OWN_ISSUES_URL}/new`
 
 export function ProjectViewTabStrip({
   views,
@@ -75,7 +76,7 @@ function ProjectViewTab({
           ? view.name
           : t(
               'auto.components.github.project.ProjectViewWrapper.2edf5e7e77',
-              "{{value0}} — Orca doesn't support {{value1}} project views yet. File a feature request at {{value2}}.",
+              "{{value0}} — Unfold doesn't support {{value1}} project views yet. File a feature request at {{value2}}.",
               { value0: view.name, value1: layoutLabel, value2: ORCA_FEATURE_REQUEST_URL }
             )
       }
@@ -97,7 +98,7 @@ function ProjectViewTab({
   }
   const message = t(
     'projectViews.unsupported.layoutNotSupported',
-    "Orca doesn't support {{layout}} project views yet.",
+    "Unfold doesn't support {{layout}} project views yet.",
     { layout: layoutLabel }
   )
   return (
@@ -121,7 +122,7 @@ function ProjectViewTab({
             {message}{' '}
             {t(
               'projectViews.unsupported.switchLayout',
-              'Switch to a Table, Board, or Roadmap view to work with this project in Orca.'
+              'Switch to a Table, Board, or Roadmap view to work with this project in Unfold.'
             )}
           </p>
           <Button
@@ -245,11 +246,11 @@ export function ProjectItemsEmptyState({
           <span>
             {t(
               'projectViews.empty.unmatchedRepos',
-              "{{count}} items are hidden because their repositories aren't added to Orca or couldn't be matched to a GitHub remote.",
+              "{{count}} items are hidden because their repositories aren't added to Unfold or couldn't be matched to a GitHub remote.",
               {
                 count: unmatched,
                 defaultValue_one:
-                  "{{count}} item is hidden because its repository isn't added to Orca or couldn't be matched to a GitHub remote."
+                  "{{count}} item is hidden because its repository isn't added to Unfold or couldn't be matched to a GitHub remote."
               }
             )}
           </span>
@@ -258,11 +259,11 @@ export function ProjectItemsEmptyState({
           <span>
             {t(
               'projectViews.empty.unselectedRepos',
-              "{{count}} items are hidden because their repositories aren't selected in Orca.",
+              "{{count}} items are hidden because their repositories aren't selected in Unfold.",
               {
                 count: unselected,
                 defaultValue_one:
-                  "{{count}} item is hidden because its repository isn't selected in Orca."
+                  "{{count}} item is hidden because its repository isn't selected in Unfold."
               }
             )}
           </span>

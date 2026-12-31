@@ -81,7 +81,7 @@ type ClaudeHookServiceOptions = {
 
 type ClaudeHookInstallOptions = {
   claudeVersion?: string
-  /** Leaves out Orca's PermissionRequest hook, which disables a variable this host uses. */
+  /** Leaves out Unfold's PermissionRequest hook, which disables a variable this host uses. */
   skipsPermissionGuard?: boolean
   spoolClaudeToolEvents?: boolean
   shouldContinue?: () => boolean
@@ -142,7 +142,7 @@ export class ClaudeHookService {
     return hooksJsonErrorStatus(
       this.options.agent,
       configPath,
-      `${configPath} kept changing while Orca updated it`
+      `${configPath} kept changing while Unfold updated it`
     )
   }
 

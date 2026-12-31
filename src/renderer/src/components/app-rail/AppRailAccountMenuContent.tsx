@@ -1,5 +1,5 @@
 import React from 'react'
-import { Globe, Loader2, LogIn, LogOut, MessageSquareText, Settings } from 'lucide-react'
+import { Globe, Loader2, LogIn, LogOut, Settings } from 'lucide-react'
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -14,10 +14,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
-import type {
-  HelpMenuController,
-  SetupMilestones
-} from '@/components/sidebar/chrome/help-menu-controller'
+import type { SetupMilestones } from '@/components/sidebar/chrome/help-menu-controller'
 import {
   HelpExternalMenuItems,
   MilestonesMenuItemContent
@@ -30,7 +27,6 @@ const ACCOUNT_ACTION_ROW_CLASS = 'min-h-8'
 
 export type AppRailAccountMenuContentProps = {
   account: AppRailAccount | null
-  help: HelpMenuController
   milestones: SetupMilestones | null
   settingsActive: boolean
   settingsLabel: string
@@ -42,7 +38,6 @@ export type AppRailAccountMenuContentProps = {
 
 export function AppRailAccountMenuContent({
   account,
-  help,
   milestones,
   settingsActive,
   settingsLabel,
@@ -67,7 +62,7 @@ export function AppRailAccountMenuContent({
     Boolean(orcaProfileSignInProgress?.link)
   )
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
-  // Orca Account is a desktop-only Settings section; keep the identity row static on paired Web.
+  // Unfold Account is a desktop-only Settings section; keep the identity row static on paired Web.
   const canOpenOrcaAccount = !isWebClientLocation()
 
   const openOrcaAccount = (): void => {
@@ -102,7 +97,7 @@ export function AppRailAccountMenuContent({
       sideOffset={8}
       className={canCancelSignIn ? 'w-max min-w-52' : 'w-52'}
       onCloseAutoFocus={(event) => {
-        // Why: Settings and Orca Account open the settings page, which focuses its search (or the deep-linked
+        // Why: Settings and Unfold Account open the settings page, which focuses its search (or the deep-linked
         // pane). Radix refocuses the trigger in a timeout after closing, which could land after the page's own
         // focus; yielding lets the page keep it.
         if (
@@ -159,13 +154,6 @@ export function AppRailAccountMenuContent({
         <Settings className="size-3.5" />
         {settingsLabel}
         {settingsShortcut ? <DropdownMenuShortcut>{settingsShortcut}</DropdownMenuShortcut> : null}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        className={ACCOUNT_ACTION_ROW_CLASS}
-        onSelect={help.itemProps.onOpenFeedback}
-      >
-        <MessageSquareText className="size-3.5" />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.4cf5b868d7', 'Send Feedback')}
       </DropdownMenuItem>
       <DropdownMenuSub>
         <DropdownMenuSubTrigger className={ACCOUNT_ACTION_ROW_CLASS}>

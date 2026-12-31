@@ -7,7 +7,7 @@ import { samePathEntry } from '../command-paths/cli-install-path-format'
 import { DEFAULT_MAC_COMMAND_PATH, DEV_COMMAND_NAME } from './cli-install-constants'
 import type { CliInstallerOptions } from './cli-installer-contracts'
 
-/** Which Orca is registering, on which platform, and the folders it registers from and into. */
+/** Which Unfold is registering, on which platform, and the folders it registers from and into. */
 export type CliInstallEnvironment = Readonly<{
   platform: NodeJS.Platform
   isPackaged: boolean

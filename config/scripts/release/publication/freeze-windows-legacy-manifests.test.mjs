@@ -62,7 +62,7 @@ describe('freeze-windows-legacy-manifests', () => {
     })
 
     expect(expectedUrl).toBe(
-      'https://github.com/stablyai/orca/releases/download/v1.4.310/orca-windows-setup.exe'
+      'https://github.com/unfold-hq/unfold-client/releases/download/v1.4.310/orca-windows-setup.exe'
     )
     expect(frozen.includes('\r\n')).toBe(true)
 
@@ -76,7 +76,7 @@ describe('freeze-windows-legacy-manifests', () => {
     expect(readManifestDaemonProtocolVersion(parsed)).toBe(65)
 
     // electron-updater resolves file URLs with new URL(file.url, baseUrl); absolute URL overrides base tag.
-    const newerFeedBase = new URL('https://github.com/stablyai/orca/releases/download/v1.4.320/')
+    const newerFeedBase = new URL('https://github.com/unfold-hq/unfold-client/releases/download/v1.4.320/')
     expect(new URL(parsed.files[0].url, newerFeedBase).href).toBe(expectedUrl)
     expect(extractManifestAssetNames(frozen)).toEqual(['orca-windows-setup.exe'])
 
@@ -116,14 +116,14 @@ describe('freeze-windows-legacy-manifests', () => {
   })
 
   it('rejects non-canonical release repos and verifies the bridge client source ref', () => {
-    expect(CANONICAL_RELEASE_REPO).toBe('stablyai/orca')
+    expect(CANONICAL_RELEASE_REPO).toBe('unfold-hq/unfold-client')
     expect(() =>
       buildFrozenWindowsInstallerUrl({
-        repo: 'stablyai/orca-private',
+        repo: 'unfold-hq/unfold-client-private',
         bridgeTag: 'v1.4.310',
         installerName: 'orca-windows-setup.exe'
       })
-    ).toThrow(/stablyai\/orca/)
+    ).toThrow(/unfold-hq\/unfold-client/)
 
     expect(() => assertBridgeClientRef(process.cwd())).not.toThrow()
 

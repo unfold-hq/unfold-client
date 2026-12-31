@@ -61,7 +61,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
-        `${resolveInvokedCliCommand()} claude-teams must be run inside an Orca terminal.`
+        `${resolveInvokedCliCommand()} claude-teams must be run inside an Unfold terminal.`
       )
     }
     const inheritedEnv = envRecord()
@@ -102,7 +102,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       printResult(result, json, formatCliStatus)
       return
     }
-    // Loaded before the wait below: an update can replace the app folder while Orca starts.
+    // Loaded before the wait below: an update can replace the app folder while Unfold starts.
     const { resolveOpenNewWindowClaim } = await import('../../windows/open-new-window-target.js')
     const status = await client.getCliStatus()
     if (!status.result.runtime.reachable) {

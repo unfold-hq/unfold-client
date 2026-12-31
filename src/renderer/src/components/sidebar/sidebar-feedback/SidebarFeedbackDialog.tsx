@@ -1,3 +1,4 @@
+import { OWN_ISSUES_URL } from '#shared/own-release/own-links'
 import { useFieldError, useSubmitAttempt } from '@/components/ui/field-error'
 import React, { useRef, useState } from 'react'
 import { ExternalLink, Github } from 'lucide-react'
@@ -37,7 +38,7 @@ import { openHelpLink } from '../chrome/help-link-open'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { appStoreActions } from '@/store/actions'
 
-const GITHUB_ISSUES_URL = 'https://github.com/stablyai/orca/issues/'
+const GITHUB_ISSUES_URL = OWN_ISSUES_URL
 const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
 const X_URL = 'https://x.com/orca_build'
 
@@ -280,7 +281,7 @@ export function SidebarFeedbackDialog({
           <DialogDescription className="text-xs">
             {t(
               'auto.components.sidebar.SidebarFeedbackDialog.a828fa4aee',
-              "Share what's working, what's broken, or what Orca should do next."
+              "Share what's working, what's broken, or what Unfold should do next."
             )}
           </DialogDescription>
         </DialogHeader>

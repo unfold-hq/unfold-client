@@ -1,8 +1,9 @@
 // Why import-free: the community directory's indexer can vendor this file verbatim, so
 // validate:plugin, install and the indexer reserve exactly the same names.
 
-/** Publishers only Orca's official catalog may use, plus every name starting with `orca`. */
+/** Publishers only Unfold's official catalog may use, plus every name starting with `orca`. */
 export const RESERVED_PLUGIN_PUBLISHERS: readonly string[] = [
+  'unfold-hq',
   'stablyai',
   'official',
   'anthropic',

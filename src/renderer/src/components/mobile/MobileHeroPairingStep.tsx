@@ -7,8 +7,7 @@ import { cn } from '../../lib/class-names'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
 import type { PairingNetworkInterface } from '../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
 import { NetworkInterfacePicker } from './NetworkInterfacePicker'
-import { MobilePairingConnectionOptions } from './pairing/MobilePairingConnectionOptions'
-import { MobileRelayBetaNotice } from './pairing/MobileRelayBetaNotice'
+import { PhoneReachNote } from './pairing/PhoneReachNote'
 import { MachineNameField } from '../machine-identity/MachineNameField'
 import { MobilePairingLocalPathSwitch } from './MobilePairingLocalPathSwitch'
 import { useMobilePairingRelayLocalPath } from './use-mobile-pairing-relay-local-path'
@@ -78,7 +77,6 @@ export function MobileHeroPairingStep({
   onCopyRelayDiagnostics,
   pairLoading,
   connectionMode,
-  onConnectionModeChange,
   onRegeneratePairing,
   canGeneratePairing,
   networkInterfaces,
@@ -104,7 +102,6 @@ export function MobileHeroPairingStep({
   onCopyRelayDiagnostics: () => Promise<boolean>
   pairLoading: boolean
   connectionMode: MobilePairingConnectionMode
-  onConnectionModeChange: (mode: MobilePairingConnectionMode) => void
   onRegeneratePairing: () => void
   canGeneratePairing: boolean
   networkInterfaces: readonly PairingNetworkInterface[]
@@ -213,8 +210,8 @@ export function MobileHeroPairingStep({
           <Trans
             i18n={i18n}
             defaults={t(
-              'auto.components.mobile.MobileHero.openAppAndScan',
-              'Open Orca Mobile, tap <strong>Pair Desktop</strong>, and scan the code.'
+              'auto.components.mobile.MobileHero.openAppAndTapScan',
+              'Open Unfold Remote, tap <strong>Scan code</strong>, and scan the code.'
             )}
             components={{ strong: <strong /> }}
           />
@@ -222,14 +219,7 @@ export function MobileHeroPairingStep({
         <MachineNameField id="mobile-hero-machine-name" className="mp-pairing-machine" />
       </div>
       <div className="mp-pairing-relay">
-        <MobilePairingConnectionOptions
-          value={connectionMode}
-          onChange={onConnectionModeChange}
-          compact
-          relayMintFailed={relayMintFailure != null}
-          relayMintRetrying={relayMintFailure != null && pairLoading}
-        />
-        <MobileRelayBetaNotice className="mt-1.5" />
+        <PhoneReachNote />
       </div>
       {relayMintFailure != null ? (
         <MobileRelayMintFailureNotice
@@ -290,7 +280,7 @@ export function MobileHeroPairingStep({
             <span className="min-w-0">
               {t(
                 'auto.components.mobile.MobileHero.pairingQrError',
-                'This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.'
+                'This pairing code couldn’t be rendered as a QR code. Copy it into Unfold Remote instead.'
               )}
             </span>
           </p>

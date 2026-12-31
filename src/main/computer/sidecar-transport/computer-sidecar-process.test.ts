@@ -31,8 +31,8 @@ vi.mock('../../../shared/runtime/bun-compiled-executable', () => ({
 import { ComputerSidecarProcess } from './computer-sidecar-process'
 
 const ENTRY_PATH = '/app/out/main/computer-sidecar.js'
-const RESOURCES = '/Applications/Orca.app/Contents/Resources'
-const HELPER_APP = `${RESOURCES}/Orca Computer Use.app`
+const RESOURCES = '/Applications/Unfold.app/Contents/Resources'
+const HELPER_APP = `${RESOURCES}/Unfold Computer Use.app`
 const BUNDLED_RUNTIME = join(RESOURCES, 'runtime', 'bun-aot', 'orca-runtime')
 const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
 

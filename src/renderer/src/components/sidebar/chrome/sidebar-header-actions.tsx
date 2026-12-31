@@ -19,15 +19,18 @@ import { useLauncherIntro } from '../unified-intro/launcher-intro'
 import { UnifiedNewButton } from './UnifiedNewButton'
 import { SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS } from '../sidebar-header-reveal'
 import { appStoreActions } from '@/store/actions'
+import { showsProjectView } from '#shared/unfold/project-view-settings'
 
 function AddProjectButton({
   preserveWorkspaceBoardOpen,
   onMenuOpenChange,
-  compactIcon = false
+  compactIcon = false,
+  icon
 }: {
   preserveWorkspaceBoardOpen: boolean
   onMenuOpenChange?: (open: boolean) => void
   compactIcon?: boolean
+  icon?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const openModal = appStoreActions.openModal
@@ -56,7 +59,7 @@ function AddProjectButton({
         aria-label={label}
         data-workspace-board-preserve-open={preserveWorkspaceBoardOpen ? '' : undefined}
       >
-        <FolderPlus className="size-3.5" strokeWidth={compactIcon ? 2 : 2.25} />
+        {icon ?? <FolderPlus className="size-3.5" strokeWidth={compactIcon ? 2 : 2.25} />}
       </Button>
     </AddProjectMenu>
   )
@@ -142,6 +145,8 @@ export function SidebarHeaderActions({
   const [addProjectOpen, setAddProjectOpen] = useState(false)
   const keptHintOpen = useAppStoreKey('worktreeCardsIntroKeptHintOpen')
   const introducing = useLauncherIntro((state) => state.open)
+  // Under "Projects" the plus adds a project; the button beside Search starts a chat.
+  const projectView = useAppStoreKey('settings', showsProjectView)
   const updateMenuOpen = useCallback(
     (menu: 'options' | 'addProject', open: boolean) => {
       openMenusRef.current[menu] = open
@@ -207,7 +212,15 @@ export function SidebarHeaderActions({
           />
         )}
       </div>
-      {createInSearchRow && !inboxShowing ? <UnifiedNewButton inHeading /> : null}
+      {!createInSearchRow || inboxShowing ? null : projectView ? (
+        <AddProjectButton
+          preserveWorkspaceBoardOpen
+          icon={<Plus className="size-3.5" />}
+          onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
+        />
+      ) : (
+        <UnifiedNewButton inHeading />
+      )}
       {inboxShowing ? null : (
         <>
           {createInSearchRow || hideAddProject || agentsViewActive ? null : (

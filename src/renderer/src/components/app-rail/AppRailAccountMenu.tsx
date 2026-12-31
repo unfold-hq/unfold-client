@@ -8,10 +8,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { SettingsTooltipLabel } from '@/components/sidebar/chrome/SidebarSettingsHelpMenu'
-import type {
-  HelpMenuController,
-  SetupMilestones
-} from '@/components/sidebar/chrome/help-menu-controller'
+import type { SetupMilestones } from '@/components/sidebar/chrome/help-menu-controller'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
@@ -53,14 +50,12 @@ export function appRailAccount(
  * gear is the same icon the rail's Settings button used.
  */
 export function AppRailAccountMenu({
-  help,
   milestones,
   settingsActive,
   onOpenSettings,
   tabStop
 }: {
   /** The rail's one Help owner; its dialog is rendered by the rail, not here. */
-  help: HelpMenuController
   /** Unfinished core setup (done/total), or null once it's done or unknown. */
   milestones: SetupMilestones | null
   settingsActive: boolean
@@ -77,7 +72,7 @@ export function AppRailAccountMenu({
     'orcaProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud
   )
-  const fallbackName = t('auto.components.settings.orcaAccount.account', 'Orca account')
+  const fallbackName = t('auto.components.settings.orcaAccount.account', 'Unfold account')
   const account = useMemo(
     () => (signedIn ? appRailAccount(cloud, fallbackName) : null),
     [signedIn, cloud, fallbackName]
@@ -138,7 +133,6 @@ export function AppRailAccountMenu({
             viewAtOpenRef.current = useAppStore.getState().activeView
           }
           setMenuOpen(open)
-          help.handleMenuOpenChange(open)
         }}
       >
         <Tooltip>
@@ -172,7 +166,6 @@ export function AppRailAccountMenu({
           <React.Suspense fallback={null}>
             <LazyAppRailAccountMenuContent
               account={account}
-              help={help}
               milestones={milestones}
               settingsActive={settingsActive}
               settingsLabel={settingsLabel}

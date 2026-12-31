@@ -45,10 +45,10 @@ export function profileStateRoot(paths: ProfileStatePaths = resolveProfileStateP
   const comparable = (path: string) => normalizeRuntimePathForComparison(path).toLowerCase()
   const userData = comparable(paths.userData)
   const standardProfiles = [
-    join(paths.appData, 'orca'),
+    join(paths.appData, 'unfold-desktop'),
     join(paths.appData, 'orca-dev'),
     join(paths.home, '.orca'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Orca')] : [])
+    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Unfold')] : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&

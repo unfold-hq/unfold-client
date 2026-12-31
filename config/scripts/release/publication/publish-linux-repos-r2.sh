@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Publish signed APT and RPM repositories for stable Orca Linux releases to the
-# public R2 bucket behind https://downloads.orca.dev.
+# Publish signed APT and RPM repositories for stable Unfold Linux releases to the
+# public R2 bucket behind https://downloads.off.test.
 # Run by .github/workflows/release-mirror-r2.yml after each stable release.
 #
 # Usage:
@@ -11,9 +11,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
-REPO="${REPO:-stablyai/orca}"
+REPO="${REPO:-unfold-hq/unfold-client}"
 BUCKET="${BUCKET:-orca-downloads}"
-PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.orca.dev}"
+PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.off.test}"
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-57e6ddd3bb755dbf8e8dc7ff557e9014}"
 R2_ENDPOINT="${R2_ENDPOINT:-https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com}"
 KEYRING_ASC_PATH="${KEYRING_ASC_PATH:-$REPO_ROOT/resources/linux/packaging/orca-archive-keyring.asc}"
@@ -456,7 +456,7 @@ for arch in ('amd64', 'arm64'):
             bh = os.path.join(bdir, 'by-hash', alg); os.makedirs(bh, exist_ok=True)
             shutil.copyfile(fp, os.path.join(bh, dig))
 hdr = [
-    'Origin: Orca', 'Label: Orca', 'Suite: stable', 'Codename: stable',
+    'Origin: Unfold', 'Label: Unfold', 'Suite: stable', 'Codename: stable',
     'Components: main', 'Architectures: amd64 arm64', 'Acquire-By-Hash: yes',
     'Date: ' + time.strftime('%a, %d %b %Y %H:%M:%S UTC', time.gmtime()),
     'SHA256:', *s256, 'SHA512:', *s512,

@@ -13,7 +13,7 @@ const TOOLS = [
   {
     name: 'list_fixtures',
     description:
-      'List Orca renderer component fixtures (*.fixture.tsx). Ids look like "bots/items/list/BotItemsList:waiting".',
+      'List Unfold renderer component fixtures (*.fixture.tsx). Ids look like "bots/items/list/BotItemsList:waiting".',
     inputSchema: {
       type: 'object',
       properties: {

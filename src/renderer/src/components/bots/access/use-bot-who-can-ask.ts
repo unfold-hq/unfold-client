@@ -218,7 +218,7 @@ export function useBotWhoCanAsk(bot: Bot, service: BotWhoCanAskService) {
     )
   }
 
-  // The owner's "Review in Orca" link opens straight onto its confirmation.
+  // The owner's "Review in Unfold" link opens straight onto its confirmation.
   const linked = useAccessReview()
   const reviewLinked = useEffectEvent(() => {
     const request = takeAccessReview(forThisList)

@@ -521,6 +521,8 @@ export function NativeChatComposerField({
                   focusComposer={focusComposer}
                   onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
                   launchPrompt={launchPrompt?.toolbar ?? launch}
+                  asideDraftScopeKey={draftScopeKey}
+                  asideTabId={docked && !goalMode?.active ? positionTarget : undefined}
                   {...(agent ? { agent } : {})}
                 />
               </div>

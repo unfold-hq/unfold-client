@@ -7,6 +7,7 @@
     "./build-plugins/main-chunk-budget.json",
     // Composite project: list every .mjs/.cjs its files import, directly or not, or tc:node fails with TS6307.
     "./scripts/build-identity/build-source-commit.mjs",
+    "./scripts/own-app/own-version.mjs",
     "./scripts/ci/sharding/ci-shard-assignment.mjs",
     "./scripts/ci/sharding/ci-unit-sequencer.mjs",
     "./scripts/ci/unit-selection/dependency-graph/ci-unit-files.mjs",

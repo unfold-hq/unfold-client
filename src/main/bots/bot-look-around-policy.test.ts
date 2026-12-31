@@ -234,7 +234,7 @@ describe('lookAroundToolDecision', () => {
   })
 
   it("accepts this app's launcher only as its exact plain path", () => {
-    const launcher = '/Applications/Orca.app/Contents/Resources/bin/orca'
+    const launcher = '/Applications/Unfold.app/Contents/Resources/bin/orca'
     // Its own data folder: the launcher is resolved once per folder.
     installFakeAppEnvironment({ getPath: () => '/data', getCliLauncherPath: () => launcher })
     const decide = (command: string) => lookAroundToolDecision('Bash', { command }).decision
@@ -254,7 +254,7 @@ describe('lookAroundToolDecision', () => {
       `/tmp${launcher} bot list`,
       `/${launcher} bot list`,
       `./${launcher} bot list`,
-      '/Applications/Orca.app/Contents/Resources/bin/../bin/orca bot list',
+      '/Applications/Unfold.app/Contents/Resources/bin/../bin/orca bot list',
       `${launcher.toUpperCase()} bot list`,
       // The launcher, but not as one plain word followed by a space.
       `${launcher}\tbot list`,

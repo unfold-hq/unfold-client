@@ -183,7 +183,7 @@ export function buildDefaultSettings(args: {
     showMobileButton: false,
     showPinnedWorktreesInGroups: false,
     ctrlTabOrderMode: 'mru',
-    // Why: Orca-first keeps core shortcuts working from a focused terminal; TUI-ownership users opt in.
+    // Why: Unfold-first keeps core shortcuts working from a focused terminal; TUI-ownership users opt in.
     terminalShortcutPolicy: 'orca-first',
     floatingTerminalEnabled: false,
     browserClientHostedRemoteEnabled: true,
@@ -286,8 +286,7 @@ export function buildDefaultSettings(args: {
     mobileEmulatorIosClipboardSync: false,
     // Why: indefinite hold — the "Restore" banner is the explicit return action, no wall-clock guess.
     mobileAutoRestoreFitMs: null,
-    // Why: Anywhere (Relay + local) is the default; local-only is written only on explicit same-network choice.
-    mobilePairingConnectionMode: 'automatic',
+    mobilePairingConnectionMode: 'local-only',
     mobilePairingCustomAddress: null,
     mobilePairingCustomAddresses: [],
     machineName: '',

@@ -16,10 +16,10 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const SOURCES: PluginMarketplaceHostSourceState[] = [
   {
     id: OFFICIAL_ID,
-    source: { kind: 'git', url: 'https://github.com/stablyai/orca-plugins.git', ref: 'main' },
+    source: { kind: 'git', url: 'https://github.com/unfold-hq/unfold.git', ref: 'main' },
     addedAt: 0,
     marketplace: {
-      name: 'Orca Official Plugins',
+      name: 'Unfold Official Plugins',
       owner: 'stablyai',
       resolvedCommit: 'a',
       fetchedAt: 0
@@ -31,12 +31,12 @@ const SOURCES: PluginMarketplaceHostSourceState[] = [
     id: COMMUNITY_ID,
     source: {
       kind: 'git',
-      url: 'https://github.com/stablyai/orca-community-plugins.git',
+      url: 'https://github.com/unfold-hq/unfold-client-community-plugins.git',
       ref: 'main'
     },
     addedAt: 0,
     marketplace: {
-      name: 'Orca Community Plugins',
+      name: 'Unfold Community Plugins',
       owner: 'stablyai',
       resolvedCommit: 'b',
       fetchedAt: 0
@@ -127,7 +127,7 @@ const COMMUNITY_TOP: [string, string, string[], number, number][] = [
   ],
   [
     'Simplified Chinese',
-    'Chinese translation of the Orca interface.',
+    'Chinese translation of the Unfold interface.',
     ['language-packs'],
     1170,
     60
@@ -164,7 +164,7 @@ const COMMUNITY_TOP: [string, string, string[], number, number][] = [
   ],
   ['Warm Paper', 'Warm paper light and charcoal dark themes.', ['themes'], 830, 40],
   ['JSON Explorer', 'Explore large JSON files as a collapsible tree.', ['editors'], 810, 55],
-  ['Vietnamese', 'Vietnamese translation of the Orca interface.', ['language-packs'], 800, 70]
+  ['Vietnamese', 'Vietnamese translation of the Unfold interface.', ['language-packs'], 800, 70]
 ]
 const WORDS = [
   'Git',
@@ -244,7 +244,7 @@ function listing(
   const official = sourceId === OFFICIAL_ID
   return {
     marketplaceSourceId: sourceId,
-    marketplaceName: official ? 'Orca Official Plugins' : 'Orca Community Plugins',
+    marketplaceName: official ? 'Unfold Official Plugins' : 'Unfold Community Plugins',
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c'.repeat(40),
     pluginKey,

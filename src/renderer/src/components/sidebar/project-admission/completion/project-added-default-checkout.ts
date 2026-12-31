@@ -1,5 +1,7 @@
 import { useAppStore } from '@/store/index'
+import { openAddedProject } from '@/components/unfold/project-sidebar/find-folder'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { showsProjectView } from '#shared/unfold/project-view-settings'
 import { track } from '@/diagnostics/telemetry/telemetry'
 import type { AddRepoDefaultCheckoutHandoffSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { EventProps } from '../../../../../../shared/telemetry/telemetry-event-classification'
@@ -142,6 +144,10 @@ export async function openProjectDefaultCheckout({
   selectedPath?: string
   executionHostId?: ExecutionHostId
 }): Promise<void> {
+  if (showsProjectView(useAppStore.getState().settings)) {
+    openAddedProject(repoId)
+    return
+  }
   let defaultCheckout = getProjectDefaultCheckout(
     getProjectWorktreesForHost(
       selectWorktreesByRepo(useAppStore.getState())[repoId] ?? [],

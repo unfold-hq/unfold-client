@@ -46,7 +46,7 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      // Exit before endpoint load, pre_tool drain, or temp payload creation outside Orca (#11549).
+      // Exit before endpoint load, pre_tool drain, or temp payload creation outside Unfold (#11549).
       buildWindowsCmdPaneEarlyExitLine(),
       buildWindowsAgentHookPostCommand('jcode', {
         extraFields: [
@@ -135,7 +135,7 @@ export class JcodeHookService {
       } else if (typeof value === 'string') {
         userOwned.push(event)
       } else {
-        // Install appends Orca to user arrays, so they count as missing rather than user-owned.
+        // Install appends Unfold to user arrays, so they count as missing rather than user-owned.
         missing.push(event)
       }
     }

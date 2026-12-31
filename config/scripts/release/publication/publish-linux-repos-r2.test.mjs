@@ -45,7 +45,7 @@ function makeTar(filename, buf) {
 }
 
 function makeFakeDeb({ version, arch, pkg = 'orca-ide', useZst = false, extra = '' }) {
-  const ctrl = `Package: ${pkg}\nVersion: ${version}\nArchitecture: ${arch}\nMaintainer: Orca <support@orca.dev>\nDescription: Orca IDE\n`
+  const ctrl = `Package: ${pkg}\nVersion: ${version}\nArchitecture: ${arch}\nMaintainer: Unfold <support@off.test>\nDescription: Unfold IDE\n`
   const data = useZst
     ? Buffer.from('zstd-placeholder')
     : gzipSync(makeTar('./usr/bin/orca-ide', Buffer.from(`#!/bin/sh\n${extra}\n`)))
@@ -118,7 +118,7 @@ function writeReleaseFixtures(dir, v, o = {}) {
 function createTestGpgKey(baseDir, passphrase, expireDate = '2y') {
   const home = fs.mkdtempSync(join(baseDir, 'gpg-gen-'))
   fs.chmodSync(home, 0o700)
-  const batch = `Key-Type: RSA\nKey-Length: 2048\nKey-Usage: cert\nSubkey-Type: RSA\nSubkey-Length: 2048\nSubkey-Usage: sign\nName-Real: Orca Test Key\nName-Email: test@orca.dev\nExpire-Date: ${expireDate}\n${passphrase ? `Passphrase: ${passphrase}` : '%no-protection'}\n%commit\n`
+  const batch = `Key-Type: RSA\nKey-Length: 2048\nKey-Usage: cert\nSubkey-Type: RSA\nSubkey-Length: 2048\nSubkey-Usage: sign\nName-Real: Unfold Test Key\nName-Email: test@off.test\nExpire-Date: ${expireDate}\n${passphrase ? `Passphrase: ${passphrase}` : '%no-protection'}\n%commit\n`
   gpg(home, ['--pinentry-mode', 'loopback', '--gen-key'], batch)
   const fpr = gpg(home, ['--with-colons', '--list-secret-keys'])
     .split('\n')
@@ -245,7 +245,7 @@ function seedSignedAptRepo(r2, versions, key) {
     fs.mkdirSync(dir, { recursive: true })
     const stanzas = versions.map(
       (v) =>
-        `Package: orca-ide\nVersion: ${v}\nArchitecture: ${arch}\nMaintainer: Orca <support@orca.dev>\nDescription: Orca IDE\nFilename: pool/main/o/orca-ide/orca-ide_${v}_${arch}.deb\nSize: 123\nSHA256: deadbeef`
+        `Package: orca-ide\nVersion: ${v}\nArchitecture: ${arch}\nMaintainer: Unfold <support@off.test>\nDescription: Unfold IDE\nFilename: pool/main/o/orca-ide/orca-ide_${v}_${arch}.deb\nSize: 123\nSHA256: deadbeef`
     )
     const buf = Buffer.from(`${stanzas.join('\n\n')}\n`)
     const gz = gzipSync(buf, { mtime: 0 })
@@ -269,7 +269,7 @@ function seedSignedAptRepo(r2, versions, key) {
   const rel = join(r2, 'apt/dists/stable/Release')
   fs.writeFileSync(
     rel,
-    `Origin: Orca\nSuite: stable\nAcquire-By-Hash: yes\nSHA256:\n${s256.join('\n')}\nSHA512:\n${s512.join('\n')}\n`
+    `Origin: Unfold\nSuite: stable\nAcquire-By-Hash: yes\nSHA256:\n${s256.join('\n')}\nSHA512:\n${s512.join('\n')}\n`
   )
   gpgSignFile(key, ['--clearsign'], rel, join(r2, 'apt/dists/stable/InRelease'))
   gpgSignFile(key, ['--detach-sign', '--armor'], rel, join(r2, 'apt/dists/stable/Release.gpg'))

@@ -47,7 +47,7 @@ function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | null {
     : null
 }
 
-export const ownership = { owner: 'stablyai/orca/claude-agent-view' }
+export const ownership = { owner: 'unfold-hq/unfold-client/claude-agent-view' }
 export const markerName = 'orca-agent-view.json'
 
 function shortcutOwnership(config: HooksConfig, next: HooksConfig): HooksConfig {

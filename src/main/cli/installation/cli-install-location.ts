@@ -85,7 +85,7 @@ export class CliInstallLocation {
       if (!(await isExecutableFile(commandPath))) {
         continue
       }
-      // Orca terminals put the launcher's own dir first on PATH.
+      // Unfold terminals put the launcher's own dir first on PATH.
       if (await isSameDirectoryEntry(commandPath, launcherPath)) {
         continue
       }
@@ -96,7 +96,7 @@ export class CliInstallLocation {
           // Installing in the empty default slot can shadow this command without replacing it.
           continue
         }
-        // Match shell PATH precedence, including conflicts that shadow Orca.
+        // Match shell PATH precedence, including conflicts that shadow Unfold.
         return commandPath
       }
     }
@@ -128,7 +128,7 @@ export class CliInstallLocation {
         return join(
           this.environment.localAppDataPath,
           'Programs',
-          'Orca Dev',
+          'Unfold Dev',
           'bin',
           `${DEV_COMMAND_NAME}.cmd`
         )

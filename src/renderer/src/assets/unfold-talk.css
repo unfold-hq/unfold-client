@@ -1,0 +1,151 @@
+/* The words stand twice in one place: written by the field, whose letters are see-through, and shown by the layer under it. */
+[data-talk-words] > textarea,
+[data-talk-mirror] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 1.75rem 1.75rem 1rem;
+  border: 0;
+  font: inherit;
+  font-size: var(--text-xl);
+  font-weight: 450;
+  line-height: 1.6;
+  letter-spacing: -0.006em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+[data-talk-words] > textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--foreground);
+}
+
+[data-talk-words] > textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.8;
+}
+
+[data-talk-words] > textarea::selection {
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+  color: transparent;
+}
+
+[data-talk-mirror] {
+  color: var(--foreground);
+}
+
+[data-said] {
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    color 350ms ease-out,
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+[data-said][data-state='cut'] {
+  color: color-mix(in oklab, var(--muted-foreground) 82%, transparent);
+}
+
+[data-said][data-state='out'] {
+  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+}
+
+[data-said][data-state='reading'] {
+  animation: unfold-read-along 1.4s ease-in-out infinite alternate;
+}
+
+[data-said][data-lit] {
+  color: var(--foreground);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+[data-talk-mirror] [data-state='hearing'] {
+  color: var(--muted-foreground);
+}
+
+@keyframes unfold-read-along {
+  to {
+    color: color-mix(in oklab, var(--foreground) 55%, transparent);
+  }
+}
+
+[data-talk-mic] {
+  --level: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  outline: none;
+  transition:
+    box-shadow 120ms linear,
+    background-color 150ms ease-out;
+}
+
+[data-talk-mic]:hover {
+  background: color-mix(in oklab, var(--primary) 88%, var(--background));
+}
+
+[data-talk-mic]:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
+}
+
+/* The ring grows with the voice, so that somebody sees that they are heard. */
+[data-talk-mic='on'] {
+  box-shadow: 0 0 0 calc(4px + var(--level) * 14px)
+    color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+[data-talk-mic='off'] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+[data-talk-pieces]:active-view-transition-type(list-fold)::view-transition-group(*) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-talk-pieces]:active-view-transition-type(list-fold)::view-transition-old(*),
+[data-talk-pieces]:active-view-transition-type(list-fold)::view-transition-new(*) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+  animation-duration: 200ms;
+}
+
+[data-talk-pieces]:active-view-transition-type(list-fold)::view-transition-old(root) {
+  display: none;
+}
+
+[data-talk-pieces]:active-view-transition-type(list-fold)::view-transition-new(root) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-said],
+  [data-talk-mic] {
+    transition: none;
+  }
+
+  [data-said][data-state='reading'] {
+    animation: none;
+  }
+}

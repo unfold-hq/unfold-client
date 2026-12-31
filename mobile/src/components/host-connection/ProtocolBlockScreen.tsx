@@ -2,7 +2,7 @@ import { isGooglePlayInstall, useWallAppUpdate } from '../../app-update/use-wall
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { leaveHostRoute } from '../../host-route-exit'
 import { useRouteHandoff } from '../../navigation/route-handoff'
-import { Platform, Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -11,10 +11,10 @@ import type { CompatVerdict } from '../../transport/connection/protocol-compat'
 import type { MobileWebBundleCompatVerdict } from '../../transport/web-bundle/mobile-web-bundle-compat'
 import type { PageRouteRefusalVerdict } from '../../mobile-web-shell/routing/page-route-policy'
 import { HostUpdateNotice } from '../../host-update-notice/HostUpdateNotice'
-
-const RELEASES_URL = 'https://github.com/stablyai/orca/releases'
-const IOS_APP_STORE_URL = 'itms-apps://apps.apple.com/app/orca-ide/id6766130217'
-const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.orca.app'
+import {
+  PHONE_APP_PAGE_URL,
+  PHONE_APP_PLAY_STORE_URL
+} from '../../../../src/shared/app-lifecycle/identity/phone-app'
 
 // Protocol/bundle/page-route walls are terminal: no native workspace fallback; update the relevant app or bundle.
 export type BlockedVerdict =
@@ -47,30 +47,22 @@ function blockRemedy(verdict: BlockedVerdict): BlockRemedy {
   }
 }
 
-// Play installs may only update through Play; other Android installs came from GitHub Releases.
-function mobileUpdateChannel(): 'app-store' | 'google-play' | 'github-releases' {
-  if (Platform.OS === 'ios') {
-    return 'app-store'
-  }
-  return isGooglePlayInstall ? 'google-play' : 'github-releases'
+// Play installs may only update through Play; every other install came from our own page.
+function mobileUpdateChannel(): 'google-play' | 'our-page' {
+  return isGooglePlayInstall ? 'google-play' : 'our-page'
 }
 
 function mobileUpdateChannelTarget(t: Translate): { label: string; url: string } {
   switch (mobileUpdateChannel()) {
-    case 'app-store':
-      return {
-        label: t('components.protocolBlockScreen.openAppStore', 'Open App Store'),
-        url: IOS_APP_STORE_URL
-      }
     case 'google-play':
       return {
         label: t('components.protocolBlockScreen.openGooglePlay', 'Open Google Play'),
-        url: GOOGLE_PLAY_URL
+        url: PHONE_APP_PLAY_STORE_URL
       }
-    case 'github-releases':
+    case 'our-page':
       return {
-        label: t('components.protocolBlockScreen.openGitHubReleases', 'Open GitHub Releases'),
-        url: RELEASES_URL
+        label: t('components.protocolBlockScreen.openDownloadPage', 'Open the download page'),
+        url: PHONE_APP_PAGE_URL
       }
   }
 }
@@ -78,7 +70,7 @@ function mobileUpdateChannelTarget(t: Translate): { label: string; url: string }
 function blockTitle(remedy: Exclude<BlockRemedy, 'update-desktop'>, t: Translate): string {
   switch (remedy) {
     case 'update-mobile':
-      return t('components.protocolBlockScreen.updateMobileTitle', 'Update Orca Mobile')
+      return t('components.protocolBlockScreen.updateMobileTitle', 'Update Unfold Remote')
     case 'refresh-bundle':
       return t(
         'components.protocolBlockScreen.refreshWorkspaceTitle',
@@ -100,49 +92,39 @@ function blockBody(
   }
   if (verdict.reason === 'mobile-too-old') {
     switch (mobileUpdateChannel()) {
-      case 'app-store':
-        return t(
-          'components.protocolBlockScreen.mobileTooOldAppStore',
-          'This host needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.'
-        )
       case 'google-play':
         return t(
           'components.protocolBlockScreen.mobileTooOldGooglePlay',
-          'This host needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.'
+          'This host needs a newer Unfold Remote app. Update Unfold Remote from Google Play, then try this host again.'
         )
-      case 'github-releases':
+      case 'our-page':
         return t(
-          'components.protocolBlockScreen.mobileTooOldGitHubReleases',
-          'This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.'
+          'components.protocolBlockScreen.mobileTooOldDownloadPage',
+          'This host needs a newer Unfold Remote app. Get it from the download page, then try this host again.'
         )
     }
   }
   switch (mobileUpdateChannel()) {
-    case 'app-store':
-      return t(
-        'components.protocolBlockScreen.workspaceNeedsUpdateAppStore',
-        "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again."
-      )
     case 'google-play':
       return t(
         'components.protocolBlockScreen.workspaceNeedsUpdateGooglePlay',
-        "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again."
+        "This host's mobile workspace needs a newer Unfold Remote app. Update Unfold Remote from Google Play, then try this host again."
       )
-    case 'github-releases':
+    case 'our-page':
       return t(
-        'components.protocolBlockScreen.workspaceNeedsUpdateGitHubReleases',
-        "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again."
+        'components.protocolBlockScreen.workspaceNeedsUpdateDownloadPage',
+        "This host's mobile workspace needs a newer Unfold Remote app. Get it from the download page, then try this host again."
       )
   }
 }
 
-/** Where this phone gets a newer Orca Mobile: the known update, else its store. */
+/** Where this phone gets a newer Unfold Remote: the known update, else its store. */
 export function useMobileUpdateLink(): { label: string; url: string } {
   const t = useMobileTranslation()
   const mobileUpdate = useWallAppUpdate()
   return mobileUpdate
     ? {
-        label: t('components.protocolBlockScreen.getVersion', 'Get Orca {{version}}', {
+        label: t('components.protocolBlockScreen.getVersion', 'Get Unfold {{version}}', {
           version: mobileUpdate.version
         }),
         url: mobileUpdate.url
@@ -177,7 +159,7 @@ function DesktopUpdateWall({ reachable }: { reachable: boolean }) {
         computer
         feature={t(
           'components.protocolBlockScreen.desktopUpdateFeature',
-          'This phone needs a newer Orca there. On the computer, open Orca and check for updates.'
+          'This phone needs a newer Unfold there. On the computer, open Unfold and check for updates.'
         )}
         {...(reachable ? { recheck: back } : { unreachable: back })}
       />

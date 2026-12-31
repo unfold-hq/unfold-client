@@ -69,6 +69,10 @@ export class UpdaterSettings {
     return this.effectiveMode() !== 'off'
   }
 
+  looksForOwnReleases(): boolean {
+    return this.installMode === 'interactive' && this.localMode() !== 'off'
+  }
+
   isAutomaticDownloadAndInstallEnabled(): boolean {
     return this.effectiveMode() === 'auto'
   }
@@ -97,9 +101,7 @@ export class UpdaterSettings {
     if (isTeamUpdatesDisabled(team, currentVersion)) {
       return 'off'
     }
-    const localMode =
-      this.source.getAutomaticUpdateMode?.() ??
-      (this.source.getAutomaticUpdates?.() ? 'auto' : 'notify')
+    const localMode = this.localMode()
     if (
       localMode === 'off' &&
       (team?.forceUpdates === true || requiredMinimumVersion(team, currentVersion) !== undefined)
@@ -107,5 +109,12 @@ export class UpdaterSettings {
       return 'notify'
     }
     return localMode
+  }
+
+  private localMode(): AutomaticUpdateMode {
+    return (
+      this.source.getAutomaticUpdateMode?.() ??
+      (this.source.getAutomaticUpdates?.() ? 'auto' : 'notify')
+    )
   }
 }

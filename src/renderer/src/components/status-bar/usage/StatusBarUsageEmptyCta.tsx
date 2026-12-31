@@ -40,7 +40,7 @@ export function StatusBarUsageEmptyCta({
     ? t('auto.components.status.bar.StatusBarUsageEmptyCta.remoteLabel', 'No usage on {{host}}', {
         host: remoteOwner.label
       })
-    : t('auto.components.status.bar.StatusBarUsageEmptyCta.d663430cf9', 'Configure usage tracking')
+    : t('auto.components.status.bar.StatusBarUsageEmptyCta.d663430cf9', 'Show your plan usage')
 
   const handleHide = useCallback(() => {
     dismissUsageEmptyState()

@@ -1,0 +1,22 @@
+{
+  "version": "1.4.327",
+  "from": "https://github.com/stablyai/orca/releases/download/v1.4.327",
+  "downloads": {
+    "windows-x64": {
+      "file": "orca-windows-setup.exe",
+      "sha256": "6a28720fcc6c147d77760b6a1737f7894b121107bdfa073e88977d9d0d021b80"
+    },
+    "linux-x64": {
+      "file": "orca-linux.AppImage",
+      "sha256": "c5b5323b294d79e96aa4caf37d8a66051a874134f21b9900cbb950f993b02128"
+    },
+    "mac-arm64": {
+      "file": "Orca-1.4.327-arm64-mac.zip",
+      "sha256": "c9d136e08f01c492c7cd44b40cfca52fdec43487ee7faee6d12b5e516d53d1c3"
+    },
+    "mac-x64": {
+      "file": "Orca-1.4.327-mac.zip",
+      "sha256": "3c21d0a28962beee4a2c2540fbee971ae15667d98b22ec713c2fca2e2d10c4e9"
+    }
+  }
+}

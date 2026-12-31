@@ -67,7 +67,7 @@ type PluginDetailPageProps = {
 function sourceLabel(entry: PluginListEntry, t: Translate = translate): string | null {
   const source = entry.installed?.source
   if (entry.installed?.bundled || source?.kind === 'bundled') {
-    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Orca')
+    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Unfold')
   }
   if (source?.kind === 'local-path') {
     return t('auto.components.settings.PluginDetailPage.localFolder', 'Local folder')
@@ -219,7 +219,7 @@ export function PluginDetailPage({
           {description ? (
             <p className="mt-3 max-w-prose text-sm leading-6 text-foreground/85">{description}</p>
           ) : null}
-          {entry.alsoListedBy.length > 0 ? (
+          {entry.alsoListedBy.length > 0 && !entry.installed?.bundled ? (
             <p data-plugin-also-listed="" className="mt-1 text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.PluginDetailPage.alsoListedBy',

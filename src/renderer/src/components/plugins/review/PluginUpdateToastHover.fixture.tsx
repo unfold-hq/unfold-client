@@ -62,11 +62,11 @@ function hoverSetup(): void {
     manifest('2.1.0', [['.excalidraw', '.excalidraw.json']])
   window.api.plugins.previewMarketplaceUpdate = async () => ({
     marketplaceSourceId: 'official',
-    marketplaceName: 'Orca Plugins',
+    marketplaceName: 'Unfold Plugins',
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c',
     pluginKey: installed.pluginKey,
-    source: { kind: 'git', url: 'https://github.com/stablyai/orca-excalidraw.git', ref: 'v2.3.1' },
+    source: { kind: 'git', url: 'https://github.com/unfold-hq/unfold-client-excalidraw.git', ref: 'v2.3.1' },
     resolvedCommit: 'd'.repeat(40),
     contentHash: 'e'.repeat(64),
     consentFingerprint: 'next',

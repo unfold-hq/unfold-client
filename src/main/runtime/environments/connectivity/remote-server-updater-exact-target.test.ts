@@ -12,6 +12,8 @@ import type { PlatformManifestStatus } from '../../../updater/releases/updater-r
 import type { TeamUpdatePolicy } from '../../../updater/releases/updater-release-policy'
 import { enforceRemoteServerUpdaterPolicy } from './remote-server-updater-policy-gate'
 
+vi.mock('../../../updater/releases/looks-for-updates', () => ({ looksForUpdates: () => true }))
+
 vi.mock('electron', () => ({ app: { isPackaged: true, getVersion: () => '2.0.0' } }))
 
 const ready: PlatformManifestStatus = { readiness: 'ready', daemonProtocolVersion: null }

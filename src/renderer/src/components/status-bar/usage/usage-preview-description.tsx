@@ -33,10 +33,7 @@ export function UsagePreviewDescription(props: {
       ? t('auto.components.status.bar.StatusBarUsageEmptyCta.remoteLabel', 'No usage on {{host}}', {
           host
         })
-      : t(
-          'auto.components.status.bar.StatusBarUsageEmptyCta.d663430cf9',
-          'Configure usage tracking'
-        )
+      : t('auto.components.status.bar.StatusBarUsageEmptyCta.d663430cf9', 'Show your plan usage')
     return <span className="sr-only">{label}</span>
   }
   const text = items

@@ -16,7 +16,7 @@ export function computerUseSetupSummary(
       ),
       description: t(
         'auto.components.settings.computerUseSummary.checkingDescription',
-        'Orca is checking macOS privacy permissions for the Computer Use helper.'
+        'Unfold is checking macOS privacy permissions for the Computer Use helper.'
       )
     }
   }

@@ -190,7 +190,7 @@ it.each([
 })
 
 it.each([
-  ['seeds the tabs again when Orca exits at', true],
+  ['seeds the tabs again when Unfold exits at', true],
   ['keeps a tab closed that the user closes after', false]
 ])('%s a failed flush', async (_what, exits) => {
   const worktreeId = 'repo-1::/home/dev/repo-1'

@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { AndroidLogo, IosBrandIcon } from './MobileBrandIcons'
+import { AndroidLogo } from './MobileBrandIcons'
 import { useTranslate } from '@/i18n/use-translate'
 
 export function HeroIntro({ onStart }: { onStart: () => void }): React.JSX.Element {
@@ -8,7 +8,7 @@ export function HeroIntro({ onStart }: { onStart: () => void }): React.JSX.Eleme
     <div className="mp-intro-shell">
       <div className="mp-eyebrow-row">
         <span className="mp-eyebrow">
-          {t('auto.components.mobile.MobileHero.5410d55d79', 'Orca Mobile')}
+          {t('auto.components.mobile.MobileHero.5410d55d79', 'Unfold Remote')}
         </span>
       </div>
       <h1 className="mp-h1">
@@ -17,7 +17,7 @@ export function HeroIntro({ onStart }: { onStart: () => void }): React.JSX.Eleme
       <p className="mp-lead">
         {t(
           'auto.components.mobile.MobileHero.b4ccce5cb7',
-          "Control Orca from your phone. Check on agents, review changes, and kick off tasks while you're away from your desk."
+          "Control Unfold from your phone. Check on agents, review changes, and kick off tasks while you're away from your desk."
         )}
       </p>
       <div
@@ -26,10 +26,6 @@ export function HeroIntro({ onStart }: { onStart: () => void }): React.JSX.Eleme
       >
         <span className="mp-platform-label">
           {t('auto.components.mobile.MobileHero.da1d5e5ed0', 'Available on')}
-        </span>
-        <span className="mp-platform-badge">
-          <IosBrandIcon />
-          {t('auto.components.mobile.MobileHero.711e6f4b47', 'iOS')}
         </span>
         <span className="mp-platform-badge">
           <AndroidLogo />

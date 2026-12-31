@@ -33,7 +33,7 @@ const longBot: Bot = {
   avatar: null
 }
 
-const URL = 'https://app.onorca.dev/bots/share/k7Qm2xR9vTb4'
+const URL = 'https://app.onoff.test/bots/share/k7Qm2xR9vTb4'
 
 function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCandidateSummary {
   return {
@@ -48,7 +48,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
     bot: {
       schemaVersion: 1,
       name: 'Bot builder',
-      purpose: 'Builds and maintains Orca bots for the team.',
+      purpose: 'Builds and maintains Unfold bots for the team.',
       agentHint: 'claude',
       skills: [{ name: 'orca' }, { name: 'website' }],
       tools: [],
@@ -66,7 +66,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
       skills: [
         {
           name: 'orca',
-          description: 'Drive Orca worktrees, terminals and the browser',
+          description: 'Drive Unfold worktrees, terminals and the browser',
           homePath: 'skills/orca'
         },
         {
@@ -259,13 +259,13 @@ export const linkMoved = defineFixture({
     await settle()
   }
 })
-/** (d) Orca Cloud unreachable. */
+/** (d) Unfold Cloud unreachable. */
 export const offline = defineFixture({
   ...base,
   setup: () => stub({ status: async () => refused('fetch failed') }),
   render: flow(builder)
 })
-/** Signed out of Orca. */
+/** Signed out of Unfold. */
 export const signedOut = defineFixture({
   ...base,
   store: signedOutStore(),

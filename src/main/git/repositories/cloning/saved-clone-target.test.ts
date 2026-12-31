@@ -9,7 +9,7 @@ import { checkCloneTarget } from './clone-target-check'
 import { getSavedProjectPathKeys } from './repo-clone-path'
 import { reuseSavedCloneTarget } from './saved-clone-target'
 
-const url = 'https://github.com/stablyai/orca.git'
+const url = 'https://github.com/unfold-hq/unfold-client.git'
 const roots: string[] = []
 
 function git(cwd: string, ...args: string[]): void {
@@ -62,31 +62,31 @@ afterEach(() => {
 
 describe('reuseSavedCloneTarget', () => {
   it('reuses a finished clone of the same repo spelled differently', async () => {
-    const project = saved(checkout('git@github.com:stablyai/orca.git'))
-    await expect(decide(project, 'https://github.com/stablyai/orca')).resolves.toBe(project)
+    const project = saved(checkout('git@github.com:unfold-hq/unfold-client.git'))
+    await expect(decide(project, 'https://github.com/unfold-hq/unfold-client')).resolves.toBe(project)
   })
 
   it('refuses an unborn clone without tracking metadata, as Git 2.25 leaves during fetch', async () => {
     const path = checkout(url, { finished: false })
     git(path, 'symbolic-ref', 'HEAD', 'refs/heads/master')
-    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Unfold project')
   })
 
   it('refuses an empty clone with duplicate origin URLs or incomplete tracking metadata', async () => {
     const path = checkout(url, { commits: false })
     git(path, 'remote', 'set-url', '--add', 'origin', url)
-    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Unfold project')
     git(path, 'config', '--replace-all', 'remote.origin.url', url)
     const head = execFileSync('git', ['-C', path, 'symbolic-ref', '--short', 'HEAD'], {
       encoding: 'utf8'
     }).trim()
     git(path, 'config', '--unset', `branch.${head}.merge`)
-    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Unfold project')
   })
 
   it('refuses a finished clone of a different URL with the same folder name', async () => {
     const project = saved(checkout('https://github.com/me/orca.git'))
-    await expect(decide(project)).rejects.toThrow('"orca" is already an Orca project')
+    await expect(decide(project)).rejects.toThrow('"orca" is already an Unfold project')
   })
 
   it('refuses another HTTP port while the folder holds a clone, and keeps settings once it is deleted', async () => {
@@ -108,7 +108,7 @@ describe('reuseSavedCloneTarget', () => {
         LOCAL_EXECUTION_HOST_ID
       )
     await expect(decide(project, remoteUrl)).resolves.toBe(project)
-    await expect(decide(saved(path), otherPort)).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(path), otherPort)).rejects.toThrow('already an Unfold project')
     await expect(check(remoteUrl)).resolves.toMatchObject({ status: 'free' })
     await expect(check(otherPort)).resolves.toMatchObject({
       status: 'taken',
@@ -138,13 +138,13 @@ describe('reuseSavedCloneTarget', () => {
   it('allows a missing SSH clone to be recreated at the default HTTPS endpoint only', async () => {
     const project = saved(join(tmpdir(), 'orca-saved-clone-target-absent'), {
       gitRemoteIdentity: {
-        canonicalKey: 'ssh.github.com/stablyai/orca',
+        canonicalKey: 'ssh.github.com/unfold-hq/unfold-client',
         remoteName: 'origin',
-        remoteUrl: 'ssh://git@ssh.github.com:443/stablyai/orca.git'
+        remoteUrl: 'ssh://git@ssh.github.com:443/unfold-hq/unfold-client.git'
       }
     })
     await expect(decide(project, url)).resolves.toBeNull()
-    await expect(decide(project, 'https://github.com:8443/stablyai/orca.git')).rejects.toThrow(
+    await expect(decide(project, 'https://github.com:8443/unfold-hq/unfold-client.git')).rejects.toThrow(
       'recorded as a different repository'
     )
   })
@@ -181,36 +181,36 @@ describe('reuseSavedCloneTarget', () => {
 
   it('does not reuse a clone that was killed before it finished', async () => {
     const identity = {
-      canonicalKey: 'github.com/stablyai/orca',
+      canonicalKey: 'github.com/unfold-hq/unfold-client',
       remoteName: 'origin',
       remoteUrl: url
     }
     const path = checkout(url, { finished: false })
-    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Unfold project')
     await expect(decide(saved(path, { gitRemoteIdentity: identity }))).resolves.toBeNull()
   })
 
   it('does not reuse a clone whose origin also lists another URL', async () => {
     const path = checkout('https://github.com/me/orca.git')
     git(path, 'remote', 'set-url', '--add', 'origin', url)
-    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Unfold project')
   })
 
   it('refuses to re-clone into a fork project whose stored identity is its upstream', async () => {
     const path = join(tmpdir(), 'orca-saved-clone-target-deleted-fork')
     const upstream = {
-      canonicalKey: 'github.com/stablyai/orca',
+      canonicalKey: 'github.com/unfold-hq/unfold-client',
       remoteName: 'upstream',
       remoteUrl: url
     }
     await expect(decide(saved(path, { gitRemoteIdentity: upstream }))).rejects.toThrow(
-      'already an Orca project'
+      'already an Unfold project'
     )
   })
 
   it('does not reuse a folder that only sits inside a clone of the URL', async () => {
     const nested = join(checkout(url), 'orca')
     mkdirSync(nested)
-    await expect(decide(saved(nested))).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(nested))).rejects.toThrow('already an Unfold project')
   })
 })

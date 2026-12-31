@@ -95,7 +95,7 @@ describe('agent hook token auth and argv isolation', () => {
     })
 
     it('keeps hook and launch tokens off curl argv across all POSIX scripts and fallbacks', async () => {
-      const endpointDir = join(workDir, 'Application Support', 'orca', 'agent-hooks')
+      const endpointDir = join(workDir, 'Application Support', 'unfold-desktop', 'agent-hooks')
       const endpointFile = join(endpointDir, 'endpoint.env')
       expect(
         writeEndpointFile(endpointDir, endpointFile, {
@@ -296,7 +296,7 @@ describe('agent hook token auth and argv isolation', () => {
         }
       }
 
-      // Stale endpoint.curl (e.g. rollback/older Orca) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
+      // Stale endpoint.curl (e.g. rollback/older Unfold) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
       const metaDir = join(endpointDir, 'hook-metadata')
       const paneCurlPath = join(metaDir, `pane-${PANE_KEY.replace(/[:/]/g, '_')}.curl`)
       const staleMetaB64 = Buffer.from(

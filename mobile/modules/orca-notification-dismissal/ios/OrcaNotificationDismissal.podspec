@@ -4,9 +4,9 @@ Pod::Spec.new do |s|
   s.summary = 'Native notification dismissal and sequence fencing'
   s.description = s.summary
   s.license = { :type => 'MIT' }
-  s.author = 'Orca'
-  s.homepage = 'https://orca.dev'
-  s.source = { :git => 'https://github.com/stablyai/orca.git' }
+  s.author = 'Unfold'
+  s.homepage = 'https://unfoldhq.dev'
+  s.source = { :git => 'https://github.com/unfold-hq/unfold-client.git' }
   s.platforms = { :ios => '16.4' }
   s.swift_version = '5.9'
   s.static_framework = true

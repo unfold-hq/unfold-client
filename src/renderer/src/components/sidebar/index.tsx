@@ -31,6 +31,8 @@ import { AgentDashboardSidebarHost, MainSidebarBotsSection } from './sidebar-laz
 import { LoadingMarker, SidebarLoadingBoundary } from './SidebarLoadingStatus'
 import { SidebarActivityBody, ThreadsSection } from './sidebar-activity-body'
 import { ThreadRowsVisible } from './threads/unified/unified-threads-store'
+import { showsProjectView } from '#shared/unfold/project-view-settings'
+import { ProjectSidebarSection } from '../unfold/project-sidebar/ProjectSidebarSection'
 import { ThreadListSection, showsThreadListOnly } from './threads/unified/sections'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
@@ -234,7 +236,9 @@ function Sidebar({
                 onShownChange={setExampleShown}
               />
             ) : null}
-            {threadListOnly ? (
+            {threadListOnly && showsProjectView(settings) ? (
+              <ProjectSidebarSection visible={projectsVisible} />
+            ) : threadListOnly ? (
               <ThreadListSection visible={projectsVisible} collapseTarget={collapseTarget} />
             ) : (
               <WorktreeListGate

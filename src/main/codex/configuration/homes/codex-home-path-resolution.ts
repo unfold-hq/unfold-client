@@ -36,7 +36,7 @@ export function resolveOrcaManagedCodexHomePath(): string {
 }
 
 /**
- * The config an Orca-launched local Codex reads trust from, then the ~/.codex one it is mirrored
+ * The config an Unfold-launched local Codex reads trust from, then the ~/.codex one it is mirrored
  * from, in the hook installer's lock order.
  */
 export function getLocalCodexTrustConfigFiles(
@@ -44,7 +44,7 @@ export function getLocalCodexTrustConfigFiles(
   launchCodexHome?: string | null
 ): string[] {
   const systemHome = join(agentHome, '.codex')
-  // A launch without an Orca-selected home runs on ~/.codex, never on the shared managed home.
+  // A launch without an Unfold-selected home runs on ~/.codex, never on the shared managed home.
   return [...new Set([launchCodexHome || systemHome, systemHome])].map((home) =>
     join(home, 'config.toml')
   )
@@ -60,20 +60,20 @@ export function getOrcaUserDataPath(): string {
   }
   // Offline CLI hooks run outside Electron and must resolve the same userData path.
   if (process.platform === 'darwin') {
-    return join(homedir(), 'Library', 'Application Support', 'orca')
+    return join(homedir(), 'Library', 'Application Support', 'unfold-desktop')
   }
   if (process.platform === 'win32') {
-    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orca')
+    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'unfold-desktop')
   }
   const xdgConfigHome = process.env.XDG_CONFIG_HOME
-  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'orca')
+  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'unfold-desktop')
 }
 
 export function isOrcaCodexHome(homePath: string): boolean {
   return isPerAccountManagedCodexHome(homePath) || isLegacySharedCodexHome(homePath)
 }
 
-/** The CODEX_HOME Orca inherited from the user; null when unset, the default, or injected by Orca. */
+/** The CODEX_HOME Unfold inherited from the user; null when unset, the default, or injected by Unfold. */
 export function getUserCodexHomeOverride(): string | null {
   const { CODEX_HOME: inherited, ORCA_CODEX_HOME: injected } = process.env
   const systemHomePath = getSystemCodexHomePath()

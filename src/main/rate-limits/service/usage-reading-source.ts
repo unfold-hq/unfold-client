@@ -2,7 +2,7 @@
 export type UsageReadingSource = {
   home: string
   provenance: string
-  /** When Orca last redeemed a quota reset on this login. */
+  /** When Unfold last redeemed a quota reset on this login. */
   redeemedAt?: number
 }
 

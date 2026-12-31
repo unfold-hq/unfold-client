@@ -39,34 +39,30 @@ afterEach(async () => {
 })
 
 describe('plugin install trust', () => {
-  const official = 'https://github.com/stablyai/orca-plugins.git'
+  const official = 'https://github.com/unfold-hq/unfold.git'
   const marketplace = (url: string, plugin: string): PluginInstallSource => ({
     kind: 'marketplace',
     marketplace: { url, ref: 'main', resolvedCommit: 'a'.repeat(40) },
     plugin: { url: plugin, ref: 'main' }
   })
   const refused = (key: string): string =>
-    `${key} uses a name reserved for official Orca plugins; Orca installs it only from its official catalog`
+    `${key} uses a name reserved for official Unfold plugins; Unfold installs it only from its official catalog`
 
   it.each<[string, PluginInstallSource, boolean]>([
-    [
-      'stablyai.orca-secrets',
-      marketplace(official, 'git@github.com:stablyai/orca-secrets.git'),
-      true
-    ],
-    ['openai.tools', marketplace(official, 'https://github.com/stablyai/tools.git'), true],
+    ['stablyai.orca-secrets', marketplace(official, 'git@github.com:unfold-hq/secrets.git'), true],
+    ['openai.tools', marketplace(official, 'https://github.com/unfold-hq/tools.git'), true],
     ['stablyai.orca-secrets', marketplace(official, 'https://github.com/attacker/x.git'), false],
     [
       'stablyai.orca-secrets',
       marketplace(
         'https://github.com/acme/plugins.git',
-        'https://github.com/stablyai/orca-secrets.git'
+        'https://github.com/unfold-hq/secrets.git'
       ),
       false
     ],
     [
       'stablyai.tools',
-      { kind: 'git', url: 'https://github.com/stablyai/tools.git', ref: '' },
+      { kind: 'git', url: 'https://github.com/unfold-hq/tools.git', ref: '' },
       false
     ],
     [
@@ -129,7 +125,7 @@ describe('plugin install trust', () => {
       })
     ).resolves.toEqual({
       ok: false,
-      error: "plugin is blocked by Orca's safety list: Security incident"
+      error: "plugin is blocked by Unfold's safety list: Security incident"
     })
   })
 })

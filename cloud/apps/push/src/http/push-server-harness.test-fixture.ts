@@ -13,7 +13,7 @@ import { openInMemoryPushDatabase } from '../database/push-database.js'
 import type { CloudDatabase as PushDatabase } from '@orca-cloud/cloud-database/cloud-database'
 import { createPushServer } from '../push-server.js'
 
-export const GATEWAY_ORIGIN = 'https://push.onorca.dev'
+export const GATEWAY_ORIGIN = 'https://push.onoff.test'
 export const FCM_TOKEN = 'cQ1abcDEF_gh:APA91bZZ-zz0123456789abcdefghijklmnopqrstuvwxyz'
 
 export function notification(overrides: Record<string, unknown> = {}): Record<string, unknown> {

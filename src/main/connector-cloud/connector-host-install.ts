@@ -61,7 +61,7 @@ export type ConnectorHost = {
 
 /**
  * Sets the runtime's connector before any account hook can fire. Install even while signed out:
- * the connector is null only without Orca Cloud auth config, so a later sign-in needs no reinstall.
+ * the connector is null only without Unfold Cloud auth config, so a later sign-in needs no reinstall.
  */
 export function installConnectorHost({
   runtime,
@@ -140,7 +140,7 @@ export function installConnectorHost({
     })
   )
   const stops: (() => void)[] = []
-  // Only a host with Orca Cloud makes webhooks, as it alone hosts the connector.
+  // Only a host with Unfold Cloud makes webhooks, as it alone hosts the connector.
   const connector = runtime.parts.bots.getConnectorCloud()
   const phoneAccess = createPhoneAccountAccess(runtime, kind, authConfig, userDataPath, account)
   runtime.parts.bots.phoneAccess = phoneAccess
@@ -199,7 +199,7 @@ export function installConnectorHost({
       }
     })
   )
-  // A team turning bots on or off, Orca Cloud answering again, or a sign-in: each is a real step for the
+  // A team turning bots on or off, Unfold Cloud answering again, or a sign-in: each is a real step for the
   // pictures, so one that failed to send goes then.
   stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
   if (connector) {

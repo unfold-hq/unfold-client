@@ -12,48 +12,48 @@ afterEach(() => {
 })
 
 describe('validateBotHostApprovalUrl', () => {
-  it('accepts production Orca Cloud approval pages by default and when configured', () => {
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234')).toEqual({
+  it('accepts production Unfold Cloud approval pages by default and when configured', () => {
+    expect(validateBotHostApprovalUrl('https://login.onoff.test/device?code=ABCD-1234')).toEqual({
       ok: true
     })
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/approve')).toEqual({ ok: true })
+    expect(validateBotHostApprovalUrl('https://login.onoff.test/approve')).toEqual({ ok: true })
 
     useAppStore.setState({
       orcaProfileAuthStatus: {
         activeProfileId: 'local-default',
         configured: true,
-        signInOrigin: 'https://login.onorca.dev',
+        signInOrigin: 'https://login.onoff.test',
         state: 'local',
         persistence: 'none'
       }
     })
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234')).toEqual({
+    expect(validateBotHostApprovalUrl('https://login.onoff.test/device?code=ABCD-1234')).toEqual({
       ok: true
     })
   })
 
-  it('accepts a configured staging Orca Cloud sign-in origin and rejects mismatched origins', async () => {
+  it('accepts a configured staging Unfold Cloud sign-in origin and rejects mismatched origins', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('api', { shell: { openUrl } })
     useAppStore.setState({
       orcaProfileAuthStatus: {
         activeProfileId: 'local-default',
         configured: true,
-        signInOrigin: 'https://auth-staging.onorca.dev',
+        signInOrigin: 'https://auth-staging.onoff.test',
         state: 'local',
         persistence: 'none'
       }
     })
-    const stagingUrl = 'https://auth-staging.onorca.dev/v1/server-sign-in/verify?request=req-1'
+    const stagingUrl = 'https://auth-staging.onoff.test/v1/server-sign-in/verify?request=req-1'
     expect(validateBotHostApprovalUrl(stagingUrl)).toEqual({ ok: true })
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234').ok).toBe(
+    expect(validateBotHostApprovalUrl('https://login.onoff.test/device?code=ABCD-1234').ok).toBe(
       false
     )
-    expect(validateBotHostApprovalUrl('http://auth-staging.onorca.dev/v1/server-sign-in').ok).toBe(
+    expect(validateBotHostApprovalUrl('http://auth-staging.onoff.test/v1/server-sign-in').ok).toBe(
       false
     )
     expect(
-      validateBotHostApprovalUrl('https://user@auth-staging.onorca.dev/v1/server-sign-in').ok
+      validateBotHostApprovalUrl('https://user@auth-staging.onoff.test/v1/server-sign-in').ok
     ).toBe(false)
 
     const action = await resolveWaitingSignInPrompt(
@@ -78,14 +78,14 @@ describe('validateBotHostApprovalUrl', () => {
     expect(openUrl).toHaveBeenCalledWith(stagingUrl)
   })
 
-  it('refuses non-Orca or spoofed URLs under both default and configured origins', () => {
-    for (const configuredOrigin of [undefined, 'https://auth-staging.onorca.dev']) {
+  it('refuses non-Unfold or spoofed URLs under both default and configured origins', () => {
+    for (const configuredOrigin of [undefined, 'https://auth-staging.onoff.test']) {
       for (const hostileUrl of [
-        'http://login.onorca.dev/device?code=ABCD-1234',
-        'https://login.onorca.dev@evil.example/device',
-        'https://login.onorca.dev.evil.example/device',
-        'https://auth-staging.onorca.dev.evil.example/device',
-        'https://evil.example/https://login.onorca.dev/device',
+        'http://login.onoff.test/device?code=ABCD-1234',
+        'https://login.onoff.test@evil.example/device',
+        'https://login.onoff.test.evil.example/device',
+        'https://auth-staging.onoff.test.evil.example/device',
+        'https://evil.example/https://login.onoff.test/device',
         'javascript:alert(1)',
         'file:///C:/Windows/System32/calc.exe',
         ''

@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const APP_ID = 'com.stablyai.orca'
+const APP_ID = 'dev.unfoldhq.desk'
 const LSREGISTER =
   '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 const SYSTEM_DB = '/Library/Application Support/com.apple.TCC/TCC.db'
@@ -56,7 +56,7 @@ function grant(scratch, appPath) {
   sh('sudo /usr/bin/killall tccd || true; sleep 2')
 }
 
-/** Every Orca row, which is what System Settings lists. */
+/** Every Unfold row, which is what System Settings lists. */
 const privacyRows = () =>
   [SYSTEM_DB, USER_DB].flatMap((db) =>
     sql(
@@ -87,7 +87,7 @@ async function openAsItsOwnApp(app, args, reportPath, env) {
     job,
     JSON.stringify({
       Label: label,
-      ProgramArguments: [join(app, 'Contents/MacOS/Orca'), ...args, reportPath],
+      ProgramArguments: [join(app, 'Contents/MacOS/Unfold'), ...args, reportPath],
       EnvironmentVariables: env,
       RunAtLoad: true,
       StandardOutPath: log,
@@ -129,7 +129,7 @@ function createObserver({ scratch, proof, sources }) {
     probe,
     join(import.meta.dirname, 'macos-privacy-probe.swift')
   ])
-  const installed = join(scratch, 'installed', 'Orca.app')
+  const installed = join(scratch, 'installed', 'Unfold.app')
   mkdirSync(join(scratch, 'installed'))
   // Running the two source apps may have registered them; only the installed one should count.
   for (const source of sources) {
@@ -213,7 +213,7 @@ function loggedIdentities({ askers, privacyLog }) {
 export async function repeatFirstPrivacyChecks({ scratch, proof, next }) {
   const observe = createObserver({ scratch, proof, sources: [next] })
   const results = []
-  // `new` forgets every Orca decision first; `known` is an app that has asked before.
+  // `new` forgets every Unfold decision first; `known` is an app that has asked before.
   for (const history of ['new', 'known']) {
     if (history === 'known') {
       await observe('known-setup', next, 'privacy-node')

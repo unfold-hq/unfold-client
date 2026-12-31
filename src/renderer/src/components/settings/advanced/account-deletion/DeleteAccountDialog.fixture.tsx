@@ -27,7 +27,7 @@ const CONNECTED_AUTH_STATUS: OrcaProfileAuthStatus = {
   capabilities: {
     flags: { 'account.selfDelete': true },
     refreshedAt: 1_700_000_000_000,
-    consoleOrigin: 'https://console.onorca.dev'
+    consoleOrigin: 'https://console.onoff.test'
   }
 }
 
@@ -69,7 +69,7 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
       detail: null
     },
     otherOrcaBuildName: null,
-    appPath: '/Applications/Orca.app',
+    appPath: '/Applications/Unfold.app',
     removeAppCommand: null
   },
   loadFailed: false,
@@ -119,7 +119,7 @@ export const advancedSection = defineFixture({
       <SettingsGroup title="Uninstall">
         <OrcaUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
       </SettingsGroup>
-      <SettingsGroup title="Orca account">
+      <SettingsGroup title="Unfold account">
         <DeleteAccountSection />
       </SettingsGroup>
     </div>

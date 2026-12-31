@@ -1,6 +1,6 @@
 // The worlds the ideal interactions play out in: a flaky export test whose worker opened a
 // pull request, an empty-state task, and a repository the bot has no GitHub connector for. Work the
-// bot started is in Orca's work record; GitHub's answers about its pull request are fixtures.
+// bot started is in Unfold's work record; GitHub's answers about its pull request are fixtures.
 import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
 import type { CheckStatus } from '../../shared/github/pull-requests/pull-request-types'
 import {
@@ -15,7 +15,7 @@ import {
 
 type World = Partial<EvalHostState>
 
-const ORCA_GITHUB = { id: 900001, fullName: 'stablyai/orca' }
+const ORCA_GITHUB = { id: 900001, fullName: 'unfold-hq/unfold-client' }
 const ACME_SITE_REPO = '0b6f2c1e-6d0e-4f5c-9a51-2f7c3b8e9d10'
 const EXPORT_HEAD = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
 

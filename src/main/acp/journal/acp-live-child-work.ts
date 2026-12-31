@@ -30,7 +30,7 @@ export class AcpLiveChildWork {
 
   constructor(
     private readonly stops: () => AcpChildStops | undefined,
-    /** Tasks Orca inferred and cannot stop. */
+    /** Tasks Unfold inferred and cannot stop. */
     private readonly inferred: (taskId: string) => boolean
   ) {}
 

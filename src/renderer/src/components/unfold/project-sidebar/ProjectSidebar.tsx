@@ -1,0 +1,279 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useShallow } from '@/store/shallow'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
+import { unifiedSidebarView, type UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
+import HiddenProjectsSection from '../../sidebar/hidden-projects/HiddenProjectsSection'
+import { SidebarLoadingStatus } from '../../sidebar/SidebarLoadingStatus'
+import { setVisibleWorktreeShortcutTargets } from '../../sidebar/worktree-list/listing/visible-worktrees'
+import { SidebarWorktreeListDialogs } from '../../sidebar/worktree-list/rows/ProjectGroupDialogs'
+import { handleOpenWorktreeVisibility } from '../../sidebar/worktree-list/rows/project-header-commands'
+import { useProjectGroupDialogs } from '../../sidebar/worktree-list/rows/use-project-group-dialogs'
+import { CustomSnoozeDialogHost } from '../../sidebar/threads/snooze/CustomSnoozeDialog'
+import { finishCustomSnooze } from '../../sidebar/threads/snooze/custom-snooze-request'
+import { useAdvanceAfterSnooze } from '../../sidebar/threads/snooze/use-advance-after-snooze'
+import {
+  EVERY_HEADING_OPEN,
+  splitSectionRows
+} from '../../sidebar/threads/unified/unified-thread-rows'
+import {
+  useUnifiedThreadActions,
+  type UnifiedThreadActions
+} from '../../sidebar/threads/unified/unified-threads-store'
+import { useListedThreads } from '../../sidebar/threads/unified/use-listed-threads'
+import { useThreadListReveal } from '../../sidebar/threads/unified/use-thread-list-reveal'
+import { useThreadListRows } from '../../sidebar/threads/unified/use-thread-list-rows'
+import {
+  useThreadFocus,
+  useThreadListShortcuts
+} from '../../sidebar/threads/unified/use-thread-list-shortcuts'
+import { takeAddedFolder, useAddedFolder } from './find-folder'
+import { LeftSessions } from './LeftSessions'
+import { followRemovedFolders } from './listed-in-unfold'
+import { NoProjectYet } from './NoProjectYet'
+import { ProjectList } from './ProjectList'
+import { ProjectSessions } from './ProjectSessions'
+import {
+  keepListed,
+  rememberSession,
+  selectProject,
+  showProject,
+  useProjectSelection,
+  type ListedProject
+} from './project-selection'
+import {
+  projectNameOf,
+  sidebarProjects,
+  type SidebarProject,
+  type ThreadLine
+} from './project-rows'
+import { openProjectsWith } from './show-in-project'
+import { useOpenProject } from './use-open-project'
+import { useProjectsOfUnfold } from './use-projects-of-unfold'
+
+const noInboxActions = new Map<string, never>()
+const nothing = (): void => {}
+const isThreadLine = (row: { kind: string }): row is ThreadLine => row.kind === 'thread'
+
+/** Projects on top, and the sessions of the selected one below them in the user's own folders. */
+export default function ProjectSidebar({
+  visible,
+  onRevealReady
+}: {
+  visible: boolean
+  onRevealReady?: () => void
+}): React.JSX.Element {
+  const actions = useUnifiedThreadActions()
+  const saved = useAppStoreKey('settings', useShallow(unifiedSidebarView))
+  const view = useMemo<UnifiedSidebarView | null>(
+    () => saved && { ...saved, threadGroupBy: 'repo', projectName: false },
+    [saved]
+  )
+  return actions && view ? (
+    <Projects actions={actions} view={view} visible={visible} onRevealReady={onRevealReady} />
+  ) : (
+    <SidebarLoadingStatus section="workspaces" />
+  )
+}
+
+function asListed(project: SidebarProject): ListedProject {
+  const { key, heading, unfold, repoIds } = project
+  return {
+    key,
+    name: heading?.label ?? unfold?.name ?? '',
+    title: projectNameOf(project) ?? '',
+    repoId: heading?.repo?.id ?? null,
+    path: heading?.repo?.path ?? null,
+    unfold,
+    repoIds
+  }
+}
+
+function useFollowedProject(
+  projects: readonly SidebarProject[],
+  frontKey: string | undefined,
+  showsFront: boolean
+): SidebarProject | undefined {
+  const selectedKey = useProjectSelection((state) => state.projectKey)
+  const activeRepoId = useAppStoreFields(
+    ['activeWorktreeId', 'worktreesByRepo'],
+    ({ activeWorktreeId, worktreesByRepo }) =>
+      activeWorktreeId
+        ? (Object.entries(worktreesByRepo).find(([, own]) =>
+            own.some(({ id }) => id === activeWorktreeId)
+          )?.[0] ?? null)
+        : null
+  )
+  const front = useMemo(
+    () =>
+      projects.find(({ threads }) => threads.some((line) => line.key === frontKey)) ??
+      projects.find(({ repoIds }) => activeRepoId !== null && repoIds.has(activeRepoId)),
+    [projects, frontKey, activeRepoId]
+  )
+  const openedKey = frontKey ?? activeRepoId
+  const followed = useRef<string | null | undefined>(undefined)
+  useEffect(() => {
+    // While the start page covers it, the project the user picked stays; leaving the page follows again.
+    if (!showsFront) {
+      followed.current = undefined
+    } else if (front && followed.current !== openedKey) {
+      followed.current = openedKey
+      selectProject(front.key)
+    }
+  }, [front, openedKey, showsFront])
+  useEffect(() => {
+    if (front && frontKey) {
+      rememberSession(front.key, frontKey)
+    }
+  }, [front, frontKey])
+  const project = projects.find(({ key }) => key === selectedKey) ?? projects[0]
+  useEffect(() => {
+    if (project) {
+      const { title: _title, repoIds: _repoIds, ...shown } = asListed(project)
+      showProject(shown)
+    }
+  }, [project])
+  return project
+}
+
+function Projects({
+  actions,
+  view,
+  visible,
+  onRevealReady
+}: {
+  actions: UnifiedThreadActions
+  view: UnifiedSidebarView
+  visible: boolean
+  onRevealReady?: () => void
+}): React.JSX.Element {
+  const profile = useAppStoreKey('activeOrcaProfileId')
+  useLayoutEffect(() => () => finishCustomSnooze(null), [profile])
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const list = useListedThreads('repo', false)
+  const { build, folded, frontKey } = useThreadListRows(list, view)
+  const { repos, projectGroups, repoMap, records, namesHomeHosts } = list
+  const rows = useMemo(() => build(EVERY_HEADING_OPEN, { uncapped: true }), [build])
+  const {
+    projects: inApp,
+    left,
+    snoozed,
+    done
+  } = useMemo(() => {
+    const sections = splitSectionRows(rows)
+    return {
+      ...sidebarProjects(sections.listed),
+      snoozed: sections.snoozed.filter(isThreadLine),
+      done: sections.done.filter(isThreadLine)
+    }
+  }, [rows])
+  const { projects, more } = useProjectsOfUnfold(inApp)
+  const addedFolder = useAddedFolder()
+  useEffect(() => takeAddedFolder(addedFolder, projects), [projects, addedFolder])
+  useEffect(() => {
+    const listed = projects.map(asListed)
+    followRemovedFolders(useProjectSelection.getState().listed, listed)
+    keepListed(listed)
+  }, [projects])
+  const { revealedKey } = useThreadListReveal({
+    visibleRows: rows,
+    build,
+    groupBy: 'repo',
+    folded: EVERY_HEADING_OPEN,
+    frontKey,
+    scroller,
+    snoozedScroller: scroller,
+    doneScroller: scroller,
+    list
+  })
+  useEffect(() => onRevealReady?.(), [onRevealReady])
+  const startCoversWorkspace = useAppStoreFields(
+    ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations', 'startPages'],
+    selectWorktreeCreationSurfaceShown
+  )
+  const marksCurrent =
+    useAppStoreKey('activeView', (activeView) => activeView === 'terminal') && !startCoversWorkspace
+  const project = useFollowedProject(projects, frontKey, marksCurrent)
+  const steppable = useMemo(
+    () => (project?.threads ?? []).flatMap(({ thread }) => (thread.saved ? [] : [thread])),
+    [project]
+  )
+  useThreadListShortcuts({
+    scroller,
+    threads: steppable,
+    selectedKey: frontKey,
+    open: actions.open
+  })
+  const rowActions = useThreadFocus(
+    rows,
+    useAdvanceAfterSnooze(actions, steppable, marksCurrent ? frontKey : undefined)
+  )
+  const openProject = useOpenProject(actions)
+  useEffect(
+    () =>
+      openProjectsWith((projectKey) => {
+        const target = projects.find(({ key }) => key === projectKey)
+        if (target) {
+          openProject(target)
+        }
+      }),
+    [projects, openProject]
+  )
+  // The number keys follow the projects, which stand on top; sessions keep the step keys.
+  useLayoutEffect(() => {
+    setVisibleWorktreeShortcutTargets(
+      projects.map((target) => ({ id: target.key, open: () => openProject(target) }))
+    )
+  }, [projects, openProject, steppable])
+  const groupDialogs = useProjectGroupDialogs({ repos, repoMap, projectGroups })
+  return (
+    <>
+      <CustomSnoozeDialogHost />
+      <SidebarWorktreeListDialogs
+        dialogs={groupDialogs}
+        repos={repos}
+        suppressExternalWorktreeInboxRepoKey={null}
+        setSuppressExternalWorktreeInboxRepoKey={nothing}
+        newExternalWorktreeInboxActionState={noInboxActions}
+        onConfirmSuppressExternalWorktreeInbox={nothing}
+        onOpenWorktreeVisibility={handleOpenWorktreeVisibility}
+      />
+      <ProjectList
+        projects={projects}
+        more={more}
+        selectedKey={project?.key}
+        records={records}
+        projectGroups={projectGroups}
+        groupDialogs={groupDialogs}
+        onOpen={openProject}
+      />
+      <HiddenProjectsSection />
+      {project ? (
+        <ProjectSessions
+          key={project.key}
+          project={project}
+          snoozed={snoozed}
+          done={done}
+          records={records}
+          view={view}
+          visible={visible}
+          folds={folded}
+          namesHomeHosts={namesHomeHosts}
+          actions={rowActions}
+          frontKey={marksCurrent ? frontKey : undefined}
+          revealedKey={revealedKey}
+          scrollerRef={setScroller}
+        />
+      ) : (
+        <NoProjectYet />
+      )}
+      <LeftSessions
+        lines={left}
+        view={view}
+        folds={folded}
+        namesHomeHosts={namesHomeHosts}
+        actions={rowActions}
+      />
+    </>
+  )
+}

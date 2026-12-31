@@ -64,7 +64,7 @@ export async function installAntigravityHooksRemote(
     }
     return remoteErrorStatus(
       remoteConfigPath,
-      `${remoteConfigPath} kept changing while Orca updated it`
+      `${remoteConfigPath} kept changing while Unfold updated it`
     )
   } catch (err) {
     return remoteErrorStatus(remoteConfigPath, errorMessage(err))

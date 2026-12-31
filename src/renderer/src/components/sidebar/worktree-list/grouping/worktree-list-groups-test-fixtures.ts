@@ -42,8 +42,8 @@ const remoteRepo: Repo = {
 }
 
 export const project: Project = {
-  id: 'github:stablyai/orca',
-  displayName: 'Orca',
+  id: 'github:unfold-hq/unfold-client',
+  displayName: 'Unfold',
   badgeColor: '#737373',
   sourceRepoIds: [repo.id, remoteRepo.id],
   createdAt: 1,

@@ -1,5 +1,5 @@
-//! Orca's native Windows agent hook, registered as `orca-agent-hook.exe <agent>`: answers
-//! the agent's reply, then posts the hook payload to Orca's loopback listener and waits for
+//! Unfold's native Windows agent hook, registered as `orca-agent-hook.exe <agent>`: answers
+//! the agent's reply, then posts the hook payload to Unfold's loopback listener and waits for
 //! the reply, so status events arrive in the order the agent emitted them.
 //!
 //! Why native: the `.cmd` form costs a cmd.exe start (plus the user's AutoRun) and
@@ -99,7 +99,7 @@ fn agent(name: &str) -> Option<Agent> {
                 "GROK_HOOK_EVENT",
                 "DEVIN_PROJECT_DIR",
             ],
-            // A VS Code extension session can inherit the launching Orca pane's hook credentials.
+            // A VS Code extension session can inherit the launching Unfold pane's hook credentials.
             exit_values: &[
                 ("CLAUDE_CODE_ENTRYPOINT", "claude-vscode"),
                 ("CODEBUDDY_SESSION_KIND", "bg"),
@@ -261,7 +261,7 @@ fn main() {
         let _ = stdout.write_all(reply);
         let _ = stdout.flush();
     }
-    // Why no stdin for an unknown agent: a newer Orca may register one this copy predates.
+    // Why no stdin for an unknown agent: a newer Unfold may register one this copy predates.
     if let (Some(agent), Some(watchdog)) = (admitted, watchdog) {
         run(&agent, &watchdog, started_unix_ms);
     }
@@ -398,11 +398,11 @@ fn admit_and_load_coordinates(
         return None;
     }
     let pane_key = identity_value(PANE_KEY, agent.restores_scrubbed_identity, &lookup);
-    // Why (#11549): outside an Orca pane exit before opening any endpoint file or reading stdin.
+    // Why (#11549): outside an Unfold pane exit before opening any endpoint file or reading stdin.
     if pane_key.is_empty() {
         return None;
     }
-    // Why: refresh the listener coordinates for terminals that survived an Orca restart.
+    // Why: refresh the listener coordinates for terminals that survived an Unfold restart.
     let endpoint = read_endpoint();
     let coordinate = |key: &str| endpoint_value(&endpoint, key).unwrap_or_else(|| lookup(key));
     let port = coordinate("ORCA_AGENT_HOOK_PORT");
@@ -500,7 +500,7 @@ fn post(
         body.push(b'&');
     }
     append_form_field(&mut body, "payload", payload);
-    // Not `agentProcess`: an older Orca that can't check a Windows identity must not record one.
+    // Not `agentProcess`: an older Unfold that can't check a Windows identity must not record one.
     // Optional, so an event near the size cap still reports without it.
     if let Some(identity) = identity {
         let mut field = Vec::with_capacity(160);
@@ -685,7 +685,7 @@ mod tests {
                 "set ORCA_AGENT_HOOK_PORT=9999\r\nset ORCA_AGENT_HOOK_TOKEN=fresh\r\n".into()
             });
             assert!(result.is_none());
-            assert!(!opened.get(), "endpoint file opened outside Orca for {}", current.source);
+            assert!(!opened.get(), "endpoint file opened outside Unfold for {}", current.source);
         }
 
         // Scrub-safe alias alone must be rejected without opening endpoint for antigravity,

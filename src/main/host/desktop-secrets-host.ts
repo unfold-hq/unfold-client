@@ -1,4 +1,3 @@
-import { app } from 'electron'
 import {
   DesktopSecretsSealParamsSchema,
   DesktopSecretsUnsealParamsSchema,
@@ -6,7 +5,12 @@ import {
   type DesktopSecretsStatus,
   type DesktopSecretsUnsealResult
 } from '../../shared/backend/desktop-secrets-contract'
-import { assessSecretProtection, type SecretProtectionAssessment } from './electron-secret-store'
+import {
+  assessSecretProtection,
+  describeSecretSealing,
+  usesMockKeychain,
+  type SecretProtectionAssessment
+} from './electron-secret-store'
 import { guardedSafeStorage, SafeStorageWithheldError } from './safe-storage-availability'
 
 export type DesktopSecretsHostDeps = {
@@ -28,7 +32,7 @@ const DEFAULT_DEPS: DesktopSecretsHostDeps = {
   encryptStringAsync: (plainText) => guardedSafeStorage.encryptStringAsync(plainText),
   decryptStringAsync: (cipher) => guardedSafeStorage.decryptStringAsync(cipher),
   assessSecretProtection: () => assessSecretProtection(),
-  isMockKeychain: () => app.commandLine.hasSwitch('use-mock-keychain')
+  isMockKeychain: usesMockKeychain
 }
 
 function decodeBase64Ciphertext(ciphertext: string): Buffer {
@@ -79,7 +83,7 @@ export function createDesktopSecretsHost(
         encryptionAvailable: true,
         electronSyncAvailable,
         protectionGap: gap,
-        sealing: gap === null ? { kind: 'os-keychain' } : { kind: 'none', reason: gap },
+        sealing: describeSecretSealing(gap),
         mockKeychain
       }
     },

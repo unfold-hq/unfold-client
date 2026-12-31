@@ -46,10 +46,10 @@ function connectorBrowserOptions(t: Translate, service: string, host: string) {
       Icon: Globe
     },
     local: {
-      label: t('bots.connectorBrowser.localOrcaBrowser', 'Orca browser on this computer'),
+      label: t('bots.connectorBrowser.localOrcaBrowser', 'Unfold browser on this computer'),
       description: t(
         'bots.connectorBrowser.localOrcaSignIn',
-        '{{service}} sign-in in Orca on this computer.',
+        '{{service}} sign-in in Unfold on this computer.',
         {
           service
         }
@@ -57,10 +57,10 @@ function connectorBrowserOptions(t: Translate, service: string, host: string) {
       Icon: Monitor
     },
     paired: {
-      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'Orca browser on {{host}}', { host }),
+      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'Unfold browser on {{host}}', { host }),
       description: t(
         'bots.connectorBrowser.pairedOrcaSignIn',
-        '{{service}} sign-in in Orca for {{host}}.',
+        '{{service}} sign-in in Unfold for {{host}}.',
         {
           service,
           host

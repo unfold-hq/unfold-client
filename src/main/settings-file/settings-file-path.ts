@@ -6,18 +6,18 @@ import { getOrcaProfileDirectory } from '../orca-profiles/profile-storage-paths'
 
 function defaultUserDataPath(home: string): string | null {
   if (process.platform === 'darwin') {
-    return join(home, 'Library', 'Application Support', 'orca')
+    return join(home, 'Library', 'Application Support', 'unfold-desktop')
   }
   if (process.platform === 'win32') {
-    return process.env.APPDATA ? join(process.env.APPDATA, 'orca') : null
+    return process.env.APPDATA ? join(process.env.APPDATA, 'unfold-desktop') : null
   }
-  return join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'orca')
+  return join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'unfold-desktop')
 }
 
 /**
  * The installed app uses ~/.orca/settings.json, beside keybindings.json. Dev builds and custom data
  * folders keep their own file, so running one never edits the user's settings. So does each extra
- * Orca profile, whose settings are separate from the default profile's.
+ * Unfold profile, whose settings are separate from the default profile's.
  */
 export function resolveSettingsFilePath(
   userDataPath: string,

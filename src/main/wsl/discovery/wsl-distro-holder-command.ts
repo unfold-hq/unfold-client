@@ -67,7 +67,7 @@ export function buildWslDistroHolderScript(
     '[ "$u" = "$me" ] && [ "$pp" != "$$" ] || continue',
     'case $s in Z*) continue ;; esac',
     `case $n in ${ignored}) continue ;; esac`,
-    // Another Orca holder is not work: two that counted each other would hold the distro forever.
+    // Another Unfold holder is not work: two that counted each other would hold the distro forever.
     'case $n in sh) is_holder "${d##*/}" && { peers=1; continue; } ;; sleep|tr|tail) is_holder "$pp" && continue ;; esac',
     // WSL's systemd mode parks a login shell under root's `/bin/login -f`: plumbing, not work.
     `pn= pu=; case $n in ${LOGIN_SHELL_NAMES}) { while read -r k v r; do case $k in Name:) pn=$v ;; Uid:) pu=$v; break ;; esac; done < "${procRoot}/$pp/status"; } 2>/dev/null ;; esac`,
@@ -120,9 +120,9 @@ export function isWslDistroHolderForUser(commandLine: string, user: string | und
 
 /** Spawns a holder for `distro`; the production `spawnHolder`. */
 export function spawnDetachedHolder(distro: string): WslDistroHolderChild {
-  // Detached and broken away from Orca's jobs where they allow it, so a holder outlives a crash of
-  // Orca even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
-  // Inheriting none of Orca's handles keeps a launcher's pipe or a DevTools socket from outliving Orca.
+  // Detached and broken away from Unfold's jobs where they allow it, so a holder outlives a crash of
+  // Unfold even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
+  // Inheriting none of Unfold's handles keeps a launcher's pipe or a DevTools socket from outliving Unfold.
   return spawnDetachedWithoutInheritance({
     program: resolveWslExecutablePath(),
     // As the host's pinned account: it watches that account's release file and processes.

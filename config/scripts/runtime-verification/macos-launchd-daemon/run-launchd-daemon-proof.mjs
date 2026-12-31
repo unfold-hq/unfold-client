@@ -1,5 +1,5 @@
 // Proves the macOS launchd daemon on both runtimes with real launchd, codesign and TCC.
-// Builds a self-signed Orca.app stand-in from the real packaging code, so it needs no Apple identity.
+// Builds a self-signed Unfold.app stand-in from the real packaging code, so it needs no Apple identity.
 // CI only: it edits the runner's keychain and privacy database.
 import { execFileSync } from 'node:child_process'
 import {
@@ -38,7 +38,7 @@ const {
   giveMacExecutableUniqueUuid
 } = require('../../desktop-distribution/macos/macos-executable-uuid.cjs')
 
-const APP_ID = 'com.stablyai.orca'
+const APP_ID = 'dev.unfoldhq.desk'
 const APP_VERSION = '1.0.0'
 const { arch } = process
 const run = (program, args, options = {}) =>
@@ -47,7 +47,7 @@ const read = (program, args) => execFileSync(program, args, { encoding: 'utf8' }
 
 /** A throwaway code-signing certificate, which gives every bundle one designated requirement. */
 function createSigningIdentity(scratch) {
-  const name = 'Orca Launchd Proof'
+  const name = 'Unfold Launchd Proof'
   const file = (extension) => join(scratch, `identity.${extension}`)
   writeFileSync(
     file('cnf'),
@@ -189,7 +189,7 @@ function reportHelperSizes(nodeHelper, jitHelper, jitAsset) {
 
 /** Both versions ship only the Node helper; the JIT one is a separate download. */
 async function assembleApp(scratch, identity, entitlementsPath, name) {
-  const appPath = join(scratch, name, 'Orca.app')
+  const appPath = join(scratch, name, 'Unfold.app')
   const contents = join(appPath, 'Contents')
   const macos = join(contents, 'MacOS')
   const resources = join(contents, 'Resources')
@@ -197,14 +197,14 @@ async function assembleApp(scratch, identity, entitlementsPath, name) {
   for (const dir of [macos, out, join(resources, 'bin'), join(resources, 'node_modules')]) {
     mkdirSync(dir, { recursive: true })
   }
-  const executable = join(macos, 'Orca')
+  const executable = join(macos, 'Unfold')
   cpSync(realpathSync(process.execPath), executable)
   chmodSync(executable, 0o755)
   const infoPlist = join(contents, 'Info.plist')
   terminalHost.writePlist(infoPlist, {
     CFBundleIdentifier: APP_ID,
-    CFBundleName: 'Orca',
-    CFBundleExecutable: 'Orca',
+    CFBundleName: 'Unfold',
+    CFBundleExecutable: 'Unfold',
     CFBundlePackageType: 'APPL',
     CFBundleInfoDictionaryVersion: '6.0',
     CFBundleShortVersionString: APP_VERSION,
@@ -266,7 +266,7 @@ run('/usr/bin/plutil', [
   entitlementsPath
 ])
 const appPath = await assembleApp(scratch, identity, entitlementsPath, 'next')
-const nodeHelper = join(appPath, 'Contents/Helpers/Orca Agents.app')
+const nodeHelper = join(appPath, 'Contents/Helpers/Unfold Agents.app')
 const ranMarker = join(scratch, 'refused-code-ran')
 const { assets, jitHelper } = await buildProofAssets({
   scratch,
@@ -296,7 +296,7 @@ await build({
   logLevel: 'error'
 })
 const runPhase = (phase) =>
-  run(join(appPath, 'Contents', 'MacOS', 'Orca'), [
+  run(join(appPath, 'Contents', 'MacOS', 'Unfold'), [
     proof,
     appPath,
     phase,

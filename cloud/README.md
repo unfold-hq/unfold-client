@@ -1,12 +1,12 @@
-# Orca Relay
+# Unfold Relay
 
-The relay that connects the Orca mobile app to a desktop host. Phones and
+The relay that connects the Unfold mobile app to a desktop host. Phones and
 desktops never talk to each other directly: each opens an outbound WebSocket
 to a relay cell, the relay pairs the two sessions, and it splices frames
 between them. A director assigns hosts to cells and coordinates migrations;
 cells carry the user connections.
 
-This directory is an independent pnpm workspace inside the Orca monorepo. Run
+This directory is an independent pnpm workspace inside the Unfold monorepo. Run
 its commands from `cloud/`, not the repository root. The exception is linting and
 formatting: the root `oxlint` and `oxfmt` cover this directory. Oversized files listed in the
 root `.oxfmtrc.json` are exempt for now: braces and formatting would push them past their size
@@ -30,16 +30,16 @@ the validation required before rolling out the updated images and host pins.
   and invoke rights only, never those mutation permissions.
 - `apps/push` and `packages/push-contract`: the mobile push gateway that holds
   the APNs key and sends to phones through APNs and FCM, and its wire contract.
-  Deployment and operations are owned by the private `stablyai/orca-cloud` repository.
-- `packages/connector-contract`: the wire contract between Orca and the
+  Deployment and operations are owned by the private `unfold-hq/unfold-client-cloud` repository.
+- `packages/connector-contract`: the wire contract between Unfold and the
   connector service, which receives Slack, Linear and GitHub events for signed-in
-  Orcas. The hosted service is run by Orca and is not in this repository; Orca
+  Unfolds. The hosted service is run by Unfold and is not in this repository; Unfold
   talks to it only through this contract.
 
 ## Mobile push gateway
 
 `apps/push` is a separate Cloud Run service from the relay. Phones never hold an
-Orca credential for it: the desktop host authenticates with the same X25519
+Unfold credential for it: the desktop host authenticates with the same X25519
 key it uses for the relay, answering an encrypted challenge to mint a 24 hour
 session, then registers each paired phone's native push token and asks the
 gateway to push. The gateway queues each event as its own notification,
@@ -61,7 +61,7 @@ and local development. Configure it with `ORCA_PUSH_PUBLIC_URL`, `ORCA_PUSH_FCM_
 `ORCA_PUSH_APNS_KEY_ID`, `ORCA_PUSH_APPLE_TEAM_ID`, all three or none), and
 optionally `ORCA_PUSH_APNS_TOPIC`. The FCM credential comes from
 the runtime service account, so no key material is configured for Android. See
-[push gateway operations](https://github.com/stablyai/orca-cloud/blob/main/cloud/docs/push-gateway.md) for deployment and recovery.
+[push gateway operations](https://github.com/unfold-hq/unfold-client-cloud/blob/main/cloud/docs/push-gateway.md) for deployment and recovery.
 
 Logging is aggregate counters only. Tokens, notification titles, notification
 bodies, and full host fingerprints never reach a log line.
@@ -70,7 +70,7 @@ bodies, and full host fingerprints never reach a log line.
 
 The relay runtime and wire contracts are public. Production and staging Terraform,
 backend configuration, operator tools, runbooks, broker image assembly, and deployment
-workflows live in the private `stablyai/orca-cloud` repository. That repository pins
+workflows live in the private `unfold-hq/unfold-client-cloud` repository. That repository pins
 an immutable public source revision and combines it with its deployment configuration.
 
 `Cloud Verify` here builds and tests public runtime code, audits dependencies, scans

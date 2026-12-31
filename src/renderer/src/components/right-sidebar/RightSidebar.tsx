@@ -61,6 +61,7 @@ import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-
 import { useRightSidebarPanelWidth } from './layout/use-right-sidebar-panel-width'
 import { selectPendingCreationShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { appStoreActions } from '@/store/actions'
+import { isUnfoldTab } from '#shared/unfold/unfold-tabs'
 
 const RIGHT_SIDEBAR_POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } }
 // Stable props keep one member's catalog update from re-rendering every probe.
@@ -205,7 +206,7 @@ function RightSidebarInner(): React.JSX.Element {
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent">
       {pendingBot ? (
         <RightSidebarPendingBotChats bot={pendingBot} />
-      ) : creatingWorktree ? (
+      ) : creatingWorktree && !isUnfoldTab(effectiveTab) ? (
         <div className="flex flex-1 items-center justify-center px-4 text-center text-[11px] text-muted-foreground">
           {t(
             'auto.components.right.sidebar.index.creatingWorkspace',

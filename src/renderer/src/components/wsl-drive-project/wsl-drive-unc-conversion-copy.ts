@@ -79,7 +79,7 @@ export function wslDriveUncConversionMessages(
       return [
         translate(
           'wslDriveUnc.pauseFailed',
-          'Orca could not pause this project’s terminals, so nothing changed.'
+          'Unfold could not pause this project’s terminals, so nothing changed.'
         )
       ]
   }
@@ -103,7 +103,7 @@ function refusalMessages(
     messages.push(
       translate(
         'wslDriveUnc.worktrees.unreadable',
-        'Orca couldn’t read these workspace folders: {{paths}}. Check that their drive is available, then try again.',
+        'Unfold couldn’t read these workspace folders: {{paths}}. Check that their drive is available, then try again.',
         { paths: unreadable }
       )
     )
@@ -147,7 +147,7 @@ function offlineBlockerMessage(
   if (blocker.kind === 'wsl-authored-worktrees') {
     return translate(
       'wslDriveUnc.offline.wslWorktrees',
-      'WSL Git created these workspaces outside a Windows drive, so Git for Windows can’t use them: {{paths}}. You can remove this project from Orca. Your files stay where they are.',
+      'WSL Git created these workspaces outside a Windows drive, so Git for Windows can’t use them: {{paths}}. You can remove this project from Unfold. Your files stay where they are.',
       { paths: blocker.paths.join(', ') }
     )
   }
@@ -157,13 +157,13 @@ function offlineBlockerMessage(
       const paths = blocker.repoIds.map((id) => repoPath?.(id) ?? id).join(', ')
       return translate(
         'wslDriveUnc.offline.projectSplitNamed',
-        'Orca can’t open this whole project at {{drivePath}}. It also holds {{paths}}, which Orca doesn’t open through {{distro}}. Remove what’s listed from Orca first to open the rest at {{drivePath}}, or remove this project. Your files stay where they are.',
+        'Unfold can’t open this whole project at {{drivePath}}. It also holds {{paths}}, which Unfold doesn’t open through {{distro}}. Remove what’s listed from Unfold first to open the rest at {{drivePath}}, or remove this project. Your files stay where they are.',
         { paths, distro, drivePath }
       )
     }
     return translate(
       'wslDriveUnc.offline.projectSplit',
-      'This project also holds another repository Orca can’t open at {{drivePath}} together with it. You can remove the project from Orca. Your files stay where they are.',
+      'This project also holds another repository Unfold can’t open at {{drivePath}} together with it. You can remove the project from Unfold. Your files stay where they are.',
       { drivePath }
     )
   }
@@ -173,14 +173,14 @@ function offlineBlockerMessage(
   if (blocker.reason === 'mixed-locations') {
     return translate(
       'wslDriveUnc.offline.mixed',
-      'Some of this project’s folders are inside WSL, not on a Windows drive, so Orca can’t open it at {{drivePath}}. You can remove it from Orca. Your files stay where they are.',
+      'Some of this project’s folders are inside WSL, not on a Windows drive, so Unfold can’t open it at {{drivePath}}. You can remove it from Unfold. Your files stay where they are.',
       { drivePath }
     )
   }
   return blocker.reason === 'not-windows-drive-mount'
     ? translate(
         'wslDriveUnc.offline.notDriveMount',
-        'In {{distro}}, this folder isn’t mounted from {{drivePath}}, so Orca can’t open it there. You can remove it from Orca. Your files stay where they are.',
+        'In {{distro}}, this folder isn’t mounted from {{drivePath}}, so Unfold can’t open it there. You can remove it from Unfold. Your files stay where they are.',
         { distro, drivePath }
       )
     : null
@@ -195,13 +195,13 @@ function blockerMessage(
     case 'drive-mounts-unreadable':
       return translate(
         'wslDriveUnc.blocker.mountsUnreadable',
-        'Orca couldn’t read the drives {{distro}} mounts, so nothing changed. Try again.',
+        'Unfold couldn’t read the drives {{distro}} mounts, so nothing changed. Try again.',
         { distro }
       )
     case 'conversion-pending':
       return translate(
         'wslDriveUnc.blocker.pending',
-        'Orca is already converting a project. It finishes when Orca restarts.'
+        'Unfold is already converting a project. It finishes when Unfold restarts.'
       )
     case 'windows-git-missing':
     case 'worktree-links-unreadable':
@@ -217,7 +217,7 @@ function blockerMessage(
       if (blocker.cause === 'differing-saved-data') {
         return translate(
           'wslDriveUnc.blocker.differingState',
-          'Orca saved different details for this folder under both its WSL path and {{drivePath}}, so nothing changed.',
+          'Unfold saved different details for this folder under both its WSL path and {{drivePath}}, so nothing changed.',
           { drivePath }
         )
       }
@@ -229,14 +229,14 @@ function blockerMessage(
       }
       return translate(
         'wslDriveUnc.blocker.state',
-        'Orca found saved state for this project it can’t convert safely, so nothing changed.'
+        'Unfold found saved state for this project it can’t convert safely, so nothing changed.'
       )
     case 'not-convertible':
       switch (blocker.reason) {
         case 'duplicate-windows-project':
           return translate(
             'wslDriveUnc.blocker.duplicate',
-            '{{drivePath}} is already a project in Orca.',
+            '{{drivePath}} is already a project in Unfold.',
             { drivePath }
           )
         case 'mixed-locations':
@@ -253,7 +253,7 @@ function blockerMessage(
         case 'overlaps-refused-project':
           return translate(
             'wslDriveUnc.blocker.overlap',
-            'This project shares folders with a project Orca can’t convert, so they would split.'
+            'This project shares folders with a project Unfold can’t convert, so they would split.'
           )
         case 'not-local':
         case 'not-in-scope':

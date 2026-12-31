@@ -28,7 +28,7 @@ import {
 } from './removal-unsaved-files'
 import { deleteFolderWorkspaceUnlessUnsaved } from './folder-workspace-delete'
 
-/** One thread without a project: its tabs and the folder Orca made for it. */
+/** One thread without a project: its tabs and the folder Unfold made for it. */
 export type ThreadDeleteTarget = {
   folderWorkspaceId: string
   executionHostId: ExecutionHostId

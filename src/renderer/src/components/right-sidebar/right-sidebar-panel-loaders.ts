@@ -2,6 +2,7 @@ import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
 
 export const rightSidebarPanelLoaders = {
+  unfoldProject: () => import('../unfold/project-panel/ProjectPanel'),
   explorer: () => import('./file-explorer/panel/FileExplorer'),
   folderSourceControl: () => import('./folder-workspaces/FolderWorkspaceSourceControlPanel'),
   sourceControl: () => import('./source-control/panel/SourceControl'),
@@ -25,6 +26,12 @@ export function preloadRightSidebarPanel(
 ): void {
   const ignore = (): void => undefined
   switch (tab) {
+    case 'unfold-work':
+    case 'unfold-tickets':
+    case 'unfold-context':
+    case 'unfold-changes':
+      void rightSidebarPanelLoaders.unfoldProject().catch(ignore)
+      break
     case 'explorer':
       FileExplorer.preload()
       break

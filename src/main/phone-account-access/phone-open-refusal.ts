@@ -3,14 +3,14 @@ import type { ConnectorRuntimeKind } from '../connector-cloud/connector-machine'
 
 /** Whether this phone may open this computer: null, or why not. Every rule on that belongs here. */
 export function phoneOpenRefusal(facts: {
-  /** As its pass proves them, never as Orca Cloud passed them on. */
+  /** As its pass proves them, never as Unfold Cloud passed them on. */
   phone: { accountId: string; sessionId: string }
-  /** The Orca account signed in here right now. */
+  /** The Unfold account signed in here right now. */
   account: string | null
-  /** The ended phone sign-ins, as Orca Cloud last listed them. */
+  /** The ended phone sign-ins, as Unfold Cloud last listed them. */
   removedSessionIds: readonly string[]
   kind: ConnectorRuntimeKind
-  /** A company turned Orca Relay off. */
+  /** A company turned Unfold Relay off. */
   relayBlocked: boolean
 }): ComputerRefusal | null {
   if (facts.phone.accountId !== facts.account) {

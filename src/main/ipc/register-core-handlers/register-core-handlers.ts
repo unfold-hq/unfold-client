@@ -46,6 +46,7 @@ import { registerLazyWorkspacePortHandlers } from '../ports/lazy-workspace-ports
 import { registerLazyAutomationHandlers } from '../lazy-automations-handlers'
 import { registerLazyKeybindingHandlers } from '../lazy-keybindings-handlers'
 import { registerTelemetryHandlers } from '../telemetry'
+import { registerLazyUnfoldBridgeHandlers } from '../../unfold/lazy-unfold-bridge-ipc'
 import { registerLazyPluginHandlers } from '../plugins/lazy-plugins-ipc'
 import { registerUIHandlers } from '../ui'
 import { registerLazyEmulatorHandlers } from '../emulator/lazy-emulator-handlers'
@@ -173,11 +174,23 @@ export async function registerCoreHandlers(
         marketplaceServices,
         onPluginsInitialized: lifecycleOptions.onPluginsInitialized
       })
+      registerLazyUnfoldBridgeHandlers(
+        async () => {
+          const service =
+            resolvePluginService() ?? (await lifecycleOptions.ensurePluginsInitialized?.())
+          if (!service) {
+            throw new Error('Plugins are not available in this app')
+          }
+          return service
+        },
+        { getSettings: () => store.getSettings(), agentEnvResolvers: commitMessageAgentEnv },
+        store
+      )
     }
     registerTelemetryHandlers(store)
     const orcaAccount = lifecycleOptions.orcaAccount
     if (!orcaAccount) {
-      throw new Error('Orca account service must be initialized before core handlers')
+      throw new Error('Unfold account service must be initialized before core handlers')
     }
     registerOrcaProfileHandlers(store, orcaAccount, {
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,

@@ -14,7 +14,7 @@ import { MachineNameField } from '../../machine-identity/MachineNameField'
 import { MobilePairingQrSection } from './pairing/MobilePairingQrSection'
 import { MobilePairedDevicesSection } from './pairing/MobilePairedDevicesSection'
 import { MobileAutoRestoreFitSection } from './MobileAutoRestoreFitSection'
-import { MobilePairingConnectionOptions } from '../../mobile/pairing/MobilePairingConnectionOptions'
+import { PhoneReachNote } from '../../mobile/pairing/PhoneReachNote'
 import { MobilePairingSetupSection } from './pairing/MobilePairingSetupSection'
 import { MobileRelayMintFailureNotice } from '../../mobile/mobile-relay-mint-failure-notice'
 import { WindowsFirewallNotice } from '../../mobile/WindowsFirewallNotice'
@@ -351,16 +351,7 @@ export function MobilePane(): React.JSX.Element {
           connectionMode={connectionMode}
           canGenerate={canGenerate}
           addressDisclosureForcedOpen={shouldOpenMobilePairingAddress(settingsSearchQuery)}
-          connectionPathControl={
-            <MobilePairingConnectionOptions
-              value={connectionMode}
-              onChange={changeConnectionMode}
-              relayMintFailed={relayMintFailure != null && connectionMode === 'automatic'}
-              relayMintRetrying={
-                relayMintFailure != null && connectionMode === 'automatic' && loading
-              }
-            />
-          }
+          connectionPathControl={<PhoneReachNote />}
           networkInterfaces={networkInterfaces}
           customAddresses={customAddresses}
           selectedAddress={selectedAddress}

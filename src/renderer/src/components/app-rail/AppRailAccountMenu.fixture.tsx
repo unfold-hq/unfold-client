@@ -1,7 +1,7 @@
 // The rail's account button and its one flat menu: signed in/out, setup unfinished, and a long account name.
 import React from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { useHelpMenuController, type SetupMilestones } from '../sidebar/chrome/help-menu-controller'
+import type { SetupMilestones } from '../sidebar/chrome/help-menu-controller'
 import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
 import { AppRail } from './AppRail'
@@ -36,12 +36,10 @@ function RailShell({
   height?: number
   settingsActive?: boolean
 }): React.JSX.Element {
-  const help = useHelpMenuController(null, 'grouped')
   return (
     <div className="flex" style={{ height }}>
       <div className="flex w-10 shrink-0 flex-col items-center justify-end border-r border-worktree-sidebar-border bg-worktree-sidebar pb-1">
         <AppRailAccountMenu
-          help={help}
           milestones={milestones}
           settingsActive={settingsActive}
           onOpenSettings={() => {}}
@@ -49,7 +47,6 @@ function RailShell({
         />
       </div>
       <div className="flex-1 bg-background" />
-      {help.dialog}
     </div>
   )
 }

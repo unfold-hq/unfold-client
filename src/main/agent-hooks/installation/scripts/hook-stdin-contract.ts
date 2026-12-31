@@ -2,17 +2,17 @@ import { ORCA_SCRUB_SAFE_PANE_ENV } from '#shared/agent-hook-listener/transport/
 
 export type PosixHookEmptyPayloadPolicy = 'exit' | 'empty-object'
 
-/** Canonical Orca pane identity environment variable. */
+/** Canonical Unfold pane identity environment variable. */
 export const ORCA_PANE_ENV = 'ORCA_PANE_KEY' as const
 
 export type PaneGuardOptions = {
   /** Also admit `ORCA_AGENT_PANE` for callers/hosts that restore the scrub-safe alias. */
   acceptScrubSafeAlias?: boolean
-  /** Exact neutral stdout line emitted via shell builtins before exiting 0 outside Orca. */
+  /** Exact neutral stdout line emitted via shell builtins before exiting 0 outside Unfold. */
   fallbackStdout?: string
 }
 
-/** One-line POSIX early exit outside Orca: exits 0 before stdin reads when both canonical and alias pane vars are absent. */
+/** One-line POSIX early exit outside Unfold: exits 0 before stdin reads when both canonical and alias pane vars are absent. */
 export function buildPosixPaneEarlyExitCommand(): string {
   return `[ -n "\${${ORCA_PANE_ENV}-}\${${ORCA_SCRUB_SAFE_PANE_ENV}-}" ] || exit 0`
 }
@@ -26,7 +26,7 @@ export function buildWindowsCmdPaneGuardCondition(
     : `if not defined ${ORCA_PANE_ENV}`
 }
 
-/** Windows `.cmd` early exit outside Orca, placed before endpoint load or stdin reads. */
+/** Windows `.cmd` early exit outside Unfold, placed before endpoint load or stdin reads. */
 export function buildWindowsCmdPaneEarlyExitLine(options: PaneGuardOptions = {}): string {
   const check = buildWindowsCmdPaneGuardCondition(options)
   if (options.fallbackStdout === undefined) {
@@ -147,7 +147,7 @@ export const POSIX_HOOK_BOUNDED_STDIN: PosixHookStdinReader = {
   prelude: []
 }
 
-// Exit immediately outside Orca before any reader prelude or stdin read; in-pane callers still capture stdin.
+// Exit immediately outside Unfold before any reader prelude or stdin read; in-pane callers still capture stdin.
 export function buildPosixHookPayloadCapture(
   emptyPayloadPolicy: PosixHookEmptyPayloadPolicy = 'exit',
   stdinReader: PosixHookStdinReader = { reader: POSIX_HOOK_STDIN_READER, prelude: [] },
@@ -200,9 +200,9 @@ export function buildPosixHookSpoolLines(
     'spool_hook_event() {',
     ...(spoolClaudeToolEvents ? [] : [skipToolEventLine]),
     '  [ -n "${ORCA_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
-    // Stale endpoint variables outside Orca must not accumulate unattributed spool records.
+    // Stale endpoint variables outside Unfold must not accumulate unattributed spool records.
     '  [ -n "${ORCA_PANE_KEY:-}" ] || return 0',
-    // A stale variable must not create spool state for an absent Orca installation.
+    // A stale variable must not create spool state for an absent Unfold installation.
     '  [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ] || return 0',
     '  spool_base=${ORCA_AGENT_HOOK_ENDPOINT%/*}',
     '  spool_dir="$spool_base/spool"',
@@ -255,7 +255,7 @@ export const WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD = `if ${WINDOWS_HOOK_ENVIRO
   (name) => `[ -z "\${${name}-}" ]`
 ).join(' || ')}; then exit 0; fi`
 
-/** Check Orca context before any PowerShell ReadToEnd to avoid hanging on abandoned stdin. */
+/** Check Unfold context before any PowerShell ReadToEnd to avoid hanging on abandoned stdin. */
 export const WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD = `if (${WINDOWS_HOOK_ENVIRONMENT_VARS.map(
   (name) => `-not $env:${name}`
 ).join(' -or ')}) { exit 0 }`

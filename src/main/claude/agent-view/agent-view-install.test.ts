@@ -100,7 +100,7 @@ it('removes only its recorded binding across reinstalls, preserving other contex
   expect(JSON.parse(readFileSync(path, 'utf8')).bindings).toEqual([...userBindings])
 })
 
-it('retires Orca binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
+it('retires Unfold binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
   roots.push(root)
   const settings = join(root, 'settings.json')
@@ -111,13 +111,13 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
     writeFileSync(
       join(legacy, '.claude-plugin', 'orca-managed.json'),
       JSON.stringify({
-        owner: 'stablyai/orca/claude-agent-view',
+        owner: 'unfold-hq/unfold-client/claude-agent-view',
         binding: { context: 'Chat', chord: 'ctrl+alt+g' }
       })
     )
   }
 
-  // Minified user block followed by Orca's appended block (last array element).
+  // Minified user block followed by Unfold's appended block (last array element).
   seedLegacy()
   writeFileSync(
     bindings,
@@ -132,7 +132,7 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
     bindings: [{ context: 'Chat', bindings: { 'ctrl+a': 'user:action' } }]
   })
 
-  // Same-chord reversed pair: Orca's block precedes a user block that binds the same chord.
+  // Same-chord reversed pair: Unfold's block precedes a user block that binds the same chord.
   seedLegacy()
   writeFileSync(
     bindings,

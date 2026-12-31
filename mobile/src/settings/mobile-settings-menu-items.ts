@@ -13,6 +13,10 @@ import {
 } from 'lucide-react-native'
 import type { MobileSettingsMenuItem } from './mobile-settings-menu'
 import type { Translate } from '../i18n/mobile-i18n'
+import {
+  PHONE_APP_PRIVACY_URL,
+  PHONE_APP_SUPPORT_URL
+} from '../../../src/shared/app-lifecycle/identity/phone-app'
 
 /** Settings' groups: paired hosts, how the app looks and sounds, its surfaces, then help. */
 export function mobileSettingsMenuGroups({
@@ -102,14 +106,14 @@ export function mobileSettingsMenuGroups({
         label: t('settings.menuScreen.privacyPolicy', 'Privacy policy'),
         icon: Shield,
         external: true,
-        onPress: () => openExternal('https://orca.dev/privacy')
+        onPress: () => openExternal(PHONE_APP_PRIVACY_URL)
       },
       {
         id: 'support',
         label: t('settings.menuScreen.support', 'Support'),
         icon: LifeBuoy,
         external: true,
-        onPress: () => openExternal('https://github.com/stablyai/orca/issues')
+        onPress: () => openExternal(PHONE_APP_SUPPORT_URL)
       }
     ]
   ]

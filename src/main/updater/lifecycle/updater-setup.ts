@@ -27,6 +27,8 @@ import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-in
 import { LinuxPackageRecoveryActions } from '../linux-package/updater-package-recovery'
 import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
 import type { UpdateNudgeStore } from '../nudges/update-nudge-campaign'
+import { OwnReleaseCheck } from '../own-release/own-release-check'
+import { looksForUpdates } from '../releases/looks-for-updates'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
 import { reportUpdateBlockedMarker } from '../update-blocked-marker'
 import { createUpdaterCollaborators } from '../updater-collaborators'
@@ -61,6 +63,11 @@ export class UpdaterSetup {
     ...this.updater,
     isUpdaterReady: () => this.isInitialized
   })
+  private readonly ownReleases = new OwnReleaseCheck({
+    isWanted: () => this.updater.settings.looksForOwnReleases(),
+    currentStatus: () => this.updater.status.current,
+    sendStatus: (status) => this.updater.status.send(status)
+  })
   private readonly linuxPackageRecovery = new LinuxPackageRecoveryActions({
     getStatus: () => this.updater.status.current,
     sendStatus: (status) => this.updater.status.send(status)
@@ -71,14 +78,21 @@ export class UpdaterSetup {
   }
 
   checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+    if (app.isPackaged && !looksForUpdates()) {
+      void this.ownReleases.checkForPerson()
+      return
+    }
     this.updater.checks.checkFromMenu(options)
   }
 
   downloadUpdate(automatic = false): void {
-    this.updater.downloads.download(automatic)
+    if (!this.ownReleases.openPageForOffer()) {
+      this.updater.downloads.download(automatic)
+    }
   }
 
   applyAutomaticUpdatesSetting(): void {
+    this.ownReleases.applySetting()
     const { settings, status, schedule, results, monitors, downloads } = this.updater
     if (!settings.areBackgroundChecksEnabled()) {
       schedule.clear()
@@ -230,7 +244,7 @@ export class UpdaterSetup {
 
     const autoUpdater = feed.autoUpdater()
     configureMacShipItScheduling()
-    // Start automatic downloads after Orca publishes the offer and finishes release checks.
+    // Start automatic downloads after Unfold publishes the offer and finishes release checks.
     autoUpdater.autoDownload = false
     if (feed.source === 'release') {
       autoUpdater.allowDowngrade = false
@@ -257,7 +271,7 @@ export class UpdaterSetup {
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (feed.source === 'release') {
-      feed.pointAt('https://github.com/stablyai/orca/releases/latest/download')
+      feed.pointAt('https://github.com/unfold-hq/unfold-client/releases/latest/download')
     }
     if (this.isInitialized) {
       return
@@ -287,6 +301,7 @@ export class UpdaterSetup {
 
     registerAutoUpdaterHandlers(createUpdaterHandlerContext(autoUpdater, this.updater))
 
+    this.ownReleases.start()
     monitors.start({
       lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
       forceImmediate: Boolean(

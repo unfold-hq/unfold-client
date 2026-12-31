@@ -12,7 +12,7 @@ export class WslProjectNeedsHostError extends Error {
 
   constructor(distro: string, linuxPath: string) {
     super(
-      `Orca can't add projects in WSL distro '${distro}' from Windows anymore. Add ${linuxPath} on the ${distro} host instead. No ${distro} host yet? In Orca on the Windows PC, choose Add Project and pick this folder.`
+      `Unfold can't add projects in WSL distro '${distro}' from Windows anymore. Add ${linuxPath} on the ${distro} host instead. No ${distro} host yet? In Unfold on the Windows PC, choose Add Project and pick this folder.`
     )
     this.name = 'WslProjectNeedsHostError'
     this.data = { kind: WSL_PROJECT_NEEDS_HOST_KIND, distro, linuxPath }

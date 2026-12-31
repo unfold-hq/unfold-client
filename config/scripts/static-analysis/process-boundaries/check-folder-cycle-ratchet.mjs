@@ -26,7 +26,14 @@ const TREES = [
 const IMPORT = /\b(?:from|import|require)\s*\(?\s*(['"])([^'"\n]+)\1/g
 const SHOWN_IMPORTS = 3
 /** Approved exceptions as 'src/main: bots <-> git', names in alphabetical order, each with a comment that says why. */
-const ALLOWED_PAIRS = new Set([])
+const ALLOWED_PAIRS = new Set([
+  // Our own screens stay in folders of their own, so that a new version of Orca keeps merging.
+  'src/main: ipc <-> unfold',
+  'src/shared: settings <-> unfold',
+  'src/renderer/src: components/browser-pane <-> components/unfold',
+  'src/renderer/src: components/right-sidebar <-> components/unfold',
+  'src/renderer/src: components/sidebar <-> components/unfold'
+])
 
 function isCheckedSource(file) {
   return (

@@ -2,7 +2,7 @@
 import XCTest
 
 final class AgentPeerCommandPolicyTests: XCTestCase {
-    private let runtime = "/Applications/Orca.app/Contents/Resources/runtime/bun-aot/orca-runtime"
+    private let runtime = "/Applications/Unfold.app/Contents/Resources/runtime/bun-aot/orca-runtime"
 
     private func isBunSidecar(_ arguments: [String], executablePath: String? = nil) -> Bool {
         AgentPeerCommandPolicy.isBunSidecar(
@@ -37,8 +37,8 @@ final class AgentPeerCommandPolicyTests: XCTestCase {
     func testElectronSidecarMatchesItsScript() {
         XCTAssertTrue(
             AgentPeerCommandPolicy.isElectronSidecar(
-                command: "/Applications/Orca.app/Contents/MacOS/Orca --max-semi-space-size=4 "
-                    + "/Applications/Orca.app/Contents/Resources/app.asar.unpacked/out/main/computer-sidecar.js"
+                command: "/Applications/Unfold.app/Contents/MacOS/Unfold --max-semi-space-size=4 "
+                    + "/Applications/Unfold.app/Contents/Resources/app.asar.unpacked/out/main/computer-sidecar.js"
             )
         )
         XCTAssertFalse(

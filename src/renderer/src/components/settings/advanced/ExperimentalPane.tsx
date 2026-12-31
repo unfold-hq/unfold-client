@@ -17,6 +17,7 @@ import { BunAotRuntimeExperimentalSetting } from './BunAotRuntimeExperimentalSet
 import { AgentHibernationExperimentalSetting } from './AgentHibernationExperimentalSetting'
 import { PetExperimentalSetting } from './PetExperimentalSetting'
 import { NewAgentLoaderExperimentalSetting } from './NewAgentLoaderExperimentalSetting'
+import { ProjectViewSetting } from '../../unfold/ProjectViewSetting'
 import { UnifiedSidebarExperimentalSetting } from './UnifiedSidebarExperimentalSetting'
 import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExperimentalSetting'
 import { HostExperimentalSetting } from './HostExperimentalSetting'
@@ -78,7 +79,13 @@ export function ExperimentalPane({
         ) : null}
 
         {showUnifiedSidebar ? (
-          <UnifiedSidebarExperimentalSetting settings={settings} updateSettings={updateSettings} />
+          <>
+            <ProjectViewSetting settings={settings} updateSettings={updateSettings} />
+            <UnifiedSidebarExperimentalSetting
+              settings={settings}
+              updateSettings={updateSettings}
+            />
+          </>
         ) : null}
 
         {showNewAgentLoader ? (

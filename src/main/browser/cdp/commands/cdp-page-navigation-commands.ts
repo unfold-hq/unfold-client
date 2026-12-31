@@ -40,7 +40,7 @@ export class CdpPageNavigationCommands {
     if (unsupportedParam) {
       this.responder.sendError(
         clientId,
-        `Page.reload parameter "${unsupportedParam}" is not supported for Orca tab reloads`,
+        `Page.reload parameter "${unsupportedParam}" is not supported for Unfold tab reloads`,
         client
       )
       return

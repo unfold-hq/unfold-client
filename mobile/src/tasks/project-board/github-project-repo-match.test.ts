@@ -13,7 +13,7 @@ const ssh = {
   connectionId: 'server',
   addedAt: 1
 }
-const upstreamRow = { itemType: 'ISSUE', content: { repository: 'stablyai/orca' } }
+const upstreamRow = { itemType: 'ISSUE', content: { repository: 'unfold-hq/unfold-client' } }
 const forkRow = { itemType: 'ISSUE', content: { repository: 'me/orca' } }
 
 // Start work opens in the matched repo, so a wrong pick puts the work in the wrong checkout.
@@ -27,7 +27,7 @@ describe('project row repo match', () => {
     const repos = [ssh, local]
     const pick = (selected: string[]) =>
       findRepoForGitHubProjectRepository(
-        'stablyai/orca',
+        'unfold-hq/unfold-client',
         repos,
         twinSlugs,
         undefined,
@@ -61,7 +61,7 @@ describe('project row repo match', () => {
       upstreamRow,
       forkRow
     ])
-    expect(findRepoForGitHubProjectRepository('stablyai/orca', repos, slugs)).toBe(clone)
+    expect(findRepoForGitHubProjectRepository('unfold-hq/unfold-client', repos, slugs)).toBe(clone)
     expect(findRepoForGitHubProjectRepository('me/orca', repos, slugs)).toBe(fork)
   })
 
@@ -73,7 +73,7 @@ describe('project row repo match', () => {
 
     expect(
       findRepoForGitHubProjectRepository(
-        'stablyai/orca',
+        'unfold-hq/unfold-client',
         [ssh, local],
         slugs,
         undefined,

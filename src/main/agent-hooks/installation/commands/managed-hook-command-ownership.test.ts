@@ -9,7 +9,7 @@ import { planRealHomeCodexHookEntries } from '../../../codex/hooks/reconciliatio
 import { getPosixManagedCommand as getCursorPosixManagedCommand } from '../../../cursor/hook-script'
 import { quoteStartupArg } from '#shared/agent-launch/startup/tui-agent-startup-shell'
 
-describe('createManagedCommandMatcher ownership across Orca hook builders', () => {
+describe('createManagedCommandMatcher ownership across Unfold hook builders', () => {
   it('matches Codex POSIX and Windows hook commands and keeps real-home planning idempotent', () => {
     const matchesCodex = createManagedCommandMatcher('codex-hook.sh')
     const posixCommand = buildCodexHookCommand(
@@ -72,7 +72,7 @@ describe('createManagedCommandMatcher ownership across Orca hook builders', () =
     }
   })
 
-  it('rejects composite or user-modified commands referencing Orca hook scripts', () => {
+  it('rejects composite or user-modified commands referencing Unfold hook scripts', () => {
     const matchesCodex = createManagedCommandMatcher('codex-hook.sh')
     const matchesCursor = createManagedCommandMatcher('cursor-hook.sh')
     const matchesCopilot = createManagedCommandMatcher('copilot-hook.sh')

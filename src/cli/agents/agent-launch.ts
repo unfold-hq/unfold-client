@@ -40,7 +40,7 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
       }
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca host cannot start agents from the CLI. Update Orca on the execution host.'
+        'This Unfold host cannot start agents from the CLI. Update Unfold on the execution host.'
       )
     }
     const result = await callAgentLaunch(

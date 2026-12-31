@@ -3,6 +3,7 @@ import type {
   RightSidebarExplorerView
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { isPluginPanelTabKey } from '../../../../../shared/plugins/frames/plugin-tab-key'
+import { isUnfoldTab } from '#shared/unfold/unfold-tabs'
 
 export type RightSidebarRoute = {
   rightSidebarTab: ActiveRightSidebarTab
@@ -42,6 +43,7 @@ export function normalizeRightSidebarRoute(
     return { rightSidebarTab: tab, rightSidebarExplorerView: 'files' }
   }
   if (
+    (typeof tab === 'string' && isUnfoldTab(tab)) ||
     tab === 'explorer' ||
     tab === 'vault' ||
     tab === 'workspaces' ||

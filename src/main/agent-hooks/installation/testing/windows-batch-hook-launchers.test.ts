@@ -124,7 +124,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
     const appData = join(root, 'AppData')
     const staleDir = join(appData, 'orca-dev', 'agent-hooks')
     const stalePath = join(staleDir, 'endpoint.cmd')
-    const liveDir = join(appData, 'orca', 'agent-hooks')
+    const liveDir = join(appData, 'unfold-desktop', 'agent-hooks')
     const fields = { port, env: 'fixture', version: '1' }
     expect(writeEndpointFile(staleDir, stalePath, { ...fields, token: 'stale-token' })).toBe(true)
     expect(

@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Orca",
-    "slug": "orca-mobile",
-    "version": "0.0.86",
+    "name": "Unfold Remote",
+    "slug": "unfold-remote",
+    "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "orca",
+    "scheme": "unfold-remote",
     "newArchEnabled": true,
     "experiments": {
       "reactCompiler": true
@@ -30,17 +30,17 @@
       "backgroundColor": "#111111"
     },
     "ios": {
-      "icon": "../resources/icon-source/icon.icon",
+      "icon": "./assets/icon.png",
       "deploymentTarget": "16.4",
       "supportsTablet": true,
-      "bundleIdentifier": "com.stably.orca.mobile",
+      "bundleIdentifier": "dev.unfoldhq.remote",
       "buildNumber": "1",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "NSLocalNetworkUsageDescription": "Orca connects to the desktop app on your LAN.",
-        "NSMicrophoneUsageDescription": "Allow Orca to use your microphone for voice dictation, transcribed on this phone or on your paired computer.",
-        "NSPhotoLibraryUsageDescription": "Allow Orca to attach photos from your library to a terminal session on your paired desktop.",
-        "NSPhotoLibraryAddUsageDescription": "Allow Orca to save images and videos to Photos.",
+        "NSLocalNetworkUsageDescription": "Unfold connects to the desktop app on your LAN.",
+        "NSMicrophoneUsageDescription": "Allow Unfold to use your microphone for voice dictation, transcribed on this phone or on your paired computer.",
+        "NSPhotoLibraryUsageDescription": "Allow Unfold to attach photos from your library to a terminal session on your paired desktop.",
+        "NSPhotoLibraryAddUsageDescription": "Allow Unfold to save images and videos to Photos.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
@@ -89,11 +89,10 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT"
+        "android.permission.USE_FINGERPRINT",
+        "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
       ],
-      "package": "dev.orca.app",
-      "versionCode": 50,
-      "googleServicesFile": "./google-services.json"
+      "package": "dev.unfoldhq.remote"
     },
     "plugins": [
       "expo-router",
@@ -114,13 +113,13 @@
       "expo-notifications",
       "./plugins/android-respect-rotation-lock.js",
       "./plugins/android-optional-hardware-features.js",
+      "./plugins/android-no-library-usage-reports.js",
       "./plugins/android-window-density.js",
       "./plugins/android-websocket-writes.js",
       "./plugins/android-release-signing.js",
       "./plugins/android-dependency-constraints.js",
       "./plugins/android-navigation-bar-theme.js",
       "./plugins/android-device-transfer-rules.js",
-      "./plugins/android-retired-app-name.js",
       "./plugins/ios-pod-deployment-target-floor.js",
       "./plugins/ios-scene-lifecycle.js",
       "./plugins/ios-bundle-phase-quoted-script-path.js",
@@ -134,15 +133,15 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Orca to use the camera for QR code scanning.",
-          "microphonePermission": "Allow Orca to use your microphone for voice dictation sent to your paired desktop for transcription.",
+          "cameraPermission": "Allow Unfold to use the camera for QR code scanning.",
+          "microphonePermission": "Allow Unfold to use your microphone for voice dictation sent to your paired desktop for transcription.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Orca to attach photos from your library to a terminal session on your paired desktop."
+          "photosPermission": "Allow Unfold to attach photos from your library to a terminal session on your paired desktop."
         }
       ],
       [

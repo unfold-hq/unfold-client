@@ -46,7 +46,7 @@ export async function ignoreFolderSetupRunners(orcaDirFsPath: string): Promise<v
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const RUNNER_FILE = new RegExp(`^${UUID}\\.(sh|cmd)(\\.${UUID}\\.done(\\.tmp)?)?$`)
 
-/** Drops the runners and ignore file Orca wrote in a Task Folder root's `.orca/`, leaving anything else. */
+/** Drops the runners and ignore file Unfold wrote in a Task Folder root's `.orca/`, leaving anything else. */
 export async function removeTaskFolderSetupRunners(orcaDir: string): Promise<void> {
   const entries = await readdir(orcaDir, { withFileTypes: true }).catch(() => [])
   for (const entry of entries) {

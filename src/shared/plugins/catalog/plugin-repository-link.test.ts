@@ -5,16 +5,16 @@ import {
   pluginSourceHistoryUrl
 } from './plugin-repository-link'
 
-const MIRROR_URL = 'https://github.com/stablyai/orca-community-mirror.git'
+const MIRROR_URL = 'https://github.com/unfold-hq/community-mirror.git'
 const COMMIT = '87d2b2227e4aeb3816864d8d96b03ae276342da2'
 
 describe('pluginInstallTrustee', () => {
-  it('names the publisher of a community plugin mirrored in Orca’s organization (#50922)', () => {
+  it('names the publisher of a community plugin mirrored in Unfold’s organization (#50922)', () => {
     expect(
       pluginInstallTrustee({
         url: MIRROR_URL,
         publisher: 'harsh97',
-        catalogUrl: 'https://github.com/stablyai/orca-community-plugins.git'
+        catalogUrl: 'https://github.com/unfold-hq/unfold-client-community-plugins.git'
       })
     ).toBe('harsh97')
   })
@@ -24,7 +24,7 @@ describe('pluginInstallTrustee', () => {
       pluginInstallTrustee({
         url: 'git@github.com:mallory/plugin.git',
         publisher: 'harsh97',
-        catalogUrl: 'https://github.com/stablyai/orca-community-plugins.git'
+        catalogUrl: 'https://github.com/unfold-hq/unfold-client-community-plugins.git'
       })
     ).toBe('mallory')
   })

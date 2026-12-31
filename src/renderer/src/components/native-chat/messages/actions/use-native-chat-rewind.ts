@@ -58,6 +58,7 @@ const useAgentSessionRewind = createAgentSessionRewindHook(
 const notify = { error: toast.error, message: toast.message }
 
 export function useNativeChatRewind(input: RewindInput) {
+  const goingBackTo = useRef<string | null>(null)
   const rewind = useAgentSessionRewind(
     useMemo(() => {
       const scope = input.composerScopeKey
@@ -67,6 +68,9 @@ export function useNativeChatRewind(input: RewindInput) {
         ...(scope
           ? {
               returnToComposer: (itemId: string, message: AgentJournalMessageItem) => {
+                if (goingBackTo.current === itemId) {
+                  return
+                }
                 returnMessageToComposer(
                   scope,
                   `rewound-${itemId}`,
@@ -109,10 +113,19 @@ export function useNativeChatRewind(input: RewindInput) {
       }),
     [dialogController, sharedRequest]
   )
+  const goBack = useCallback(
+    async (itemId: string, restoreFiles?: boolean) => {
+      goingBackTo.current = itemId
+      await sharedRequest(itemId, async () => ({ confirmed: true, restoreFiles })).finally(() => {
+        goingBackTo.current = null
+      })
+    },
+    [sharedRequest]
+  )
   const shared = rewind.surface
   const surface = useMemo<NativeChatRewindSurface | undefined>(
-    () => shared && { ...shared, request },
-    [shared, request]
+    () => shared && { ...shared, request, goBack },
+    [shared, request, goBack]
   )
   return { ...rewind, request, surface, dialogController }
 }

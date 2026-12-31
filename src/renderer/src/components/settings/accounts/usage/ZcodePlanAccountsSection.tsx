@@ -139,7 +139,7 @@ export function ZcodePlanAccountsSection({
             <p className="text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.ZcodePlanAccountsSection.detailsUnavailable',
-                'Plan credential details are only readable on the computer running Orca.'
+                'Plan credential details are only readable on the computer running Unfold.'
               )}
             </p>
           ) : (
@@ -175,7 +175,7 @@ export function ZcodePlanAccountsSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.ZcodePlanAccountsSection.hostOnly',
-            'Change the plan site and API key in the desktop app on the computer running Orca.'
+            'Change the plan site and API key in the desktop app on the computer running Unfold.'
           )}
         </p>
       ) : null}
@@ -264,7 +264,7 @@ export function ZcodePlanAccountsSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.ZcodePlanAccountsSection.keyHelp',
-            'Use your coding tool’s plan key. Changing sites changes where Orca sends it.'
+            'Use your coding tool’s plan key. Changing sites changes where Unfold sends it.'
           )}
         </p>
       </SearchableSetting>

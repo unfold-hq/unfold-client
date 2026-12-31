@@ -8,7 +8,7 @@ import {
 const repo = {
   id: 'branch-snapshot-fixture',
   path: '/repo',
-  displayName: 'Orca',
+  displayName: 'Unfold',
   badgeColor: '',
   addedAt: 0
 }

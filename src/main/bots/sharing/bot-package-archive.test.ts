@@ -712,7 +712,7 @@ describe('reading a bot archive', () => {
 
 describe('the bot transport digest', () => {
   it('is the one the cloud computes for the same files', () => {
-    // What the Orca Cloud connector service computes over these files.
+    // What the Unfold Cloud connector service computes over these files.
     expect(
       botPackageDigest([
         {

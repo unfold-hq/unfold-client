@@ -1,4 +1,4 @@
-// What a bot chat's agent was given, as far as Orca knows: per session, in memory.
+// What a bot chat's agent was given, as far as Unfold knows: per session, in memory.
 import { join } from 'node:path'
 import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentSessionBotContextKeys } from '#shared/agent-session/lifecycle/agent-session-record'
@@ -60,7 +60,7 @@ export type BotTurnGiven = BotTurnSkills & {
   receiptAtStart: BotTurnMemorySnapshot | null
   /** The journal read through at the last turn end; null before the first. */
   scannedThrough: number | null
-  /** Where the chat's last turn end before Orca started read through; null: not saved. */
+  /** Where the chat's last turn end before Unfold started read through; null: not saved. */
   resumedAfter: AgentJournalCursor | null
   /** Monotonic counter bumped on launch, handover/plan, and turnEnded entry so stale ends never mark idle. */
   turnEpoch: number
@@ -70,7 +70,7 @@ export type BotTurnGiven = BotTurnSkills & {
   turnActive: boolean
   /** The latest turn whose facts no turn end has marked yet; null: none. */
   untaggedEpoch: number | null
-  /** Orca's Tools and Rules: the host's now, and what the agent holds. */
+  /** Unfold's Tools and Rules: the host's now, and what the agent holds. */
   orcaRules: BotTurnRules
 }
 
@@ -169,7 +169,7 @@ export function clearedBotTurnFiles(entry: BotTurnGiven): Partial<BotTurnGiven> 
     memoryText: null,
     // An in-flight send can populate even a previously empty list after compaction.
     lists: unknownBotLists(),
-    // Orca's rules are held apart from the files.
+    // Unfold's rules are held apart from the files.
     carried: entry.carried.flatMap(({ id, orcaRules }) => (orcaRules ? [{ id, orcaRules }] : [])),
     idleItems: null,
     personTurns: null,

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 let orcaProfileDirectory: string | null = null
 
-/** Browser profile ids repeat across Orca profiles ("default"), so their extension data lives per Orca profile. */
+/** Browser profile ids repeat across Unfold profiles ("default"), so their extension data lives per Unfold profile. */
 export function configureBrowserExtensionProfileDataDirectory(profileDirectory: string): void {
   orcaProfileDirectory = profileDirectory
 }

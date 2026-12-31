@@ -1,4 +1,6 @@
 import { useContext } from 'react'
+import { useTellOpenChat } from '@/components/unfold/ticket-sheet/open-chats'
+import { useStripes } from '@/components/unfold/stripes/use-stripes'
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
@@ -193,7 +195,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   )
   useVisibleChatHostAgents(props.target, props.isVisible, props.sessionId)
   const forks = useNativeChatPaneFork(activeProps, controller, ownerWorktreeId)
-  const transport = useNativeChatStructuredComposerTransport({
+  const composerTransport = useNativeChatStructuredComposerTransport({
     props: activeProps,
     controller,
     forks,
@@ -208,6 +210,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     reveal: submits,
     sendBlockedReason: hostSendGate.sendBlockedReason ?? install.sendBlockedReason
   })
+  const unfoldPane = { ...activeProps, worktreeId: ownerWorktreeId }
+  useTellOpenChat(unfoldPane, controller, surface.rootRef)
+  const { stripes, transport } = useStripes(unfoldPane, controller, forks, composerTransport)
   const continuation = useNativeChatInterruptedContinuation({
     ...controller,
     target: props.target,
@@ -324,7 +329,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                   structuredAttachments
                                   runtimeContext={imageRuntimeContext}
                                   deliveryNotices={deliveryNotices}
-                                  {...{ turnBot, botHome: bot.kickoff, timedRows, transport }}
+                                  {...{
+                                    turnBot,
+                                    botHome: bot.kickoff,
+                                    timedRows,
+                                    transport,
+                                    stripes
+                                  }}
                                   workflowAgents={subagents.workflowAgents}
                                   workerChip={<NativeChatWorkerChipSlot />}
                                 />

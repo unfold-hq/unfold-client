@@ -29,7 +29,7 @@ const PROFILES = [
   'C:\\Users\\Jane & Doe',
   'C:\\Users\\José'
 ]
-// Every Windows form Orca writes: exec form, Claude before exec form, no exe, PowerShell shell.
+// Every Windows form Unfold writes: exec form, Claude before exec form, no exe, PowerShell shell.
 const FORMS = [
   { name: 'exec form', settings: CLAUDE_HOOK_SETTINGS, exe: true, execForm: true },
   { name: 'pre-exec-form Claude', settings: CLAUDE_HOOK_SETTINGS, exe: true, execForm: false },
@@ -42,7 +42,7 @@ describe('Windows Claude-compatible hook ownership', () => {
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
 
   it.each(FORMS.flatMap((form) => PROFILES.map((profile) => ({ ...form, profile }))))(
-    'keeps one Orca entry per event across installs and removes it: $name, $profile',
+    'keeps one Unfold entry per event across installs and removes it: $name, $profile',
     ({ settings, exe, execForm, profile }) => {
       const agentHooks = win32.join(profile, '.orca', 'agent-hooks')
       const scriptFileName = `${settings.scriptBaseName}.cmd`
@@ -52,7 +52,7 @@ describe('Windows Claude-compatible hook ownership', () => {
         getManagedEventHook(eventName, scriptPath, settings, exe ? exePath : null, { execForm })
       const install = (config: HooksConfig): HooksConfig =>
         applyManagedHooks(config, hookFor, scriptFileName, plan, false)
-      // Orca never writes these invocations of its exe, so they stay with the user.
+      // Unfold never writes these invocations of its exe, so they stay with the user.
       const userHooks: HookCommandConfig[] = [
         { type: 'command', command: exePath, args: ['claude', scriptPath, '--log'] },
         { type: 'command', command: exePath, args: ['codex', scriptPath] },

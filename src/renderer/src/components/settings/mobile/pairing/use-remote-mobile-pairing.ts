@@ -49,7 +49,7 @@ export function useRemoteMobilePairing(args: {
   const { environmentId, capable, connected } = args
   const hostId = toRuntimeExecutionHostId(environmentId)
   const mountedRef = useMountedRef()
-  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('automatic')
+  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('local-only')
   const [offer, setOffer] = useState<QrOfferState | null>(null)
   const [unavailable, setUnavailable] = useState<RemoteMobileOfferUnavailable | null>(null)
   const [loading, setLoading] = useState(false)

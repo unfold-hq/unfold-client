@@ -26,7 +26,7 @@ function assertHostRunsAction(ctx: HandlerContext, command: string): Promise<voi
   return assertHostCapability(
     ctx,
     EMULATOR_DEVICE_ACTIONS_CAPABILITY,
-    `The Orca running these emulators is too old for \`emulator ${command}\`. Update Orca there and try again.`
+    `The Unfold running these emulators is too old for \`emulator ${command}\`. Update Unfold there and try again.`
   )
 }
 

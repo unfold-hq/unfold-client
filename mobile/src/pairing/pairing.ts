@@ -4,6 +4,10 @@ import {
 } from '../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { normalizePairingBase64 } from '../../../src/shared/remote-runtime/pairing/mobile-pairing-base64'
 import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../src/shared/remote-runtime/pairing/mobile-pairing-protocol-limits'
+import { PHONE_LINK_SCHEME } from '../../../src/shared/app-lifecycle/identity/phone-app'
+
+const PAIRING_LINK_PREFIX = new RegExp(`^(?:orca|${PHONE_LINK_SCHEME})://`, 'i')
+const PAIRING_LINK_PARTS = new RegExp(`^(?:orca|${PHONE_LINK_SCHEME})://([^/?#]*)([^?#]*)?`, 'i')
 
 // Keep parsing aligned with src/shared/remote-runtime/pairing/pairing.ts; use mobile base64 APIs instead of Node Buffer.
 
@@ -25,7 +29,7 @@ export function extractPairingCodeFromUrl(url: string): string | null {
     return null
   }
   const trimmed = url.trim()
-  const match = /^orca:\/\/([^/?#]*)([^?#]*)?/i.exec(trimmed)
+  const match = PAIRING_LINK_PARTS.exec(trimmed)
   if (!match) {
     return null
   }
@@ -61,7 +65,7 @@ export function parsePairingCode(input: string): PairingOffer | null {
     return null
   }
   try {
-    if (/^orca:\/\//i.test(trimmed)) {
+    if (PAIRING_LINK_PREFIX.test(trimmed)) {
       return decodePairingUrl(trimmed)
     }
     return decodePairingBase64(trimmed)
@@ -73,5 +77,6 @@ export function parsePairingCode(input: string): PairingOffer | null {
 function decodePairingBase64(base64url: string): PairingOffer {
   // Restore desktop-stripped QR padding for runtimes that reject unpadded atob input.
   const json = atob(normalizePairingBase64(base64url))
-  return PairingOfferSchema.parse(JSON.parse(json))
+  const { relay: _makersRelay, ...localOffer } = PairingOfferSchema.parse(JSON.parse(json))
+  return localOffer
 }

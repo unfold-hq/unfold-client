@@ -19,6 +19,8 @@ import {
 } from './remote-server-release-policy'
 import { validateRemoteServerReleaseTarget } from './remote-server-release-target'
 
+vi.mock('./looks-for-updates', () => ({ looksForUpdates: () => true }))
+
 describe('resolveRemoteServerReleaseTarget', () => {
   it('refuses immediately when disableUpdates is active unless emergency floor applies', async () => {
     const fetchReleaseTags = vi.fn(async () => ({ tags: ['v2.1.0'], state: 'ready' as const }))

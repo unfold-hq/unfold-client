@@ -30,6 +30,7 @@ export function UnifiedThreadMenu({
   snooze,
   onOpenChange,
   openThreadItems,
+  moreItems,
   children
 }: {
   thread: SidebarThread
@@ -41,6 +42,7 @@ export function UnifiedThreadMenu({
   onOpenChange?: (open: boolean) => void
   /** Items for a thread that is open in a tab; passed in to keep them out of the cards' startup code. */
   openThreadItems?: (close: () => void) => ReactNode
+  moreItems?: ReactNode
   children: ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
@@ -164,6 +166,7 @@ export function UnifiedThreadMenu({
             </ContextMenuSubContent>
           </ContextMenuSub>
         ) : null}
+        {moreItems}
         {openThreadItems?.(() => changeOpen(false))}
         {!thread.plainTerminal ? (
           <>

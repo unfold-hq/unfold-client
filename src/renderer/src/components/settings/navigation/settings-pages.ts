@@ -106,7 +106,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'agents',
     titleKey: 'settings.pages.skillsMcp',
     titleDefault: 'Skills & MCP',
-    members: ['share-skills', 'mcp-servers']
+    members: ['mcp-servers']
   },
   {
     id: 'usage',
@@ -135,13 +135,6 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     titleKey: 'settings.pages.integrations',
     titleDefault: 'Integrations',
     members: ['integrations', 'tasks', 'linear']
-  },
-  {
-    id: 'sharing',
-    group: 'connections',
-    titleKey: 'settings.pages.sharing',
-    titleDefault: 'Sharing',
-    members: ['artifacts', 'shared-links']
   },
   {
     id: 'workspaces-input',
@@ -183,7 +176,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'app',
     titleKey: 'settings.pages.privacySecurity',
     titleDefault: 'Privacy & security',
-    members: ['privacy', 'developer-permissions', 'session-history']
+    members: ['developer-permissions', 'session-history']
   },
   {
     id: 'experimental',
@@ -191,13 +184,6 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     titleKey: 'auto.hooks.useSettingsNavigationMetadata.225071c560',
     titleDefault: 'Experimental',
     members: ['experimental']
-  },
-  {
-    id: 'orca-account',
-    group: 'pinned',
-    titleKey: 'auto.components.settings.orcaAccount.title',
-    titleDefault: 'Orca Account',
-    members: ['orca-account']
   }
 ]
 

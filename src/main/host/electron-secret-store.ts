@@ -1,4 +1,5 @@
 import { app, safeStorage } from 'electron'
+import { describeOwnKeyRefusal, describeOwnKeyWarning, keepsOwnKey } from './own-key-storage'
 import { guardedSafeStorage, safeStorageWithheldReason } from './safe-storage-availability'
 import type {
   AsyncSecretProtectionAdapter,
@@ -45,8 +46,7 @@ const darwinAsyncProtection: AsyncSecretProtectionAdapter = {
   describeRefusal(): string {
     const withheld = safeStorageWithheldReason()
     return withheld === null
-      ? // Electron fixes the item's name before app.setName recases it, so app.getName() would be wrong.
-        'Orca could not use its "orca Safe Storage" keychain item. In Keychain Access, check that the login keychain is unlocked and that the item\'s Access Control allows Orca, then restart Orca. Do not delete the item: Orca cannot open what it already saved without it.'
+      ? describeOwnKeyRefusal()
       : `The OS keychain is unavailable for this run (${withheld}).`
   }
 }
@@ -69,14 +69,11 @@ export class ElectronSecretStore implements SecretStore {
   }
 
   mockKeychain(): boolean {
-    // Chromium's own switch table: every form it accepts (-, --, =value) is the one its keychain reads.
-    return app.commandLine.hasSwitch('use-mock-keychain')
+    return usesMockKeychain()
   }
 
   describeSealing(): SecretSealing {
-    const gap = this.describeProtectionGap()
-    // Withheld, unavailable and basic_text all leave secrets readable without the OS keychain.
-    return gap === null ? { kind: 'os-keychain' } : { kind: 'none', reason: gap }
+    return describeSecretSealing(this.describeProtectionGap())
   }
 
   get asyncProtection(): AsyncSecretProtectionAdapter | undefined {
@@ -84,7 +81,23 @@ export class ElectronSecretStore implements SecretStore {
   }
 }
 
-/** `os`: sealed by the OS keyring; `obfuscated`: Linux basic_text built-in key; `unavailable`: no sealing. */
+/** The switch that keeps Chromium off the macOS keychain says nothing about secrets sealed with our own key. */
+export function usesMockKeychain(): boolean {
+  // Chromium's own switch table: every form it accepts (-, --, =value) is the one its keychain reads.
+  return !keepsOwnKey() && app.commandLine.hasSwitch('use-mock-keychain')
+}
+
+export function describeSecretSealing(gap: string | null): SecretSealing {
+  // Withheld, unavailable and basic_text all leave secrets readable without the OS keychain.
+  if (gap !== null) {
+    return { kind: 'none', reason: gap }
+  }
+  return keepsOwnKey()
+    ? { kind: 'host-key', warning: describeOwnKeyWarning() }
+    : { kind: 'os-keychain' }
+}
+
+/** `os`: sealed by the OS keyring, or by our own key on macOS; `obfuscated`: Linux basic_text built-in key; `unavailable`: no sealing. */
 export type SecretProtectionLevel = 'os' | 'obfuscated' | 'unavailable'
 
 export type SecretProtectionAssessment = {
@@ -101,6 +114,11 @@ export function assessSecretProtection(): SecretProtectionAssessment {
       gap: `The OS keychain is unavailable for this run (${withheld}), so secrets are stored unencrypted. Start orca serve from a logged-in desktop session, or unlock the login keychain, to seal them.`
     }
   }
+  if (keepsOwnKey()) {
+    return guardedSafeStorage.isEncryptionAvailable()
+      ? { level: 'os', gap: null }
+      : { level: 'unavailable', gap: describeOwnKeyRefusal() }
+  }
   // Availability probes the keyring; backend reads below do not.
   if (!safeStorage.isEncryptionAvailable()) {
     // Remediation differs by platform.
@@ -115,7 +133,7 @@ export function assessSecretProtection(): SecretProtectionAssessment {
       gap:
         readLinuxBackend() === 'basic_text'
           ? // Chromium may leave an installed secret service unselected on unrecognized tiling desktops.
-            `Orca could not tell which keyring service this desktop uses${describeDesktop()}, so secrets are stored unencrypted — even if a secret service is already running. Start Orca with --password-store=gnome-libsecret (or --password-store=kwallet6 on KDE) to name one.`
+            `Unfold could not tell which keyring service this desktop uses${describeDesktop()}, so secrets are stored unencrypted — even if a secret service is already running. Start Unfold with --password-store=gnome-libsecret (or --password-store=kwallet6 on KDE) to name one.`
           : 'The OS keyring is unavailable, so secrets are stored unencrypted. Install and unlock gnome-keyring or kwallet to seal them.'
     }
   }
@@ -123,7 +141,7 @@ export function assessSecretProtection(): SecretProtectionAssessment {
   return readLinuxBackend() === 'basic_text'
     ? {
         level: 'obfuscated',
-        gap: 'Secrets are obfuscated with a built-in key, not protected by the OS keyring. Install and unlock gnome-keyring or kwallet, then restart Orca, to seal them properly.'
+        gap: 'Secrets are obfuscated with a built-in key, not protected by the OS keyring. Install and unlock gnome-keyring or kwallet, then restart Unfold, to seal them properly.'
       }
     : { level: 'os', gap: null }
 }

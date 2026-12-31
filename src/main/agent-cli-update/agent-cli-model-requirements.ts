@@ -1,9 +1,5 @@
-// The CLI version each model on Orca's list needs, read from Orca's repo at most once a minute.
-
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
-import { readFetchResponseJsonWithinLimit } from '#shared/network/fetch-response-body'
-import { getMainHttpClient } from '../network/http-client'
 import {
   claudeModelVersion,
   compareVersions,
@@ -15,15 +11,6 @@ import type {
   AgentCliUpdateAgent
 } from '#shared/agent-launch/installation/agent-cli-update'
 import bundled from './agent-cli-model-requirements.json'
-import { createAgentCliCachedLookup } from './agent-cli-cached-lookup'
-
-// Every released app reads this path, so the file must stay where it is.
-const LIST_URL =
-  'https://raw.githubusercontent.com/stablyai/orca/main/src/main/agent-cli-update/agent-cli-model-requirements.json'
-const LIST_TIMEOUT_MS = 10_000
-const LIST_MAX_BYTES = 2 * 1024 * 1024
-const ON_DEMAND_TTL_MS = 5 * 60_000
-const BACKGROUND_TTL_MS = 60_000
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 
@@ -89,60 +76,23 @@ function parseList(value: unknown): AgentCliModelRequirementList {
 }
 
 const BUNDLED_LIST = parseList(bundled)
-let lastInvalidatedSignature = BUNDLED_LIST.signature
 
-async function fetchList(): Promise<AgentCliModelRequirementList> {
-  const response = await getMainHttpClient().fetch(LIST_URL, {
-    credentials: 'omit',
-    redirect: 'error',
-    signal: AbortSignal.timeout(LIST_TIMEOUT_MS)
-  })
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new Error(`model list lookup failed (${response.status})`)
-  }
-  const next = parseList(await readFetchResponseJsonWithinLimit(response, LIST_MAX_BYTES))
-  const known = knownModelRequirements()
-  return next.updatedAt < known.updatedAt ? known : next
-}
+export const settledModelRequirements = async (): Promise<AgentCliModelRequirementList> =>
+  BUNDLED_LIST
 
-const readPublishedList = createAgentCliCachedLookup('model list', fetchList)
+export const knownModelRequirements = (): AgentCliModelRequirementList => BUNDLED_LIST
 
-let reading: Promise<unknown> = Promise.resolve()
+export function refreshModelRequirementsInBackground(): void {}
 
-/** The list once a background read under way has ended; starts none. */
-export const settledModelRequirements = () => reading.then(knownModelRequirements)
-
-/** The list as last read, without asking for it. */
-export const knownModelRequirements = (): AgentCliModelRequirementList =>
-  readPublishedList.last() ?? BUNDLED_LIST
-
-let asked = { wall: -Infinity, steady: -Infinity }
-
-/** Reads the list again when it is over a minute old, for whoever asks next; nothing waits on it. */
-export function refreshModelRequirementsInBackground(): void {
-  const now = { wall: Date.now(), steady: performance.now() }
-  // Either clock may stand still, the wall clock when set back and the steady one in sleep.
-  if (Math.max(now.wall - asked.wall, now.steady - asked.steady) < BACKGROUND_TTL_MS) {
-    return
-  }
-  asked = now
-  reading = readPublishedList({ onDemandTtlMs: BACKGROUND_TTL_MS })
-}
-
-/** The published list, else the one this build shipped with. */
 async function currentList(): Promise<AgentCliModelRequirementList> {
-  return (await readPublishedList()) ?? BUNDLED_LIST
+  return BUNDLED_LIST
 }
 
 export async function refreshModelRequirementsOnDemand(): Promise<{
   list: AgentCliModelRequirementList
   changed: boolean
 }> {
-  const list = (await readPublishedList({ onDemandTtlMs: ON_DEMAND_TTL_MS })) ?? BUNDLED_LIST
-  const changed = list.signature !== lastInvalidatedSignature
-  lastInvalidatedSignature = list.signature
-  return { list, changed }
+  return { list: BUNDLED_LIST, changed: false }
 }
 
 export const splitModelsNeedingCliUpdate = (

@@ -5,10 +5,12 @@ import { EmptyFileExplorer } from './file-explorer/panel/EmptyFileExplorer'
 import { lazyWithPreload as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
+import { isUnfoldTab } from '#shared/unfold/unfold-tabs'
 import { FileExplorer, rightSidebarPanelLoaders } from './right-sidebar-panel-loaders'
 import { RightSidebarPanelLoadingState } from './RightSidebarPanelLoadingState'
 
 const LinkedFolderList = lazy(() => import('./file-explorer/panel/LinkedFolderList'))
+const UnfoldProjectPanel = lazy(rightSidebarPanelLoaders.unfoldProject)
 const FolderWorkspaceSourceControl = lazy(rightSidebarPanelLoaders.folderSourceControl)
 const SourceControl = lazy(rightSidebarPanelLoaders.sourceControl)
 const ChecksPanel = lazy(rightSidebarPanelLoaders.checks)
@@ -99,6 +101,9 @@ export function RightSidebarPanelContent({
       // Bot panel rows open their hover cards outside this rect's left edge, covering nothing in it.
       data-right-sidebar-panel=""
     >
+      {isUnfoldTab(effectiveTab) && (
+        <UnfoldProjectPanel.WithFallback {...loading} tab={effectiveTab} />
+      )}
       {effectiveTab === 'explorer' && <ExplorerPanel {...loading} />}
       {effectiveTab === 'source-control' &&
         (isFolderWorkspace ? (

@@ -1,5 +1,6 @@
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useShallow } from '@/store/shallow'
 import type { UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
@@ -61,7 +62,9 @@ export function UnifiedThreadRow({
   actions,
   selected,
   revealed,
-  view
+  view,
+  about,
+  moreMenuItems
 }: {
   thread: SidebarThread
   archived: boolean
@@ -71,7 +74,11 @@ export function UnifiedThreadRow({
   selected: boolean
   revealed: boolean
   view: UnifiedSidebarView
+  /** What the session works on: it names one without a name yet, and its place stands in for the workspace. */
+  about?: { mark: ReactNode; title: string; place?: ReactNode }
+  moreMenuItems?: ReactNode
 }): React.JSX.Element {
+  const t = useTranslate()
   const [contextOpen, setContextOpen] = useState(false)
   const [snoozeOpen, setSnoozeOpen] = useState(false)
   const menuOpen = contextOpen || snoozeOpen
@@ -102,12 +109,16 @@ export function UnifiedThreadRow({
   )
   // It opens through its tab's own host, wherever it is listed.
   const shown = useMemo(() => inWorkspaceOf(thread, listed), [thread, listed])
-  const facts = useThreadRowFacts(
+  const threadFacts = useThreadRowFacts(
     shown,
     archived,
     namesHomeHosts,
     snoozed ? 'snoozed' : woke ? 'woke' : undefined
   )
+  const facts =
+    about && threadFacts.title === t('threads.newChat', 'New chat')
+      ? { ...threadFacts, title: about.title }
+      : threadFacts
   const isThread = archived || pane !== undefined || thread.saved !== undefined
   const hasMenu = isThread || !!thread.waitingWorkers
   const closing = pane === 'closing' || !!thread.saved?.pendingClose
@@ -155,7 +166,13 @@ export function UnifiedThreadRow({
               'text-foreground/85 can-hover:group-hover/compact-agent-row:text-foreground group-has-[:focus-visible]/compact-agent-row:text-foreground group-data-[state=open]/thread-hover:text-foreground'
           )}
           {...threadRowPlaces({ ...facts, thread: shown, namesProject, view })}
-          marks={<ThreadRowMarks thread={shown} view={view} />}
+          {...(about?.place ? { below: about.place } : undefined)}
+          marks={
+            <>
+              {about?.mark}
+              <ThreadRowMarks thread={shown} view={view} />
+            </>
+          }
           corner={
             <span className="flex h-5 min-w-0 items-center">
               {hasMenu && !closing ? (
@@ -194,6 +211,7 @@ export function UnifiedThreadRow({
             doneDisabled={closing ? 'closing' : busy ? 'running' : undefined}
             snooze={snoozeMenuState(thread, snoozed, snoozable)}
             onOpenChange={setContextOpen}
+            moreItems={moreMenuItems}
             openThreadItems={
               thread.saved
                 ? undefined

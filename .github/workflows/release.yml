@@ -1,0 +1,190 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/release-tools/**
+      - .github/workflows/release.yml
+      - .releaserc.cjs
+      - config/scripts/own-app/**
+      - native/own-app-prebuilt/**
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Build the files of this release again, such as 0.1.0. Empty releases what main holds now.
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_OPTIONS: --max-old-space-size=4096
+  TOOLS: config/scripts/own-app
+  UNFOLD_INSTALLERS_DIR: installers
+
+jobs:
+  version:
+    name: Decide the version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ inputs.version || steps.release.outputs.version }}
+    steps:
+      - if: inputs.version == ''
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - if: inputs.version == ''
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - if: inputs.version == ''
+        name: Install Webgrip's release tools
+        run: npm ci --prefix .github/release-tools --ignore-scripts --no-audit --no-fund
+      - if: inputs.version == ''
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TOKEN: ${{ github.token }}
+          NODE_PATH: ${{ github.workspace }}/.github/release-tools/node_modules
+        run: .github/release-tools/node_modules/.bin/webgrip-release --forge-url https://github.com --no-align ${{ github.event_name == 'pull_request' && '--dry-run' || '' }}
+
+  desktop:
+    name: Build for Windows, Linux and Mac
+    needs: version
+    if: needs.version.outputs.version != '' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      UNFOLD_DESKTOP_VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.version.outputs.version && format('v{0}', needs.version.outputs.version) || github.sha }}
+          persist-credentials: false
+      - name: Install the tools and dependencies
+        run: |
+          npm install --prefix "$HOME/pnpm" --no-audit --no-fund pnpm@12.18.0
+          echo "$HOME/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/pnpm/node_modules/.bin:$PATH"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm install --frozen-lockfile --dir mobile
+          pnpm run build:packages
+      - name: Get the official app for every system
+        run: |
+          for system in linux-x64 windows-x64 mac-arm64; do
+            node "$TOOLS"/fetch-official-app.mjs --for "$system" --out "$HOME/official/$system"
+          done
+          node "$TOOLS"/take-server-parts.mjs --official "$HOME/official/linux-x64/squashfs-root"
+          node "$TOOLS"/prebuilt-parts.mjs use
+          sudo apt-get update
+          sudo apt-get install -y llvm clang lld mingw-w64
+          node "$TOOLS"/build-windows-launchers.mjs
+      - name: Build the code that every system shares
+        run: |
+          pnpm run build:cli
+          node config/scripts/development/launch/run-electron-vite-targets-in-parallel.mjs --serial
+          pnpm run verify:built-skills-cli
+          pnpm run build:web-from-renderer:manifest
+          pnpm run build:mobile-web
+          pnpm run build:wsl-guest
+          pnpm run build:orcad-template --targets linux-x64-glibc
+      - name: Make the Linux installer and packages
+        run: |
+          node "$TOOLS"/package-app.mjs --official "$HOME/official/linux-x64/squashfs-root" --out packed/linux
+          node "$TOOLS"/check-no-maker-hosts.mjs packed/linux
+          pnpm exec electron-builder --config "$TOOLS"/installers.config.cjs --linux AppImage deb rpm --x64 --prepackaged packed/linux/unfold-desktop --publish never
+      - name: Make the Windows installer
+        run: |
+          node "$TOOLS"/package-app.mjs --official "$HOME/official/windows-x64/app" --out packed/windows
+          node "$TOOLS"/check-no-maker-hosts.mjs packed/windows
+          pnpm exec electron-builder --config "$TOOLS"/installers.config.cjs --win --x64 --prepackaged packed/windows/unfold-desktop --publish never
+      - name: Make the Mac app
+        run: |
+          node "$TOOLS"/package-app.mjs --official "$HOME/official/mac-arm64/Orca.app" --out packed/mac
+          node "$TOOLS"/check-no-maker-hosts.mjs packed/mac
+          node "$TOOLS"/sign-app.mjs packed/mac/Unfold.app
+          node "$TOOLS"/make-mac-zip.mjs --app packed/mac/Unfold.app --out installers
+      - name: Start the Linux app
+        run: |
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run --auto-servernum node "$TOOLS"/try-app.mjs --app "$(ls "$PWD"/installers/*.AppImage)" --picture picture-linux.png -- --no-sandbox --disable-gpu
+      - name: Measure the files
+        run: node "$TOOLS"/download-page/describe-installers.mjs --installers installers --date "$(date +%F)" --out described
+      - if: github.event_name != 'pull_request'
+        name: Put the files on the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node "$TOOLS"/release-page.mjs add installers/*.AppImage installers/*.deb installers/*.rpm installers/*.exe installers/*.zip
+
+  phone:
+    name: Build the Android app
+    needs: version
+    if: needs.version.outputs.version != '' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      UNFOLD_DESKTOP_VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.version.outputs.version && format('v{0}', needs.version.outputs.version) || github.sha }}
+          persist-credentials: false
+      - name: Install the tools and dependencies
+        run: |
+          npm install --prefix "$HOME/pnpm" --no-audit --no-fund pnpm@12.18.0
+          echo "$HOME/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/pnpm/node_modules/.bin:$PATH"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm install --frozen-lockfile --dir mobile
+          node "$TOOLS"/android-tools.mjs --out "$HOME/android"
+      - name: Make the Android app
+        run: node "$TOOLS"/build-phone-app.mjs --version "$UNFOLD_DESKTOP_VERSION"
+      - if: github.event_name != 'pull_request'
+        name: Put the app on the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node "$TOOLS"/release-page.mjs add out/phone-app/*.apk
+
+  publish:
+    name: Show the release
+    needs: [version, desktop, phone]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.desktop.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: v${{ needs.version.outputs.version }}
+          persist-credentials: false
+      - name: Add the checksums and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          UNFOLD_DESKTOP_VERSION: ${{ needs.version.outputs.version }}
+        run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip

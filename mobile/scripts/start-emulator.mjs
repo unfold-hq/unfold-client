@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Start Orca Mobile server and load it in the iOS emulator.
+ * Start Unfold Remote server and load it in the iOS emulator.
  * Looks for emulators in the given worktree.
  *
  * Usage:
@@ -289,7 +289,7 @@ function metroUrlCandidates(initialUrl) {
 }
 
 function devClientUrlForMetroUrl(url) {
-  return `exp+orca-mobile://expo-development-client/?url=${encodeURIComponent(url)}`
+  return `exp+unfold-remote://expo-development-client/?url=${encodeURIComponent(url)}`
 }
 
 function canListenOnPort(port) {
@@ -400,7 +400,7 @@ async function startMetro(worktree) {
         }
       }
 
-      const urlMatch = line.match(/exp\+orca-mobile:\/\/expo-development-client\/\?url=([^\s]+)/)
+      const urlMatch = line.match(/exp\+unfold-remote:\/\/expo-development-client\/\?url=([^\s]+)/)
       if (urlMatch && !resolved) {
         url = normalizeMetroUrl(decodeURIComponent(urlMatch[1]))
         logInfo(`Found Metro URL: ${url}`)
@@ -536,7 +536,7 @@ async function findReachableMetroUrl(initialUrl) {
 }
 
 async function main() {
-  log(colors.bright + 'Starting Orca Mobile in Emulator\n' + colors.reset)
+  log(colors.bright + 'Starting Unfold Remote in Emulator\n' + colors.reset)
   let pairingRuntime = null
 
   try {

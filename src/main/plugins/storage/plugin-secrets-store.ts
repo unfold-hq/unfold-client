@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { isPlainRecord } from '#shared/validation/plain-record'
 import { guardedSafeStorage as safeStorage } from '../../host/safe-storage-availability'
+import { leftInKeychain } from '../../host/own-key-storage'
 import {
   assessSecretProtection,
   type SecretProtectionAssessment
@@ -65,8 +66,12 @@ export class PluginSecretsStore {
     if (!safeStorage.isEncryptionAvailable()) {
       return { ok: false, error: 'OS-backed encryption is unavailable' }
     }
+    const sealed = Buffer.from(ciphertext, 'base64')
+    if (leftInKeychain(sealed)) {
+      return { ok: true, value: null }
+    }
     try {
-      return { ok: true, value: safeStorage.decryptString(Buffer.from(ciphertext, 'base64')) }
+      return { ok: true, value: safeStorage.decryptString(sealed) }
     } catch {
       return { ok: false, error: 'failed to decrypt stored secret' }
     }
@@ -81,7 +86,7 @@ export class PluginSecretsStore {
       return {
         ok: false,
         error:
-          'OS keyring is unavailable (Linux basic_text backend); secret not stored. Install and unlock gnome-keyring or kwallet, then restart Orca.'
+          'OS keyring is unavailable (Linux basic_text backend); secret not stored. Install and unlock gnome-keyring or kwallet, then restart Unfold.'
       }
     }
     const stored = this.file.read()

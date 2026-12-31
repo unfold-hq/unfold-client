@@ -304,7 +304,7 @@ export async function cleanupLinkedRootEntriesAndEmptyParents(
   }
 }
 
-/** Remove the manifest, Orca's setup runners and empty directories only. Users can store their own files in .orca. */
+/** Remove the manifest, Unfold's setup runners and empty directories only. Users can store their own files in .orca. */
 export async function finalizeTaskFolderRootRemoval(
   identity: TaskFolderRootIdentity | null,
   taskFolderRoot: string,

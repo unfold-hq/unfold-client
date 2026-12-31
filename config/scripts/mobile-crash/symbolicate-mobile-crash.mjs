@@ -1,4 +1,4 @@
-// Turns the frames of an Orca Mobile crash report into source files and lines.
+// Turns the frames of an Unfold Remote crash report into source files and lines.
 // Usage: pnpm mobile:symbolicate <report.txt> [--maps <directory>]
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -7,7 +7,7 @@ import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping'
 import { runProcessSync } from '@orca/process-host'
 import { isDirectInvocation } from '../tool-invocation/script-entry-detection.mjs'
 
-const REPO = 'stablyai/orca'
+const REPO = 'unfold-hq/unfold-client'
 // "- error_stack: at fn (script:1:2)" opens a stack; "at fn (script:1:2)" lines continue it.
 const FRAME = /^(\s*(?:- (\w+): )?at )(.*?) \(([^()\s]+):(\d+):(\d+)\)\s*$/
 // A version becomes a release tag and a directory name; nothing else may.

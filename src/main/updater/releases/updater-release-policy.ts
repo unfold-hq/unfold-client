@@ -10,6 +10,7 @@ import {
   normalizeTagToVersion,
   type ReleaseChannel
 } from '../../../shared/updater/release-channel'
+import { looksForUpdates } from './looks-for-updates'
 
 export type TeamUpdatePolicy = Pick<
   OrcaCloudTeamPolicy,
@@ -36,9 +37,13 @@ export function isTeamUpdatesDisabled(
   currentVersion?: string
 ): boolean {
   return (
-    policy?.disableUpdates === true &&
-    !policy.emergency &&
-    !(currentVersion !== undefined && requiredMinimumVersion(policy, currentVersion) !== undefined)
+    !looksForUpdates() ||
+    (policy?.disableUpdates === true &&
+      !policy.emergency &&
+      !(
+        currentVersion !== undefined &&
+        requiredMinimumVersion(policy, currentVersion) !== undefined
+      ))
   )
 }
 

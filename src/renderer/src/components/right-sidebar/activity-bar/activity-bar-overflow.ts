@@ -15,6 +15,8 @@ type TopActivityItem = {
   id: ActiveRightSidebarTab
   title: string
   labeledTab?: boolean
+  /** Keeps its title while the leading tabs fit beside More; the others go under More first. */
+  leadsBar?: boolean
   count?: number
 }
 
@@ -85,8 +87,13 @@ export function getTopActivityBarLayout<T extends TopActivityItem>(
   }
   const activeItem = items.find((item) => item.id === activeId)
   const reserve = openTitleReserve(activeItem, titleWidth)
+  const leadsWidth = items
+    .filter((item) => item.leadsBar || item.id === activeId)
+    .reduce((total, item) => total + buttonWidth(item, false), 0)
+  const leadsKeepTitles =
+    leadsWidth + stripPadding + TOP_ACTIVITY_MORE_BUTTON_WIDTH <= availableWidth
   for (const item of items) {
-    if (item.labeledTab && item.id !== activeId) {
+    if (item.labeledTab && item.id !== activeId && !(item.leadsBar && leadsKeepTitles)) {
       compactIds.add(item.id)
       totalWidth += buttonWidth(item, true) - buttonWidth(item, false)
     }

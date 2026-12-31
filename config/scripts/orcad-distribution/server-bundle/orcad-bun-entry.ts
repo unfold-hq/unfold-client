@@ -31,7 +31,7 @@ async function bootOrcadBunBinary(): Promise<void> {
       return
     }
     if (!isOrcaInternalChildName(childName)) {
-      process.stderr.write(`Unknown internal Orca child target: ${childName}\n`)
+      process.stderr.write(`Unknown internal Unfold child target: ${childName}\n`)
       process.exit(1)
     }
     if (childName === 'cli') {

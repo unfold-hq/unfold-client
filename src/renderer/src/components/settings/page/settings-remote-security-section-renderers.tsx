@@ -1,5 +1,4 @@
 import { DeveloperPermissionsPane } from '../developer-permissions/DeveloperPermissionsPane'
-import { PrivacyPane } from '../privacy/PrivacyPane'
 import { RuntimeEnvironmentsPane } from '../runtime-environments/catalog/RuntimeEnvironmentsPane'
 import { RuntimeServersPageProvider } from '../runtime-environments/runtime-servers-page-context'
 import { SshPane } from '../ssh/SshPane'
@@ -19,10 +18,10 @@ export function renderServersSettingsSection(
     <RuntimeServersPageProvider>
       <SettingsSection
         id="servers"
-        title={t('auto.components.settings.Settings.022effa46f', 'Remote Orca servers')}
+        title={t('auto.components.settings.Settings.022effa46f', 'Remote Unfold servers')}
         description={
           model.isWebClient
-            ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
+            ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Unfold server.')
             : t(
                 'auto.components.settings.Settings.remoteServersDescription',
                 'Work on another machine from here.'
@@ -87,24 +86,4 @@ export function renderDeveloperPermissionsSettingsSection(
       {view.isSectionMounted('developer-permissions') ? <DeveloperPermissionsPane /> : null}
     </SettingsSection>
   ) : null
-}
-
-export function renderPrivacySettingsSection(
-  context: SettingsRenderContext,
-  t: Translate = translate
-): React.JSX.Element {
-  const { model, navigation, view } = context
-  return (
-    <SettingsSection
-      id="privacy"
-      title={t('auto.components.settings.Settings.742ca66ea6', 'Privacy & telemetry')}
-      description={t(
-        'auto.components.settings.Settings.c1b43dc4e2',
-        'Anonymous usage data and telemetry controls.'
-      )}
-      searchEntries={navigation.getSectionSearchEntries('privacy')}
-    >
-      {view.isSectionMounted('privacy') ? <PrivacyPane settings={model.settings} /> : null}
-    </SettingsSection>
-  )
 }

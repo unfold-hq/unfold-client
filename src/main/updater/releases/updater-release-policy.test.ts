@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import {
   applyEmergencyUpdateFloor,
   isTeamUpdatesDisabled,
@@ -8,6 +8,8 @@ import {
   teamAllowsUpdate,
   type TeamUpdateApproval
 } from './updater-release-policy'
+
+vi.mock('./looks-for-updates', () => ({ looksForUpdates: () => true }))
 
 it('requires a release offer to match the team, channel, and delay applied at installation', () => {
   const policy = { orgIds: ['org_a', 'org_b'], updateChannel: 'rc', updateDelayDays: 7 } as const

@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Platform, Pressable, ScrollView, Text, View } from 'react-native'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { MessageBox } from '../../components/composer-input/MessageBox'
 import { groupFieldStylesSheet } from '../../components/composer-input/composer-input-styles'
-import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'
 import { SheetSecondaryButton } from '../../components/sheets/SheetSecondaryButton'
@@ -19,7 +17,7 @@ import {
   importNativeCrashes,
   mobileCrashStore,
   settleHeldPageCrashes,
-  submitMobileCrashReport
+  shareMobileCrashReport
 } from './mobile-crash-capture'
 import {
   formatMobileCrashReportText,
@@ -33,8 +31,6 @@ export function MobileCrashReportPrompt() {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const groupFieldStyles = useThemedStyles(groupFieldStylesSheet)
-  const insets = useSafeAreaInsets()
-  const toast = useTransientToast()
   const [report, setReport] = useState<MobileCrashReport | null>(null)
   const [visible, setVisible] = useState(false)
   const [notes, setNotes] = useState('')
@@ -125,7 +121,7 @@ export function MobileCrashReportPrompt() {
     closedDuringSend.current = false
     setSending(true)
     setFailed(false)
-    void submitMobileCrashReport(report, notes)
+    void shareMobileCrashReport(report, notes)
       .catch(() => ({ ok: false as const }))
       .then((result) => {
         sendInFlight.current = false
@@ -135,7 +131,6 @@ export function MobileCrashReportPrompt() {
           closedDuringSend.current = false
           if (result.ok) {
             mobileCrashStore.markSent(report.id)
-            toast.showToast(t('crashReport.sent', 'Crash report sent.'))
           }
           askNext()
           return
@@ -148,90 +143,81 @@ export function MobileCrashReportPrompt() {
         }
         mobileCrashStore.markSent(report.id)
         close()
-        toast.showToast(t('crashReport.sent', 'Crash report sent.'))
       })
   }
 
   return (
-    <>
-      <BottomDrawer visible={visible} onClose={close} onAfterClose={askNext} dismissible={!sending}>
-        {report ? (
-          <View>
-            <SheetHeader
-              title={
-                contained
-                  ? t('crashReport.uiErrorTitle', 'Orca hit a recoverable UI error')
-                  : t('crashReport.closedTitle', 'Orca closed unexpectedly')
-              }
-            />
-            <SettingsNote>
-              {contained
+    <BottomDrawer visible={visible} onClose={close} onAfterClose={askNext} dismissible={!sending}>
+      {report ? (
+        <View>
+          <SheetHeader
+            title={
+              contained
+                ? t('crashReport.uiErrorTitle', 'Unfold hit a recoverable UI error')
+                : t('crashReport.closedTitle', 'Unfold closed unexpectedly')
+            }
+          />
+          <SettingsNote>
+            {t(
+              'crashReport.shareSummary',
+              'Nothing is sent by itself. You choose who gets this report.'
+            )}
+          </SettingsNote>
+          <MessageBox
+            value={notes}
+            onChangeText={setNotes}
+            editable={!sending}
+            placeholder={
+              contained
                 ? t(
-                    'crashReport.uiErrorDescription',
-                    'Send a privacy-safe diagnostic report to help us understand the failed UI surface.'
+                    'crashReport.uiErrorNotesPlaceholder',
+                    'Optional: what were you doing before this UI error?'
                   )
-                : t('crashReport.closedSummary', 'Send a privacy-safe report so we can fix it.')}
+                : t('crashReport.closedNotesQuestion', 'What were you doing? (optional)')
+            }
+            style={groupFieldStyles.underHeader}
+          />
+          {failed ? (
+            <SettingsNote error>
+              {t('crashReport.notShared', 'The report was not shared. You can try again.')}
             </SettingsNote>
-            <MessageBox
-              value={notes}
-              onChangeText={setNotes}
-              editable={!sending}
-              placeholder={
-                contained
-                  ? t(
-                      'crashReport.uiErrorNotesPlaceholder',
-                      'Optional: what were you doing before this UI error?'
-                    )
-                  : t('crashReport.closedNotesQuestion', 'What were you doing? (optional)')
-              }
-              style={groupFieldStyles.underHeader}
-            />
-            {failed ? (
-              <SettingsNote error>
-                {t(
-                  'crashReport.notSent',
-                  'Crash report wasn’t sent. Check your connection and try again.'
-                )}
-              </SettingsNote>
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: detailsOpen }}
-              style={styles.detailsToggle}
-              onPress={() => setDetailsOpen((open) => !open)}
-            >
-              {detailsOpen ? (
-                <ChevronDown size={15} color={colors.textSecondary} />
-              ) : (
-                <ChevronRight size={15} color={colors.textSecondary} />
-              )}
-              <Text style={styles.detailsLabel}>{t('crashReport.details', 'Details')}</Text>
-            </Pressable>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: detailsOpen }}
+            style={styles.detailsToggle}
+            onPress={() => setDetailsOpen((open) => !open)}
+          >
             {detailsOpen ? (
-              <ScrollView style={styles.detailsBox} nestedScrollEnabled>
-                <Text selectable style={styles.detailsText}>
-                  {formatMobileCrashReportText(report, notes)}
-                </Text>
-              </ScrollView>
-            ) : null}
-            {/* The two answers at the foot, as the desktop's dialog has them; a header has no room for the words. */}
-            <View style={styles.foot}>
-              <SheetPrimaryButton
-                label={t('crashReport.sendReport', 'Send report')}
-                onPress={send}
-                busy={sending}
-              />
-              <SheetSecondaryButton
-                label={t('crashReport.dontSend', 'Don’t send')}
-                onPress={dontSend}
-                disabled={sending}
-              />
-            </View>
+              <ChevronDown size={15} color={colors.textSecondary} />
+            ) : (
+              <ChevronRight size={15} color={colors.textSecondary} />
+            )}
+            <Text style={styles.detailsLabel}>{t('crashReport.details', 'Details')}</Text>
+          </Pressable>
+          {detailsOpen ? (
+            <ScrollView style={styles.detailsBox} nestedScrollEnabled>
+              <Text selectable style={styles.detailsText}>
+                {formatMobileCrashReportText(report, notes)}
+              </Text>
+            </ScrollView>
+          ) : null}
+          {/* The two answers at the foot, as the desktop's dialog has them; a header has no room for the words. */}
+          <View style={styles.foot}>
+            <SheetPrimaryButton
+              label={t('crashReport.shareReport', 'Share report')}
+              onPress={send}
+              busy={sending}
+            />
+            <SheetSecondaryButton
+              label={t('crashReport.dontShare', 'Don’t share')}
+              onPress={dontSend}
+              disabled={sending}
+            />
           </View>
-        ) : null}
-      </BottomDrawer>
-      <TransientToast message={toast.message} bottomInset={insets.bottom} />
-    </>
+        </View>
+      ) : null}
+    </BottomDrawer>
   )
 }
 

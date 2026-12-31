@@ -209,7 +209,7 @@ describe('redactLocalPaths with spaced folders in bare prose', () => {
     [String.raw`at C:\Users\Ada Lovelace\My Documents\report.pdf.`, 'at report.pdf.'],
     ['/Users/ada/My Docs/my file.pdf and next', 'my file.pdf and next'],
     ['~/Library/Application Support/orca/x.log', 'x.log'],
-    [String.raw`C:\Program Files\Orca\a.exe`, 'a.exe'],
+    [String.raw`C:\Program Files\Unfold\a.exe`, 'a.exe'],
     ['cp /Users/ada/a.txt /Users/ada/b.txt', 'cp a.txt b.txt'],
     ['/Users/ada/repo origin/main is ahead', 'repo origin/main is ahead'],
     ['/tmp/a.txt src/x.ts', 'a.txt src/x.ts'],

@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllEnvs())
 /** A desktop package beside the profile, whose serve has unpacked its server into the profile. */
 async function createPackageProfile(packageVersion: string) {
   const profile = await createProfile()
-  const resources = join(profile.appRoot, '..', 'Orca', 'resources')
+  const resources = join(profile.appRoot, '..', 'Unfold', 'resources')
   const appRoot = join(resources, 'app.asar.unpacked')
   await mkdir(join(appRoot, 'out'), { recursive: true })
   await writeFile(join(appRoot, 'out', 'package.json'), JSON.stringify({ version: packageVersion }))

@@ -47,31 +47,31 @@ describe('isSameCloneRemote', () => {
 
 describe('parseGitHubOwnerRepo', () => {
   it('parses SCP-style GitHub SSH remotes with leading or trailing slashes', () => {
-    expect(parseGitHubOwnerRepo('git@github.com:/stablyai/orca.git')).toEqual({
-      owner: 'stablyai',
-      repo: 'orca'
+    expect(parseGitHubOwnerRepo('git@github.com:/unfold-hq/unfold-client.git')).toEqual({
+      owner: 'unfold-hq',
+      repo: 'unfold-client'
     })
-    expect(parseGitHubOwnerRepo('git@github.com:stablyai/orca/')).toEqual({
-      owner: 'stablyai',
-      repo: 'orca'
+    expect(parseGitHubOwnerRepo('git@github.com:unfold-hq/unfold-client/')).toEqual({
+      owner: 'unfold-hq',
+      repo: 'unfold-client'
     })
-    expect(parseGitHubOwnerRepo('git@github.com:/stablyai/orca.git/')).toEqual({
-      owner: 'stablyai',
-      repo: 'orca'
+    expect(parseGitHubOwnerRepo('git@github.com:/unfold-hq/unfold-client.git/')).toEqual({
+      owner: 'unfold-hq',
+      repo: 'unfold-client'
     })
   })
 
   it('preserves SSH host alias expansion for SCP-style remotes with a leading slash', () => {
-    const remote = 'git@github-work:/stablyai/orca.git'
+    const remote = 'git@github-work:/unfold-hq/unfold-client.git'
     expect(parseGitHubRemoteIdentity(remote)).toEqual({
       host: 'github-work',
-      owner: 'stablyai',
-      repo: 'orca'
+      owner: 'unfold-hq',
+      repo: 'unfold-client'
     })
     expect(gitHubSshConfigHostAlias(remote)).toBe('github-work')
     expect(parseGitHubOwnerRepoWithResolvedSshHostname(remote, 'github.com')).toEqual({
-      owner: 'stablyai',
-      repo: 'orca'
+      owner: 'unfold-hq',
+      repo: 'unfold-client'
     })
   })
 
@@ -104,10 +104,10 @@ describe('parseGitHubOwnerRepo', () => {
   })
 
   it('supports ssh+git:// remotes across identity, alias, port, and hosted-URL parsing', () => {
-    const direct = 'ssh+git://git@github.com:443/stablyai/orca.git'
-    const aliased = 'ssh+git://git@github-work:2222/stablyai/orca.git'
+    const direct = 'ssh+git://git@github.com:443/unfold-hq/unfold-client.git'
+    const aliased = 'ssh+git://git@github-work:2222/unfold-hq/unfold-client.git'
 
-    expect(parseGitHubOwnerRepo(direct)).toEqual({ owner: 'stablyai', repo: 'orca' })
+    expect(parseGitHubOwnerRepo(direct)).toEqual({ owner: 'unfold-hq', repo: 'unfold-client' })
     expect(remoteUrlUsesSshTransport(aliased)).toBe(true)
     expect(rawSshTransportHost(aliased)).toBe('github-work')
     expect(gitHubSshConfigHostAlias(aliased)).toBe('github-work')
@@ -115,25 +115,25 @@ describe('parseGitHubOwnerRepo', () => {
     expect(sshUrlPort(aliased)).toBe(2222)
     expect(parseHostedRemote(direct)).toEqual({
       host: 'github.com',
-      path: 'stablyai/orca',
+      path: 'unfold-hq/unfold-client',
       provider: 'github'
     })
   })
 
   it('supports bracketed SCP remotes with ports and IPv6 hosts across identity, alias, port, and hosted-URL parsing', () => {
-    const direct = 'git@[ssh.github.com:443]:stablyai/orca.git'
-    const bracketedUser = '[git@ssh.github.com:443]:stablyai/orca.git'
-    const userless = '[ssh.github.com:443]:stablyai/orca.git'
-    const aliased = 'git@[GitHub-Work:2222]:stablyai/orca.git'
+    const direct = 'git@[ssh.github.com:443]:unfold-hq/unfold-client.git'
+    const bracketedUser = '[git@ssh.github.com:443]:unfold-hq/unfold-client.git'
+    const userless = '[ssh.github.com:443]:unfold-hq/unfold-client.git'
+    const aliased = 'git@[GitHub-Work:2222]:unfold-hq/unfold-client.git'
 
     for (const remote of [direct, bracketedUser, userless]) {
-      expect(parseGitHubOwnerRepo(remote), remote).toEqual({ owner: 'stablyai', repo: 'orca' })
+      expect(parseGitHubOwnerRepo(remote), remote).toEqual({ owner: 'unfold-hq', repo: 'unfold-client' })
       expect(remoteUrlUsesSshTransport(remote), remote).toBe(true)
       expect(sshUrlPort(remote), remote).toBe(443)
-      expect(normalizeGitRemoteUrl(remote), remote).toBe('ssh.github.com/stablyai/orca')
+      expect(normalizeGitRemoteUrl(remote), remote).toBe('ssh.github.com/unfold-hq/unfold-client')
       expect(parseHostedRemote(remote), remote).toEqual({
         host: 'github.com',
-        path: 'stablyai/orca',
+        path: 'unfold-hq/unfold-client',
         provider: 'github'
       })
     }
@@ -141,10 +141,10 @@ describe('parseGitHubOwnerRepo', () => {
     expect(rawSshTransportHost(aliased)).toBe('GitHub-Work')
     expect(gitHubSshConfigHostAlias(aliased)).toBe('GitHub-Work')
     expect(sshUrlPort(aliased)).toBe(2222)
-    expect(sshUrlPort('git@[2001:db8::1]:stablyai/orca.git')).toBeUndefined()
+    expect(sshUrlPort('git@[2001:db8::1]:unfold-hq/unfold-client.git')).toBeUndefined()
 
-    expect(parseGitHubRemoteIdentity('git@[ssh.github.com:bad]:stablyai/orca.git')).toBeNull()
-    expect(parseGitHubRemoteIdentity('git@[ssh.github.com/sub]:stablyai/orca.git')).toBeNull()
+    expect(parseGitHubRemoteIdentity('git@[ssh.github.com:bad]:unfold-hq/unfold-client.git')).toBeNull()
+    expect(parseGitHubRemoteIdentity('git@[ssh.github.com/sub]:unfold-hq/unfold-client.git')).toBeNull()
   })
 
   it('reads the host after the last @, as ssh does, and keeps domain users', () => {
@@ -152,8 +152,8 @@ describe('parseGitHubOwnerRepo', () => {
       'gitlab.example/team/repo'
     )
     expect(normalizeGitRemoteUrl('me@corp.com@gitlab.com:team/repo')).toBe('gitlab.com/team/repo')
-    expect(parseGitHubOwnerRepo('github.com@evil.example:stablyai/orca')).toBeNull()
-    expect(parseGitHubOwnerRepo('[git@github.com@evil.example:22]:stablyai/orca')).toBeNull()
+    expect(parseGitHubOwnerRepo('github.com@evil.example:unfold-hq/unfold-client')).toBeNull()
+    expect(parseGitHubOwnerRepo('[git@github.com@evil.example:22]:unfold-hq/unfold-client')).toBeNull()
     expect(rawSshTransportHost('git@ssh.dev.azure.com:v3/acme/My Project/App')).toBe(
       'ssh.dev.azure.com'
     )

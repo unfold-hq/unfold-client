@@ -49,7 +49,6 @@ export function registerDeferredDesktopCoreServices(
     import('../star-nag/service').then(({ StarNagService }) => {
       const starNag = new StarNagService(store, core.stats!)
       core.starNag = starNag
-      starNag.start()
       return starNag
     })
   )
@@ -68,10 +67,7 @@ export function registerDeferredDesktopCoreServices(
         .startAtLaunch()
         .catch((error: unknown) =>
           console.warn('[workspace-cleanup] deferred startup failed:', error)
-        ),
-      ensureStarNag().catch((error: unknown) =>
-        console.warn('[star-nag] deferred startup failed:', error)
-      )
+        )
     ])
     if (!isQuitting()) {
       scheduleStalePluginGitTempSweep()

@@ -164,7 +164,7 @@ export function useMobileSessionStartup(
           showToast(
             translate(
               'session.useStartup.wakeAgents',
-              'Open Orca on the host to wake sleeping agents.'
+              'Open Unfold on the host to wake sleeping agents.'
             ),
             3000
           )

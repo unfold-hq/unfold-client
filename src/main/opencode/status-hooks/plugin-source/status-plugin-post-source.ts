@@ -4,7 +4,7 @@ export function getStatusPluginPostSource(hookPathname: string): string[] {
   return [
     ...getPluginHookPostSource(),
     'async function post(hookEventName, extraProperties) {',
-    '  // Refresh endpoint coordinates per post after Orca restarts; per-PTY identity stays in process.env.',
+    '  // Refresh endpoint coordinates per post after Unfold restarts; per-PTY identity stays in process.env.',
     '  const paneKey = process.env.ORCA_PANE_KEY;',
     '  if (!paneKey) return false;',
     '  const coords = resolveHookCoords();',
@@ -41,7 +41,7 @@ export function getStatusPluginPostSource(hookPathname: string): string[] {
     '    });',
     '    return response.ok;',
     '  } catch {',
-    '    // Orca/loopback failures must never fail the agent run.',
+    '    // Unfold/loopback failures must never fail the agent run.',
     '    return false;',
     '  } finally {',
     '    clearTimeout(timeout);',

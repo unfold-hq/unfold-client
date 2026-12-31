@@ -11,7 +11,7 @@ const avatar = {
   type: 'image',
   src: 'https://github.com/stablyai.png?size=64',
   source: 'github',
-  label: 'stablyai/orca'
+  label: 'unfold-hq/unfold-client'
 } as const
 
 const githubRepo: Repo = {
@@ -24,9 +24,9 @@ const githubRepo: Repo = {
   worktreeBaseRef: 'origin/main',
   upstream: null,
   gitRemoteIdentity: {
-    canonicalKey: 'github.com/stablyai/orca',
+    canonicalKey: 'github.com/unfold-hq/unfold-client',
     remoteName: 'origin',
-    remoteUrl: 'git@github.com:stablyai/orca.git'
+    remoteUrl: 'git@github.com:unfold-hq/unfold-client.git'
   }
 }
 

@@ -1,3 +1,4 @@
+import { UNFOLD_TABS } from '../unfold/unfold-tabs'
 import type { LinearConcreteWorkspaceId } from '../linear/workspace-types'
 import type { LinearCustomViewModel } from '../linear/project-types'
 
@@ -12,7 +13,7 @@ export type OpenInApplication = {
 export type SourceControlViewMode = 'list' | 'tree'
 export type SourceControlGroupOrder = 'changes-first' | 'staged-first' | 'untracked-first'
 
-// Why 'match-terminal' stays: it mirrors the app theme slots for older Orca (syncLegacyMatchTerminalSidebar);
+// Why 'match-terminal' stays: it mirrors the app theme slots for older Unfold (syncLegacyMatchTerminalSidebar);
 // this version's sidebar treats it as 'default'.
 export type LeftSidebarAppearanceMode = 'default' | 'match-terminal' | 'tinted'
 
@@ -96,6 +97,7 @@ export type TaskResumeState = {
 }
 
 export const STATIC_RIGHT_SIDEBAR_TABS = [
+  ...UNFOLD_TABS,
   'explorer',
   'search',
   'vault',

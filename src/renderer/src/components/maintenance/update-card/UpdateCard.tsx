@@ -119,7 +119,7 @@ export function UpdateCard(): React.JSX.Element | null {
       })
   }, [])
   useEffect(() => {
-    // macOS may still finish this download later; that must not restart Orca unasked.
+    // macOS may still finish this download later; that must not restart Unfold unasked.
     if (status.state === 'error' && status.messageCode === 'macStagingTimeout') {
       hasStartedDownload.current = false
     }
@@ -309,7 +309,8 @@ export function UpdateCard(): React.JSX.Element | null {
       : 'animate-update-card-enter'
   const showReassurance =
     !reassuranceSeen &&
-    ((status.state === 'available' && !status.externallyManaged) || status.state === 'downloading')
+    ((status.state === 'available' && !status.externallyManaged && !status.opensDownloadPage) ||
+      status.state === 'downloading')
   return (
     <div ref={cardRootRef} className="flex flex-col gap-3">
       {showReassurance && (

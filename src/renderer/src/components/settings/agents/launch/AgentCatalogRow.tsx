@@ -368,7 +368,7 @@ export function AgentCatalogRow({
                       permissionChoice?.argsSetPermission
                         ? t(
                             'settings.agents.permissionArgsTerminalOnly',
-                            'These arguments may set {{agent}} permissions, so Orca adds no CLI flag. Chats use Permissions above.',
+                            'These arguments may set {{agent}} permissions, so Unfold adds no CLI flag. Chats use Permissions above.',
                             { agent: label }
                           )
                         : undefined

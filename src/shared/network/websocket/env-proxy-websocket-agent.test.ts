@@ -193,26 +193,26 @@ describe('env-proxy-websocket-agent', () => {
 
   it('resolves env proxy precedence, protocol matching, port validation, and NO_PROXY/loopback bypass', () => {
     const cases: [string, Record<string, string | undefined>, string | null][] = [
-      ['wss://relay.orca.dev/v1/host/control', {}, null],
-      ['wss://relay.orca.dev/v1/host/control', { HTTP_PROXY: 'http://proxy.corp:8080' }, null],
-      ['ws://relay.orca.dev/v1/host/control', { HTTPS_PROXY: 'http://proxy.corp:8080' }, null],
+      ['wss://relay.off.test/v1/host/control', {}, null],
+      ['wss://relay.off.test/v1/host/control', { HTTP_PROXY: 'http://proxy.corp:8080' }, null],
+      ['ws://relay.off.test/v1/host/control', { HTTPS_PROXY: 'http://proxy.corp:8080' }, null],
       [
-        'wss://relay.orca.dev/v1/host/control',
+        'wss://relay.off.test/v1/host/control',
         { HTTPS_PROXY: 'socks5://127.0.0.1:1080', ALL_PROXY: 'http://proxy.corp:8080' },
         null
       ],
-      ['wss://relay.orca.dev/v1/host/control', { HTTPS_PROXY: 'http://proxy.corp:0' }, null],
+      ['wss://relay.off.test/v1/host/control', { HTTPS_PROXY: 'http://proxy.corp:0' }, null],
       [
-        'wss://relay.orca.dev/v1/host/control',
+        'wss://relay.off.test/v1/host/control',
         { HTTPS_PROXY: 'http://upper:8080', https_proxy: 'http://lower:8080' },
         'http://lower:8080/'
       ],
       [
-        'wss://relay.orca.dev/v1/host/control',
+        'wss://relay.off.test/v1/host/control',
         { HTTPS_PROXY: 'proxy.corp:8080' },
         'http://proxy.corp:8080/'
       ],
-      ['ws://relay.orca.dev/ws', { ALL_PROXY: 'http://all-proxy:3128' }, 'http://all-proxy:3128/'],
+      ['ws://relay.off.test/ws', { ALL_PROXY: 'http://all-proxy:3128' }, 'http://all-proxy:3128/'],
       // Implicit loopback bypass even when NO_PROXY is unset.
       ['wss://127.0.0.1:443/ws', { HTTPS_PROXY: 'http://proxy.corp:8080' }, null],
       ['wss://localhost:443/ws', { HTTPS_PROXY: 'http://proxy.corp:8080' }, null],
@@ -229,13 +229,13 @@ describe('env-proxy-websocket-agent', () => {
         null
       ],
       [
-        'wss://relay.orca.dev:8443/ws',
-        { HTTPS_PROXY: 'http://proxy.corp:8080', NO_PROXY: 'relay.orca.dev:8443' },
+        'wss://relay.off.test:8443/ws',
+        { HTTPS_PROXY: 'http://proxy.corp:8080', NO_PROXY: 'relay.off.test:8443' },
         null
       ],
       [
-        'wss://relay.orca.dev:443/ws',
-        { HTTPS_PROXY: 'http://proxy.corp:8080', NO_PROXY: 'relay.orca.dev:8443' },
+        'wss://relay.off.test:443/ws',
+        { HTTPS_PROXY: 'http://proxy.corp:8080', NO_PROXY: 'relay.off.test:8443' },
         'http://proxy.corp:8080/'
       ],
       [
@@ -243,7 +243,7 @@ describe('env-proxy-websocket-agent', () => {
         { HTTPS_PROXY: 'http://proxy.corp:8080', NO_PROXY: '10.0.0.0/8' },
         null
       ],
-      ['wss://relay.orca.dev/ws', { HTTPS_PROXY: 'http://proxy.corp:8080', NO_PROXY: '*' }, null]
+      ['wss://relay.off.test/ws', { HTTPS_PROXY: 'http://proxy.corp:8080', NO_PROXY: '*' }, null]
     ]
     for (const [target, env, expected] of cases) {
       expect(resolveEnvProxyUrlForWebSocket(target, env)?.href ?? null, target).toBe(expected)

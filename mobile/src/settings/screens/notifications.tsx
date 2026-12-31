@@ -13,8 +13,8 @@ export default function NotificationSettingsPage() {
       operations={nativeNotificationSettingsOperations}
       onBack={() => router.back()}
       description={t(
-        'app.notifications.description',
-        'Get agent alerts even when the app is closed. Delivered through Orca’s push service and Apple or Google.'
+        'app.notifications.whileConnected',
+        'Get agent alerts while the app is connected to your computer. If the system closes the app in the background, they stop until you open it again.'
       )}
     >
       {(enabled) => (

@@ -35,7 +35,7 @@ export async function readAgentPaneForeground(
   if (fresh === null && (move || name === null || isAgentForegroundWrapperProcess(name))) {
     return 'unchecked'
   }
-  // An Agent Teams lead shows as `Orca`; restarting it would orphan its teammates.
+  // An Agent Teams lead shows as `Unfold`; restarting it would orphan its teammates.
   const recognized = recognizeAgentProcess(fresh)?.agent
   return recognized === 'claude-agent-teams' ? 'team' : recognized === agent
 }

@@ -17,7 +17,6 @@ import {
 import { McpStaleTerminalsStartupOffer } from '../components/settings/mcp-servers/McpStaleTerminalsStartupOffer'
 import { LanguagePackDiscoveryHost } from '../components/languages/LanguagePackDiscoveryHost'
 import { PluginInstallTrustDialogHost } from '../components/plugins/dialogs/PluginInstallTrustDialogHost'
-import { TelemetryFirstLaunchSurface } from '../components/onboarding/telemetry/TelemetryFirstLaunchSurface'
 import { ZoomOverlay } from './chrome/ZoomOverlay'
 import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
 import { WindowDropSurfaces } from './WindowDropSurfaces'
@@ -67,6 +66,7 @@ import {
   NonGitFolderDialog,
   OnboardingFlow,
   PetSurface,
+  PlaneSurface,
   PreservedBranchBatchReviewModal,
   ProjectAddedDialog,
   QuickOpen,
@@ -99,7 +99,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
     (s) => surfaceSettings.selectAppRootSurfaceVoiceEnabled(s) || s.dictationState !== 'idle'
   )
   const petEnabled = useAppStore(surfaceSettings.selectAppRootSurfacePetEnabled)
-  const telemetryOptedIn = useAppStore(surfaceSettings.selectAppRootSurfaceTelemetryOptedIn)
   const statusBarVisible = useAppStoreKey('statusBarVisible')
   const supportsStatusBar = useWindowSupportsStatusBar()
   const persistedUIReady = useAppStoreKey('persistedUIReady')
@@ -256,6 +255,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
       {persistedUIReady && !isSecondaryAppWindow() && (
         <Suspense fallback={null}>
           <SetupGuideTelemetryObserver />
+          <PlaneSurface />
         </Suspense>
       )}
       {activeContextualTourId !== null && (
@@ -299,10 +299,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
       />
       <PluginInstallTrustDialogHost />
       <WslMoveTypingLockDialog />
-      {/* Mount once per session; the internal gate selects pre-telemetry users. */}
-      <OverlayBoundary boundaryId="overlay.telemetry-first-launch" resetKey={telemetryOptedIn}>
-        <TelemetryFirstLaunchSurface />
-      </OverlayBoundary>
       <OverlayBoundary boundaryId="overlay.zoom" resetKey={activeView}>
         <ZoomOverlay />
       </OverlayBoundary>

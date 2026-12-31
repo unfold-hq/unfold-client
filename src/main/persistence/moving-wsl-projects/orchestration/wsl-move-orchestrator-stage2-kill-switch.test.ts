@@ -4,8 +4,6 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { WslMoveResult } from '#shared/wsl-move/wsl-move-driver-types'
-import { moved, ready } from './wsl-move-orchestrator.test-support'
 import {
   WAKES,
   stage2Harness,
@@ -64,13 +62,11 @@ describe('the Stage 2 kill switch', () => {
     h.expectNoMove()
   })
 
-  it("waits for this run's download before moving, so a launch never races a kill switch", async () => {
+  it('never moves by itself, because this app downloads no switch that could turn it on', async () => {
     await h.launch({ autoMoveStage2Hardened: true })
+    await h.download(ON)
     await wakeAll()
     h.expectNoMove()
-    await h.download(ON)
-    await h.orchestrator().trigger('Ubuntu', 'connect')
-    expect(h.ports.start).toHaveBeenCalledTimes(1)
   })
 
   it.each<[string, Download]>([
@@ -93,39 +89,5 @@ describe('the Stage 2 kill switch', () => {
     await h.download({ policy: { autoMoveStage2Hardened: false }, revision })
     await wakeAll()
     h.expectNoMove()
-  })
-
-  it('refuses at the point of no return when the switch turns off during the preview', async () => {
-    const ran: string[] = []
-    // As the wiring's port does: it asks stillWanted just before the driver claims the run.
-    vi.mocked(h.ports.start).mockImplementation(
-      async (_distro, stillWanted, _fromPreview, initiator): Promise<WslMoveResult> => {
-        if (!stillWanted()) {
-          return { outcome: 'refused', code: 'wsl_move_cancelled' }
-        }
-        ran.push(initiator)
-        return moved
-      }
-    )
-    vi.mocked(h.ports.preview).mockImplementation(async (distro) => {
-      await h.download({ policy: { autoMoveStage2Hardened: false }, revision: 2 })
-      return ready(distro)
-    })
-    await h.switchOn()
-    await h.orchestrator().trigger('Ubuntu', 'connect')
-    expect(h.ports.start).toHaveBeenCalledTimes(1)
-    expect(ran).toEqual([])
-    // Orca's own cancel parks it as not-now with no answer: no automatic retry once Stage 2 is
-    // back on, and the prompt asks again once the park lapses (the safe side).
-    const record = h
-      .orchestrator()
-      .list()
-      .find((r) => r.distro === 'Ubuntu')
-    expect(record?.state).toMatchObject({ kind: 'parked', reason: 'not-now' })
-    expect(record?.answer ?? null).toBeNull()
-    // The user's own Move passes the same check.
-    await h.orchestrator().userAction('Ubuntu', 'retry')
-    await h.orchestrator().whenIdle()
-    expect(ran).toEqual(['user'])
   })
 })

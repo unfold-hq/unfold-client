@@ -18,7 +18,7 @@ const WAITING = {
   phase: 'waiting' as const,
   prompt: {
     kind: 'approve-in-browser' as const,
-    verificationUrl: 'https://login.onorca.dev/device?code=WXYZ-4821',
+    verificationUrl: 'https://login.onoff.test/device?code=WXYZ-4821',
     userCode: 'WXYZ-4821',
     machineLabel: 'Ubuntu',
     expiresAt: 1796839200000

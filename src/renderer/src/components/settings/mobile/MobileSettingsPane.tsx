@@ -2,7 +2,6 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { MobilePane } from './MobilePane'
-import { MobileViewsBanner } from './MobileViewsBanner'
 import { RemoteMobilePairingPane } from './pairing/RemoteMobilePairingPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import {
@@ -12,18 +11,14 @@ import {
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import {
   getMobileOverviewSearchEntry,
-  getMobileSidebarShortcutSearchEntry,
-  getMobileViewsSearchEntry
+  getMobileSidebarShortcutSearchEntry
 } from './mobile-settings-search'
 import { useTranslate } from '@/i18n/use-translate'
 import { canPhonesSignInToOpen } from '../../../../../shared/orca-profiles/phone-sign-in-availability'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { appStoreActions } from '@/store/actions'
-
-const ORCA_IOS_APP_STORE_URL = 'https://apps.apple.com/app/orca-ide/id6766130217'
-const ORCA_ANDROID_APK_URL = 'https://orca.dev/download/android'
+import { PHONE_APP_PAGE_URL } from '../../../../../shared/app-lifecycle/identity/phone-app'
 
 export function MobileSettingsPane({
   hostScope = LOCAL_SETTINGS_HOST_SCOPE
@@ -48,10 +43,6 @@ export function MobileSettingsPane({
 
   return (
     <div className="space-y-10">
-      <SearchableSetting {...getMobileViewsSearchEntry(t)} className="py-0!">
-        <MobileViewsBanner />
-      </SearchableSetting>
-
       <SettingsGroup>
         <SearchableSetting
           title={t('auto.components.settings.MobileSettingsPane.e7a3ae8c4e', 'Mobile')}
@@ -65,24 +56,15 @@ export function MobileSettingsPane({
           <div className="space-y-2 text-xs text-muted-foreground">
             <p>
               {t(
-                'auto.components.settings.MobileSettingsPane.installIntro',
-                'Install Orca Mobile from the'
+                'auto.components.settings.MobileSettingsPane.installOnAndroid',
+                'Install Unfold Remote on your Android phone from'
               )}{' '}
               <button
                 type="button"
-                onClick={(event) => openAppHttpLink(ORCA_IOS_APP_STORE_URL, { event })}
+                onClick={(event) => openAppHttpLink(PHONE_APP_PAGE_URL, { event })}
                 className="cursor-pointer underline underline-offset-2 hover:text-foreground"
               >
-                {t('auto.components.settings.MobileSettingsPane.b5a2ed83ff', 'App Store')}
-              </button>
-              {' · '}
-              <button
-                type="button"
-                // Link the pinned release APK until Android distribution moves to Google Play.
-                onClick={(event) => openAppHttpLink(ORCA_ANDROID_APK_URL, { event })}
-                className="cursor-pointer underline underline-offset-2 hover:text-foreground"
-              >
-                {t('auto.components.settings.MobileSettingsPane.androidApkLabel', 'Android APK')}
+                {t('auto.components.settings.MobileSettingsPane.downloadPage', 'its download page')}
               </button>
               {phonesSignIn
                 ? t(
@@ -101,20 +83,18 @@ export function MobileSettingsPane({
                   'Phones signed in to your account can open this computer.'
                 )}
               </p>
-            ) : (
-              <MobileRelayBetaNotice />
-            )}
+            ) : null}
           </div>
         </SearchableSetting>
 
         <SearchableSetting
           title={t(
             'auto.components.settings.MobileSettingsPane.49089c92b3',
-            'Show Orca Mobile button'
+            'Show Unfold Remote button'
           )}
           description={t(
             'auto.components.settings.MobileSettingsPane.682293cadf',
-            'Show the Orca Mobile button at the top of the left sidebar.'
+            'Show the Unfold Remote button at the top of the left sidebar.'
           )}
           keywords={getMobileSidebarShortcutSearchEntry().keywords}
         >
@@ -122,11 +102,11 @@ export function MobileSettingsPane({
           <SettingsSwitchRow
             label={t(
               'auto.components.settings.MobileSettingsPane.49089c92b3',
-              'Show Orca Mobile button'
+              'Show Unfold Remote button'
             )}
             description={t(
               'auto.components.settings.MobileSettingsPane.d4f2b65f30',
-              'Show the Orca Mobile shortcut in the sidebar.'
+              'Show the Unfold Remote shortcut in the sidebar.'
             )}
             checked={showMobileButton}
             onChange={() => updateSettings({ showMobileButton: !showMobileButton })}

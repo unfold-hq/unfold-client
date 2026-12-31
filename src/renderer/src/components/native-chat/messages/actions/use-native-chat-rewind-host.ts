@@ -3,12 +3,16 @@ import type { ConfirmationDialogContextValue } from '@/lib/confirmation/confirma
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useStructuredAgentSessionRewindBlockedReason } from '../../session/status/structured-agent-session-status-hooks'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
+import type { AgentSessionRewindCheckpointAvailability } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRewindReason } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
 
 export type NativeChatRewindSurface = {
   disabledReason: string | null
   eligibleItemIds?: ReadonlySet<string>
   request: (itemId: string, confirm: ConfirmationDialogContextValue) => Promise<void>
+  /** Rewinds without a dialog and without handing the message back: Unfold's stripes asked already. */
+  goBack?: (itemId: string, restoreFiles?: boolean) => Promise<void>
+  checkCheckpoint?: (itemId: string) => Promise<AgentSessionRewindCheckpointAvailability>
 }
 
 export type NativeChatRewindHost = {

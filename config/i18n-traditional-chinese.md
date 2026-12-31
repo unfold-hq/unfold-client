@@ -54,7 +54,7 @@ The catalog lives at `src/renderer/src/i18n/locales/zh-Hant.json` and is maintai
 | read-only / timeout / header   | 唯讀 / 逾時 / 標頭                  |
 | generate / sample / DM         | 產生 / 範例 / 私訊                  |
 | connector / push with lease    | 連接器 / 使用 lease 推送            |
-| bot / Bots (Orca feature)      | bot / Bots，不用機器人              |
+| bot / Bots (Unfold feature)      | bot / Bots，不用機器人              |
 | pin / unpin                    | 固定 / 取消固定                     |
 | worker (orchestration)         | 工作者                              |
 
@@ -63,7 +63,7 @@ The catalog lives at `src/renderer/src/i18n/locales/zh-Hant.json` and is maintai
 - Address the user as 你, never 您.
 - Quote UI text with 「」, and use 『』 for nested quotes. Do not use “”.
 - Put a half-width space between CJK text and Latin letters or digits.
-- Keep product, provider, model and CLI names in their original form (Orca, Claude Code, Codex, GitHub, Git, SSH, WSL).
+- Keep product, provider, model and CLI names in their original form (Unfold, Claude Code, Codex, GitHub, Git, SSH, WSL).
 - Keep `{{placeholders}}`, markup, commands, paths and shortcuts exactly as they appear in English.
 
 ## Verification

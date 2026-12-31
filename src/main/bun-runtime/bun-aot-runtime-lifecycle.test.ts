@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createBunAotRuntimeLifecycleController,
   pruneBunAotRuntimes
@@ -38,6 +38,16 @@ import { daemonJitSelection, prepareStagedBunAotHelpers } from './bun-aot-staged
 import { watchBunDaemonCrashes } from '../daemon/launch/bun-daemon-crash'
 import { readBunDaemonRuns, startBunDaemonRun } from '../daemon/launch/bun-daemon-run-record'
 import { readSystemBootId } from '../system/system-boot'
+
+vi.mock('../remote-policies/release-asset-policy-live-update', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readCachedReleaseAssetPolicyAsync: async (
+    spec: { name: string; parse: (text: string) => { policy?: unknown } },
+    userDataPath: string
+  ) =>
+    spec.parse(await readFile(join(userDataPath, `${spec.name}-stable.json`), 'utf8')).policy ??
+    null
+}))
 
 async function exists(path: string): Promise<boolean> {
   try {

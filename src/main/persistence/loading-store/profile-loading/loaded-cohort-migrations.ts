@@ -1,3 +1,4 @@
+import { projectViewUpdate } from '#shared/unfold/project-view-settings'
 import { randomUUID } from 'node:crypto'
 import {
   isTelemetryInstallId,
@@ -94,6 +95,19 @@ export class LoadedCohortMigrationOperations {
           experimentalUnifiedSidebar: NEW_PROFILE_COHORT_SEEDS.experimentalUnifiedSidebar,
           unifiedSidebarView: NEW_PROFILE_COHORT_SEEDS.unifiedSidebarView
         }
+      }
+    }
+    if (!this.runtime.serverProfile && state.settings?.projectView === undefined) {
+      this.runtime.load.requestSave()
+      state = {
+        ...state,
+        settings: {
+          ...state.settings,
+          ...projectViewUpdate(true, state.settings),
+          unifiedSidebarIntro: 'dismissed',
+          showBotsSection: state.settings.showBotsSection ?? false
+        },
+        ui: { ...state.ui, rightSidebarOpen: true, rightSidebarTab: 'unfold-work' }
       }
     }
     if (!fileExistedOnLoad) {
@@ -244,7 +258,7 @@ export class LoadedCohortMigrationOperations {
     return { ...state, settings: { ...state.settings, showMobileButton: true } }
   }
 
-  /** Orca chats follow a deleted workspace on new profiles; saved ones keep the older combined switch's choice. */
+  /** Unfold chats follow a deleted workspace on new profiles; saved ones keep the older combined switch's choice. */
   seedDeleteOrcaChatsWithWorkspace(state: PersistedState, savedProfile: unknown): PersistedState {
     const settings = isPlainRecord(savedProfile) ? savedProfile.settings : undefined
     const saved = isPlainRecord(settings) ? settings : undefined

@@ -143,7 +143,7 @@ async function seedRecordedRuntime(
   )
 }
 
-describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
+describe.skipIf(process.platform === 'win32')('local Unfold staging', () => {
   it.skipIf(process.platform !== 'linux').each(['uploaded', 'reused'])(
     'reclaims a killed writer’s stage from a %s slot while preserving a live stage',
     async (result) => {
@@ -205,7 +205,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await utimes(lock, stale, stale)
       await expect(
         acquireInstallLock(options.conn, slot, host, { owner, waitTimeoutMs: 0 })
-      ).rejects.toThrow(`Cannot verify the owner of stale Orca install lock ${lock}`)
+      ).rejects.toThrow(`Cannot verify the owner of stale Unfold install lock ${lock}`)
       expect((await lstat(lock)).ino).toBe(inode)
     }
   )

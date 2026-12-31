@@ -21,7 +21,7 @@ const RELAY_DIAL_ADVICE: Record<
     nextStep: (t) =>
       t(
         'diagnostics.analysis.relayHostOfflineNextStep',
-        'Check the desktop is awake, Orca is running, and it is signed in to Orca Cloud.'
+        'Check the desktop is awake, Unfold is running, and it is signed in to Unfold Cloud.'
       )
   },
   'credential-refused': {
@@ -60,7 +60,7 @@ const RELAY_DIAL_ADVICE: Record<
     nextStep: (t) =>
       t(
         'diagnostics.analysis.relayDialClosedNextStep',
-        'Keep Orca open while Relay recovery retries.'
+        'Keep Unfold open while Relay recovery retries.'
       )
   }
 }
@@ -77,7 +77,7 @@ export function relayDialFailure(
   failure: ConnectionLogEntry | undefined,
   endpoint: string,
   t: Translate
-): { likelyCause: string; nextStep: string; reportability: 'none' } | null {
+): { likelyCause: string; nextStep: string } | null {
   if (failure?.code !== 'relay-dial-failed') {
     return null
   }
@@ -88,8 +88,7 @@ export function relayDialFailure(
         'diagnostics.analysis.relayDialBeforeCell',
         'The Relay dial failed before the cell answered.'
       ),
-      nextStep: RELAY_DIAL_ADVICE.unreachable.nextStep(t),
-      reportability: 'none'
+      nextStep: RELAY_DIAL_ADVICE.unreachable.nextStep(t)
     }
   }
   const reachability = relayHostReachabilityForCloseCode(
@@ -101,5 +100,5 @@ export function relayDialFailure(
     reachability === 'credential-refused'
       ? refusedCredentialNextStep(endpoint, t)
       : advice.nextStep(t)
-  return { likelyCause: advice.likelyCause(code, t), nextStep, reportability: 'none' }
+  return { likelyCause: advice.likelyCause(code, t), nextStep }
 }

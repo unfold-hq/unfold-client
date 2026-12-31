@@ -32,6 +32,7 @@ const ANCHOR_PANE_SELECTOR = '[data-structured-agent-session-overlay-tab-id], .p
 const ANCHOR_COLUMN_SELECTOR = '[data-app-page-column]'
 const POPOVER_SELECTOR = '[data-slot="popover-content"]'
 const START_PAGE_BOX = '[data-start-page-box]'
+const TALK_PLACE = '[data-talk-listening]'
 const UNPLACED: DictationPillPlace = { box: null, overPopover: false }
 
 const selectActiveView = <T>(value: T): T => value
@@ -53,6 +54,11 @@ function findTerminalPaneElement(tabId: string, paneId: number): HTMLElement | n
 export function dictationPillAnchorFor(
   target: DictationInsertionTarget | null
 ): DictationPillAnchor | null {
+  const talkPlace =
+    target?.kind === 'composer' && target.root.querySelector<HTMLElement>(TALK_PLACE)
+  if (talkPlace) {
+    return { element: talkPlace, placement: 'over' }
+  }
   if (target?.kind === 'composer') {
     const { scopeKey } = target
     const field = (): HTMLElement | null => {

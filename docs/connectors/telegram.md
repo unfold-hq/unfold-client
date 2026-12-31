@@ -1,19 +1,19 @@
 # Telegram Connector
 
-Connect any Orca bot to its own Telegram bot using one-tap setup (Telegram Managed Bots). After setup, Orca connects directly from your computer or paired `orca serve` host to Telegram's official Bot API over outbound HTTPS long polling — chat messages never pass through Orca Cloud.
+Connect any Unfold bot to its own Telegram bot using one-tap setup (Telegram Managed Bots). After setup, Unfold connects directly from your computer or paired `orca serve` host to Telegram's official Bot API over outbound HTTPS long polling — chat messages never pass through Unfold Cloud.
 
 ## One-Tap Setup
 
-1. Open your bot in Orca and go to **Connectors → Add → Telegram**.
+1. Open your bot in Unfold and go to **Connectors → Add → Telegram**.
 2. Scan the QR code with your phone or click **Open in Telegram**.
 3. Telegram opens a pre-filled **Create New Bot** sheet with your bot's name and suggested `@username`. Tap **Create Bot**.
-4. Orca receives the bot token once from the pairing handoff (deleted from the cloud on first read), encrypts it locally in `~/.orca/telegram/bots.enc` (with polling offsets and thread state stored in `~/.orca/telegram/state.json`), and starts listening immediately.
+4. Unfold receives the bot token once from the pairing handoff (deleted from the cloud on first read), encrypts it locally in `~/.orca/telegram/bots.enc` (with polling offsets and thread state stored in `~/.orca/telegram/state.json`), and starts listening immediately.
 5. Verify the **Signed in as** line matches your Telegram account (click **Not you?** to disconnect and restart with another account).
 
 ## Using Your Bot in Telegram
 
 - **Direct messages**: Message `@<bot_username>` directly to start or continue a conversation.
-- **Private chat topics**: If you connected your bot before Orca v1.4.313, your messages stay in one chat unless the bot owner turned topics on. Reconnecting the same Telegram bot leaves its topic setting unchanged. If you create a new bot, or remove the bot from Orca and connect it again, Orca asks Telegram to enable topics. The bot owner can turn topics on or off in `@BotFather`.
+- **Private chat topics**: If you connected your bot before Unfold v1.4.313, your messages stay in one chat unless the bot owner turned topics on. Reconnecting the same Telegram bot leaves its topic setting unchanged. If you create a new bot, or remove the bot from Unfold and connect it again, Unfold asks Telegram to enable topics. The bot owner can turn topics on or off in `@BotFather`.
 - **Groups**: Add `@<bot_username>` to a group and mention it (`@<bot_username> ...`). Reply to any message in that reply chain to continue without mentioning it again.
 - **Albums**: Several pictures or files sent at once are one request. The bot waits about a second for the last one, then attaches the first 4 files and lists the others for the bot to download when needed.
 - **Forwarded messages**: Forward a message to have it handled. The bot reads all of it and starts, as somebody else's words, with the name of who wrote it when Telegram gives one: a forwarded text never answers a question or approves anything. Write what to do with it as your own message. In a group, a mention inside a forwarded text doesn't count as mentioning the bot.
@@ -23,7 +23,7 @@ Connect any Orca bot to its own Telegram bot using one-tap setup (Telegram Manag
 
 Telegram enables **Group Privacy** on every new bot by default, which hides plain `@<bot_username>` group mentions unless the bot is a group admin.
 
-- **Automatic on connect and startup**: Orca automatically disables Group Privacy (`setMySettings` with `can_read_all_group_messages: true`) when connecting a bot and on host startup for already-connected bots, so plain `@<bot_username>` mentions work in new groups without extra setup.
+- **Automatic on connect and startup**: Unfold automatically disables Group Privacy (`setMySettings` with `can_read_all_group_messages: true`) when connecting a bot and on host startup for already-connected bots, so plain `@<bot_username>` mentions work in new groups without extra setup.
 - **Existing groups**: Telegram requires removing and re-adding the bot to any group it was already in before Group Privacy was disabled.
 - **Fallback**: If the connector card still shows Group Privacy as on (for example, if Telegram refused the setting update), disable it in `@BotFather` (`/setprivacy` → choose your bot → **Disable**) or make the bot a group admin, remove and re-add the bot to existing groups, and click **Check** on the connector card.
 

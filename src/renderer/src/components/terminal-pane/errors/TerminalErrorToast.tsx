@@ -1,3 +1,4 @@
+import { OWN_ISSUES_URL } from '#shared/own-release/own-links'
 import {
   isSshReconnectOwnedTerminalError,
   shouldOfferDaemonRestart,
@@ -219,10 +220,7 @@ export function TerminalErrorToast({
               'auto.components.terminal.pane.TerminalErrorToast.5c8ce20be6',
               'If this persists, please'
             )}{' '}
-            <a
-              href="https://github.com/stablyai/orca/issues"
-              className="underline underline-offset-2"
-            >
+            <a href={OWN_ISSUES_URL} className="underline underline-offset-2">
               {t('auto.components.terminal.pane.TerminalErrorToast.a7e2fd2699', 'file an issue')}
             </a>
             .
@@ -243,7 +241,7 @@ export function TerminalErrorToast({
               : retryResult === 'held' && isPaneOwnerUnaskedDaemonError(error)
                 ? t(
                     'auto.components.terminal.pane.TerminalErrorToast.retryStillHeld',
-                    'Still held. Quit and reopen Orca.'
+                    'Still held. Quit and reopen Unfold.'
                   )
                 : t(
                     'auto.components.terminal.pane.TerminalErrorToast.retryUnavailable',

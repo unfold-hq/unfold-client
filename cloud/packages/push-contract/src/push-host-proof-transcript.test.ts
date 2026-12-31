@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildPushHostProofTranscript } from './push-host-proof-transcript.js'
 
 const transcriptInput = {
-  gatewayOrigin: 'https://push.onorca.dev',
+  gatewayOrigin: 'https://push.onoff.test',
   gatewayEphemeralPublicKey: new Uint8Array(32).fill(7),
   challengeNonce: new Uint8Array(24).fill(9),
   challengeId: 'challenge-1',
@@ -31,7 +31,7 @@ describe('push host proof transcript', () => {
     expect(fields).toEqual([
       ['protocol', Buffer.from('orca-push-host-proof/v1')],
       ['version', Buffer.from([1])],
-      ['gatewayOrigin', Buffer.from('https://push.onorca.dev')],
+      ['gatewayOrigin', Buffer.from('https://push.onoff.test')],
       ['gatewayEphemeralPublicKey', Buffer.alloc(32, 7)],
       ['challengeNonce', Buffer.alloc(24, 9)],
       ['challengeId', Buffer.from('challenge-1')],

@@ -15,6 +15,7 @@ import { applyWindowsAppPath } from '../pty/environment/windows-app-path'
 import { getMainE2EConfig } from './testing/e2e-config'
 import { isDesktopCoreOwnerBackend } from '../../shared/backend/desktop-core-owner-switch'
 import { disabledChromiumFeatures } from './chromium-policy/disabled-chromium-features'
+import { MAKER_HOST_RESOLVER_RULES } from './chromium-policy/unreachable-maker-hosts'
 import { readHttp1CompatibilityMarker } from './network-compatibility/http1-compatibility-marker'
 import { checkServeUserDataPath } from './serve-launch/serve-user-data-path-guard'
 import { stampRuntimeSourceEnv } from '../../shared/remote-runtime/host-catalog/runtime-source-env'
@@ -81,6 +82,7 @@ export function configureElectronNetworkCompatibility(
   options: NetworkCompatibilityOptions = {}
 ): void {
   installBestEffortSocketTypeOfService()
+  app.commandLine.appendSwitch('host-resolver-rules', MAKER_HOST_RESOLVER_RULES)
   declineBackgroundClientCertificates(app)
   if (!shouldDisableHttp2ForElectronNetworking(options)) {
     return
@@ -262,13 +264,13 @@ export function configureOrcaUserDataPathEnv(): void {
   }
   // Canonicalize stale inherited profile overrides before CLI modules derive runtime-home paths.
   process.env.ORCA_USER_DATA_PATH = userDataPath
-  // An Orca launched from another Orca terminal must own its CLI children.
+  // An Unfold launched from another Unfold terminal must own its CLI children.
   stampRuntimeSourceEnv(process.env, null)
 }
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
-  // Codex hooks now target Orca-owned homes; retain installation until every agent has its own seam.
+  // Codex hooks now target Unfold-owned homes; retain installation until every agent has its own seam.
   return true
 }
 

@@ -53,20 +53,20 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 describe('isLocalWorktreeProvenRemoved', () => {
-  it('proves a worktree removed from disk, Git and Orca', async () => {
+  it('proves a worktree removed from disk, Git and Unfold', async () => {
     git('worktree', 'remove', worktreePath)
     await expect(isRemoved()).resolves.toBe(true)
   })
 
   it.each<[string, () => void]>([
-    ['is on disk but has no Orca row', () => {}],
+    ['is on disk but has no Unfold row', () => {}],
     [
       'is on disk though its repo no longer registers it',
       () => rmSync(join(repo.path, '.git', 'worktrees', 'feature'), { recursive: true })
     ],
     ['is on an unmounted drive', () => renameSync(join(root, 'worktrees'), join(root, 'ejected'))],
     [
-      'was renamed in Orca',
+      'was renamed in Unfold',
       () => {
         const moved = join(root, 'worktrees', 'renamed')
         git('worktree', 'move', worktreePath, moved)
@@ -74,14 +74,14 @@ describe('isLocalWorktreeProvenRemoved', () => {
       }
     ],
     [
-      'was moved outside Orca',
+      'was moved outside Unfold',
       () => {
         git('worktree', 'move', worktreePath, join(root, 'worktrees', 'moved'))
         meta[worktreeId] = {}
       }
     ],
     [
-      'belongs to a project removed from Orca',
+      'belongs to a project removed from Unfold',
       () => {
         git('worktree', 'remove', worktreePath)
         repos = []

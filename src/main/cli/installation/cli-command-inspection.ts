@@ -18,7 +18,7 @@ import { extractLegacyAppImageCliWrapperTarget } from '../appimage/legacy-appima
 import { isFileMissing } from '../../../shared/errors/errno-code'
 
 // Match after-install.sh's electron-builder name variants when reclaiming packaged launchers.
-const PACKAGED_LINUX_LAUNCHER_DIRECTORIES = ['/opt/Orca', '/opt/orca-ide', '/opt/orca']
+const PACKAGED_LINUX_LAUNCHER_DIRECTORIES = ['/opt/Unfold', '/opt/orca-ide', '/opt/orca']
 
 export function isPackagedLinuxLauncherTarget(
   resolvedTarget: string,
@@ -29,7 +29,7 @@ export function isPackagedLinuxLauncherTarget(
   )
 }
 
-/** Says what is at a command path now: this Orca's command, an older one, or someone else's. */
+/** Says what is at a command path now: this Unfold's command, an older one, or someone else's. */
 export class CliCommandInspection {
   constructor(
     private readonly environment: CliInstallEnvironment,
@@ -59,7 +59,7 @@ export class CliCommandInspection {
               supported: true,
               state: 'stale',
               currentTarget: managedTarget,
-              detail: `${commandPath} contains an older Orca launcher.`
+              detail: `${commandPath} contains an older Unfold launcher.`
             })
           }
         }
@@ -71,7 +71,7 @@ export class CliCommandInspection {
           supported: true,
           state: 'conflict',
           currentTarget: null,
-          detail: `${commandPath} exists but is not an Orca symlink.`
+          detail: `${commandPath} exists but is not an Unfold symlink.`
         })
       }
 
@@ -110,8 +110,8 @@ export class CliCommandInspection {
         detail: isInstalled
           ? `Registered at ${commandPath}.`
           : isManagedStaleTarget
-            ? `${commandPath} points to an older Orca launcher.`
-            : `${commandPath} points to a non-Orca launcher.`
+            ? `${commandPath} points to an older Unfold launcher.`
+            : `${commandPath} points to a non-Unfold launcher.`
       })
     } catch (error) {
       if (isFileMissing(error)) {
@@ -122,7 +122,7 @@ export class CliCommandInspection {
           supported: true,
           state: 'not_installed',
           currentTarget: null,
-          detail: `Register ${commandPath} to use Orca from the terminal.`
+          detail: `Register ${commandPath} to use Unfold from the terminal.`
         })
       }
       throw error
@@ -148,7 +148,7 @@ export class CliCommandInspection {
     }
 
     if (this.environment.platform === 'darwin') {
-      // Why: reclaim symlinks to an older Orca.app launcher, but never replace arbitrary user-owned symlinks.
+      // Why: reclaim symlinks to an older Unfold.app launcher, but never replace arbitrary user-owned symlinks.
       return /(?:^|[/\\])[^/\\]+\.app[/\\]Contents[/\\]Resources[/\\]bin[/\\][^/\\]+$/.test(
         resolvedTarget
       )
@@ -176,7 +176,7 @@ export class CliCommandInspection {
     const siblingDevUserDataPath = `${packagedUserDataPath}-dev`
     const siblingDevLauncherDir = resolve(siblingDevUserDataPath, ...DEV_LAUNCHER_DIR)
 
-    // Why: dev builds generate launchers under the sibling `*-dev` profile; packaged Orca must reclaim that command.
+    // Why: dev builds generate launchers under the sibling `*-dev` profile; packaged Unfold must reclaim that command.
     return (
       basename(siblingDevUserDataPath) === `${basename(packagedUserDataPath)}-dev` &&
       isPathInsideOrEqual(siblingDevLauncherDir, resolvedTarget)
@@ -197,7 +197,7 @@ export class CliCommandInspection {
           supported: true,
           state: 'conflict',
           currentTarget: null,
-          detail: `${commandPath} exists but is not an Orca launcher script.`
+          detail: `${commandPath} exists but is not an Unfold launcher script.`
         })
       }
 
@@ -236,7 +236,7 @@ export class CliCommandInspection {
           supported: true,
           state: 'not_installed',
           currentTarget: null,
-          detail: `Register ${commandPath} to use Orca from Command Prompt or PowerShell.`
+          detail: `Register ${commandPath} to use Unfold from Command Prompt or PowerShell.`
         })
       }
       throw error

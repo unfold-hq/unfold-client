@@ -164,7 +164,7 @@ const retry = (bundle: boolean) =>
         <SkillInstallDialog
           open
           onOpenChange={() => undefined}
-          initialLink="https://app.orca.dev/skills/share/demo-share"
+          initialLink="https://app.off.test/skills/share/demo-share"
         />
       </div>
     )

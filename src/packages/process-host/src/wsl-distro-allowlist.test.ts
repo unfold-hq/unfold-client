@@ -29,12 +29,12 @@ describe('internal WSL distro allowlist', () => {
   })
 
   it('allowlisted: lets every distro-targeting form through, case-insensitively', () => {
-    vi.stubEnv(WSL_DISTRO_ALLOWLIST_ENV, 'orca-test-a, Orca-Test-B')
+    vi.stubEnv(WSL_DISTRO_ALLOWLIST_ENV, 'orca-test-a, Unfold-Test-B')
     for (const args of [
       ['-d', 'orca-test-a', '--exec', 'sh', '-c', 'echo -d Ubuntu'],
-      ['--distribution', 'ORCA-TEST-B', '-u', 'root', '--cd', '~', '--exec', 'id'],
+      ['--distribution', 'UNFOLD-TEST-B', '-u', 'root', '--cd', '~', '--exec', 'id'],
       ['-t', 'orca-test-a'],
-      ['--terminate', 'orca-test-b'],
+      ['--terminate', 'unfold-test-b'],
       ['--unregister', 'orca-test-a']
     ]) {
       expect(refusal(WSL, args), args.join(' ')).toBeNull()

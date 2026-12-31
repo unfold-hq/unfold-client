@@ -252,7 +252,7 @@ function isManagedWindowsCmdCommand(
   )
 }
 
-/** True only when Orca owns the entire command string, never for composite user commands. */
+/** True only when Unfold owns the entire command string, never for composite user commands. */
 export function isOwnedManagedHookCommand(
   command: string,
   scriptNames: ReadonlySet<string>,

@@ -68,7 +68,7 @@ describe('syncForkDefaultBranch', () => {
     // A fork linked as its own project saves the fork itself as repo.upstream (#55938).
     const { runGit, pushes } = forkRunner({
       origin: 'https://github.com/Fork-Owner/orca.git',
-      upstream: 'https://github.com/stablyai/orca.git'
+      upstream: 'https://github.com/unfold-hq/unfold-client.git'
     })
     const lookedUp: string[] = []
 
@@ -76,7 +76,7 @@ describe('syncForkDefaultBranch', () => {
       expectedUpstream: { owner: 'fork-owner', repo: 'orca' },
       resolveForkParent: async (originPath) => {
         lookedUp.push(originPath)
-        return { owner: 'StablyAI', repo: 'orca' }
+        return { owner: 'Unfold-HQ', repo: 'unfold-client' }
       }
     })
 
@@ -105,7 +105,7 @@ describe('syncForkDefaultBranch', () => {
   it('fails closed when saved upstream is origin and parent verification is missing or returns null', async () => {
     const { runGit, pushes } = forkRunner({
       origin: 'https://github.com/Fork-Owner/orca.git',
-      upstream: 'https://github.com/stablyai/orca.git'
+      upstream: 'https://github.com/unfold-hq/unfold-client.git'
     })
 
     const withoutResolver = await syncForkDefaultBranch(runGit, {
@@ -138,18 +138,18 @@ describe('syncForkDefaultBranch', () => {
   it.each([
     [
       'https://ghes.example.test/me/orca',
-      'https://github.com/stablyai/orca.git',
+      'https://github.com/unfold-hq/unfold-client.git',
       { host: 'ghes.example.test' }
     ],
-    ['https://github.com/me/orca', 'https://ghes.example.test/stablyai/orca.git', {}],
-    ['git@gitlab.com:me/orca', 'git@gitlab.com:stablyai/orca.git', { host: 'github.com' }],
-    ['git@ghe-other:me/orca', 'git@ghe-work:stablyai/orca.git', { host: 'github.com' }],
+    ['https://github.com/me/orca', 'https://ghes.example.test/unfold-hq/unfold-client.git', {}],
+    ['git@gitlab.com:me/orca', 'git@gitlab.com:unfold-hq/unfold-client.git', { host: 'github.com' }],
+    ['git@ghe-other:me/orca', 'git@ghe-work:unfold-hq/unfold-client.git', { host: 'github.com' }],
     // HTTPS never reads ~/.ssh/config, so its host is a real DNS name.
-    ['git@ghe-work:me/orca', 'https://ghe-work/stablyai/orca.git', { host: 'ghes.example.test' }],
+    ['git@ghe-work:me/orca', 'https://ghe-work/unfold-hq/unfold-client.git', { host: 'ghes.example.test' }],
     // Hostless saves predate Enterprise tracking and still never match another server or forge.
-    ['https://ghes.example.test/me/orca', 'https://other.example.test/stablyai/orca.git', {}],
-    ['git@gitlab.com:me/orca', 'git@gitlab.com:stablyai/orca.git', {}],
-    ['https://bitbucket.org/me/orca', 'https://bitbucket.org/stablyai/orca.git', {}]
+    ['https://ghes.example.test/me/orca', 'https://other.example.test/unfold-hq/unfold-client.git', {}],
+    ['git@gitlab.com:me/orca', 'git@gitlab.com:unfold-hq/unfold-client.git', {}],
+    ['https://bitbucket.org/me/orca', 'https://bitbucket.org/unfold-hq/unfold-client.git', {}]
   ])('blocks origin %s with upstream %s for saved %o', async (origin, upstream, saved) => {
     const { runGit, pushes } = forkRunner({ origin, upstream })
 

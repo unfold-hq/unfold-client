@@ -38,9 +38,10 @@ function CompactThumb({
   entry: PluginListEntry
   palettes: readonly PluginArtPalette[]
 }): React.JSX.Element {
-  const cover =
-    servedPluginHostImages(entry.installed?.images)?.cover ??
-    servedPluginHostImages(entry.listing?.images)?.cover
+  const own = servedPluginHostImages(entry.installed?.images)
+  const listed = servedPluginHostImages(entry.listing?.images)
+  const cover = own?.cover ?? listed?.cover
+  const icon = own?.icon ?? listed?.icon
   const [kind] = pluginFilterKinds(entry)
   return (
     <div
@@ -71,7 +72,14 @@ function CompactThumb({
               ))}
             </div>
           ) : (
-            createElement(pluginEntryCategoryIcon(entry, kind ?? ''), { className: 'size-4' })
+            <PluginImage
+              image={icon}
+              lazy
+              className="size-7 rounded-md"
+              fallback={createElement(pluginEntryCategoryIcon(entry, kind ?? ''), {
+                className: 'size-4'
+              })}
+            />
           )
         }
       />

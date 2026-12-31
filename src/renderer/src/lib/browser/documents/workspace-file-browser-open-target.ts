@@ -10,14 +10,14 @@ import { translate } from '@/i18n/i18n'
 export function remoteFileBrowserUnsupportedMessage(): string {
   return translate(
     'renderer.lib.filePreview.remoteFileUnsupported',
-    'Open in Orca Browser is only available for local files.'
+    'Open in Unfold Browser is only available for local files.'
   )
 }
 
 export function twinFileBrowserUnsupportedMessage(): string {
   return translate(
     'renderer.lib.filePreview.twinFileUnsupported',
-    'This project is on more than one host, so Orca cannot tell which copy to open.'
+    'This project is on more than one host, so Unfold cannot tell which copy to open.'
   )
 }
 
@@ -51,7 +51,7 @@ export function getWorkspaceFileBrowserOpenTarget(params: {
     getConnectionIdForFile(params.worktreeId, params.filePath) !== null ||
     runtimeEnvironmentIdOrLocalUnlessTwin(state, params.worktreeId)
   ) {
-    // file:// always resolves locally; serve remote files through Orca before browser rendering.
+    // file:// always resolves locally; serve remote files through Unfold before browser rendering.
     return {
       status: 'unsupported',
       reason: 'remote-worktree',

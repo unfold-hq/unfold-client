@@ -20,13 +20,10 @@ fn main() {
     let (major, minor, patch) = numeric_version_parts(&version);
 
     let mut resource = winresource::WindowsResource::new();
-    resource.set("ProductName", "Orca");
-    resource.set("FileDescription", "Orca Agent Hook");
-    resource.set("CompanyName", "Stably AI");
-    resource.set(
-        "LegalCopyright",
-        "Copyright (C) Stably AI. All rights reserved.",
-    );
+    resource.set("ProductName", "Unfold");
+    resource.set("FileDescription", "Unfold Agent Hook");
+    resource.set("CompanyName", "WebGrip");
+    resource.set("LegalCopyright", "See LICENSE and THIRD-PARTY-NOTICES.md");
     resource.set("InternalName", "orca-agent-hook.exe");
     resource.set("OriginalFilename", "orca-agent-hook.exe");
     resource.set("FileVersion", &format!("{major}.{minor}.{patch}.0"));

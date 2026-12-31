@@ -18,6 +18,8 @@ import {
 } from './orcad-remote-updater-eligibility'
 import type { StagedOrcadCandidate } from './orcad-remote-updater-staging'
 
+vi.mock('../../updater/releases/looks-for-updates', () => ({ looksForUpdates: () => true }))
+
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()))

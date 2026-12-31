@@ -44,14 +44,14 @@ const linearStatusFixture: LinearConnectionStatus = {
       organizationId: 'org-stably',
       organizationName: 'Stably',
       displayName: 'Dev User',
-      email: 'dev@stably.ai'
+      email: 'dev@none.test'
     },
     {
       id: 'ws-platform',
       organizationId: 'org-platform',
       organizationName: 'Platform Ops',
       displayName: 'Dev User',
-      email: 'dev@stably.ai'
+      email: 'dev@none.test'
     }
   ]
 }
@@ -107,7 +107,7 @@ const jiraProjectsFixture: JiraProject[] = [
   {
     id: '100',
     key: 'ORCA',
-    name: 'Orca Desktop',
+    name: 'Unfold Desktop',
     siteId: 'site-1',
     siteName: 'stably.atlassian.net'
   },
@@ -129,7 +129,7 @@ const jiraStatusFixture: JiraConnectionStatus = {
     {
       id: 'site-1',
       siteUrl: 'https://stably.atlassian.net',
-      email: 'dev@stably.ai',
+      email: 'dev@none.test',
       displayName: 'stably.atlassian.net',
       accountId: 'acc-1'
     }

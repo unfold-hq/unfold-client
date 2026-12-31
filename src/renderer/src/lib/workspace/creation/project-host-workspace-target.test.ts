@@ -37,7 +37,7 @@ function makeSetup(
 
 describe('resolveWorkspaceCreationTarget', () => {
   const projectOrca: Project = {
-    id: 'github:stablyai/orca',
+    id: 'github:unfold-hq/unfold-client',
     displayName: 'orca',
     badgeColor: '#111111',
     sourceRepoIds: ['repo-orca-local', 'repo-orca-remote', 'repo-orca-ssh'],

@@ -19,7 +19,7 @@ function buildChallengeFixture(options: {
   context: RelayHostProofContext
 } {
   const hostKeys = nacl.box.keyPair()
-  const origin = 'https://c2.relay.onorca.dev'
+  const origin = 'https://c2.relay.onoff.test'
   const relayHostId = 'host-abc123'
   const challenge = sealRelayHostChallenge({
     origin,

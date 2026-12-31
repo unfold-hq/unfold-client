@@ -84,7 +84,7 @@ export function statusFromState(
         state: 'partial',
         configPath: pluginPath,
         managedHooksPresent: false,
-        detail: 'Amp Orca status plugin exists but is not Orca-managed'
+        detail: 'Amp Unfold status plugin exists but is not Unfold-managed'
       }
     case 'error':
       return {

@@ -38,7 +38,7 @@ export function shouldShowWorktree(args: {
   ) {
     return true
   }
-  // Removed from Orca with its files kept: an import or a re-create brings it back.
+  // Removed from Unfold with its files kept: an import or a re-create brings it back.
   if (
     isExplicitlyImportedExternalWorktreePath(args.worktree.path, {
       importedExternalWorktreePaths: args.repo.forgottenWorktreePaths

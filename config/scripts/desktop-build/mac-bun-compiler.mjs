@@ -7,10 +7,10 @@ import {
   giveMacExecutableUniqueUuid
 } from '../desktop-distribution/macos/macos-executable-uuid.cjs'
 
-const APP_ID = 'com.stablyai.orca'
-const APP_NAME = 'Orca'
+const APP_ID = 'dev.unfoldhq.desk'
+const APP_NAME = 'Unfold'
 
-/** Bun ties compiled bytecode to its own LC_UUID, so the compiler must already carry Orca's (#21988). */
+/** Bun ties compiled bytecode to its own LC_UUID, so the compiler must already carry Unfold's (#21988). */
 function stageMacBunCompiler(bunExecutable, directory, cwd) {
   const resolved = spawnSync(bunExecutable, ['-p', 'process.execPath'], {
     cwd,

@@ -1,4 +1,4 @@
-// The signed `com.stablyai.orca` helper that runs the terminal daemon on the pinned Node.
+// The signed `dev.unfoldhq.desk` helper that runs the terminal daemon on the pinned Node.
 const { spawnSync } = require('node:child_process')
 const {
   chmodSync,
@@ -21,8 +21,8 @@ const {
   giveMacExecutableUniqueUuid
 } = require('../../desktop-distribution/macos/macos-executable-uuid.cjs')
 
-const MAC_TERMINAL_HOST_NAME = 'Orca Agents'
-const MAC_TERMINAL_HOST_EXECUTABLE = 'Orca Agents'
+const MAC_TERMINAL_HOST_NAME = 'Unfold Agents'
+const MAC_TERMINAL_HOST_EXECUTABLE = 'Unfold Agents'
 const macTerminalHostSignIgnore = [`/Contents/Helpers/${MAC_TERMINAL_HOST_NAME}\\.app(/|$)`]
 const NODE_PTY_FILES = [
   'package.json',
@@ -30,7 +30,7 @@ const NODE_PTY_FILES = [
   join('build', 'Release', 'pty.node'),
   join('build', 'Release', 'spawn-helper')
 ]
-// A helper that claimed any of these could take `orca:` links or documents from Orca.app.
+// A helper that claimed any of these could take `orca:` links or documents from Unfold.app.
 const FORBIDDEN_INFO_KEYS = [
   'CFBundleURLTypes',
   'CFBundleDocumentTypes',
@@ -139,6 +139,10 @@ function daemonBareRequires(outMainDir) {
   return walkDaemonClosure(outMainDir).specifiers
 }
 
+function daemonClosure(outMainDir) {
+  return walkDaemonClosure(outMainDir).files
+}
+
 /** Where Node loads package `name` from when required inside `fromDir`, never above `nodeModules`. */
 function resolvePackageDir(name, fromDir, nodeModules) {
   for (let dir = fromDir; ; dir = dirname(dir)) {
@@ -232,7 +236,7 @@ function buildMacTerminalHostInfo({ appInfo, usageDescriptions, minimumOs }) {
     CFBundlePackageType: 'APPL',
     CFBundleInfoDictionaryVersion: '6.0',
     CFBundleIconFile: 'icon.icns',
-    // Lower than the app's so LaunchServices ranks the helper below Orca.app among duplicates.
+    // Lower than the app's so LaunchServices ranks the helper below Unfold.app among duplicates.
     CFBundleVersion: '0',
     CFBundleShortVersionString: appInfo.CFBundleShortVersionString,
     LSMinimumSystemVersion: minimumOs,
@@ -570,6 +574,7 @@ module.exports = {
   buildMacTerminalHost,
   buildMacTerminalHostInfo,
   daemonBareRequires,
+  daemonClosure,
   findMacTerminalHostInfoProblems,
   findTerminalHostIdentityProblems,
   findUnresolvedDaemonRequires,

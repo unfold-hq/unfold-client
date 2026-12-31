@@ -58,7 +58,7 @@ async function refuseAgentStartedLater(
       isRemote: repoIsRemote(repo)
     })
   } catch (error) {
-    // A chat can still run Orca's own copy.
+    // A chat can still run Unfold's own copy.
     if (!(await readInstalledManagedAgents()).some((installed) => installed === agent)) {
       rethrowWorktreeCreateAgentRefusal(error)
     }

@@ -2,14 +2,19 @@
   "version": 1,
   "plugins": [
     {
-      "pluginKey": "stablyai.orca-github-vscode-theme",
-      "path": "stablyai.orca-github-vscode-theme",
-      "contentHash": "7e17af8557dd0163ee0bc74aca3a6eb227f00bdd4b2ca04a68d78d891a24afb3"
+      "pluginKey": "unfold-hq.unfold",
+      "path": "unfold-hq.unfold",
+      "contentHash": "25676be2474fc9ee846d2e02cb41e34f2e37e2796daa09923b1520418bf5b237"
     },
     {
-      "pluginKey": "stablyai.orca-vscode-default-themes",
-      "path": "stablyai.orca-vscode-default-themes",
-      "contentHash": "ce11b29f4c21bedeaa3613e7ce9c4a6863f800e6945754ad1e36d04e24991139"
+      "pluginKey": "unfold-hq.github-vscode-theme",
+      "path": "unfold-hq.github-vscode-theme",
+      "contentHash": "43f1a61ec587da2427e3edc5601f50f55f19700be70f703170c8a22477623a4f"
+    },
+    {
+      "pluginKey": "unfold-hq.vscode-default-themes",
+      "path": "unfold-hq.vscode-default-themes",
+      "contentHash": "1a156d0c2fb915206c40be0191b87eb8014cb8d0c73de5e736036bac638aedff"
     }
   ]
 }

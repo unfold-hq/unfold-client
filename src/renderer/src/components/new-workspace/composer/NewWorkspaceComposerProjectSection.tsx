@@ -1,4 +1,7 @@
 import { StartPageProjectPicker } from '../project-selection/StartPageProjectPicker'
+import { StartPagePlace } from '../project-selection/StartPagePlace'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { showsProjectView } from '#shared/unfold/project-view-settings'
 import type { StartPageComposerProps } from '@/lib/workspace/creation/start-page-composer-props'
 import React, { useMemo } from 'react'
 import { FolderPlus, LoaderCircle, PlugZap } from 'lucide-react'
@@ -143,6 +146,7 @@ export function NewWorkspaceComposerProjectSection(
         : undefined,
     [defaultAddProjectHostId, handleOpenRemoteHostDialog, onAddProjectEntryRequest]
   )
+  const projectView = useAppStoreKey('settings', showsProjectView)
   const noProject = startPage?.noProject
   const selectedProjectOptionId = getSelectedNewWorkspaceProjectOptionId(
     projectOptions,
@@ -167,6 +171,17 @@ export function NewWorkspaceComposerProjectSection(
     addProjectMenu: comboboxAddProjectMenu,
     invalid: Boolean(projectError),
     describedBy: projectDescriptionId
+  }
+  if (startPage && !projectLocked && projectView) {
+    return (
+      <StartPagePlace
+        {...picker}
+        disabled={disabled}
+        scope={startPage.draftScopeKey}
+        chatSelected={noProject?.selected === true}
+        onChat={noProject?.onSelect}
+      />
+    )
   }
   if (startPage && !projectLocked) {
     return (

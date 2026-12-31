@@ -1,3 +1,4 @@
+import { turnOffDownloadedRuntime } from '../startup/downloaded-runtime-off'
 import { bootstrapHostProcess } from '../pty/host-env/host-process-bootstrap'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -32,6 +33,7 @@ import { ORCAD_STARTUP_FAILURE_PREFIX } from '../../shared/remote-runtime/orcad-
 function bootstrapOrcadHostProcess(): void {
   // Claim malloc tunables and clear inherited pane/agent identity before any mode can spawn.
   bootstrapHostProcess('orcad-main')
+  turnOffDownloadedRuntime(process.env)
 }
 
 // A fatal V8 trap must crash, never spin on a JS fault-signal listener.

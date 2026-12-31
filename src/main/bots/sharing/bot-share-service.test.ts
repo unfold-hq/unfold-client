@@ -16,6 +16,10 @@ import { BOT_TRANSPORT_MANIFEST_PATH, botPackageDigest } from './bot-package-tra
 import { BotShareClient } from './bot-share-client'
 import { BotShareService } from './bot-share-service'
 
+vi.mock('../../artifacts/artifact-cloud-config', () => ({
+  resolveArtifactCloudApiUrl: () => 'https://share.example'
+}))
+
 let root: string
 
 beforeEach(async () => {
@@ -32,7 +36,7 @@ function reviewService(fetcher: typeof fetch, downloadRoot: string): BotShareSer
   const candidates = new BotShareCandidates(join(root, 'candidates'))
   return new BotShareService({
     client: new BotShareClient({
-      apiUrl: 'https://share.onorca.dev',
+      apiUrl: 'https://share.example',
       fetcher,
       auth: async () => {
         throw new Error('not signed in')
@@ -89,7 +93,7 @@ async function newerSchemaArchive(): Promise<{
       versionId: 'ver_future_1',
       name: 'bot-future',
       displayName: 'Future Bot',
-      description: 'Made by a newer Orca',
+      description: 'Made by a newer Unfold',
       createdAt: '2026-12-01T00:00:00Z',
       files,
       botDigest
@@ -150,7 +154,7 @@ it('logs only step and sanitized status or code on review failure without URLs, 
       packageId: 'pkg_future_1',
       versionId: 'ver_future_1',
       name: 'bot-future',
-      description: 'Made by a newer Orca',
+      description: 'Made by a newer Unfold',
       packageDigest: archive.botDigest,
       archiveSha256: archive.archiveSha256,
       compressedBytes: archive.compressedBytes,

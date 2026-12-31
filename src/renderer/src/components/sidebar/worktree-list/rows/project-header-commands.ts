@@ -19,10 +19,12 @@ export const handleOpenWorktreeVisibility = (repo: Repo): void => {
   })
 }
 
-export const handleRemoveProject = (repo: Repo): void => {
+export const handleRemoveProject = (repo: Repo): void => askToRemoveProject(repo, repo.displayName)
+
+export const askToRemoveProject = (repo: Repo, displayName: string): void => {
   appStoreActions.openModal('confirm-remove-folder', {
     repoId: repo.id,
-    displayName: repo.displayName,
+    displayName,
     hostId: getRepoExecutionHostId(repo)
   })
 }

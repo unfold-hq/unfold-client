@@ -28,7 +28,7 @@ async function taskRootWithSetupRunner(): Promise<{ root: string; manifest: stri
 }
 
 describe('finalizeTaskFolderRootRemoval', () => {
-  it('keeps files in .orca/ that Orca did not write, and never follows a linked runner dir', async () => {
+  it('keeps files in .orca/ that Unfold did not write, and never follows a linked runner dir', async () => {
     const { root, manifest } = await taskRootWithSetupRunner()
     const orcaDir = path.join(root, '.orca')
     const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-task-root-outside-'))

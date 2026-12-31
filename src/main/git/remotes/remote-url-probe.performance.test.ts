@@ -80,7 +80,7 @@ afterEach(async () => {
 describe('signed remote URL and stand-in probe caching', () => {
   it('reuses signed remote URL across repeated and concurrent reads and invalidates on config edit', async () => {
     const repoPath = await createRepo()
-    git(repoPath, ['remote', 'add', 'origin', 'https://github.com/stablyai/orca.git'])
+    git(repoPath, ['remote', 'add', 'origin', 'https://github.com/unfold-hq/unfold-client.git'])
 
     const spawns = spyRemoteSpawns()
 
@@ -89,23 +89,23 @@ describe('signed remote URL and stand-in probe caching', () => {
       readRemoteUrl({ repoPath: alternatePath(repoPath) }, 'origin'),
       getRemoteUrl(repoPath)
     ])
-    expect(a?.trim()).toBe('https://github.com/stablyai/orca.git')
-    expect(b?.trim()).toBe('https://github.com/stablyai/orca.git')
-    expect(c).toBe('https://github.com/stablyai/orca.git')
+    expect(a?.trim()).toBe('https://github.com/unfold-hq/unfold-client.git')
+    expect(b?.trim()).toBe('https://github.com/unfold-hq/unfold-client.git')
+    expect(c).toBe('https://github.com/unfold-hq/unfold-client.git')
 
     const d = await readRemoteUrl({ repoPath: alternatePath(repoPath) }, 'origin')
-    expect(d?.trim()).toBe('https://github.com/stablyai/orca.git')
+    expect(d?.trim()).toBe('https://github.com/unfold-hq/unfold-client.git')
     expect(spawns.getUrlCount()).toBe(1)
 
-    git(repoPath, ['remote', 'set-url', 'origin', 'https://github.com/stablyai/orca-next.git'])
+    git(repoPath, ['remote', 'set-url', 'origin', 'https://github.com/unfold-hq/unfold-client-next.git'])
     const updated = await getRemoteUrl(repoPath)
-    expect(updated).toBe('https://github.com/stablyai/orca-next.git')
+    expect(updated).toBe('https://github.com/unfold-hq/unfold-client-next.git')
     expect(spawns.getUrlCount()).toBe(2)
   })
 
   it('does not join an in-flight remote URL probe started under an older config signature', async () => {
     const repoPath = await createRepo()
-    git(repoPath, ['remote', 'add', 'origin', 'https://github.com/stablyai/orca-old.git'])
+    git(repoPath, ['remote', 'add', 'origin', 'https://github.com/unfold-hq/unfold-client-old.git'])
 
     const original = gitRunner.gitExecFileAsync
     const firstStarted = Promise.withResolvers<void>()
@@ -128,15 +128,15 @@ describe('signed remote URL and stand-in probe caching', () => {
     let secondRead: Promise<string | null>
     try {
       await Promise.race([firstStarted.promise, firstRead])
-      git(repoPath, ['remote', 'set-url', 'origin', 'https://github.com/stablyai/orca-new.git'])
+      git(repoPath, ['remote', 'set-url', 'origin', 'https://github.com/unfold-hq/unfold-client-new.git'])
       secondRead = readRemoteUrl({ repoPath }, 'origin')
     } finally {
       releaseFirst.resolve()
     }
 
     const [firstUrl, secondUrl] = await Promise.all([firstRead, secondRead])
-    expect(firstUrl?.trim()).toBe('https://github.com/stablyai/orca-old.git')
-    expect(secondUrl?.trim()).toBe('https://github.com/stablyai/orca-new.git')
+    expect(firstUrl?.trim()).toBe('https://github.com/unfold-hq/unfold-client-old.git')
+    expect(secondUrl?.trim()).toBe('https://github.com/unfold-hq/unfold-client-new.git')
     expect(calls).toBe(2)
   })
 })

@@ -97,13 +97,7 @@ export async function initializeMainProcessPlugins(
   }
   try {
     const getPluginBlock = (key: string) => killListService.find(key) ?? findTeamPluginBlock(key)
-    const installStatsService = new PluginInstallStatsService({
-      pluginsDataDir,
-      // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
-      isFetchAllowed: () =>
-        isPluginSystemEffectivelyEnabled(store.getSettings()) &&
-        (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
-    })
+    const installStatsService = new PluginInstallStatsService()
     core.pluginInstallStatsService = installStatsService
     const unsubscribeInstallStats = installStatsService.onChanged(() => {
       for (const window of BrowserWindow.getAllWindows()) {

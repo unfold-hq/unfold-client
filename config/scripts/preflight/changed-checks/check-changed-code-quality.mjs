@@ -33,7 +33,11 @@ const SOURCE_FILE_PATTERN = /\.(?:[cm]?[jt]sx?)$/
 const MAX_PATH_ARGUMENT_CHARS = 24_000
 // oxlint-disable-next-line no-control-regex -- matches the names Git writes in quotes
 const QUOTED_PATH_PATTERN = /[\u0000-\u001f\u007f"\\]/
-const ROOT_CODE_QUALITY_IGNORED_PREFIXES = ['cloud/', ...VENDORED_SOURCE_PREFIXES]
+const ROOT_CODE_QUALITY_IGNORED_PREFIXES = [
+  'cloud/',
+  ...VENDORED_SOURCE_PREFIXES,
+  'resources/plugins/launch/'
+]
 const CASTING_RULE = 'typescript/consistent-type-assertions'
 const CASTING_DISABLE_PATTERN =
   /\/[/*]\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?\s[^\n]*typescript\/consistent-type-assertions/

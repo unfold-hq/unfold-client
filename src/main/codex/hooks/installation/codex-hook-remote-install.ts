@@ -91,7 +91,7 @@ export async function installCodexHooksRemote(
         command,
         timeoutSec: hook.timeout,
         statusMessage: hook.statusMessage,
-        // Orca's setting overrides Codex's /hooks off switch for this hook, as local installs do.
+        // Unfold's setting overrides Codex's /hooks off switch for this hook, as local installs do.
         enabled: true
       })
     }
@@ -129,7 +129,7 @@ export async function installCodexHooksRemote(
           break
         }
         if (attempt === 2) {
-          throw new Error(`${remoteTomlPath} kept changing while Orca updated it`)
+          throw new Error(`${remoteTomlPath} kept changing while Unfold updated it`)
         }
       }
     } catch (error) {

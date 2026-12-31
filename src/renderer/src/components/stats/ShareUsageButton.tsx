@@ -1,3 +1,4 @@
+import { OWN_PAGE_URL } from '#shared/own-release/own-links'
 import { useCallback, useRef, useState } from 'react'
 import { Check, Copy, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -111,11 +112,11 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
       cost === null ? 'n/a' : cost < 0.01 ? `$${cost.toFixed(4)}` : `$${cost.toFixed(2)}`
 
     const lines = [
-      `My ${rangeLabel} ${providerName} usage via @orca_build`,
+      `My ${rangeLabel} ${providerName} usage in Unfold Desktop`,
       '',
       `${formatTokens(totalTokens)} tokens · ${costStr} est. cost`,
       '',
-      'github.com/stablyai/orca'
+      OWN_PAGE_URL
     ]
     const url = `https://x.com/intent/post?text=${encodeURIComponent(lines.join('\n'))}`
     await window.api.shell.openUrl(url)

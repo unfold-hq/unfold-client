@@ -42,11 +42,10 @@
     },
     "aboutScreen": {
       "title": "About",
-      "tagline": "Open-source agent IDE for 100x builders",
-      "website": "Orca website",
-      "sourceCode": "Orca source code",
-      "socialProfile": "Orca on X",
-      "openLinkFailed": "Could not open the link. Try again."
+      "website": "Unfold website",
+      "openLinkFailed": "Could not open the link. Try again.",
+      "whatItDoes": "Your agents, from your phone",
+      "builtOnOrca": "Built on Orca, which has this license:"
     },
     "appUpdateSettingsRows": {
       "checking": "Checking…",
@@ -60,13 +59,13 @@
       "lastCheckedHours_other": "Last checked {{count}}h ago",
       "lastCheckedDays_one": "Last checked {{count}}d ago",
       "lastCheckedDays_other": "Last checked {{count}}d ago",
-      "updateToVersion": "Update to Orca {{version}}",
+      "updateToVersion": "Update to Unfold {{version}}",
       "checkUpdatesStatus": "Check for updates, {{status}}",
       "checkUpdates": "Check for updates"
     },
     "browserSettingsScreen": {
       "askEachTime": "Ask each time",
-      "desktopBrowser": "Orca browser on desktop",
+      "desktopBrowser": "Unfold browser on desktop",
       "phoneBrowser": "Phone browser",
       "title": "Browser",
       "loadFailed": "Could not load browser preferences. Try again.",
@@ -124,26 +123,25 @@
       "pairDesktop": "Pair a desktop and try again.",
       "connectDesktop": "Connect a desktop and try again.",
       "desktopUnreachable": "Could not reach the desktop. Try again.",
-      "accepted": "Accepted by Orca’s push service. Check for the notification.",
+      "accepted": "Accepted by Unfold’s push service. Check for the notification.",
       "rateLimited": "Too many notifications. Try again later.",
-      "pushServiceFailed": "Could not send through Orca’s push service. Try again.",
-      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so Orca’s push service refused it. Set its clock to the correct time and try again.",
-      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so Orca’s push service refused it. Set its clock to the correct time and try again.",
+      "pushServiceFailed": "Could not send through Unfold’s push service. Try again.",
+      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so Unfold’s push service refused it. Set its clock to the correct time and try again.",
+      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so Unfold’s push service refused it. Set its clock to the correct time and try again.",
       "sendFailed": "Could not send push test.",
       "troubleReceivingAlerts": "Having trouble receiving alerts?",
-      "description": "Test push delivery, or a local notification when push is unavailable.",
       "sending": "Sending…",
       "sendButton": "Send test notification",
       "troubleshooting": "Troubleshooting",
       "localTitle": "Test notification",
       "localBody": "Local notification test from this phone.",
       "localScheduled": "{{reason}} Local test scheduled. Check for the notification. This checks display only; it does not verify agent alert delivery.",
-      "disabled": "Notifications are turned off in Orca. Enable notifications and try again.",
+      "disabled": "Notifications are turned off in Unfold. Enable notifications and try again.",
       "osDisabled": "Notifications are turned off in system settings. Allow notifications and try again.",
-      "noToken": "No push token is available on this phone.",
       "registrationPending": "Push registration is not ready on this desktop. Try again shortly.",
-      "liveFallbackScheduled": "{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Orca is running and connected.",
-      "needsNewerOrca": "Push notifications need a newer version."
+      "liveFallbackScheduled": "{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Unfold is running and connected.",
+      "needsNewerOrca": "Push notifications need a newer version.",
+      "showsHere": "Shows a notification on this phone."
     },
     "notificationSettingsScreen": {
       "loadFailed": "Could not load notification settings. Try again.",
@@ -239,20 +237,20 @@
         "chat": "Chat “{{title}}”",
         "aChat": "A chat",
         "chatFrom": "{{chat}} · from {{source}}",
-        "kept": "Orca · {{chat}} wrote over it",
+        "kept": "Unfold · {{chat}} wrote over it",
         "owner": "You, in Settings",
-        "cli": "From the Orca CLI",
+        "cli": "From the Unfold CLI",
         "bot": "Forget, from {{chat}}",
         "undo": "Undo",
         "tidyUp": "Tidy-up · Undo puts back all of its MEMORY.md changes"
       },
       "githubStatus": {
-        "notInstalled": "Orca not installed",
+        "notInstalled": "Unfold not installed",
         "unlinked": "Not linked"
       },
       "linearStatus": {
         "unlinked": "Not linked",
-        "notInstalled": "Orca not installed"
+        "notInstalled": "Unfold not installed"
       },
       "memoryAlreadySaved": "That fact is already in memory.",
       "memoryNoFact": "Add some words first."
@@ -292,7 +290,7 @@
     "offline": {
       "waitingFor": "Waiting for {{host}}",
       "waiting": "Waiting for host",
-      "message": "Check that the host is awake and Orca is running.",
+      "message": "Check that the host is awake and Unfold is running.",
       "reconnect": "Reconnect"
     },
     "noMatch": {
@@ -314,9 +312,9 @@
       "connectionPreview": "Connects to {{endpoint}}",
       "updateStepsServiceManager": "Update it with its package manager or service manager.",
       "updateStepsSourceCheckout": "Update it from its source checkout.",
-      "updateStepsServer": "Update Orca on the server, then restart it.",
+      "updateStepsServer": "Update Unfold on the server, then restart it.",
       "updateStepsServerOld": "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here.",
-      "orcaVersion": "Orca version",
+      "orcaVersion": "Unfold version",
       "computerNotFound": "This computer isn’t on this phone.",
       "computerRemoved": "This computer was removed.",
       "couldNotLoad": "Couldn’t load this computer.",
@@ -324,7 +322,7 @@
       "editComputer": "Edit computer",
       "save": "Save",
       "removeComputer": "Remove computer",
-      "updateStepsDesktop": "On the computer, open Orca and check for updates."
+      "updateStepsDesktop": "On the computer, open Unfold and check for updates."
     },
     "updates": {
       "cliFailedTitle": "{{product}} update failed",
@@ -344,17 +342,17 @@
       "title": "Updates",
       "updateAll": "Update all",
       "doneNote": "Updated rows leave the list next time you open this screen.",
-      "orca": "Orca",
+      "orca": "Unfold",
       "updatingTo": "Updating to {{version}}…",
       "hide": "Hide",
       "version": "Version",
-      "updateOrca": "Update Orca",
-      "restarting": "Restarting Orca on {{host}}…",
+      "updateOrca": "Update Unfold",
+      "restarting": "Restarting Unfold on {{host}}…",
       "notBack": "{{host}} hasn’t come back",
       "mayStillInstall": "It may still be installing.",
       "checkAgain": "Check again",
       "couldntUpdate": "Couldn’t update",
-      "restartOrca": "Restart Orca",
+      "restartOrca": "Restart Unfold",
       "downloading": "Downloading",
       "percent": "{{percent}}%",
       "download": "Download",
@@ -363,48 +361,48 @@
       "failedPolicy": "This update is not allowed by your update policy.",
       "failedServerPolicy": "This server’s administrator policy does not allow this update.",
       "failedVersionMismatch": "The downloaded update changed before installation. Check again before retrying.",
-      "failedRuntimeChanged": "Orca restarted since it was checked. Check again before retrying.",
+      "failedRuntimeChanged": "Unfold restarted since it was checked. Check again before retrying.",
       "failedGone": "The computer no longer offers this update.",
       "failedDownload": "The download was interrupted.",
       "failedTimeout": "The computer stopped answering about the update.",
       "failedOffline": "Lost the connection to the computer.",
-      "impactUnknown": "Couldn’t check what’s running there. Agents and terminals Orca runs itself will stop.",
+      "impactUnknown": "Couldn’t check what’s running there. Agents and terminals Unfold runs itself will stop.",
       "willRestart": "Will restart",
       "moreRestart": "{{number}} more",
       "chat": "Chat",
       "terminals_one": "{{count}} terminal",
       "terminals_other": "{{count}} terminals",
       "upToDate": "Up to date",
-      "alreadyCurrent": "Orca is up to date",
+      "alreadyCurrent": "Unfold is up to date",
       "olderThanClient": "Older than this app",
       "olderThanHost": "Older than {{host}}",
       "serverUpdateAnyway": "Update {{server}} anyway?",
       "updateAnyway": "Update anyway",
       "notNow": "Not now",
       "updateAnywayLegacyChats": "Current chats and terminals can keep running. This older server could interrupt messages sent during the update. Wait until it finishes to send more.",
-      "updateAnywayUncounted": "Orca couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Orca’s server runs itself will end.",
-      "updateAnywayCounted": "Terminals are running on this host. They keep running through the update, and their panes reconnect when Orca’s server restarts.",
+      "updateAnywayUncounted": "Unfold couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Unfold’s server runs itself will end.",
+      "updateAnywayCounted": "Terminals are running on this host. They keep running through the update, and their panes reconnect when Unfold’s server restarts.",
       "serverUpdatedTo": "{{server}} updated to {{version}}",
       "sshTerminal": "SSH terminal",
       "updateComputerFirst": "Update {{computer}} first",
       "updateInstructions": "Update instructions:",
       "failure": {
-        "restartToInstallFailedMac": "Could not restart to install the update. Quit and reopen Orca, then try again.",
-        "installerStartFailed": "Could not start the update installer. Orca remains open.",
-        "runningInstancesCheckFailed": "Could not check for other running Orca instances. Orca remains open. Try again. If the check keeps failing, close the other Orca instances and background orca serve servers, then quit Orca to let the update install on exit. Reopen Orca afterwards.",
-        "serveRestartPrepareFailed": "Could not prepare the supervised server restart. Orca remains running.",
-        "serveNotSupervised": "This orca serve process was not started by an update-capable supervisor. Keep it running and update Orca through its service manager.",
+        "restartToInstallFailedMac": "Could not restart to install the update. Quit and reopen Unfold, then try again.",
+        "installerStartFailed": "Could not start the update installer. Unfold remains open.",
+        "runningInstancesCheckFailed": "Could not check for other running Unfold instances. Unfold remains open. Try again. If the check keeps failing, close the other Unfold instances and background orca serve servers, then quit Unfold to let the update install on exit. Reopen Unfold afterwards.",
+        "serveRestartPrepareFailed": "Could not prepare the supervised server restart. Unfold remains running.",
+        "serveNotSupervised": "This orca serve process was not started by an update-capable supervisor. Keep it running and update Unfold through its service manager.",
         "serveUpdateIncomplete": "The server update did not complete: {{reason}}"
       }
     },
     "updateNotice": {
-      "toast": "Needs a newer Orca on {{host}}",
+      "toast": "Needs a newer Unfold on {{host}}",
       "update": "Update",
       "howToUpdate": "How to update",
-      "title": "Update Orca on {{host}}"
+      "title": "Update Unfold on {{host}}"
     },
     "removalRefusal": {
-      "useAppHostList": "Remove this host from the host list in the Orca app."
+      "useAppHostList": "Remove this host from the host list in the Unfold app."
     },
     "routeNotice": {
       "worktreeMissing": "That workspace no longer exists on this host."
@@ -416,9 +414,6 @@
       "notificationSettingsFailed": "Notification settings could not be updated. Try again.",
       "progress": "Onboarding progress",
       "stepProgress": "Step {{step}} of {{total}}"
-    },
-    "notifications": {
-      "description": "Get agent alerts even when the app is closed. Delivered through Orca’s push service and Apple or Google."
     },
     "pairConfirm": {
       "pairingFailed": "Pairing failed: {{error}}",
@@ -432,22 +427,22 @@
       "keyFingerprintLabel": "Key fingerprint"
     },
     "pairScan": {
-      "invalidQrCode": "Not a valid Orca QR code",
+      "invalidQrCode": "Not a valid Unfold QR code",
       "invalidPairingCode": "Not a valid pairing code — copy it from your computer and paste again",
       "pairingFailed": "Pairing failed: {{error}}",
       "openSettings": "Open Settings",
       "pasteCodeTitle": "Paste pairing code",
       "pasteCodeMessage": "Copy the code shown under the QR on your computer.",
-      "pasteCodePlaceholder": "orca://pair?code=... or paste the code",
+      "pasteCodePlaceholder": "unfold-remote://pair?code=... or paste the code",
       "connecting": "Connecting…",
-      "runtimeAccessLink": "This link is for another Orca app. Scan the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
+      "runtimeAccessLink": "This link is for another Unfold app. Scan the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
       "couldNotPair": "Couldn’t pair",
       "pasteCode": "Paste code",
       "retry": "Try again",
       "cameraOff": "Camera is off",
       "allowCameraOrPaste": "Allow the camera to scan, or paste the code.",
       "allowCamera": "Allow camera",
-      "pointAtCode": "Point at the code in Orca on your computer",
+      "pointAtCode": "Point at the code in Unfold on your computer",
       "scanCode": "Scan code",
       "downloadCodeScanned": "That’s the download code. Scan the pairing code in Settings → Mobile on your computer."
     },
@@ -478,7 +473,7 @@
       "weightMedium": "Medium",
       "fontPickerTitle": "Terminal font",
       "fontsOnDevice": "On this device",
-      "fontsIncluded": "Included with Orca",
+      "fontsIncluded": "Included with Unfold",
       "systemMono": "System mono",
       "defaultFont": "Default",
       "resetFont": "Reset font settings",
@@ -508,33 +503,9 @@
     "pairing": {
       "connectTimedOut": "Your computer didn’t answer in {{seconds}} seconds.",
       "codeExpired": "This code expired or was already used. Show a new one on your computer."
-    }
-  },
-  "appMove": {
-    "play": {
-      "title": "Orca is now on Google Play",
-      "description": "This app still works, but updates now come from Google Play. Switching takes a few minutes.",
-      "installTitle": "Install Orca from Google Play",
-      "installDescription": "You can do this now, wherever you are.",
-      "openGooglePlay": "Open Google Play",
-      "cantUseGooglePlay": "I can't use Google Play"
     },
-    "download": {
-      "title": "Get the new Orca app",
-      "description": "This app still works, but updates and security fixes now come through the new app. Switching takes a few minutes.",
-      "installTitle": "Download the new app",
-      "installDescription": "If your phone asks, allow your browser to install apps.",
-      "download": "Download",
-      "keepThisVersion": "Keep this version",
-      "keepThisVersionNote": "You'll miss security fixes. We'll remind you in a week."
-    },
-    "pairTitle": "Pair it with your computer",
-    "pairDescription": "In Orca on your computer, go to Settings → Mobile and scan the code.",
-    "deleteTitle": "Delete this app",
-    "deleteDescription": "Once the new app shows your agents. Until then, keep using this one.",
-    "dataKept": "Your agents, chats and workspaces are saved on your computer, so you'll see them all in the new app.",
-    "banner": {
-      "seeHowToSwitch": "See how to switch"
+    "notifications": {
+      "whileConnected": "Get agent alerts while the app is connected to your computer. If the system closes the app in the background, they stop until you open it again."
     }
   },
   "accounts": {
@@ -586,7 +557,7 @@
       "errors": {
         "ownerSilent": "The device that started this sign-in stopped answering.",
         "superseded": "An account change on this host stopped the sign-in. Start it again.",
-        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Orca on the server, then try again.",
+        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Unfold on the server, then try again.",
         "failed": "Sign-in failed. Try again."
       },
       "titleClaude": "Sign in to Claude",
@@ -610,7 +581,7 @@
   },
   "agentHistory": {
     "sessionHistoryList": {
-      "orcaWorker": "Orca worker",
+      "orcaWorker": "Unfold worker",
       "subagent": "Sub-agent",
       "messages_one": "{{count}} message",
       "messages_other": "{{count}} messages",
@@ -705,9 +676,6 @@
     "connectionDiagnosticsView": {
       "stateWithAttempt": "{{state}} · attempt {{attempts}}",
       "copyReport": "Copy report",
-      "sending": "Sending…",
-      "sent": "Diagnostics sent",
-      "retrySending": "Retry sending",
       "noEvents": "No connection events yet. Events appear as the app dials this host.",
       "noHosts": "No paired hosts.",
       "status": {
@@ -718,8 +686,6 @@
         "reconnecting": "Reconnecting",
         "authFailed": "Needs pairing again"
       },
-      "sendReport": "Send report to Orca",
-      "sendHint": "Redacted: never terminal contents or credentials.",
       "connectionLog": "Connection log",
       "pickComputer": "Connection log for {{name}}, choose computer",
       "more": "More actions"
@@ -741,17 +707,17 @@
       "title": "Workspace updates"
     },
     "troubleshootCommonIssues": {
-      "allowNotifications": "Check that system settings allow Orca notifications and that Focus or Do Not Disturb is off.",
+      "allowNotifications": "Check that system settings allow Unfold notifications and that Focus or Do Not Disturb is off.",
       "notificationNetwork": "Try cellular or another Wi-Fi network. If alerts arrive after switching, your network may be delaying delivery.",
       "sameNetwork": "Both devices must be on the same LAN (unless connected through Tailscale).",
       "sameSubnet": "Ethernet and WiFi must share the same subnet.",
       "reconnectWifi": "Try reconnecting WiFi on both devices.",
       "linuxFirewall": "Linux: sudo ufw allow {{port}}",
-      "macosFirewall": "macOS: System Settings → Network → Firewall — allow Orca.",
-      "windowsFirewall": "Windows: Defender Firewall → Allow app — enable Orca for Private networks.",
+      "macosFirewall": "macOS: System Settings → Network → Firewall — allow Unfold.",
+      "windowsFirewall": "Windows: Defender Firewall → Allow app — enable Unfold for Private networks.",
       "restrictedNetwork": "Corporate/school networks may block P2P — try a personal hotspot.",
-      "openDesktop": "Orca must be open on your desktop to accept connections.",
-      "restartDesktop": "Try restarting Orca — the companion server starts on launch.",
+      "openDesktop": "Unfold must be open on your desktop to accept connections.",
+      "restartDesktop": "Try restarting Unfold — the companion server starts on launch.",
       "pairAfterUpdate": "After an update, you may need to re-pair via QR code.",
       "wifiSignal": "Check WiFi signal strength on your phone.",
       "retryHost": "Go back to the host list and tap your host to retry.",
@@ -764,7 +730,7 @@
       "disableVpn": "Disable that VPN or enable split tunneling / \"Allow LAN\".",
       "notificationsIssue": "Notifications don’t arrive",
       "wifiIssue": "Not on the same Wi-Fi",
-      "desktopIssue": "Orca isn’t running on the computer",
+      "desktopIssue": "Unfold isn’t running on the computer",
       "timeoutIssue": "The connection times out",
       "tailscaleIssue": "Tailscale can’t reach it",
       "vpnIssue": "Another VPN is on",
@@ -850,23 +816,23 @@
       "beforeBoundary": "Before {{boundary}}: {{likelyCause}}",
       "relayResumeRejected": "Relay rejected the saved resume credential.",
       "relayUnavailable": "Relay service was temporarily unavailable.",
-      "relayUnavailableRetry": "Relay service was temporarily unavailable and asked Orca to retry in {{delay}}.",
-      "keepOpenRetryAuto": "Keep Orca open; recovery should retry automatically.",
+      "relayUnavailableRetry": "Relay service was temporarily unavailable and asked Unfold to retry in {{delay}}.",
+      "keepOpenRetryAuto": "Keep Unfold open; recovery should retry automatically.",
       "suspendedDial": "Connection deadline delivery was delayed; the app may have been suspended.",
-      "suspendedDialNextStep": "Orca is re-dialing to check the connection. Keep the app open while it retries.",
+      "suspendedDialNextStep": "Unfold is re-dialing to check the connection. Keep the app open while it retries.",
       "connectedHost": "The connected host",
       "livenessTimeout": "{{path}} stopped answering authenticated health checks.",
-      "livenessTimeoutNextStep": "Orca closed the stale session and started recovery.",
+      "livenessTimeoutNextStep": "Unfold closed the stale session and started recovery.",
       "relaySessionFailed": "The active Relay session closed unexpectedly.",
-      "relaySessionFailedNextStep": "Orca started Relay recovery; the event history includes the cell close reason.",
+      "relaySessionFailedNextStep": "Unfold started Relay recovery; the event history includes the cell close reason.",
       "authRejected": "The desktop rejected this device during authentication.",
       "authRejectedNextStep": "Confirm the device is still paired; pair it again if the rejection repeats.",
       "tailscaleTimeout": "The saved Tailscale endpoint did not answer before the connection timeout.",
       "directTimeout": "The saved direct endpoint did not answer before the connection timeout.",
-      "relayRecoveryInProgress": "Relay recovery is in progress; keep Orca open while it retries.",
+      "relayRecoveryInProgress": "Relay recovery is in progress; keep Unfold open while it retries.",
       "checkNetworkAndDesktop": "Check the local/VPN network and confirm the desktop is awake.",
-      "handshakeTimeout": "The endpoint opened, but the encrypted Orca handshake did not finish.",
-      "handshakeTimeoutNextStep": "Confirm the desktop is running a compatible Orca version and retry.",
+      "handshakeTimeout": "The endpoint opened, but the encrypted Unfold handshake did not finish.",
+      "handshakeTimeoutNextStep": "Confirm the desktop is running a compatible Unfold version and retry.",
       "relayPending": "Relay recovery is selected, but no more specific failure is recorded yet.",
       "relayPendingNextStep": "Keep this page open while the next recovery event is recorded.",
       "unknown": "No single failure cause can be determined from the recorded events.",
@@ -874,13 +840,13 @@
       "pathTailscaleDirect": "Tailscale/direct",
       "pathLanDirect": "LAN/direct",
       "relayHostOffline": "Relay answered, but the desktop is not connected to it (close code {{code}}, host offline).",
-      "relayHostOfflineNextStep": "Check the desktop is awake, Orca is running, and it is signed in to Orca Cloud.",
+      "relayHostOfflineNextStep": "Check the desktop is awake, Unfold is running, and it is signed in to Unfold Cloud.",
       "relayCredentialRefused": "Relay refused this device’s relay credential (close code {{code}}).",
       "relayCredentialRefusedNextStep": "Connect once on the desktop's network to refresh Relay access, or re-pair.",
       "relayUnreachable": "The phone could not reach the Relay cell (transport close {{code}}).",
       "relayUnreachableNextStep": "Check this phone’s network connection; Relay recovery retries automatically.",
       "relayDialClosedRetry": "Relay closed the dial with code {{code}}; recovery will retry.",
-      "relayDialClosedNextStep": "Keep Orca open while Relay recovery retries.",
+      "relayDialClosedNextStep": "Keep Unfold open while Relay recovery retries.",
       "repairPhone": "Re-pair this phone.",
       "relayDialBeforeCell": "The Relay dial failed before the cell answered."
     },
@@ -892,13 +858,13 @@
   },
   "dictation": {
     "setup": {
-      "serverUpdateRequired": "Update Orca on this server to use voice dictation.",
-      "alreadyActive": "Dictation is already in use on the computer or another phone. Update Orca on the computer to dictate from several devices at once.",
+      "serverUpdateRequired": "Update Unfold on this server to use voice dictation.",
+      "alreadyActive": "Dictation is already in use on the computer or another phone. Update Unfold on the computer to dictate from several devices at once.",
       "sessionLimit": "Too many devices are dictating on this computer. Try again when one finishes.",
       "modelBusy": "Another device is dictating with a different speech model. Try again when it finishes.",
       "repairRequired": "Re-pair this phone with the computer to use dictation.",
       "sessionLost": "Dictation lost its connection to the computer. Try again.",
-      "desktopUpdateRequired": "Update the paired desktop Orca app to use mobile voice settings.",
+      "desktopUpdateRequired": "Update the paired desktop Unfold app to use mobile voice settings.",
       "loadFailed": "Failed to load dictation models",
       "downloadFailed": "Failed to start download",
       "deleteFailed": "Failed to delete model",
@@ -972,14 +938,14 @@
   },
   "home": {
     "appUpdateCard": {
-      "title": "Orca {{version}} is available",
-      "updateAccessibilityLabel": "Orca {{version}} is available, tap to update",
-      "dismissAccessibilityLabel": "Dismiss Orca {{version}} update",
+      "title": "Unfold {{version}} is available",
+      "updateAccessibilityLabel": "Unfold {{version}} is available, tap to update",
+      "dismissAccessibilityLabel": "Dismiss Unfold {{version}} update",
       "update": "Update"
     },
     "emptyState": {
       "connectComputer": "Connect your computer",
-      "openSettingsMobile": "Open Orca on your computer, then Settings → Mobile."
+      "openSettingsMobile": "Open Unfold on your computer, then Settings → Mobile."
     },
     "listFooter": {
       "openTasksOn": "Open Tasks on"
@@ -991,7 +957,7 @@
       "pairingCheckFailed": "Could not check pairing",
       "tryAgain": "Please try again.",
       "removeComputerFailed": "Couldn’t remove computer",
-      "sameNetworkOnly": "Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.",
+      "sameNetworkOnly": "Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Unfold on your computer and pair again.",
       "removeComputerTitle": "Remove computer",
       "removeComputerMessage": "Remove “{{name}}”? You can pair it again later."
     },
@@ -1041,15 +1007,15 @@
       "active": "Active",
       "emptyTitle": "No usage yet",
       "pairComputer": "Pair a computer to see agent account usage.",
-      "addAccountsOnComputer": "Add accounts in Orca on your computer, in Settings → Accounts.",
+      "addAccountsOnComputer": "Add accounts in Unfold on your computer, in Settings → Accounts.",
       "openComputerAccountsHint": "Opens this computer’s accounts"
     },
     "bots": {
       "noBotsTitle": "No bots yet",
-      "offOneBody": "To turn them on, open Orca on {{host}} and go to Settings › Bots › Enable bots.",
-      "offServerBody": "To turn them on, open Orca on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.",
+      "offOneBody": "To turn them on, open Unfold on {{host}} and go to Settings › Bots › Enable bots.",
+      "offServerBody": "To turn them on, open Unfold on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.",
       "offManyTitle": "Bots are off on your computers",
-      "offManyBody": "To turn them on, open Orca on each computer and go to Settings › Bots › Enable bots.",
+      "offManyBody": "To turn them on, open Unfold on each computer and go to Settings › Bots › Enable bots.",
       "waits": {
         "questions_one": "{{count}} question",
         "questions_other": "{{count}} questions",
@@ -1195,12 +1161,12 @@
       "archiveHookOnlyInCheckout": "The archive script won't run: it's in the checkout's orca.yaml, but the project root has no orca.yaml.",
       "ignoredUnchecked": "Ignored files could not be fully checked",
       "removeTitle": "Remove workspace",
-      "removeFolderMessage": "Remove \"{{name}}\" from Orca? The folder on disk is kept."
+      "removeFolderMessage": "Remove \"{{name}}\" from Unfold? The folder on disk is kept."
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "Delete \"{{name}}\" ({{branch}})?",
-      "deleteDestroysEnvironment": "This also destroys the environment \"{{environment}}\" that Orca created for it, with any uncommitted work and running terminals on it.",
-      "deleteKeepsEnvironment": "The environment \"{{environment}}\" that Orca created for it keeps running: its recipe has no destroy step.",
+      "deleteDestroysEnvironment": "This also destroys the environment \"{{environment}}\" that Unfold created for it, with any uncommitted work and running terminals on it.",
+      "deleteKeepsEnvironment": "The environment \"{{environment}}\" that Unfold created for it keeps running: its recipe has no destroy step.",
       "sleep": "Sleep",
       "unpin": "Unpin",
       "pin": "Pin",
@@ -1231,7 +1197,7 @@
       "checksPassing": "Checks: Passing",
       "checksFailing": "Checks: Failing",
       "checksPending": "Checks: Pending",
-      "createdFromCli": "Created from Orca CLI",
+      "createdFromCli": "Created from Unfold CLI",
       "createdByNamedAutomation": "Created by automation “{{name}}”",
       "createdByAutomation": "Created by automation",
       "openLinkWithTitle": "Open {{label}}, {{title}}",
@@ -1314,7 +1280,7 @@
       "hostNotFound": "Host not found"
     },
     "serverOwnPairing": {
-      "updateDesktop": "Update Orca on {{desktop}} to keep {{server}} reachable.",
+      "updateDesktop": "Update Unfold on {{desktop}} to keep {{server}} reachable.",
       "failed": "Could not reach {{server}}. Try again while {{desktop}} is awake.",
       "thisServer": "this server",
       "keepReachable": "Keep {{server}} reachable",
@@ -1328,14 +1294,14 @@
     },
     "worktreeDelete": {
       "trustArchiveScriptFailed": "Failed to trust archive script.",
-      "keptUnconfirmed": "Couldn't check with Git, so Orca kept the workspace.",
-      "keptListed": "Git lists a checkout at this path, so Orca kept the workspace."
+      "keptUnconfirmed": "Couldn't check with Git, so Unfold kept the workspace.",
+      "keptListed": "Git lists a checkout at this path, so Unfold kept the workspace."
     }
   },
   "webShell": {
     "shellStateScreen": {
       "isolationUnavailable": "This device's WebView is too old to open the workspace safely.",
-      "isolationUnavailableAndroid": "Orca needs Android System WebView or Chrome 99 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.",
+      "isolationUnavailableAndroid": "Unfold needs Android System WebView or Chrome 99 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.",
       "webViewInUse": "This device has {{name}} {{version}}.",
       "downloadFailed": "The latest app could not be downloaded from this host.",
       "hostProfileUnreadable": "Could not read this host on your device. Try again.",
@@ -1348,7 +1314,7 @@
       "checkingHost": "Checking host",
       "downloadingLatestApp": "Downloading the latest app",
       "downloadProgressFromHost": "from {{host}} · {{progress}}",
-      "sameBuildFailed": "Your computer is still serving the same app build. Update Orca on your computer or check diagnostics.",
+      "sameBuildFailed": "Your computer is still serving the same app build. Update Unfold on your computer or check diagnostics.",
       "generationUnreadableDetail": "The cached app files could not be read.",
       "pageFaultDetail": "The app ran into an error while opening.",
       "documentLoadTimeoutDetail": "The app took too long to load.",
@@ -1357,9 +1323,9 @@
       "diagnostics": "Diagnostics"
     },
     "pageRouteUnavailable": {
-      "updateTitle": "Update Orca",
-      "updateMessage": "This screen needs a newer Orca on your phone or on {{host}}.",
-      "updateMessageNoHost": "This screen needs a newer Orca.",
+      "updateTitle": "Update Unfold",
+      "updateMessage": "This screen needs a newer Unfold on your phone or on {{host}}.",
+      "updateMessageNoHost": "This screen needs a newer Unfold.",
       "serverTitle": "Can’t reach this server",
       "serverMessage": "Your phone can’t reach this workspace’s server through {{host}}.",
       "updateFeature": "This screen needs a newer version."
@@ -1368,12 +1334,12 @@
       "megabytes": "{{received}} of {{total}} MB"
     },
     "iosTooOld": {
-      "update": "Orca needs iOS {{version}} or newer. Update it in Settings > General > Software Update.",
-      "cannotUpdate": "Orca needs iOS {{version}} or newer, which this device can’t install.",
-      "noUpdateOffered": "If no update is offered, Orca can’t run on this device."
+      "update": "Unfold needs iOS {{version}} or newer. Update it in Settings > General > Software Update.",
+      "cannotUpdate": "Unfold needs iOS {{version}} or newer, which this device can’t install.",
+      "noUpdateOffered": "If no update is offered, Unfold can’t run on this device."
     },
     "shellTooOld": {
-      "title": "Update Orca to open this workspace",
+      "title": "Update Unfold to open this workspace",
       "body": "This version of the app cannot open the workspace it downloaded."
     }
   },
@@ -1404,7 +1370,7 @@
       "notWhileViewing": "Not for the workspace I’m viewing"
     },
     "desktopChannel": {
-      "silentName": "Orca silent notifications",
+      "silentName": "Unfold silent notifications",
       "name": "Desktop Notifications"
     }
   },
@@ -1419,7 +1385,7 @@
       "notNow": "Not now",
       "skipNotifications": "Skip notifications for now",
       "sessionViewLine": "You can change this any time in Settings → Chat.",
-      "notificationsLine": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle."
+      "notificationsWhileConnected": "This phone tells you when an agent finishes or needs you, while the app is connected to your computer."
     },
     "notificationOnboardingPreview": {
       "codexFinished": "Codex finished",
@@ -1432,9 +1398,9 @@
   "connection": {
     "connectionHealth": {
       "signInRequired": "Sign-in required on {{host}}",
-      "signInDetail": "Sign in to Orca on your desktop to reconnect",
+      "signInDetail": "Sign in to Unfold on your desktop to reconnect",
       "hostOffline": "{{host}} is offline",
-      "hostOfflineDetail": "Check it's awake, Orca is running, and you're signed in",
+      "hostOfflineDetail": "Check it's awake, Unfold is running, and you're signed in",
       "relayAccessRefused": "Relay refused access for {{host}}",
       "relayAccessRefreshDetail": "Connect once on {{host}}’s network to refresh Relay access, or re-pair",
       "rePairDetail": "Re-pair with your desktop",
@@ -1503,10 +1469,10 @@
       "permission": "Needs attention"
     },
     "hostWorkspaceListStates": {
-      "checkHost": "Check that your computer is awake and Orca is running",
+      "checkHost": "Check that your computer is awake and Unfold is running",
       "loadFailed": "Couldn’t load workspaces",
       "pairingRefused": "Pairing was refused",
-      "pairAgain": "Pair again from Orca on your computer.",
+      "pairAgain": "Pair again from Unfold on your computer.",
       "clearFilters": "Clear filters",
       "noFilterMatches": "No workspaces match filters",
       "empty": "No workspaces",
@@ -1523,9 +1489,9 @@
     "desktopWslHostNotice": {
       "yourComputer": "your computer",
       "distroHost": "WSL distro {{distro}}",
-      "stopped": "Projects on {{host}} aren’t available: the distro is stopped. Open Orca on {{computer}} to start it.",
-      "updateNeeded": "Projects on {{host}} aren’t available: its Orca server needs an update. Open Orca on {{computer}} to update it.",
-      "notConnected": "Projects on {{host}} aren’t available: {{computer}} isn’t connected to it. Open Orca on {{computer}} to connect it."
+      "stopped": "Projects on {{host}} aren’t available: the distro is stopped. Open Unfold on {{computer}} to start it.",
+      "updateNeeded": "Projects on {{host}} aren’t available: its Unfold server needs an update. Open Unfold on {{computer}} to update it.",
+      "notConnected": "Projects on {{host}} aren’t available: {{computer}} isn’t connected to it. Open Unfold on {{computer}} to connect it."
     },
     "workspaceListSections": {
       "pinned": "Pinned",
@@ -1561,7 +1527,7 @@
       "repair": "Re-pair"
     },
     "desktopLinkPairing": {
-      "message": "This phone was paired with a link for another Orca app, so its chats are hidden. Pair again with the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
+      "message": "This phone was paired with a link for another Unfold app, so its chats are hidden. Pair again with the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
       "repair": "Pair again",
       "title": "Chats are hidden on this phone"
     },
@@ -1603,7 +1569,7 @@
     },
     "jiraConnectPrompt": {
       "credentialUnreadable": "Jira is saved but unreadable: {{credentialError}}",
-      "connectHint": "Add your Jira site in Orca desktop under Settings → Integrations, then check again.",
+      "connectHint": "Add your Jira site in Unfold desktop under Settings → Integrations, then check again.",
       "checkAgain": "Check again"
     },
     "dictationSetupSheet": {
@@ -1828,23 +1794,20 @@
       "where": "Where"
     },
     "protocolBlockScreen": {
-      "updateMobileTitle": "Update Orca Mobile",
+      "updateMobileTitle": "Update Unfold Remote",
       "refreshWorkspaceTitle": "Refresh the mobile workspace",
       "refreshWorkspaceBody": "The workspace cached for this host is older than the host expects. Reconnect to this host to download the current one.",
-      "desktopUpdateFeature": "This phone needs a newer Orca there. On the computer, open Orca and check for updates.",
-      "mobileTooOldAppStore": "This host needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.",
-      "mobileTooOldGooglePlay": "This host needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.",
-      "mobileTooOldGitHubReleases": "This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.",
-      "workspaceNeedsUpdateAppStore": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.",
-      "workspaceNeedsUpdateGooglePlay": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.",
-      "workspaceNeedsUpdateGitHubReleases": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.",
-      "openAppStore": "Open App Store",
+      "desktopUpdateFeature": "This phone needs a newer Unfold there. On the computer, open Unfold and check for updates.",
+      "mobileTooOldGooglePlay": "This host needs a newer Unfold Remote app. Update Unfold Remote from Google Play, then try this host again.",
+      "workspaceNeedsUpdateGooglePlay": "This host's mobile workspace needs a newer Unfold Remote app. Update Unfold Remote from Google Play, then try this host again.",
       "openGooglePlay": "Open Google Play",
-      "openGitHubReleases": "Open GitHub Releases",
-      "getVersion": "Get Orca {{version}}",
+      "getVersion": "Get Unfold {{version}}",
       "refreshRecoveryNote": "If this message stays, remove this host and pair it again.",
       "updateRecoveryNote": "Already updated? Go back to Hosts and refresh the connection. If this message stays, remove this host and pair it again.",
-      "backToHosts": "Back to hosts"
+      "backToHosts": "Back to hosts",
+      "openDownloadPage": "Open the download page",
+      "mobileTooOldDownloadPage": "This host needs a newer Unfold Remote app. Get it from the download page, then try this host again.",
+      "workspaceNeedsUpdateDownloadPage": "This host's mobile workspace needs a newer Unfold Remote app. Get it from the download page, then try this host again."
     },
     "setupHookTrustDrawer": {
       "scriptChangedTitle": "{{repoName}}'s setup script changed",
@@ -2127,15 +2090,15 @@
         "switch": "Post this chat to Slack",
         "delete": "Delete from Slack",
         "channel": "Also posts to {{channel}} thread",
-        "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Orca.",
-        "detailExternal": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them, including people outside your workspace. Tool calls and workers stay in Orca.",
+        "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Unfold.",
+        "detailExternal": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them, including people outside your workspace. Tool calls and workers stay in Unfold.",
         "detailFallback": "Posts as {{bot}} with your name. Update in Slack to post under your name.",
-        "detailOwnDm": "Your messages and {{bot}}'s replies. Only you see this DM. Tool calls and workers stay in Orca.",
+        "detailOwnDm": "Your messages and {{bot}}'s replies. Only you see this DM. Tool calls and workers stay in Unfold.",
         "detailRemoved": "{{bot}} was removed from the channel.",
         "detailRemovedFrom": "{{bot}} was removed from {{channel}}.",
-        "detailSomeonesDm": "Your messages and {{bot}}'s replies. The person in this DM sees them. Tool calls and workers stay in Orca.",
-        "detailTheirDm": "Your messages and {{bot}}'s replies. {{name}} sees them in their DM. Tool calls and workers stay in Orca.",
-        "detailThread": "Your messages and {{bot}}'s replies. Everyone in the channel can see them. Tool calls and workers stay in Orca.",
+        "detailSomeonesDm": "Your messages and {{bot}}'s replies. The person in this DM sees them. Tool calls and workers stay in Unfold.",
+        "detailTheirDm": "Your messages and {{bot}}'s replies. {{name}} sees them in their DM. Tool calls and workers stay in Unfold.",
+        "detailThread": "Your messages and {{bot}}'s replies. Everyone in the channel can see them. Tool calls and workers stay in Unfold.",
         "detailUnavailable": "This Slack thread was deleted or its channel archived.",
         "failed": "Not posted to Slack",
         "failedEmpty": "Not posted to Slack · nothing to post",
@@ -2144,9 +2107,9 @@
         "headingChannel": "Slack thread in {{channel}}",
         "headingDm": "Slack DM",
         "headingThread": "Slack thread",
-        "off": "Only in Orca",
-        "offNotInChannel": "Only in Orca · not in channel",
-        "offUnavailable": "Only in Orca · thread unavailable",
+        "off": "Only in Unfold",
+        "offNotInChannel": "Only in Unfold · not in channel",
+        "offUnavailable": "Only in Unfold · thread unavailable",
         "ownDm": "Also posts to your DM with {{bot}}",
         "posting": "Posting to Slack…",
         "shortChannel": "{{channel}} thread",
@@ -2747,7 +2710,7 @@
       "typingFailed": "Typing didn't reach the page"
     },
     "stream": {
-      "updateApp": "Update the Orca app to stream browser tabs here.",
+      "updateApp": "Update the Unfold app to stream browser tabs here.",
       "hostCannotStream": "This host can't stream browser tabs here.",
       "checking": "Checking desktop browser streaming support.",
       "pageUnavailable": "Browser page is not available yet.",
@@ -2761,13 +2724,13 @@
       "connectionNotSecure": "Connection isn't secure",
       "certificateNameMismatch": "The certificate doesn't match {{value0}}.",
       "certificateDateInvalid": "The certificate for {{value0}} isn't valid at the current date and time.",
-      "certificateAuthorityInvalid": "Orca doesn't trust the authority that issued the certificate for {{value0}}.",
-      "certificateVerificationFailed": "Orca couldn't verify the certificate for {{value0}}.",
+      "certificateAuthorityInvalid": "Unfold doesn't trust the authority that issued the certificate for {{value0}}.",
+      "certificateVerificationFailed": "Unfold couldn't verify the certificate for {{value0}}.",
       "proceedUnsafe": "Proceed anyway (unsafe)",
       "connecting": "Connecting…",
       "certificateChallengeExpired": "This certificate approval expired. Retry the page to request a new one.",
       "certificateChallengeChanged": "The certificate request changed. Retry the page and review the new warning.",
-      "certificateProceedFailed": "Orca could not approve this certificate request. Retry the page and try again.",
+      "certificateProceedFailed": "Unfold could not approve this certificate request. Retry the page and try again.",
       "certificateChallengeUnavailable": "This certificate request is no longer available. Retry the page to request a new one.",
       "thisAddress": "this address",
       "cantReachHost": "Can't reach {{value0}}",
@@ -2857,7 +2820,7 @@
       "downloading": "Downloading {{bytes}} of {{total}}",
       "loading": "Loading media...",
       "needsNewerOrca": "Previewing media needs a newer version.",
-      "updateRequired": "Update Orca Mobile to play media in this workspace",
+      "updateRequired": "Update Unfold Remote to play media in this workspace",
       "unsupportedCodec": "Unable to play this media file. Its codec may not be supported on this device.",
       "changed": "File changed during download. Retry the preview"
     },
@@ -2872,7 +2835,7 @@
       "saveVideoFailed": "Couldn't save video",
       "videoSaveUnconfirmed": "Couldn’t confirm the save. Check your gallery before saving again.",
       "videoTooLarge": "Videos over 256 MB can’t be saved to the phone",
-      "videoHostOutdated": "Update Orca where this workspace runs to save videos"
+      "videoHostOutdated": "Update Unfold where this workspace runs to save videos"
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} editor"
@@ -2924,7 +2887,7 @@
     },
     "pdfPreview": {
       "openFailed": "Unable to open this PDF",
-      "updateRequired": "Update Orca Mobile to open PDFs",
+      "updateRequired": "Update Unfold Remote to open PDFs",
       "opening": "Opening PDF...",
       "open": "Open PDF",
       "needsNewerOrca": "Opening PDFs needs a newer version.",
@@ -2932,13 +2895,13 @@
     },
     "documentPreview": {
       "openFailed": "Unable to open this document",
-      "updateRequired": "Update Orca Mobile to open Office documents",
+      "updateRequired": "Update Unfold Remote to open Office documents",
       "opening": "Opening document...",
       "open": "Open document",
       "needsNewerOrca": "Opening Office documents needs a newer version.",
       "noViewer": "No app on this phone can open this document",
       "tooLarge": "Files larger than 256 MB can’t be opened on the phone",
-      "attachmentNeedsUpdate": "Update Orca Mobile to open chat attachments in another app."
+      "attachmentNeedsUpdate": "Update Unfold Remote to open chat attachments in another app."
     },
     "fileExplorerRow": {
       "loading": "Loading…",
@@ -2974,7 +2937,7 @@
       "share": "Share",
       "shareFailed": "Couldn't share {{name}}",
       "shareTooLarge": "Files larger than 256 MB can’t be shared from the phone",
-      "shareHostOutdated": "Update Orca where this workspace runs to share files",
+      "shareHostOutdated": "Update Unfold where this workspace runs to share files",
       "uploadHere": "Upload here",
       "uploadFiles": "Upload files",
       "noFreeCopyName": "No free name for a copy of {{name}}"
@@ -3269,8 +3232,8 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "This {{agent}} conversation is open in a chat. Refresh Agent history to open it.",
-      "ownershipUnknown": "Orca could not confirm who owns this {{agent}} conversation. Refresh Agent history and try again.",
-      "preparationRefused": "Orca could not prepare this {{agent}} conversation. Start a new chat to continue.",
+      "ownershipUnknown": "Unfold could not confirm who owns this {{agent}} conversation. Refresh Agent history and try again.",
+      "preparationRefused": "Unfold could not prepare this {{agent}} conversation. Start a new chat to continue.",
       "prepareFailed": "Could not prepare this legacy Codex session. Retry resume."
     },
     "floatingWorkspace": {
@@ -3477,7 +3440,7 @@
     "useDiffReviewController": {
       "missingWorktree": "Missing worktree",
       "loadFailed": "Unable to load review",
-      "commitMissing": "Update the Orca app to open commit files here."
+      "commitMissing": "Update the Unfold app to open commit files here."
     },
     "useDiffReviewDiffLoading": {
       "loadFailed": "Unable to load diff"
@@ -3526,7 +3489,7 @@
     },
     "useCloseActions": {
       "closeFailed": "Couldn't close the tab. Try again.",
-      "closeFailedDesktopNotReady": "Couldn't close the tab. Orca on your computer is still loading. Try again in a moment.",
+      "closeFailedDesktopNotReady": "Couldn't close the tab. Unfold on your computer is still loading. Try again in a moment.",
       "closeFailedPinned": "Unpin this tab on your computer before closing it here.",
       "chatNameEmpty": "A chat name can't be empty",
       "chatRenameChangedElsewhere": "The chat was renamed elsewhere.",
@@ -3570,7 +3533,7 @@
       "copyNotesHint": "Copy notes instead"
     },
     "useStartup": {
-      "wakeAgents": "Open Orca on the host to wake sleeping agents."
+      "wakeAgents": "Open Unfold on the host to wake sleeping agents."
     },
     "useTerminalInput": {
       "clearFailed": "Couldn't clear terminal",
@@ -3627,10 +3590,10 @@
       "backgroundTasksNotStopped": "The background tasks weren't stopped.",
       "answerUnconfirmed": "Your answer was recorded but the agent did not confirm it.",
       "pluginInputRequired": "{{agent}} stopped because the \"{{plugin}}\" plugin is waiting for input in a terminal pane. Disable the plugin for chat sessions, or run the task in a {{agent}} terminal.",
-      "hostFault": "Orca ran into a problem, so this didn't go through.",
-      "hostFaultTryAgain": "Orca ran into a problem, so this didn't go through. Try again.",
+      "hostFault": "Unfold ran into a problem, so this didn't go through.",
+      "hostFaultTryAgain": "Unfold ran into a problem, so this didn't go through. Try again.",
       "hostDiskFull": "{{agent}} stopped because the disk on the computer running this chat was full.",
-      "hostStopped": "{{agent}} never finished starting, so Orca stopped it.",
+      "hostStopped": "{{agent}} never finished starting, so Unfold stopped it.",
       "providerRateLimited": "{{agent}} is rate-limited and retrying.",
       "providerRetrying": "{{agent}} hit a temporary problem and is retrying.",
       "providerRetryingQuoted": "{{agent}} is retrying: {{detail}}.",
@@ -3684,10 +3647,10 @@
       "emptyMessage": "This message is empty, so it was not sent.",
       "commandUnavailable": "This command isn't available in {{agent}} chats, so it was not sent.",
       "queueFull": "Too many messages were waiting for the agent, so this one was not sent.",
-      "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent.",
+      "writeFailed": "Unfold couldn't hand this message to the agent, so it was not sent.",
       "cancelled": "This message was withdrawn before the agent started it.",
       "chatClosed": "The chat closed before this message was sent.",
-      "hostRestarted": "Orca restarted before this message was sent.",
+      "hostRestarted": "Unfold restarted before this message was sent.",
       "notDelivered": "This message was not delivered.",
       "notDeliveredSendAgain": "This message was not delivered. Send it again to continue.",
       "commandRefused": "This command didn't run.",
@@ -3743,17 +3706,17 @@
       "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
       "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
       "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
-      "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
+      "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must be a program path or name Unfold can find, with no arguments or variables. Change it or reset it.",
       "agentCommandFailed": "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
-      "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
+      "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Unfold.",
       "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
       "fullAccessAsRoot": "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → Agents for the computer running this chat, then start a new chat.",
       "botToolsNeedStatusHooks": "{{agent}} bots need Agent status hooks: they are how a bot's tools act as the bot. Turn them on for {{agent}} in Settings → Agents, then start a new chat.",
-      "botToolsGatewayOutdated": "{{agent}}'s gateway is still running an older copy of Orca's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
-      "launchPreparationFailed": "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
-      "wslDriveWorkspaceOffline": "This workspace is inside {{distro}}, which Orca no longer opens from Windows. On your computer, remove it from Orca (its files stay in {{distro}}), or open it from a WSL terminal.",
+      "botToolsGatewayOutdated": "{{agent}}'s gateway is still running an older copy of Unfold's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
+      "launchPreparationFailed": "Unfold couldn't prepare {{agent}} to start on the computer running this chat.",
+      "wslDriveWorkspaceOffline": "This workspace is inside {{distro}}, which Unfold no longer opens from Windows. On your computer, remove it from Unfold (its files stay in {{distro}}), or open it from a WSL terminal.",
       "conversationOpenElsewhere": "Another Codex window, terminal or chat has this conversation open. Close it there and try again.",
-      "conversationHeldByOrcaServer": "Orca's own Codex server still holds this conversation. Close your other Codex chats, wait about two minutes, then try again.",
+      "conversationHeldByOrcaServer": "Unfold's own Codex server still holds this conversation. Close your other Codex chats, wait about two minutes, then try again.",
       "conversationOpenInTerminal": "{{agent}} is already running this conversation in another terminal. Quit {{agent}} there or close that terminal to continue here.",
       "chooseClaudeAccount": "Choose or add one in Claude Accounts settings.",
       "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
@@ -3775,27 +3738,27 @@
       "notDoneGoalChangeIncomplete": "Couldn't finish changing the goal. Check the chat.",
       "notDoneQueuedEdit": "Your edit wasn't saved.",
       "restartFailed": "The agent couldn't restart.",
-      "capacity": "Orca on the computer running this chat has hit a request limit. Update Orca there, then try again.",
-      "outcomeUnknown": "Orca couldn't confirm what happened. Check the chat.",
-      "sendOutcomeLost": "Orca couldn't confirm your message reached the agent. Check the chat, then send it again if needed.",
+      "capacity": "Unfold on the computer running this chat has hit a request limit. Update Unfold there, then try again.",
+      "outcomeUnknown": "Unfold couldn't confirm what happened. Check the chat.",
+      "sendOutcomeLost": "Unfold couldn't confirm your message reached the agent. Check the chat, then send it again if needed.",
       "continuationSuperseded": "This chat has moved on. Check the latest messages before continuing.",
       "questionChanged": "This question was already answered or has changed.",
       "cancelNotSaved": "Couldn't cancel this question or approval.",
-      "historyUnreadable": "Orca couldn't read this chat's saved history.",
+      "historyUnreadable": "Unfold couldn't read this chat's saved history.",
       "historyUnusable": "Unable to load this chat.",
-      "historyUnavailable": "Orca couldn't open this chat's history right now.",
+      "historyUnavailable": "Unfold couldn't open this chat's history right now.",
       "diskFull": "The disk on the computer running this chat is full.",
       "freeDiskSpace": "Free up space on that disk, then try again.",
       "savedInOtherFolder": "This conversation was saved in another folder.",
-      "savedByNewerOrca": "Chats were saved by a newer Orca.",
-      "updateOrcaToKeepUsing": "Update Orca to keep using them.",
-      "chatSavedByNewerOrca": "This chat was saved by a newer Orca.",
-      "updateOrcaToOpenChat": "Update Orca to open it.",
-      "unsupported": "This needs a newer Orca on the computer running this chat. Update Orca there, then try again.",
+      "savedByNewerOrca": "Chats were saved by a newer Unfold.",
+      "updateOrcaToKeepUsing": "Update Unfold to keep using them.",
+      "chatSavedByNewerOrca": "This chat was saved by a newer Unfold.",
+      "updateOrcaToOpenChat": "Update Unfold to open it.",
+      "unsupported": "This needs a newer Unfold on the computer running this chat. Update Unfold there, then try again.",
       "notAvailable": "This isn't available in this chat.",
-      "cannotRunHere": "Orca can't run this agent in a chat here.",
-      "unreachable": "Orca couldn't reach the agent.",
-      "recordFailed": "Orca couldn't save this to the chat's history.",
+      "cannotRunHere": "Unfold can't run this agent in a chat here.",
+      "unreachable": "Unfold couldn't reach the agent.",
+      "recordFailed": "Unfold couldn't save this to the chat's history.",
       "attachmentExpired": "This attachment expired.",
       "reattachFile": "Remove it and attach it again.",
       "reattachFiles": "Remove them and attach them again.",
@@ -3840,14 +3803,14 @@
       "reopenChat": "Reopen the chat to check again.",
       "terminalAgentHoldsChat": "This chat is still open in a terminal agent.",
       "quitTerminalAgent": "Quit that agent to continue the chat here.",
-      "hostReconciling": "Orca is still checking on this chat after restarting.",
+      "hostReconciling": "Unfold is still checking on this chat after restarting.",
       "waitMoment": "Wait a moment.",
-      "recordUnreadable": "Orca couldn't read this chat's saved state.",
-      "mailOwnerUnconfirmed": "Orca couldn't confirm this message is still meant for this chat.",
-      "chatNotFound": "Orca can't find this chat.",
+      "recordUnreadable": "Unfold couldn't read this chat's saved state.",
+      "mailOwnerUnconfirmed": "Unfold couldn't confirm this message is still meant for this chat.",
+      "chatNotFound": "Unfold can't find this chat.",
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
-      "requestLimit": "Orca hit a request limit."
+      "requestLimit": "Unfold hit a request limit."
     },
     "workerAutoClose": {
       "badge": "Worker",
@@ -3899,15 +3862,15 @@
     "structuredOpen": {
       "goneGeneric": "Agent's chat is no longer on this host, so it cannot be reopened here.",
       "unknownGeneric": "Agent's chat could not be found on this host. Reconnect to its computer and try again.",
-      "unsupportedGeneric": "Agent's chat can't be reopened until Orca is updated.",
+      "unsupportedGeneric": "Agent's chat can't be reopened until Unfold is updated.",
       "unreachableGeneric": "Agent's chat is not available yet. Retry in a moment.",
       "gone": "{{agent}}'s chat is no longer on this host, so it cannot be reopened here.",
       "unknown": "{{agent}}'s chat could not be found on this host. Reconnect to its computer and try again.",
-      "unsupported": "{{agent}}'s chat can't be reopened until Orca is updated.",
+      "unsupported": "{{agent}}'s chat can't be reopened until Unfold is updated.",
       "unreachable": "{{agent}}'s chat is not available yet. Retry in a moment.",
       "paneUnavailable": "Agent's pane is no longer available.",
       "worktreeDeleted": "The worktree was deleted.",
-      "projectRemoved": "The project was removed from Orca.",
+      "projectRemoved": "The project was removed from Unfold.",
       "folderWorkspaceRemoved": "The folder workspace was removed."
     },
     "nativeChatView": {
@@ -3932,7 +3895,7 @@
       "outsideWorkspace": "This file is outside the workspace. Open it on desktop to view it."
     },
     "linkActionSheet": {
-      "openInOrca": "Open in Orca browser",
+      "openInOrca": "Open in Unfold browser",
       "openInBrowser": "Open in system browser",
       "copyLink": "Copy link"
     },
@@ -4013,11 +3976,11 @@
       "failed": "Couldn't continue in chat. {{detail}}",
       "failedAfterClose": "Couldn't continue in chat. {{detail}} The conversation is in Agent History.",
       "otherJob": "{{process}} is running in this terminal. Quit it, then continue in chat.",
-      "terminalChanged": "This terminal changed while Orca checked it. Try again.",
+      "terminalChanged": "This terminal changed while Unfold checked it. Try again.",
       "tryAgain": "Try again.",
       "unavailable": "{{agent}} chats aren't available on this computer.",
-      "uncheckable": "Orca couldn't check what's running in this terminal. Try again.",
-      "unconfirmed": "Orca couldn't confirm the chat opened. Check your tabs before trying again.",
+      "uncheckable": "Unfold couldn't check what's running in this terminal. Try again.",
+      "unconfirmed": "Unfold couldn't confirm the chat opened. Check your tabs before trying again.",
       "workerTaskOpen": "This terminal still has an open worker task. Try again after that task ends."
     },
     "terminalToolbar": {
@@ -4141,7 +4104,7 @@
       "reason": "Reason: ",
       "needsAccessTo": "Needs access to: ",
       "planFile": "Plan file: {{filePath}}",
-      "newerVersionRequired": "This request needs a newer version of Orca.",
+      "newerVersionRequired": "This request needs a newer version of Unfold.",
       "denyAndSend": "Deny and send",
       "sendAndKeepPlanning": "Send and keep planning",
       "declineWords": "Tell {{agent}} instead…",
@@ -4202,7 +4165,7 @@
       "waitingFor": "Sends when {{host}} is back",
       "waiting": "Sends when the desktop is back",
       "behind": "Waiting — a message ahead needs attention",
-      "closed": "Not sent before Orca closed",
+      "closed": "Not sent before Unfold closed",
       "member": "Send this message in the group chat.",
       "unsent": "Unsent"
     },
@@ -4480,16 +4443,16 @@
       "continuedOutsideRewound": "Continued outside this chat. Earlier replies above are no longer in this conversation's history.",
       "continuedInNewHome": "Continued in a new Home Chat.",
       "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
-      "dshSandboxKept": "This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, Orca automatically approves requests to run outside it. To work without the sandbox, start a new chat.",
+      "dshSandboxKept": "This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, Unfold automatically approves requests to run outside it. To work without the sandbox, start a new chat.",
       "antigravityUpdated": "Antigravity CLI updated. Start a new chat to use the new version."
     },
     "orcaStop": {
-      "update": "Orca on {{machine}} restarted for an update while this response was in progress.",
-      "quit": "Orca on {{machine}} was closed while this response was in progress.",
-      "crash": "Orca on {{machine}} stopped unexpectedly while this response was in progress.",
+      "update": "Unfold on {{machine}} restarted for an update while this response was in progress.",
+      "quit": "Unfold on {{machine}} was closed while this response was in progress.",
+      "crash": "Unfold on {{machine}} stopped unexpectedly while this response was in progress.",
       "reboot": "{{machine}} restarted while this response was in progress.",
       "rebootUnnamed": "The remote server restarted while this response was in progress.",
-      "remote": "Orca on {{machine}} stopped while this response was in progress.",
+      "remote": "Unfold on {{machine}} stopped while this response was in progress.",
       "canContinue": "You can continue in this conversation.",
       "unnamedServer": "the remote server"
     },
@@ -4498,10 +4461,10 @@
       "explanation": "Continue, and the agent first checks whether its last step finished."
     },
     "restartNote": {
-      "continued": "Orca asked the agent to continue after the restart.",
-      "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
-      "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
-      "notConnected": "Orca couldn't reconnect this chat after the restart, so it didn't ask the agent to continue."
+      "continued": "Unfold asked the agent to continue after the restart.",
+      "refused": "Unfold couldn't continue this chat after the restart. Send a message to continue it.",
+      "unconfirmed": "Unfold asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
+      "notConnected": "Unfold couldn't reconnect this chat after the restart, so it didn't ask the agent to continue."
     },
     "sendError": {
       "dismiss": "Dismiss",
@@ -4616,7 +4579,7 @@
       "copyFailed": "Couldn't copy image",
       "saveFailed": "Couldn't save image",
       "shareFailed": "Couldn't share image",
-      "photosAccessDenied": "Allow Orca to add photos in Settings",
+      "photosAccessDenied": "Allow Unfold to add photos in Settings",
       "imageTooLarge": "This image is too large",
       "previousImage": "Previous image",
       "nextImage": "Next image",
@@ -4816,24 +4779,24 @@
       "historyLimit": "This conversation is too long to go back in. Nothing was changed.",
       "providerRefused": "The agent couldn't go back to this message.",
       "proofMismatch": "The agent's history didn't match this chat. Check the conversation before continuing.",
-      "outcomeUnknown": "Orca couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent.",
-      "refused": "Orca couldn't go back to this message. Check the conversation before continuing.",
+      "outcomeUnknown": "Unfold couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent.",
+      "refused": "Unfold couldn't go back to this message. Check the conversation before continuing.",
       "unavailable": "Wait for the chat to finish connecting.",
-      "outcomeUnknownReturned": "Orca couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Orca checks the conversation before your next message is sent.",
+      "outcomeUnknownReturned": "Unfold couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Unfold checks the conversation before your next message is sent.",
       "timeout": "The chat didn't update after going back to this message. Reopen it to see the latest.",
       "pending": "Wait for the conversation to go back to the earlier message.",
-      "folderUnverified": "Orca couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update Orca.",
-      "folderChanged": "Orca can't confirm this path still leads to the folder the snapshot was taken in. Nothing was changed.",
+      "folderUnverified": "Unfold couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update Unfold.",
+      "folderChanged": "Unfold can't confirm this path still leads to the folder the snapshot was taken in. Nothing was changed.",
       "checkpointUnavailable": "The file snapshot for this message is no longer available. Nothing was changed.",
       "workspaceBusy": "Another chat is active in this workspace. Stop it first to rewind files, or keep file changes.",
       "gitIndexLocked": "Git is busy in this workspace (.git/index.lock is held). Wait for the other Git operation to finish and try again.",
-      "fileRestoreFailed": "Orca could not restore the workspace files for this message. Nothing was changed.",
+      "fileRestoreFailed": "Unfold could not restore the workspace files for this message. Nothing was changed.",
       "unavailableNonGit": "This folder is not a Git repository.",
       "unavailableWorkspaceBusy": "Another chat is active in this workspace. Stop it first to rewind files.",
       "unavailableCaptureFailed": "The file snapshot for this message could not be saved.",
       "unavailableNoCheckpoint": "No file snapshot was saved for this message.",
-      "unavailableFolderUnverified": "Orca couldn't check where this drive leads. Try again. If this keeps happening, restart or update Orca.",
-      "unavailableFolderChanged": "Orca can't confirm this path still leads to the folder the snapshot was taken in.",
+      "unavailableFolderUnverified": "Unfold couldn't check where this drive leads. Try again. If this keeps happening, restart or update Unfold.",
+      "unavailableFolderChanged": "Unfold can't confirm this path still leads to the folder the snapshot was taken in.",
       "unavailableExpired": "The file snapshot for this message is no longer available.",
       "confirmationBase": "Discard this message and everything after it. The message returns to the composer so you can edit and resend it.",
       "confirmWithFiles": "Rewind chat & files",
@@ -4841,7 +4804,7 @@
       "restoreFilesDescription": "Undoes both agent and manual file edits made since this turn.",
       "checkingSnapshot": "Checking file snapshot...",
       "filesRestoreFailedAfterRewind": "Chat was rewound, but workspace files could not be restored. File changes on disk were kept.",
-      "filesKeptAfterRewind": "Some files were kept because Orca couldn't tell whether they were there before this message.",
+      "filesKeptAfterRewind": "Some files were kept because Unfold couldn't tell whether they were there before this message.",
       "filesPartlyRestored": "Chat was rewound, but the files in {{folder}} may be only partly restored. A backup of your previous files was kept in {{backupDir}}.",
       "filesRestorePartialAfterRewind": "Chat was rewound, but workspace file restore and rollback did not finish cleanly. A backup of your previous files was kept on disk."
     },
@@ -4909,7 +4872,7 @@
       "pasteHint": "When the browser lands on a page that won't load, copy its address and paste it here.",
       "manage": "Manage MCP servers",
       "stillFailing": "Still failing after reconnecting.",
-      "needsNewerOrca": "Update Orca on {{host}} to manage MCP servers here.",
+      "needsNewerOrca": "Update Unfold on {{host}} to manage MCP servers here.",
       "pasteHintCopyLink": "The browser couldn't open automatically. Tap Copy link, open it in your browser, then paste the final address back here."
     },
     "selectionQuote": {
@@ -4997,7 +4960,7 @@
         "copyFailed": "Retry copy",
         "named": "Webhook “{{name}}”",
         "urlInSettings": "In {{bot}}’s settings, under Webhooks",
-        "urlOnComputer": "Copy its URL from Orca on a computer",
+        "urlOnComputer": "Copy its URL from Unfold on a computer",
         "ready": "{{name}} is ready",
         "gettingLink": "Getting its link…",
         "pasteLink": "Paste its link into the service that calls it.",
@@ -5019,7 +4982,7 @@
           "guideBrowser": "Guide me in my browser",
           "doItNote": "{{bot}} clicks through it",
           "stays": "Your sign-in stays on your computer.",
-          "guideHereHow": "You click, in Orca",
+          "guideHereHow": "You click, in Unfold",
           "guideBrowserHow": "You click, with a step at a time here"
         },
         "progress": {
@@ -5029,7 +4992,7 @@
         "continue": "Continue",
         "connect": {
           "signIn": "Sign in to Google",
-          "inOrca": "In Orca on your computer",
+          "inOrca": "In Unfold on your computer",
           "whichAccount": "Which account should {{bot}} use?",
           "signedInAs": "You signed in as {{email}}.",
           "orOnComputer": "To use {{email}}, sign in on your computer.",
@@ -5052,7 +5015,7 @@
           "checkAgain": "Check again",
           "continue": "Continue",
           "startOver": "Start over",
-          "orOnComputer": "{{action}} in Orca on your computer"
+          "orOnComputer": "{{action}} in Unfold on your computer"
         },
         "otherAccount": "Switch account",
         "letMe": "Let me do this one",
@@ -5093,11 +5056,11 @@
           "client": {
             "type": "Application type: <b>Desktop app</b>, then <b>Create</b>.",
             "agent": "If you see <b>Use this client for an AI-powered agent</b>, tick it.",
-            "download": "Click <b>Download JSON</b>. Orca saves the key."
+            "download": "Click <b>Download JSON</b>. Unfold saves the key."
           },
           "branding": {
             "begin": "Click <b>Get started</b>",
-            "app": "App name <b>Orca</b>",
+            "app": "App name <b>Unfold</b>",
             "emails": "Your own email for <b>support</b> and <b>contact</b>",
             "isExternal": "Audience <b>External</b>",
             "isInternal": "Audience <b>Internal</b>",
@@ -5109,7 +5072,7 @@
           "stoppedWhy": "Setup stopped: {{reason}}",
           "stopped": "Setup stopped.",
           "yourTurn": "Your turn: {{step}}.",
-          "noKey": "Orca needs the app’s key first.",
+          "noKey": "Unfold needs the app’s key first.",
           "keyGone": "This app’s key no longer works: it was removed in Google Cloud.",
           "keyOtherProject": "The saved key is for project {{keyProject}}, not {{project}}.",
           "otherAccount": "You signed in as {{signedIn}}; this setup was for {{wanted}}.",
@@ -5117,7 +5080,7 @@
           "needsPermission": "Almost there: allow {{services}}. Google shows a box for each one; tick them all.",
           "apiOff": "{{services}} is turned off in Google Cloud.",
           "adminBlocked": "Your company’s Google admin blocked {{services}}.",
-          "checkFailed": "Orca couldn’t check {{services}}.",
+          "checkFailed": "Unfold couldn’t check {{services}}.",
           "pausedHere": "Paused here. Everything so far is saved."
         },
         "adminRequest": "Please mark this Google app as Trusted in the Admin console (Security › API controls › Manage third-party app access): {{clientId}}",
@@ -5148,7 +5111,7 @@
       "importDone": {
         "title": "{{name}} came over from {{app}}",
         "unchanged": "Nothing in {{app}} was changed.",
-        "soulOnComputer": "Open the soul and memory in Orca on your computer.",
+        "soulOnComputer": "Open the soul and memory in Unfold on your computer.",
         "automations_one": "{{count}} automation",
         "automations_other": "{{count}} automations",
         "pausedTitle": "{{things}} paused",
@@ -5182,7 +5145,7 @@
         "goneDetail": "Set it up again from the bot’s Tools.",
         "readyAs": "As {{label}}. Your app sign-ins are held by Composio.",
         "custody": "Your app sign-ins are held by Composio.",
-        "browseOnComputer": "Browse more apps from the bot’s Tools in Orca on your computer.",
+        "browseOnComputer": "Browse more apps from the bot’s Tools in Unfold on your computer.",
         "browse": "Browse more apps",
         "setUpFirst": "Set up {{app}} in Composio",
         "notSetUpYet": "Not set up yet",
@@ -5205,12 +5168,12 @@
         "byHandCopyLink": "Tap <b>Copy link</b>",
         "byHandPasteUrl": "In Composio’s settings, paste it under <b>Webhooks</b>",
         "byHandFinish": "Come back and tap <b>Done</b>",
-        "eventsUseButtons": "Let Orca set it up",
+        "eventsUseButtons": "Let Unfold set it up",
         "setUpByHand": "Set it up by hand",
         "yourComputer": "your computer",
         "keyStopped": "The old key stopped working",
         "fallbackTitle": "Composio setup",
-        "connectKept": "Composio keeps the sign-in, not Orca.",
+        "connectKept": "Composio keeps the sign-in, not Unfold.",
         "keyForAll": "For all your bots. Stays on {{host}}.",
         "stopWaiting": "Stop waiting"
       },
@@ -5231,7 +5194,7 @@
         "finishing": "Finishing {{tool}} sign-in…",
         "cantReach": "Can’t reach {{tool}}",
         "unsupported": "{{tool}} isn’t supported yet",
-        "updateNeeded": "{{tool}} needs a newer Orca"
+        "updateNeeded": "{{tool}} needs a newer Unfold"
       },
       "step": {
         "asks": "Waiting for you",
@@ -5241,7 +5204,7 @@
         "failed": "Failed",
         "todo": "Not started"
       },
-      "finishOnComputer": "Finish it in Orca on your computer",
+      "finishOnComputer": "Finish it in Unfold on your computer",
       "importPlan": {
         "bringAgain": "Bring {{name}} over from {{app}} again",
         "bring": "Bring {{name}} over from {{app}}",
@@ -5578,8 +5541,8 @@
       "notReady": "This branch is not ready for a {{reviewLabel}} yet.",
       "existingNumber": "{{titleLabel}} #{{number}} is already open.",
       "existing": "{{titleLabel}} is already open.",
-      "createdNotRefreshed": "{{titleLabel}} created, but Orca could not refresh it yet.",
-      "lookupUnconfirmed": "Orca could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.",
+      "createdNotRefreshed": "{{titleLabel}} created, but Unfold could not refresh it yet.",
+      "lookupUnconfirmed": "Unfold could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.",
       "dirty": "Commit changes before creating a {{reviewLabel}}.",
       "detachedHead": "Check out a branch before creating a {{reviewLabel}}.",
       "defaultBranch": "Switch to a feature branch before creating a {{reviewLabel}}.",
@@ -5800,7 +5763,7 @@
       "createFailed": "Could not create a worktree in {{repo}}.",
       "loadReposRetry": "Load repositories",
       "setupChoiceTitle": "Retry without setup?",
-      "setupChoiceMessage": "Orca couldn't confirm the last create in {{repo}}. Retrying it needs a setup choice; it will be created without running the repository's setup.",
+      "setupChoiceMessage": "Unfold couldn't confirm the last create in {{repo}}. Retrying it needs a setup choice; it will be created without running the repository's setup.",
       "setupChoiceSkip": "Retry without setup",
       "checking": "A worktree from {{repo}} may already have been created. Checking the folder…"
     },
@@ -5928,7 +5891,7 @@
       "antigravityInvalidEvents": "Antigravity returned invalid JSON events.",
       "antigravityInvalidResult": "Antigravity returned an invalid result.",
       "antigravityNoFinalResult": "Antigravity returned no final result.",
-      "kimiUnreadableOutput": "Kimi returned output Orca couldn't read. Try again.",
+      "kimiUnreadableOutput": "Kimi returned output Unfold couldn't read. Try again.",
       "kimiSessionOccupied": "Kimi couldn't use this session because it is active in another client. Stop the session there or exit that client, then try again.",
       "kimiInterrupted": "Kimi was interrupted before it finished generating text. Try again.",
       "kimiFailed": "Kimi couldn't finish generating text. Open Kimi on the execution host to check the failure before retrying.",
@@ -5963,7 +5926,7 @@
       "agentBinaryNotFound": "{{binary}} not found on PATH. Install {{label}} to use AI commit messages.",
       "timedOut": "Generation timed out after {{seconds}}s.",
       "outputTooLarge": "{{label}} CLI command produced too much output. Check the agent CLI configuration and try again.",
-      "windowsBatchUnsafeArguments": "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Orca sends the prompt on stdin.",
+      "windowsBatchUnsafeArguments": "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Unfold sends the prompt on stdin.",
       "cliTerminated": "{{label}} CLI command was terminated before exiting.",
       "cliTerminatedWithDetail": "{{label}} CLI command was terminated before exiting: {{detail}}",
       "cliFailed": "{{label}} CLI command failed with code {{exitCode}}.",
@@ -6012,7 +5975,7 @@
     },
     "conflictActions": {
       "resolveFile": "{{action}}: {{path}}",
-      "needsNewerHost": "Update Orca on the computer running this workspace to resolve merge conflicts from your phone.",
+      "needsNewerHost": "Update Unfold on the computer running this workspace to resolve merge conflicts from your phone.",
       "markResolved": "Mark as resolved",
       "keepFile": "Keep file",
       "keepDeletion": "Keep deletion",
@@ -6101,9 +6064,9 @@
       "failedToLoadJobLog": "Failed to load job log",
       "requestFailed": "Request failed",
       "unableToLoadPrDetails": "Unable to load pull request details.",
-      "connectionChanged": "The Orca server connection changed. Try again.",
-      "targetCheckTimedOut": "Timed out confirming the executing Orca server.",
-      "desktopUpdateRequired": "Update Orca desktop to edit this item or load its repository options."
+      "connectionChanged": "The Unfold server connection changed. Try again.",
+      "targetCheckTimedOut": "Timed out confirming the executing Unfold server.",
+      "desktopUpdateRequired": "Update Unfold desktop to edit this item or load its repository options."
     },
     "createReviewFailure": {
       "baseAndTitleRequired": "base branch and title are required.",
@@ -6120,7 +6083,7 @@
       "downloadProgress": "Downloading… {{progress}}"
     },
     "createdSetupReview": {
-      "hostUnsupported": "Approved. Update Orca on the workspace host to run setup for an existing workspace.",
+      "hostUnsupported": "Approved. Update Unfold on the workspace host to run setup for an existing workspace.",
       "changedAgain": "Setup didn't run: this workspace's orca.yaml changed again since you reviewed it.",
       "runFailed": "Could not start setup."
     },
@@ -6190,7 +6153,7 @@
       "linearTeam": "Linear Team",
       "personalApiKey": "Personal API key",
       "linearSettingsLink": "Open Linear settings",
-      "tasksComputerKeyHint": "Your key is stored on the computer Orca uses for Tasks.",
+      "tasksComputerKeyHint": "Your key is stored on the computer Unfold uses for Tasks.",
       "connect": "Connect",
       "createWorkspaceIn": "Create Workspace In",
       "newIssue": "New issue",
@@ -6250,7 +6213,7 @@
       "noMoreProjects": "No more projects.",
       "chooseView": "Choose Project View",
       "view": "Project View",
-      "unsupportedLayout": "Orca doesn't support this GitHub Project layout yet."
+      "unsupportedLayout": "Unfold doesn't support this GitHub Project layout yet."
     },
     "githubViewControls": {
       "openView": "Open view in GitHub"
@@ -6392,8 +6355,8 @@
       "reply": "Reply"
     },
     "projectDetailDrawer": {
-      "repositoryNotInOrca": "Repository not in Orca",
-      "addRepositoryFromDesktop": "{{repository}} is not added to Orca. Add this repository from the desktop app, then refresh mobile Tasks.",
+      "repositoryNotInOrca": "Repository not in Unfold",
+      "addRepositoryFromDesktop": "{{repository}} is not added to Unfold. Add this repository from the desktop app, then refresh mobile Tasks.",
       "openInGitHub": "Open in GitHub",
       "copyRepository": "Copy repository",
       "projectSubtitle": "GitHub Project · {{repository}}{{itemNumber}}",
@@ -6414,8 +6377,8 @@
       "reopenItem": "Reopen item",
       "closeItem": "Close item",
       "mergePullRequest": "Merge pull request",
-      "mergeRepositoryRequirement": "Merge requires this repository in Orca.",
-      "notInOrca": "Not in Orca",
+      "mergeRepositoryRequirement": "Merge requires this repository in Unfold.",
+      "notInOrca": "Not in Unfold",
       "cloneTo": "Clone to {{host}}",
       "chooseItsFolder": "Choose its folder…"
     },
@@ -6710,11 +6673,11 @@
       "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian email",
       "apiToken": "API token",
-      "tasksComputerStorageHint": "Your token is stored on the computer Orca uses for Tasks.",
+      "tasksComputerStorageHint": "Your token is stored on the computer Unfold uses for Tasks.",
       "createToken": "Create an API token",
       "failed": "Connection failed",
-      "serverNeedsUpdate": "This server needs an Orca update first. Connect Jira in Orca desktop instead.",
-      "updateHost": "Update Orca on this host to browse Jira on mobile."
+      "serverNeedsUpdate": "This server needs an Unfold update first. Connect Jira in Unfold desktop instead.",
+      "updateHost": "Update Unfold on this host to browse Jira on mobile."
     },
     "github": {
       "needsNewerOrca": "Editing GitHub items needs a newer version.",
@@ -6749,7 +6712,7 @@
     },
     "projectBoard": {
       "addProjectFailed": "Failed to add project.",
-      "addRepoBeforeCreateWorkspace": "Add the project item repository to Orca before creating a workspace.",
+      "addRepoBeforeCreateWorkspace": "Add the project item repository to Unfold before creating a workspace.",
       "commentNotDeletableOnMobile": "This project comment cannot be deleted from mobile.",
       "commentNotEditableOnMobile": "This project comment cannot be edited from mobile.",
       "deleteCommentFailed": "Failed to delete comment",
@@ -6884,7 +6847,7 @@
       "notSent": "Not sent; try again."
     },
     "link": {
-      "updateOrca": "Update Orca",
+      "updateOrca": "Update Unfold",
       "openRequestFailed": "Couldn’t open request",
       "botNotFound": "Bot not found",
       "openOn": "Open {{name}} On",
@@ -6892,25 +6855,25 @@
       "pairRequired": "To open this link, pair this phone with a computer, then open the link again.",
       "pairAction": "Pair a computer",
       "openFailed": "Couldn’t open this link",
-      "ambiguous": "This bot is on {{names}}. Open the chat in Orca on the one you want.",
-      "ambiguousUnnamed": "This bot is on more than one computer. Open the chat in Orca on the one you want.",
+      "ambiguous": "This bot is on {{names}}. Open the chat in Unfold on the one you want.",
+      "ambiguousUnnamed": "This bot is on more than one computer. Open the chat in Unfold on the one you want.",
       "computer": "your computer",
-      "updateNeeded": "Update Orca on {{names}} to open this link.",
-      "updateNeededUnnamed": "Update Orca on your computer to open this link.",
-      "unreachable": "Couldn’t reach {{names}}. Make sure Orca is running on one, then try again.",
-      "unreachableUnnamed": "Couldn’t reach your computer. Make sure Orca is running there, then try again.",
-      "unreachableUnnamedMany": "Couldn’t reach your computers. Make sure Orca is running on one, then try again.",
+      "updateNeeded": "Update Unfold on {{names}} to open this link.",
+      "updateNeededUnnamed": "Update Unfold on your computer to open this link.",
+      "unreachable": "Couldn’t reach {{names}}. Make sure Unfold is running on one, then try again.",
+      "unreachableUnnamed": "Couldn’t reach your computer. Make sure Unfold is running there, then try again.",
+      "unreachableUnnamedMany": "Couldn’t reach your computers. Make sure Unfold is running on one, then try again.",
       "missing": "None of your paired computers has this bot.",
       "offline": "{{name}} is offline. Open the link again when it’s back online.",
       "offlineUnnamed": "Your computer is offline. Open the link again when it’s back online.",
       "chatOpenFailed": "{{name}} couldn’t open this chat. Try the link again.",
       "chatOpenFailedUnnamed": "Your computer couldn’t open this chat. Try the link again.",
-      "unreachableSingle": "Couldn’t reach {{name}}. Make sure Orca is running there, then try again.",
+      "unreachableSingle": "Couldn’t reach {{name}}. Make sure Unfold is running there, then try again.",
       "workspaceUnavailable": "This chat’s workspace is no longer available on {{name}}.",
       "workspaceUnavailableUnnamed": "This chat’s workspace is no longer available on your computer.",
       "needsNewerOrca": "Opening this link needs a newer version.",
       "itemNotOpened": "Can’t open this",
-      "itemNotOwner": "This work is tracked in its owner’s Orca. Only the agent’s owner can open it.",
+      "itemNotOwner": "This work is tracked in its owner’s Unfold. Only the agent’s owner can open it.",
       "itemMissing": "That item isn’t on this computer."
     },
     "activity": {
@@ -6976,10 +6939,10 @@
       "whoCanAsk": "Who can ask",
       "deleteBot": "Delete bot…",
       "accountChecking": "Checking…",
-      "signedOut": "Signed out of Orca",
+      "signedOut": "Signed out of Unfold",
       "computerFoot": "Its connectors, tools and files live on {{host}}.",
       "computerDetail": "Runs this bot’s chats, tools and automations",
-      "orcaAccount": "Orca account",
+      "orcaAccount": "Unfold account",
       "folder": "Folder",
       "copyPath": "Copy path",
       "copyFailed": "Couldn’t copy",
@@ -6993,7 +6956,7 @@
       "backToAgent": "Back to Agent and model",
       "useChatDefaults": "Use chat defaults",
       "modelDefault": "Default",
-      "signInChanged": "Orca sign-in changed",
+      "signInChanged": "Unfold sign-in changed",
       "whoCanAskName": "Who can ask {{name}}",
       "you": "You",
       "owner": "Owner",
@@ -7115,7 +7078,7 @@
       "takesOverList": "Takes over {{names}}. Their agents keep running.",
       "runsOn": "Runs on",
       "cantReach": "Can’t reach {{host}}. Pick another computer.",
-      "otherAccount": "{{host}} uses its own Orca account ({{email}}). Its bots post and connect as that account.",
+      "otherAccount": "{{host}} uses its own Unfold account ({{email}}). Its bots post and connect as that account.",
       "agent": "Agent",
       "computer": "Computer",
       "computerMessage": "Where the bot runs.",
@@ -7123,7 +7086,7 @@
       "noAgent": "None",
       "noChatAgents": "No chat agents available on {{host}}.",
       "botsOffOn": "Bots are off on {{host}}",
-      "updateDesktopFirst": "Update Orca on {{host}} first",
+      "updateDesktopFirst": "Update Unfold on {{host}} first",
       "checking": "Checking…",
       "longerPurposeNeedsNewerOrca": "What it’s for is over 200 characters. Shorten it, or update for longer ones.",
       "agentAsked": "{{bot}} asked for {{agent}}.",
@@ -7134,7 +7097,7 @@
       "changeTemplate": "Change template, {{name}}"
     },
     "connectorOffer": {
-      "paused": "Paused until {{host}} signs in to Orca.",
+      "paused": "Paused until {{host}} signs in to Unfold.",
       "connect": "Connect {{service}}",
       "slackWhy": "Message {{bot}} from Slack.",
       "googleWhy": "So {{bot}} can use your mail, calendar and files.",
@@ -7228,7 +7191,7 @@
       "remoteMayAnswer": "May still answer on {{computer}}.",
       "remoteShortened": "Shortened. Full answer is on {{computer}}.",
       "needsLocalBot": "This group needs at least one bot on this computer.",
-      "remoteOnComputer": "Add or remove bots from other computers in Orca on {{host}}.",
+      "remoteOnComputer": "Add or remove bots from other computers in Unfold on {{host}}.",
       "stopCouldNotBeConfirmed": "Stop could not be confirmed.",
       "notStarted": "Not started",
       "workingCount_one": "{{count}} working",
@@ -7262,7 +7225,7 @@
       "title": "Bot templates",
       "blank": "Blank bot",
       "blankLine": "Tell it what it’s for in its first chat.",
-      "byOrca": "{{category}} · by Orca",
+      "byOrca": "{{category}} · by Unfold",
       "useTemplate": "Use template…",
       "backToTemplates": "Back to templates",
       "firstChat": "What it does first",
@@ -7335,8 +7298,8 @@
       "unreviewed-work": {
         "name": "Unreviewed agent work",
         "line": "A daily list of finished agent work nobody has looked at yet.",
-        "firstChat": "Lists workspaces whose agent finished with changes you haven’t reviewed or turned into a pull request. Orca already tells you when an agent is waiting on you; this covers what’s done.",
-        "watches": "Your Orca workspaces",
+        "firstChat": "Lists workspaces whose agent finished with changes you haven’t reviewed or turned into a pull request. Unfold already tells you when an agent is waiting on you; this covers what’s done.",
+        "watches": "Your Unfold workspaces",
         "does": "Lists workspaces whose agent finished with changes nobody reviewed or opened a pull request for.",
         "reports": "Here, weekdays at 9 AM",
         "example1": "mobile-pairing finished yesterday with a 340-line diff, no pull request.",
@@ -7352,7 +7315,7 @@
         "name": "Workspace cleanup",
         "line": "Finds finished or abandoned workspaces and offers to remove them.",
         "firstChat": "Lists workspaces whose pull request merged or that haven’t changed in two weeks, with any uncommitted changes. It removes only the ones you pick.",
-        "watches": "Your Orca workspaces and their pull requests",
+        "watches": "Your Unfold workspaces and their pull requests",
         "does": "Lists workspaces that are done or abandoned, with uncommitted changes; removes only the ones you pick.",
         "reports": "Here, Fridays at 4 PM",
         "example1": "6 workspaces are done: their pull requests merged this week.",
@@ -7723,7 +7686,7 @@
       "showPausedAction": "Show paused"
     },
     "list": {
-      "updateOrcaOn": "Update Orca on {{host}}",
+      "updateOrcaOn": "Update Unfold on {{host}}",
       "cantReach": "Can’t reach {{host}}. Its bots show when it’s back.",
       "waitingFor": "Waiting for {{host}}…",
       "notConnected": "{{host}} isn’t connected. Check it on your computer.",
@@ -7735,7 +7698,7 @@
       "offline": "Offline",
       "offEnd": "Bots are off on {{host}}.",
       "readFailed": "Couldn’t load bots on {{host}}. Pull to retry.",
-      "updateToSee": "Update Orca on {{host}} to see its bots.",
+      "updateToSee": "Update Unfold on {{host}} to see its bots.",
       "showMore": "Show {{count}} more",
       "showMoreBots_one": "Show {{count}} more bot",
       "showMoreBots_other": "Show {{count}} more bots",
@@ -8239,8 +8202,8 @@
     },
     "accessDecide": {
       "expired": "This request was already answered or has expired.",
-      "grantedNotAdded": "Access was given, but {{person}} isn’t listed yet. Orca will add them.",
-      "signedOut": "Sign in to Orca on your computer to answer requests.",
+      "grantedNotAdded": "Access was given, but {{person}} isn’t listed yet. Unfold will add them.",
+      "signedOut": "Sign in to Unfold on your computer to answer requests.",
       "whatTheyCanDoMany": "What they can do"
     },
     "tabs": {
@@ -8296,7 +8259,7 @@
       "pause": "Pause",
       "back": "Back to Webhooks",
       "more": "More actions",
-      "orphanedNote": "{{bot}}’s Orca no longer lists this automation, so calls aren’t run.",
+      "orphanedNote": "{{bot}}’s Unfold no longer lists this automation, so calls aren’t run.",
       "url": "URL",
       "copy": "Copy",
       "copyUrl": "Copy URL",
@@ -8334,9 +8297,9 @@
         "changeTitle": "Change signing secret",
         "addTitle": "Add signing secret",
         "sender": "Sender",
-        "modeGenerate": "Orca makes one",
+        "modeGenerate": "Unfold makes one",
         "modePaste": "Paste the sender’s",
-        "generateNote": "Orca makes this secret. You copy it into {{sender}} next.",
+        "generateNote": "Unfold makes this secret. You copy it into {{sender}} next.",
         "paste": "{{sender}} secret",
         "save": "Save",
         "back": "Back to signing secret",
@@ -8455,9 +8418,9 @@
       "reading": "Getting to know your setup…",
       "read": "Getting to know your setup",
       "namesMore": "{{names}} and {{count}} more",
-      "projectsReading": "Projects: looking at what you have in Orca…",
+      "projectsReading": "Projects: looking at what you have in Unfold…",
       "projectsDone": "Looked at your projects",
-      "projectsNone": "No projects in Orca yet",
+      "projectsNone": "No projects in Unfold yet",
       "projectsOne": "Found 1 project: {{names}}",
       "projectsMany": "Found {{count}} projects: {{names}}",
       "githubReading": "GitHub: reading your open PRs…",
@@ -8488,7 +8451,7 @@
     "picture": {
       "invalid": "That picture could not be used. Pick a PNG or JPG image.",
       "permissionDenied": "Photo permission denied",
-      "unreadable": "Orca can't read that image. Try PNG or JPEG.",
+      "unreadable": "Unfold can't read that image. Try PNG or JPEG.",
       "colorSky": "Sky",
       "colorWhite": "White",
       "colorLavender": "Lavender",
@@ -8567,7 +8530,7 @@
         "needsSignIn": "Needs sign-in",
         "finishInBrowser": "Finish in browser",
         "finishing": "Finishing sign-in…",
-        "updateHost": "Update Orca on {{host}}",
+        "updateHost": "Update Unfold on {{host}}",
         "cantReach": "Can’t reach",
         "unsupported": "This app isn’t supported yet"
       },
@@ -8579,7 +8542,7 @@
         "step2": "Copy the address",
         "step2Detail": "The last page won’t load. That’s expected. Copy its address.",
         "step3": "Paste it here",
-        "step3Detail": "Orca finishes the sign-in on {{host}}.",
+        "step3Detail": "Unfold finishes the sign-in on {{host}}.",
         "title": "Sign in to {{app}}",
         "pastePlaceholder": "Paste the address",
         "openAgain": "Open page again",
@@ -8634,10 +8597,10 @@
       "signInFailure": {
         "unsupported": "This app isn’t supported yet.",
         "unavailable": "Can’t reach this app. Check the address, then try again.",
-        "privateSignInServer": "This app’s sign-in server, {{origin}}, is on a private address. Orca blocks that for an app on a public address.",
+        "privateSignInServer": "This app’s sign-in server, {{origin}}, is on a private address. Unfold blocks that for an app on a public address.",
         "noTool": "This bot no longer has that tool.",
-        "desktopOnly": "Sign in from Orca on {{host}}.",
-        "noKeyring": "This computer has no system keyring, so Orca can’t save a sign-in here.",
+        "desktopOnly": "Sign in from Unfold on {{host}}.",
+        "noKeyring": "This computer has no system keyring, so Unfold can’t save a sign-in here.",
         "denied": "Access wasn’t allowed.",
         "expired": "The sign-in expired. Try again.",
         "couldNotSignIn": "Couldn’t sign in. Try again.",
@@ -8723,10 +8686,10 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Sign {{host}} in to Orca Cloud to connect {{service}}.",
-        "accountChanged": "{{host}}’s Orca sign-in changed. Start again.",
-        "notRouted": "{{service}}’s page has to open in Orca’s browser for {{host}}. Reconnect {{host}}, then start again.",
-        "updateMobile": "Update Orca Mobile to connect {{service}} from this phone."
+        "signedOut": "Sign {{host}} in to Unfold Cloud to connect {{service}}.",
+        "accountChanged": "{{host}}’s Unfold sign-in changed. Start again.",
+        "notRouted": "{{service}}’s page has to open in Unfold’s browser for {{host}}. Reconnect {{host}}, then start again.",
+        "updateMobile": "Update Unfold Remote to connect {{service}} from this phone."
       }
     },
     "slack": {
@@ -8737,11 +8700,11 @@
         "slackUnavailable": "Slack did not answer. Try again.",
         "slackRefused": "Slack refused to set up the app.",
         "slackRefusedReason": "Slack refused to set up the app: {{reason}}",
-        "unknownBot": "Orca Cloud has not seen this bot yet. Try again in a minute.",
+        "unknownBot": "Unfold Cloud has not seen this bot yet. Try again in a minute.",
         "wrongWorkspace": "This bot’s Slack app is in another workspace. Remove it from Slack first.",
         "notInstalled": "Add this bot to Slack first.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-        "orcaLimit": "Orca can’t add more bots to this Slack workspace right now. You can still connect only this one."
+        "unreachable": "Unfold Cloud could not be reached. Check your connection and try again.",
+        "orcaLimit": "Unfold can’t add more bots to this Slack workspace right now. You can still connect only this one."
       },
       "setup": {
         "checking": "Checking Slack…",
@@ -8760,7 +8723,7 @@
         "approve": "Approve in Slack",
         "waiting": "Waiting for Slack…",
         "newLink": "Get a new link",
-        "uncertain": "Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.",
+        "uncertain": "Slack may have created an app named {{name}} that Unfold cannot use. Delete it in Slack app settings if it is there, then set up again.",
         "uncertainChecked": "I checked Slack: there is no such app, or I deleted it",
         "again": "Set up again",
         "tryIt": "Try it in any channel or DM",
@@ -8790,10 +8753,10 @@
       "postAs": {
         "title": "Post as",
         "changeOn": "Change it on {{host}}",
-        "orcaUser": "Orca user",
-        "viaOrca": "{{name}} (via Orca)",
+        "orcaUser": "Unfold user",
+        "viaOrca": "{{name}} (via Unfold)",
         "sample": "Ship it after that",
-        "linePlain": "When you reply to a Slack thread from Orca, it posts as {{name}}.",
+        "linePlain": "When you reply to a Slack thread from Unfold, it posts as {{name}}.",
         "approve": "Approve in Slack",
         "waitingOn": "Switching to {{name}} needs {{installer}} to approve in Slack.",
         "waiting": "Switching to {{name}} needs approval in Slack."
@@ -8806,7 +8769,7 @@
         "label": "Configuration refresh token",
         "paste": "Paste",
         "accessPasted": "That is the Access Token. Copy the Refresh Token, the one next to it.",
-        "kept": "Orca Cloud keeps this token encrypted so your next bots in this workspace can reuse it.",
+        "kept": "Unfold Cloud keeps this token encrypted so your next bots in this workspace can reuse it.",
         "step2Title": "Pick the workspace",
         "step3Title": "Paste the Refresh Token"
       },
@@ -8820,7 +8783,7 @@
         "workspace": "Workspace"
       },
       "reconnect": {
-        "whyNeeded": "Orca has no working Slack token for this workspace.",
+        "whyNeeded": "Unfold has no working Slack token for this workspace.",
         "continue": "Continue",
         "stopped": "Slack stopped accepting the token {{host}} uses."
       },
@@ -8828,11 +8791,11 @@
         "adding": "Adding {{name}} to Slack…",
         "ownApproval": "Slack wants {{name}} approved separately.",
         "only": "Connect only {{name}}",
-        "already": "{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.",
-        "first": "Approve Orca in Slack to add {{name}}. You only do this once.",
-        "unopened": "Approve Orca in Slack to add {{name}}.",
-        "declined": "Orca wasn’t approved in Slack.",
-        "waitingDetail": "Finish in Slack. If an admin has to approve Orca, come back here once they do.",
+        "already": "{{workspace}} already has Unfold in Slack. Press Allow there to add {{name}}.",
+        "first": "Approve Unfold in Slack to add {{name}}. You only do this once.",
+        "unopened": "Approve Unfold in Slack to add {{name}}.",
+        "declined": "Unfold wasn’t approved in Slack.",
+        "waitingDetail": "Finish in Slack. If an admin has to approve Unfold, come back here once they do.",
         "continue": "Continue in Slack"
       },
       "admin": {
@@ -9049,9 +9012,9 @@
       "safetyCheck": "Safety check",
       "done": "Done",
       "waitingSignIn": "Waiting for sign-in in your browser",
-      "signInFor": "Signs {{host}} in to Orca.",
+      "signInFor": "Signs {{host}} in to Unfold.",
       "cancelSignIn": "Cancel sign-in",
-      "signIn": "Sign in to Orca to share.",
+      "signIn": "Sign in to Unfold to share.",
       "signInToPublish": "Sign in to publish",
       "reload": "Reload",
       "updateLink": "Update link",
@@ -9108,14 +9071,14 @@
         "prepareAgain": "This bot was shared from another window meanwhile. Open Share bot again.",
         "stopped": "This link was stopped. Publish to make a new link.",
         "moved": "This link was updated somewhere else. Open Share bot again to see it.",
-        "unavailable": "Orca Cloud doesn’t accept bot shares yet.",
-        "avatarRefused": "Orca Cloud refused the bot’s picture. Pick another picture, then try again.",
+        "unavailable": "Unfold Cloud doesn’t accept bot shares yet.",
+        "avatarRefused": "Unfold Cloud refused the bot’s picture. Pick another picture, then try again.",
         "tooLarge": "This bot is too large to share. Leave out some memory or skills, then try again.",
-        "unreachable": "Couldn't reach Orca Cloud. Check your connection and try again.",
-        "newerSchema": "Update Orca to open this shared bot.",
+        "unreachable": "Couldn't reach Unfold Cloud. Check your connection and try again.",
+        "newerSchema": "Update Unfold to open this shared bot.",
         "packageInvalid": "This shared bot couldn't be opened. Ask the person who shared it for a new link."
       },
-      "reconnect": "Sign in to Orca again to share.",
+      "reconnect": "Sign in to Unfold again to share.",
       "flag": {
         "secret": "Secret",
         "pipeToShell": "Runs a downloaded script",
@@ -9221,7 +9184,7 @@
       "search": "Search projects",
       "noMatch": "No projects match your search.",
       "remoteShort": "On another host",
-      "missingShort": "No longer in Orca",
+      "missingShort": "No longer in Unfold",
       "remove": "Remove",
       "removeProject": "Remove {{project}}"
     },
@@ -9255,23 +9218,23 @@
       "errors": {
         "off": "Linear is coming soon.",
         "replaced": "Linear didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Connect Linear again from this one.",
-        "alreadyLinked": "This Orca account is linked to another Linear user in that workspace. Unlink it from ⋯ on the Linear page first.",
+        "wrongAccount": "This sign-in was started from another Unfold account. Connect Linear again from this one.",
+        "alreadyLinked": "This Unfold account is linked to another Linear user in that workspace. Unlink it from ⋯ on the Linear page first.",
         "notAMember": "Only full members of the Linear workspace can pick people from it.",
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "unavailable": "Linear did not answer. Try again."
       },
       "connection": {
-        "removeNote": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.",
+        "removeNote": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Unfold stays installed there.",
         "removeConfirm": "Remove",
         "finishSetup": "Finish setup"
       },
-      "howToAskPlain": "Mention @Orca {{handle}} on an issue, or add the label bot:{{handle}}.",
+      "howToAskPlain": "Mention @Unfold {{handle}} on an issue, or add the label bot:{{handle}}.",
       "setup": {
         "isOn": "{{name}} is on Linear",
         "checking": "Checking Linear…",
         "retry": "Try again",
-        "install": "Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+        "install": "Unfold is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
         "copyForAdmin": "Copy admin link",
         "installing": "Waiting for the install…",
         "connectTitle": "Connect Linear",
@@ -9281,7 +9244,7 @@
       },
       "connect": {
         "another": "Use another workspace",
-        "stuck": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+        "stuck": "Stuck on a Linear page that says “Could not find OAuth client”? Unfold’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
         "pick": "Choose a Linear workspace.",
         "handoffPick": "Pick the workspace and choose Authorize.",
         "signIn": "Sign in to Linear",
@@ -9305,8 +9268,8 @@
       "errors": {
         "off": "GitHub is coming soon.",
         "replaced": "GitHub didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with GitHub again from this one.",
-        "alreadyLinked": "This Orca account is linked to another GitHub user. Unlink it from ⋯ on the GitHub page first.",
+        "wrongAccount": "This sign-in was started from another Unfold account. Sign in with GitHub again from this one.",
+        "alreadyLinked": "This Unfold account is linked to another GitHub user. Unlink it from ⋯ on the GitHub page first.",
         "unavailable": "GitHub did not answer. Try again."
       },
       "setup": {
@@ -9315,7 +9278,7 @@
         "checking": "Checking GitHub…",
         "retry": "Try again",
         "installing": "Waiting for the install, or for an owner of the organization to approve…",
-        "install": "Install the Orca app",
+        "install": "Install the Unfold app",
         "finish": "Done",
         "connectTitle": "Connect GitHub",
         "close": "Close",
@@ -9327,8 +9290,8 @@
       },
       "connection": {
         "removeLastNote": "People can no longer ask it on GitHub, and its GitHub people are cleared. Only the owner can bring GitHub back.",
-        "removeNote": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
-        "removeOrgNote": "People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Orca app stays installed there.",
+        "removeNote": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Unfold app stays installed.",
+        "removeOrgNote": "People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Unfold app stays installed there.",
         "removeConfirm": "Remove",
         "finishSetup": "Finish setup",
         "refresh": "Refresh",
@@ -9343,13 +9306,13 @@
       "addMore": "Add repositories or an organization",
       "checkingInstalls": "Checking GitHub for changes…",
       "connect": {
-        "readsOnly": "Orca only reads your GitHub username and id.",
-        "requested": "An owner of the organization has been asked to approve the Orca app.",
-        "notInstalled": "The Orca app is not on any of your repositories yet.",
+        "readsOnly": "Unfold only reads your GitHub username and id.",
+        "requested": "An owner of the organization has been asked to approve the Unfold app.",
+        "notInstalled": "The Unfold app is not on any of your repositories yet.",
         "handoffPick": "Sign in and choose the repositories.",
         "signIn": "Sign in to GitHub",
         "pickSubtitle": "Choose the repositories it can work in",
-        "ipAllowList": "Your organization's IP allow list blocks Orca. In your GitHub organization settings, under IP allow list, turn on \"Enable IP allow list configuration for installed GitHub Apps\"."
+        "ipAllowList": "Your organization's IP allow list blocks Unfold. In your GitHub organization settings, under IP allow list, turn on \"Enable IP allow list configuration for installed GitHub Apps\"."
       },
       "allRepositoriesShort": "All repositories",
       "ghSignedOut": {
@@ -9358,13 +9321,13 @@
       }
     },
     "connect": {
-      "finishOnHost": "Finish connecting {{service}} in Orca on {{host}}.",
+      "finishOnHost": "Finish connecting {{service}} in Unfold on {{host}}.",
       "otherComputer": "A bot on another computer",
       "askEachTime": "Ask which bot",
       "account": "Account",
       "linkedAs": "Linked as",
       "defaultBot": "Default bot for my requests",
-      "opensOnHost": "Opens in Orca’s browser on {{host}}.",
+      "opensOnHost": "Opens in Unfold’s browser on {{host}}.",
       "signedInAs": "Signed in as {{who}}",
       "continueOn": "Continue on {{host}}",
       "openSignInPage": "Open sign-in page",
@@ -9392,7 +9355,7 @@
         "description": "Choose how {{bot}} signs in to your Gmail, Calendar and Drive.",
         "self": "Self hosted",
         "selfNote": "Your own Google app.",
-        "orca": "Orca hosted",
+        "orca": "Unfold hosted",
         "orcaNote": "Sign in with Google.",
         "soon": "Soon"
       },
@@ -9441,7 +9404,7 @@
       },
       "disconnect": {
         "title": "Disconnect {{email}}?",
-        "revokeNote": "Bots stop using this account here, and Google cancels Orca’s access everywhere it was allowed.",
+        "revokeNote": "Bots stop using this account here, and Google cancels Unfold’s access everywhere it was allowed.",
         "removeOneNote": "Bots stop using this account here.",
         "removeNote": "Bots stop using this account here. Bot settings stay, so Connect Google turns it back on.",
         "promotes": "{{email}} becomes the default.",
@@ -9457,16 +9420,16 @@
       "addAccount": "Add another account",
       "signIn": "Sign in to Google",
       "handoff": "Pick your account and choose Allow.",
-      "signInWarning": "Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to Orca, and tick every box on the next screen.",
+      "signInWarning": "Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to Unfold, and tick every box on the next screen.",
       "signInRun": {
         "failed": "The Google sign-in failed. Try again."
       }
     },
     "failures": {
-      "itemsReadOnly": "This Orca is older than the one that last changed your items. Update Orca to edit them.",
+      "itemsReadOnly": "This Unfold is older than the one that last changed your items. Update Unfold to edit them.",
       "lookUnfinished": "The last look didn't finish.",
       "lookTimedOut": "The last look was stopped after {{minutes}} min.",
-      "lookInterrupted": "Orca stopped during the last look.",
+      "lookInterrupted": "Unfold stopped during the last look.",
       "lookCouldNotStart": "The last look couldn't start.",
       "lookAsleep": "The last look was missed because this computer was asleep.",
       "tidyUpUnfinished": "The last tidy-up didn't finish.",
@@ -9475,11 +9438,11 @@
       "tidyUpAsleep": "The last tidy-up was missed because this computer was asleep.",
       "tidyUpUnreadChats": "The last tidy-up couldn't read its chats, so it didn't run.",
       "tidyUpNoDraft": "The last tidy-up didn't reply with a new MEMORY.md.",
-      "tidyUpNoOps": "The last tidy-up's reply wasn't a list of changes Orca could read.",
-      "tidyUpAllSkipped": "Orca skipped every change the last tidy-up asked for, so nothing changed. ({{detail}})",
+      "tidyUpNoOps": "The last tidy-up's reply wasn't a list of changes Unfold could read.",
+      "tidyUpAllSkipped": "Unfold skipped every change the last tidy-up asked for, so nothing changed. ({{detail}})",
       "tidyUpNotListLines": "The last tidy-up didn't run: MEMORY.md has more than a few lines that aren't list lines, and ops Tidy-up reads only list lines.",
-      "tidyUpMovedOnly": "The last tidy-up moved status lines to memory/journal/, but Orca could not use the rest of its reply. ({{detail}})",
-      "tidyUpBadTopic": "The last tidy-up named a topic file Orca can't write, so nothing changed.",
+      "tidyUpMovedOnly": "The last tidy-up moved status lines to memory/journal/, but Unfold could not use the rest of its reply. ({{detail}})",
+      "tidyUpBadTopic": "The last tidy-up named a topic file Unfold can't write, so nothing changed.",
       "tidyUpTooLong": "The last tidy-up's MEMORY.md was over {{max}} lines and no shorter, so nothing changed.",
       "tidyUpTooManyRemoved": "The last tidy-up took out too many lines at once, so nothing changed.",
       "tidyUpTooManyAdded": "The last tidy-up added too many new lines at once, so nothing changed.",
@@ -9493,9 +9456,9 @@
       "toolSavedValueGone": "That saved value is no longer available. Re-enter it or remove its row.",
       "toolValueMissing": "Enter a value for each row, or remove the row.",
       "toolCredentialsUnreadable": "The bot’s saved tool credentials are unreadable. Re-enter the tool’s values.",
-      "toolSignInManaged": "Orca signs in to this tool. Sign it in or out instead.",
-      "toolCredentialsRaced": "The bot’s tool credentials changed in another Orca. Try again.",
-      "toolSourceManaged": "Orca manages this tool. Change it where you set it up.",
+      "toolSignInManaged": "Unfold signs in to this tool. Sign it in or out instead.",
+      "toolCredentialsRaced": "The bot’s tool credentials changed in another Unfold. Try again.",
+      "toolSourceManaged": "Unfold manages this tool. Change it where you set it up.",
       "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them.",
       "googleAccountsChanged": "Its Google accounts changed since you opened them. Check them and save again.",
       "toolCodexCheckFailed": "Codex could not check or connect the tools. Check its setup and try again.",
@@ -9511,7 +9474,7 @@
       "toolSignInEnded": "The sign-in had already ended or timed out. Start it again with Connect.",
       "toolNotFound": "This bot has no tool named {{name}}.",
       "toolNeedsNoSignIn": "{{name}} uses its saved values and needs no sign-in.",
-      "toolSignInAgentUnsupported": "Orca signs {{name}} in only for Claude Code and Codex. Add it with its sign-in values instead.",
+      "toolSignInAgentUnsupported": "Unfold signs {{name}} in only for Claude Code and Codex. Add it with its sign-in values instead.",
       "toolCodexNoSignInPage": "Codex gave no sign-in page for {{name}}.",
       "toolClaudeSignInFailed": "Claude couldn't start signing in to {{name}}.",
       "toolClaudeNoSignInPage": "Claude didn't open a sign-in page for {{name}}.",
@@ -9534,7 +9497,7 @@
       "groupNeedsLocalBot": "This group needs at least one bot on this computer.",
       "groupNameTaken": "{{name}} is already in this group. Members need different names so mentions stay unambiguous.",
       "groupPostFromHost": "To post in a group with bots on other computers, use {{host}}.",
-      "groupPeerTooOld": "Update Orca on {{host}} to add its bots to a group.",
+      "groupPeerTooOld": "Update Unfold on {{host}} to add its bots to a group.",
       "groupRelayedWslHost": "Bots on another computer's WSL host can only be in a group with bots on that same host.",
       "attachmentUnreadable": "{{name}} can't be read.",
       "attachmentTooLarge": "{{name}} is over {{maxMb}} MB.",
@@ -9562,7 +9525,7 @@
       "groupRemoteUnreachableRetry": "Couldn't reach {{host}}. {{detail}} Post again to retry.",
       "composioKeyCantCreateSessions": "This Composio key can’t create sessions. It needs {{permission}}.",
       "composioKeyNeedsPermission": "This Composio key is missing a permission. It needs {{permission}}.",
-      "composioKeyMissingPermission": "This Composio key is missing a permission Orca needs."
+      "composioKeyMissingPermission": "This Composio key is missing a permission Unfold needs."
     },
     "usageLimit": {
       "continuesAt": "Continues at {{time}}",
@@ -9593,7 +9556,7 @@
     "newAgentChatUnavailable": "Unavailable",
     "discord": {
       "whoCanAsk": {
-        "emptyHint": "Ask them to mention @Orca in {{server}} first.",
+        "emptyHint": "Ask them to mention @Unfold in {{server}} first.",
         "search": "Search roles or people",
         "rolesHeading": "Discord roles",
         "peopleIn": "Seen in {{server}}",
@@ -9630,15 +9593,15 @@
       "ctrlC": "Ctrl+C"
     },
     "bridge": {
-      "envelopeUngranted": "this app version cannot send extra request fields; update the Orca app",
-      "requestOversized": "This action sends too much at once to reach Orca. Try it on fewer files."
+      "envelopeUngranted": "this app version cannot send extra request fields; update the Unfold app",
+      "requestOversized": "This action sends too much at once to reach Unfold. Try it on fewer files."
     }
   },
   "automations": {
     "botPaused": "{{bot}} is paused",
     "mobile": {
-      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. On your computer, move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it there first: {{command}}",
-      "wslBridgeOfflineDrive": "Windows-drive projects opened through {{distro}} are offline. On your computer, open them at their Windows drive path, or remove them from Orca.",
+      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. On your computer, move them to the {{distro}} host, or remove them from Unfold. If {{distro}} uses WSL 1, convert it there first: {{command}}",
+      "wslBridgeOfflineDrive": "Windows-drive projects opened through {{distro}} are offline. On your computer, open them at their Windows drive path, or remove them from Unfold.",
       "reuseAgentSession": "Reuse agent thread",
       "allAutomations": "All automations",
       "runOnSchedule": "Run {{name}} on schedule",
@@ -9721,7 +9684,7 @@
       "invalidDestination": "That host is no longer available on this authority. Pick a host and try again.",
       "agentDiscoveryUnavailable": "Agent discovery is unavailable for this project host. Saved agent choices are preserved.",
       "agentVerificationUnavailable": "This host cannot verify agents for this project. Update the host and try again.",
-      "hostUnavailable": "Automations are unavailable on this host. Update Orca on that host and reconnect.",
+      "hostUnavailable": "Automations are unavailable on this host. Update Unfold on that host and reconnect.",
       "hostUnreachable": "Could not reach this host. Reconnect, then refresh to check its current state.",
       "actionFailed": "Could not complete this action on the host. Refresh and try again.",
       "pending": "Pending",
@@ -9803,19 +9766,19 @@
     },
     "runFailures": {
       "precheckExitLine": "Exit {{exitCode}} · {{line}}",
-      "noDispatchHost": "No Orca window was available to launch the automation.",
-      "unevaluableSchedule": "Orca could not evaluate this automation and skipped the occurrence.",
+      "noDispatchHost": "No Unfold window was available to launch the automation.",
+      "unevaluableSchedule": "Unfold could not evaluate this automation and skipped the occurrence.",
       "noRunnableHost": "This automation has no host to run on.",
-      "wslMoveInProgress": "This automation's project is moving to its WSL host, so Orca skipped this run. Runs resume when the move finishes.",
-      "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Orca no longer runs this local copy.",
+      "wslMoveInProgress": "This automation's project is moving to its WSL host, so Unfold skipped this run. Runs resume when the move finishes.",
+      "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Unfold no longer runs this local copy.",
       "managedHostServer": "Needs migration to {{host}}",
-      "missedGraceWindow": "This run was past its missed-run grace window when Orca next checked.",
+      "missedGraceWindow": "This run was past its missed-run grace window when Unfold next checked.",
       "targetMissing": "The automation host is no longer registered, so this automation has nowhere to run.",
       "targetReplaced": "The automation host was removed and re-registered, so this automation must be re-adopted before it can run.",
-      "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Orca cannot tell which one to run it on.",
-      "legacyTwinHosts": "This automation was saved before Orca tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.",
+      "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Unfold cannot tell which one to run it on.",
+      "legacyTwinHosts": "This automation was saved before Unfold tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.",
       "targetUnavailable": "Automation run target is no longer available.",
-      "remoteSchedulingUnavailable": "Remote-server automation scheduling is not available from this Orca client yet. Run this automation on the remote server or update Orca when durable remote scheduling is available.",
+      "remoteSchedulingUnavailable": "Remote-server automation scheduling is not available from this Unfold client yet. Run this automation on the remote server or update Unfold when durable remote scheduling is available.",
       "projectSetupMissing": "Project is not set up on the selected automation host anymore.",
       "targetSetupMismatch": "Automation run target no longer matches the selected project host setup.",
       "repoUnavailable": "Repository for the selected automation host is no longer available.",
@@ -9827,7 +9790,7 @@
       "agentNeverStarted": "Automation agent never started after the prompt was submitted.",
       "agentNoCompletion": "Automation agent did not report completion.",
       "agentInterrupted": "The agent was interrupted before it finished this run.",
-      "watchTimedOut": "Orca stopped watching this run after 6h without a completion signal.",
+      "watchTimedOut": "Unfold stopped watching this run after 6h without a completion signal.",
       "projectSetupState": {
         "notSetUp": "The project is not set up on the selected automation host.",
         "settingUp": "The project is still being set up on the selected automation host.",
@@ -9835,18 +9798,18 @@
         "unsupported": "The selected automation host does not support this project."
       },
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
-      "botsOff": "Bots are turned off in Settings, so Orca skipped this run.",
-      "botsOffByTeam": "Bots are turned off by your team, so Orca skipped this run.",
+      "botsOff": "Bots are turned off in Settings, so Unfold skipped this run.",
+      "botsOffByTeam": "Bots are turned off by your team, so Unfold skipped this run.",
       "botMissing": "The bot this automation runs as no longer exists.",
       "botFolderMissing": "The bot's folder is no longer available.",
-      "botPaused": "{{bot}} is paused, so Orca skipped this run.",
-      "earlierRunQueued": "An earlier scheduled run was still waiting to start, so Orca skipped this one.",
+      "botPaused": "{{bot}} is paused, so Unfold skipped this run.",
+      "earlierRunQueued": "An earlier scheduled run was still waiting to start, so Unfold skipped this one.",
       "sessionBusy": "Session busy",
       "precheckDidNotExit": "Precheck did not exit within {{seconds}} s.",
       "newWorkspaceDidNotStart": "The new workspace and its agent did not start within {{seconds}} s.",
       "chatDidNotTakeRun": "The agent's chat did not take this run within {{seconds}} s.",
       "terminalDidNotStart": "The agent's terminal did not start within {{seconds}} s.",
-      "runCancelled": "Cancelled before Orca saw it finish.",
+      "runCancelled": "Cancelled before Unfold saw it finish.",
       "agentDidNotReceiveQueuedPrompt": "{{agent}} did not receive this queued prompt. Open the chat before running again.",
       "agentCouldNotConfirmPromptOpenChatRunningItAgain": "{{agent}} could not confirm this run's prompt. Open the chat before running it again.",
       "agentCouldNotConfirmPromptOpenChat": "{{agent}} could not confirm this run's prompt. Open the chat before running again.",
@@ -9854,10 +9817,10 @@
       "agentInterruptedOpenChat": "{{agent}} was Interrupted. Open the chat or run the automation again.",
       "agentDidNotComplete": "{{agent}} did not complete this run. Open the chat and try again.",
       "agentDidNotStartSlept": "{{agent}} did not start (the machine may have slept or startup timed out), so it never received this run's prompt. Run the automation again.",
-      "agentResultNotRecorded": "Orca restarted before this run's result was recorded. Open {{agent}}'s chat to see how it ended.",
+      "agentResultNotRecorded": "Unfold restarted before this run's result was recorded. Open {{agent}}'s chat to see how it ended.",
       "agentCommandMissing": "Automation agent did not start; this host could not run its command ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} did not report a result within 6 hours. Open the chat before running again.",
-      "agentUnconfirmedAfterRestart": "{{agent}} could not confirm this run after Orca restarted. Open its workspace before running again.",
+      "agentUnconfirmedAfterRestart": "{{agent}} could not confirm this run after Unfold restarted. Open its workspace before running again.",
       "agentStoppedOnError": "{{agent}} stopped on an error before it finished this run.",
       "agentStoppedReporting": "{{agent}} stopped reporting this run's result. Open the chat before running again.",
       "blocked": {
@@ -10027,7 +9990,7 @@
             "cursor": {
               "expired": {
                 "label": "Sign-in expired",
-                "message": "Run cursor-agent login in a terminal on the computer running Orca, then retry usage."
+                "message": "Run cursor-agent login in a terminal on the computer running Unfold, then retry usage."
               }
             },
             "copilot": {
@@ -10043,8 +10006,8 @@
             "7ad719c4bf": "Limited",
             "e740f92596": "Refresh failed",
             "2c35eca8d4": "Unable to fetch usage",
-            "d1b7f509ac": "Run grok in a terminal on the computer running Orca and wait for it to start. If prompted, complete sign-in, then retry usage. You do not need to send a chat message.",
-            "a37e8c15d4": "Run kimi in a terminal on the computer running Orca and wait for it to start, then retry usage.",
+            "d1b7f509ac": "Run grok in a terminal on the computer running Unfold and wait for it to start. If prompted, complete sign-in, then retry usage. You do not need to send a chat message.",
+            "a37e8c15d4": "Run kimi in a terminal on the computer running Unfold and wait for it to start, then retry usage.",
             "3d3c9c0c1f": "Claude usage will refresh after the live Claude terminal rotates its credentials.",
             "42fdd4da1d": "Claude sign-in is being refreshed. Agent sessions may still be signed in.",
             "c06c1d215d": "Claude usage could not be refreshed because the network request failed.",
@@ -10059,7 +10022,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "Run Vibe to refresh",
-                "message": "Run vibe in a terminal on the computer running Orca and wait for it to start, then retry usage."
+                "message": "Run vibe in a terminal on the computer running Unfold and wait for it to start, then retry usage."
               }
             }
           },
@@ -10094,7 +10057,7 @@
           "kimiCredentialsMissingToken": "Kimi credentials file is missing an access token",
           "kimiQuotaWindowsMissing": "Kimi usage response did not include quota windows",
           "wslKimiHomeUnavailable": "WSL Kimi home unavailable for {{distro}}",
-          "kimiSessionExpiredLocal": "Kimi session expired — run kimi on the computer running Orca, then retry usage.",
+          "kimiSessionExpiredLocal": "Kimi session expired — run kimi on the computer running Unfold, then retry usage.",
           "kimiSessionExpiredWsl": "Kimi session expired — run kimi inside WSL ({{distro}}), then retry usage.",
           "kimiSessionExpiredWslDefault": "Kimi session expired — run kimi in the default WSL distro, then retry usage.",
           "kimiUsageUnauthorizedHttp": "Kimi usage request unauthorized (HTTP {{status}})",
@@ -10102,7 +10065,7 @@
           "grokNotSignedIn": "Not signed in to Grok — run grok login",
           "grokAuthInvalid": "Grok auth file is invalid",
           "grokAuthUnreadable": "Unable to read Grok auth file",
-          "grokSignInExpired": "Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.",
+          "grokSignInExpired": "Grok sign-in expired — run grok on the computer running Unfold; sign in if prompted. No chat message is needed.",
           "grokBillingConfigMissing": "Grok billing response did not include config",
           "grokBillingUsageMissing": "Grok billing response did not include credit usage",
           "grokUsageUnauthorizedHttp": "Grok usage request unauthorized (HTTP {{status}})",
@@ -10187,7 +10150,7 @@
           "antigravityRateLimited": "Antigravity usage is not available right now. The Antigravity API is rate-limiting this account.",
           "antigravityNotEntitled": "Antigravity usage is not available. This account is signed in but not entitled to Antigravity quota.",
           "antigravityServerError": "Antigravity usage is not available right now. The Antigravity API returned a server error.",
-          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.",
+          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Unfold stopped asking rather than spend quota on it. Update `agy` and restart Unfold.",
           "antigravityCliStartFailed": "Antigravity usage is not available. The Antigravity CLI could not be started: {{error}}.",
           "antigravityUnsupportedSystemProxy": "Antigravity usage is not available. The OS system proxy uses a protocol (SOCKS4/QUIC) that `agy` does not support. Configure an HTTP, HTTPS, or SOCKS5 proxy under Settings → Advanced → Network.",
           "antigravityConflictingSystemProxy": "Antigravity usage is not available. The OS PAC proxy routes Antigravity’s quota and OAuth endpoints through different proxies, which `agy` cannot represent at once. Configure a single proxy under Settings → Advanced → Network.",
@@ -10198,7 +10161,7 @@
           "antigravityNoQuotaReported": "Antigravity usage is not available. The Antigravity CLI did not report a quota.",
           "antigravityNoQuotaReportedExit": "Antigravity usage is not available. The Antigravity CLI did not report a quota (exit {{code}}).",
           "antigravitySignedOut": "Antigravity usage is not available. Sign in with `agy` to report this account’s quota.",
-          "antigravityAccountUnconfirmed": "Antigravity usage is not available. Orca could not confirm which account it belongs to. Refresh usage to try again.",
+          "antigravityAccountUnconfirmed": "Antigravity usage is not available. Unfold could not confirm which account it belongs to. Refresh usage to try again.",
           "antigravityRefreshCancelled": "Antigravity usage refresh was cancelled.",
           "antigravityCliTooOld": "Antigravity usage needs agy {{minVersion}} or newer (found {{detectedVersion}}). Update the agy CLI to show quota in the status bar.",
           "antigravityCliVersionUnreadable": "Antigravity usage is unavailable because the agy CLI version could not be read. Update agy to {{minVersion}} or newer.",
@@ -10217,7 +10180,7 @@
   },
   "hostMutation": {
     "renameOffline": "{{host}} is offline. Your text stays here until you can save.",
-    "renameUnconfirmed": "Not confirmed yet. Orca checks the name when {{host}} is back.",
+    "renameUnconfirmed": "Not confirmed yet. Unfold checks the name when {{host}} is back.",
     "saving": "Saving",
     "serverUnreachable": "Its server can't be reached."
   },
@@ -10291,7 +10254,7 @@
       "clear": "Clear"
     },
     "activity": {
-      "needsWindow": "Couldn’t update. Open Orca on {{desktop}}.",
+      "needsWindow": "Couldn’t update. Open Unfold on {{desktop}}.",
       "failed": "Couldn’t update the agent list."
     },
     "filterSheet": {
@@ -10365,8 +10328,8 @@
     "signIn": "Sign in",
     "projectsOnly": "{{projects}} only",
     "moreFor": "More for {{name}}",
-    "moveToOrca": "Move to Orca",
-    "copyToOrca": "Copy to Orca",
+    "moveToOrca": "Move to Unfold",
+    "copyToOrca": "Copy to Unfold",
     "signInAgain": "Sign in again",
     "signOut": "Sign out",
     "workspaces": "Workspaces",
@@ -10400,14 +10363,14 @@
     "restartAction": "Restart",
     "restarted": "Restarted {{count}} sessions",
     "agentFileTitle": "Turn on {{server}} for {{agent}}?",
-    "agentFileMessage": "Orca will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.",
-    "agentFilesMessage": "Orca will keep your MCP servers in their settings files. Your own entries stay as they are.",
+    "agentFileMessage": "Unfold will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.",
+    "agentFilesMessage": "Unfold will keep your MCP servers in their settings files. Your own entries stay as they are.",
     "allow": "Allow",
     "removeTitle": "Remove {{name}}?",
     "removeMessageSavedData": "Sessions using it may lose access now. This can delete any saved headers, environment variables or sign-in for it. If so, you may need to re-enter them or sign in again to get that access back.",
     "remove": "Remove",
-    "moveTitle": "Move {{name}} to Orca?",
-    "moveMessage": "Orca uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Orca backs up that file.",
+    "moveTitle": "Move {{name}} to Unfold?",
+    "moveMessage": "Unfold uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Unfold backs up that file.",
     "move": "Move",
     "workspacesCount": "{{count}} workspaces",
     "workspacesAllButCount": "All but {{count}}",
@@ -10443,11 +10406,11 @@
     "workspacesCount_other": "{{count}} workspaces",
     "unreadableHttp": "Saved sign-in or key can’t be opened. Sign in again, or re-enter its headers below.",
     "paste": {
-      "badCommand": "Put the values themselves in the mcp add command: Orca can’t fill in $VARIABLES or other shell expressions.",
-      "unsupported": "Orca can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment.",
+      "badCommand": "Put the values themselves in the mcp add command: Unfold can’t fill in $VARIABLES or other shell expressions.",
+      "unsupported": "Unfold can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment.",
       "badAddCommand": "Check the mcp add command: a name and a URL or command.",
       "badJson": "Check the pasted JSON: it doesn’t parse.",
-      "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported."
+      "none": "Unfold found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported."
     }
   },
   "hostFolders": {
@@ -10529,11 +10492,11 @@
   },
   "hostCopy": {
     "transcriptUnavailable": "Transcript unavailable",
-    "mcpServerRemoved": "Orca removed this server. Your next message restarts the chat without it.",
+    "mcpServerRemoved": "Unfold removed this server. Your next message restarts the chat without it.",
     "antigravitySigningInSelectLater": "Antigravity is signing in. Select an account after it finishes.",
     "antigravityIdentifyUnreachable": "Could not reach Google to identify the Antigravity account; nothing was saved.",
     "antigravityKeychainUnanswered": "The keychain didn't answer. Unlock it and try again.",
-    "antigravityKeychainDenied": "Orca was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
+    "antigravityKeychainDenied": "Unfold was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
     "antigravityMultipleSignInRequests": "Antigravity started more than one Google sign-in request.",
     "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
     "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
@@ -10544,46 +10507,46 @@
     "codexCliCannotRun": "Codex CLI found but could not run — Node.js may not be in your PATH.",
     "codexLoginExited": "Codex login exited with code {{code}}.",
     "codexLoginExitedWithoutCode": "Codex login exited with code unknown.",
-    "codexLoginWithoutEmail": "Codex login completed, but Orca could not resolve the account email.",
-    "codexCustomProviderPinned": "Orca cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to \"openai\") before adding an OAuth account. Orca left your config unchanged.",
+    "codexLoginWithoutEmail": "Codex login completed, but Unfold could not resolve the account email.",
+    "codexCustomProviderPinned": "Unfold cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to \"openai\") before adding an OAuth account. Unfold left your config unchanged.",
     "codexSignInTimedOut": "Codex sign-in took too long to finish. Please try again.",
     "codexSignInClosedEarly": "Codex sign-in didn't finish",
-    "claudeCliNotFound": "Claude Code CLI not found. Install Claude Code and make sure `claude` is on your PATH (restart Orca if you just installed it), then try again.",
+    "claudeCliNotFound": "Claude Code CLI not found. Install Claude Code and make sure `claude` is on your PATH (restart Unfold if you just installed it), then try again.",
     "claudeCommandExited": "Claude command exited with code {{code}}.",
     "claudeCommandExitedWithoutCode": "Claude command exited with code unknown.",
     "claudeSignInDenied": "Claude sign-in was denied. Please try again.",
     "claudeSignInTimedOut": "Claude sign-in took too long to finish.",
     "claudePastedCodeRejected": "Claude did not accept that code. Start the sign-in again.",
-    "claudeLoginWithoutEmail": "Claude login completed, but Orca could not resolve the account email.",
+    "claudeLoginWithoutEmail": "Claude login completed, but Unfold could not resolve the account email.",
     "claudeSignInFailed": "Claude sign-in failed. Please try again.",
     "gitAmInProgress": "Finish or abort the git am in progress before committing.",
     "noMergeInProgress": "There is no merge in progress.",
-    "googleSignInNetwork": "Orca couldn’t reach Google from this computer. Check your VPN, proxy or HTTPS inspection, then try again.",
-    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Orca.",
-    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Orca.",
-    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Orca.",
+    "googleSignInNetwork": "Unfold couldn’t reach Google from this computer. Check your VPN, proxy or HTTPS inspection, then try again.",
+    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Unfold.",
+    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Unfold.",
+    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Unfold.",
     "googleSignInNoAccount": "Google didn’t say which account signed in. Try again.",
     "googleSignInNoRefreshToken": "Google didn’t return a lasting sign-in. Try again.",
-    "googleSignInSaveFailed": "Orca couldn’t save the Google account on this computer. Try again.",
-    "googleSignInExpired": "The Google sign-in expired. Start again in Orca.",
+    "googleSignInSaveFailed": "Unfold couldn’t save the Google account on this computer. Try again.",
+    "googleSignInExpired": "The Google sign-in expired. Start again in Unfold.",
     "googleSignInCancelled": "The Google sign-in was cancelled.",
-    "googleSignInPortUnavailable": "Orca couldn't open a local port for Google to return to.",
-    "googleSignInFailed": "The Google sign-in failed. Start again in Orca.",
+    "googleSignInPortUnavailable": "Unfold couldn't open a local port for Google to return to.",
+    "googleSignInFailed": "The Google sign-in failed. Start again in Unfold.",
     "googleSignInNotStarted": "The Google sign-in did not start.",
     "desktopClientSteps": "In Google Cloud Console, open Credentials ({{page}}), choose Create credentials › OAuth client ID › Desktop app, then click Download JSON in the \"OAuth client created\" dialog.",
     "googleClientFileTooLarge": "This file is too large to be a Google client file. {{steps}}",
     "googleClientFileNotJson": "This isn't a Google client file (it isn't JSON). {{steps}}",
     "googleClientFileNotClient": "This isn't a Google client file. {{steps}}",
     "googleClientFileServiceAccount": "This is a service-account key, which can't sign a person in. Choose a Desktop app client instead. {{steps}}",
-    "googleClientFileSavedSignIn": "This is a saved Google sign-in, not a client file. Don't share it; Orca signs you in itself. {{steps}}",
+    "googleClientFileSavedSignIn": "This is a saved Google sign-in, not a client file. Don't share it; Unfold signs you in itself. {{steps}}",
     "googleClientFileWebClient": "This is a Web app client. Choose a Desktop app client. {{steps}}",
     "googleClientFileNotOAuth": "This isn't a Google OAuth client file. {{steps}}",
     "googleClientFileNoSecret": "This Desktop app client file has no client secret. Google includes it only in the file you download right after creating a client. {{steps}}",
     "googleClientFileDamaged": "This Desktop app client file is damaged. {{steps}}",
     "googleReadinessUnreachable": "Couldn't reach Google.",
-    "claudeUnrenderableContent": "Claude sent content Orca cannot display yet",
+    "claudeUnrenderableContent": "Claude sent content Unfold cannot display yet",
     "commandNotStarted": "The command has not started yet.",
-    "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it."
+    "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Unfold cancelled it."
   },
   "workspaceRepos": {
     "defaults": "Project defaults",
@@ -10652,11 +10615,11 @@
     "error": "Couldn’t load artifacts",
     "disabled": "Artifact sharing is off on this computer.",
     "unconfigured": "Artifacts aren’t configured on this computer.",
-    "signInHint": "Sign in to Orca on {{host}}, then try again.",
+    "signInHint": "Sign in to Unfold on {{host}}, then try again.",
     "noResults": "No matches in loaded artifacts",
     "clear": "Clear search",
     "empty": "No artifacts yet",
-    "emptyHint": "HTML and Markdown files you publish from Orca will appear here.",
+    "emptyHint": "HTML and Markdown files you publish from Unfold will appear here.",
     "retryMore": "Try loading more again",
     "more": "Load more artifacts",
     "expired": "Link expired",
@@ -10695,66 +10658,64 @@
     }
   },
   "crashReport": {
-    "sent": "Crash report sent.",
-    "uiErrorTitle": "Orca hit a recoverable UI error",
-    "closedTitle": "Orca closed unexpectedly",
-    "uiErrorDescription": "Send a privacy-safe diagnostic report to help us understand the failed UI surface.",
-    "closedSummary": "Send a privacy-safe report so we can fix it.",
+    "uiErrorTitle": "Unfold hit a recoverable UI error",
+    "closedTitle": "Unfold closed unexpectedly",
     "uiErrorNotesPlaceholder": "Optional: what were you doing before this UI error?",
     "closedNotesQuestion": "What were you doing? (optional)",
-    "notSent": "Crash report wasn’t sent. Check your connection and try again.",
     "details": "Details",
-    "sendReport": "Send report",
-    "dontSend": "Don’t send",
     "test": {
       "title": "Crash test",
       "message": "For checking crash reports. Each one breaks the app on purpose.",
       "screen": "Break this screen",
       "app": "Crash the app",
       "native": "Crash native code"
-    }
+    },
+    "shareSummary": "Nothing is sent by itself. You choose who gets this report.",
+    "notShared": "The report was not shared. You can try again.",
+    "shareReport": "Share report",
+    "dontShare": "Don’t share"
   },
   "account": {
     "title": "Account",
     "signIn": {
-      "title": "Sign in to Orca",
+      "title": "Sign in to Unfold",
       "apple": "Continue with Apple",
       "google": "Continue with Google",
       "github": "Continue with GitHub",
       "email": "Continue with email",
       "company": "Sign in with company SSO",
       "companyRequired": "Your company only allows signing in with SSO.",
-      "unreachable": "Can’t reach Orca. Check your internet connection.",
+      "unreachable": "Can’t reach Unfold. Check your internet connection.",
       "failed": "Couldn’t sign in. Please try again."
     },
     "delete": {
       "confirmEmail": "Type your email to confirm",
-      "title": "Delete your Orca account?",
+      "title": "Delete your Unfold account?",
       "message": "This permanently deletes {{email}} and its cloud data. Projects and files on your computers stay.",
       "action": "Delete account",
       "manualTitle": "We can’t delete this account automatically",
-      "manualMessage": "Email help@stably.ai and we’ll delete it.",
+      "manualMessage": "Email help@none.test and we’ll delete it.",
       "unnamedTeam": "a team",
       "ownerTitle": "You own {{name}}",
       "ownerMessage": "Make someone else the owner and ask them to remove you, or delete the team.",
       "memberTitle": "You’re in {{name}}",
       "memberMessage": "Ask a team admin to remove you from the team, then delete your account.",
       "startedTitle": "Deletion started, but hit a problem",
-      "startedMessage": "Email help@stably.ai if you need help.",
+      "startedMessage": "Email help@none.test if you need help.",
       "unsureTitle": "Couldn’t confirm deletion",
-      "unsureMessage": "Check your internet connection and try again, or email help@stably.ai.",
+      "unsureMessage": "Check your internet connection and try again, or email help@none.test.",
       "failedTitle": "Couldn’t delete your account",
-      "failedMessage": "Try again, or email help@stably.ai.",
-      "failed": "Couldn’t delete your account. Nothing was changed. Try again, or email help@stably.ai."
+      "failedMessage": "Try again, or email help@none.test.",
+      "failed": "Couldn’t delete your account. Nothing was changed. Try again, or email help@none.test."
     },
     "noComputer": {
       "message": "Sign in there as {{email}} and it shows up here.",
-      "title": "Open Orca on\nyour computer",
+      "title": "Open Unfold on\nyour computer",
       "scan": "Scan QR code instead",
       "waiting": "Waiting for your computer"
     },
     "signOut": {
-      "title": "Sign out of Orca?",
+      "title": "Sign out of Unfold?",
       "message": "Computers you paired with a QR code stay on this phone.",
       "action": "Sign out"
     },
@@ -10763,7 +10724,7 @@
       "scan": "Scan QR code",
       "or": "or",
       "title": "Your agents,\non your phone",
-      "message": "Scan the code in Orca on your computer, or sign in."
+      "message": "Scan the code in Unfold on your computer, or sign in."
     },
     "workEmail": {
       "placeholder": "Email",
@@ -10773,11 +10734,11 @@
     "signedOut": {
       "title": "You are signed out",
       "message": "Sign in again to see your computers.",
-      "line": "You were signed out of Orca.",
+      "line": "You were signed out of Unfold.",
       "signIn": "Sign in"
     },
     "computers": {
-      "unreachable": "Can’t reach Orca",
+      "unreachable": "Can’t reach Unfold",
       "unreachableDetail": "Check your internet connection.",
       "tryAgain": "Try again",
       "companyRule": "Can’t open {{name}}",

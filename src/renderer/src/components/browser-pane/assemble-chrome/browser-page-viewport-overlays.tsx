@@ -28,6 +28,7 @@ import type { BrowserLoadFailureAutoRetry } from '../navigate/browser-load-failu
 import BrowserFind from './find/BrowserFind'
 import { BrowserNewTabPage } from '../new-tab/BrowserNewTabPage'
 import { BrowserGuestAnnotateOverlays } from '../annotate/browser-guest-annotate-overlays'
+import { PointingLayer } from '@/components/unfold/pointing/PointingLayer'
 import { BrowserPasswordFillDropdown } from '../passwords/BrowserPasswordFillDropdown'
 import type { MarkupModeController } from '../annotate/capture/useMarkupMode'
 import type { GrabModeHook } from '../annotate/grab/useGrabMode'
@@ -121,6 +122,14 @@ export function BrowserPageViewportOverlays({
         }
         showPaletteKeyHints
         isActive={isActive}
+      />
+      <PointingLayer
+        browserPageId={browserTab.id}
+        worktreeId={worktreeId}
+        page={{ containerRef, surfaceRef: webviewRef }}
+        otherTools={toolSwitch}
+        ready={canPickElements && !browserTab.loading}
+        shown={isActive}
       />
       <BrowserPageFeedbackBadge ref={feedbackBadgeRef} />
       <BrowserPasswordFillDropdown

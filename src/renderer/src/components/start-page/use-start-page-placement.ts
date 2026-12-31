@@ -27,6 +27,7 @@ import { worktreeOwnerMatchesHost } from '@/lib/workspace/ownership/workspace-ca
 import type { ComposerCardProps } from '@/hooks/useComposerState'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { TUI_AGENT_CONFIG } from '#shared/agent-launch/catalog/tui-agent-config'
+import { showsProjectView } from '#shared/unfold/project-view-settings'
 import { unifiedSidebarView } from '#shared/settings/unified-sidebar-view'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -319,9 +320,15 @@ export function useStartPagePlacement(args: StartPagePlacementArgs) {
       if (starting) {
         return
       }
+      // With projects first a tab opens in the project that is chosen, not in a folder of its own.
+      const home =
+        !projectless && showsProjectView(useAppStore.getState().settings)
+          ? (workspace ?? workspaces.find((row) => row.isMainWorktree))
+          : undefined
+      const place = home && hostId ? { id: home.id, hostId } : null
       // A projectless tab consumes nothing from the form. Park it once navigation succeeds.
       void whileStarting(setStarting, () =>
-        openThread(null, target, isCancelled, isInFront, onClose, {
+        openThread(place, target, isCancelled, isInFront, onClose, {
           projectlessPairing:
             target === projectlessHostId ? projectlessPairing : readComposerHostPairing(target),
           agent: null,

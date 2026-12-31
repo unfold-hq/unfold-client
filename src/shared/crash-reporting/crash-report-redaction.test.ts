@@ -166,7 +166,7 @@ it.each([
     expected: 'open [redacted-path] and [redacted-path] now'
   },
   {
-    name: "Orca's own //wsl/<distro> alias",
+    name: "Unfold's own //wsl/<distro> alias",
     input: 'remap //wsl/ubuntu/home/alice/repo done',
     expected: 'remap [redacted-path] done'
   },
@@ -189,9 +189,9 @@ it.each([
   {
     name: 'lookalike hosts and https URLs',
     input:
-      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/stablyai/orca',
+      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/unfold-hq/unfold-client',
     expected:
-      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/stablyai/orca'
+      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/unfold-hq/unfold-client'
   }
 ])('redacts forward-slash WSL paths in crash reports: $name', ({ input, expected }) => {
   const once = sanitizeCrashReportString(input)
@@ -217,7 +217,7 @@ it.each([
 it.each([
   [
     'darwin',
-    'at _i (file:///Users/alice/Orca.app/out/renderer/assets/Terminal-CHo8p2a1.js:1:7269)'
+    'at _i (file:///Users/alice/Unfold.app/out/renderer/assets/Terminal-CHo8p2a1.js:1:7269)'
   ],
   ['linux', 'at _i (file:///home/alice/.local/share/orca/assets/client-CXJwj0PF.js:8:27510)'],
   ['win32 URL', 'at _i (file:///C:/Users/alice/AppData/orca/assets/Terminal-CHo8p2a1.js:1:7269)'],
