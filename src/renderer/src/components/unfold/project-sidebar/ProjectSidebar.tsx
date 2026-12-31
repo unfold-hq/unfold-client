@@ -1,3 +1,4 @@
+import { useVisibleThreadReviews } from '../../sidebar/threads/unified/use-visible-thread-reviews'
 import { useDesktopChatSync } from '../desktop-chats/sync'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from '@/store/shallow'
@@ -170,6 +171,7 @@ function Projects({
     }
   }, [rows])
   const { projects, more } = useProjectsOfUnfold(inApp)
+  useVisibleThreadReviews(scroller, null, null, visible && view.reviews ? projects : null)
   const addedFolder = useAddedFolder()
   useEffect(() => takeAddedFolder(addedFolder, projects), [projects, addedFolder])
   useEffect(() => {
