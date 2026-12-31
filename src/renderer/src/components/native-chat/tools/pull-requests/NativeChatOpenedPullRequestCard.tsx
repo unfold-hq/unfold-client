@@ -1,3 +1,4 @@
+import { openChatReview } from './open-chat-review'
 import { splitGitRemoteKey } from '#shared/git/remotes/git-remote-identity'
 import { lookupGitLabWorkItemByPathForSource } from '@/lib/work-items/gitlab/gitlab-work-item-source-lookup'
 import { gitLabTaskRepoSelector } from '@/components/task-page/gitlab/gitlab-task-repo-selector'
@@ -330,8 +331,14 @@ function OpenedPullRequestRow({
   const details = usePullRequestDetails(target)
   const { item, failed, settled, refresh } = details
   async function review() {
-    if (target?.writable && item?.type === 'pr') {
-      openReviews({ repo: target.repo, item })
+    if (pullRequest.provider === 'github') {
+      setOpening(true)
+      const preferred = target?.writable ? target.repo : undefined
+      await openChatReview(
+        pullRequest.url,
+        githubRoutingAuthorityKey ?? (preferred ? githubPreviewRepoAuthorityKey(preferred) : null),
+        preferred
+      ).finally(() => setOpening(false))
       return
     }
     if (pullRequest.provider === 'gitlab' && githubRoutingAuthorityKey) {
