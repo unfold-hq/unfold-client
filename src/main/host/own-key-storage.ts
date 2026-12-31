@@ -1,10 +1,12 @@
 import { randomBytes } from 'node:crypto'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { link, open, readFile, rm } from 'node:fs/promises'
+import { hasErrorCode, isFileMissing } from '#shared/errors/errno-code'
+import { syncDirectory } from '../filesystem/durable-file-write'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import {
   decodeMasterKey,
-  publishRecordExclusively,
-  readStoredRecord,
+  parseStoredState,
   type StoredKeyState
 } from '../orcad/credentials/orcad-secret-key-record'
 import {
@@ -51,30 +53,66 @@ function openRecord(path: string, record: StoredKeyState): Buffer {
   return key
 }
 
-function readOrCreateKey(path: string): Buffer {
-  const found = readStoredRecord(path)
-  if (found.kind === 'record') {
-    return openRecord(path, found.stored)
+async function readKey(path: string): Promise<Buffer> {
+  const record = parseStoredState(await readFile(path, 'utf8'))
+  if (!record) {
+    throw new Error(`secrets_unavailable: the key record ${path} is damaged`)
   }
-  if (found.kind === 'unreadable') {
-    throw new Error(`secrets_unavailable: ${found.reason}`)
+  return openRecord(path, record)
+}
+
+async function readOrCreateKey(path: string): Promise<Buffer> {
+  try {
+    return await readKey(path)
+  } catch (error) {
+    if (!isFileMissing(error)) {
+      throw error
+    }
   }
-  const fresh = newRecord()
-  const outcome = publishRecordExclusively(path, fresh)
-  if (outcome === 'published') {
-    return openRecord(path, fresh)
+  const record = newRecord()
+  const staging = `${path}.${process.pid}.${randomBytes(12).toString('hex')}.staging`
+  const file = await open(staging, 'wx', 0o600)
+  try {
+    try {
+      await file.writeFile(JSON.stringify(record))
+      await file.sync()
+    } finally {
+      await file.close()
+    }
+    try {
+      await link(staging, path)
+    } catch (error) {
+      if (hasErrorCode(error, 'EEXIST')) {
+        return await readKey(path)
+      }
+      throw error
+    }
+    await syncDirectory(dirname(path))
+    return openRecord(path, record)
+  } finally {
+    await rm(staging, { force: true })
   }
-  const winner = readStoredRecord(path)
-  if (outcome === 'exists' && winner.kind === 'record') {
-    return openRecord(path, winner.stored)
+}
+
+let unavailable: Error | undefined
+export async function prepareOwnKey(): Promise<void> {
+  if (!keepsOwnKey()) {
+    return
   }
-  throw new Error(`secrets_unavailable: ${outcome}`)
+  const path = ownKeyPath()
+  if (loaded?.path === path) {
+    return
+  }
+  try {
+    loaded = { path, key: await readOrCreateKey(path) }
+  } catch (error) {
+    unavailable = error instanceof Error ? error : new Error(String(error))
+  }
 }
 
 function ownKey(): Buffer {
-  const path = ownKeyPath()
-  if (loaded?.path !== path) {
-    loaded = { path, key: readOrCreateKey(path) }
+  if (loaded?.path !== ownKeyPath()) {
+    throw unavailable ?? new Error('secrets_unavailable: key not loaded')
   }
   return loaded.key
 }
