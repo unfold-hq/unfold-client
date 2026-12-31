@@ -108,7 +108,9 @@ There is one for Windows, one for Linux and one for Macs with an Apple chip, and
 
 ## Tell people about a new version
 
-`OwnReleaseCheck` asks `https://unfoldhq.dev/desktop/download/release.json` when the app starts and once a day. It sends no cookies and nothing about the person or the computer beyond what every web request holds. The file holds a number `build` that grows with the version (`release-number.ts`: 0.1.0 is 1000). When it is higher than that of the app, the app shows a notice with a button that opens `https://unfoldhq.dev/desktop`. That address is fixed in the app, so the file can never send people elsewhere. The app downloads and installs nothing by itself. People turn the question off in Settings, General.
+Desktop alphas check `https://unfoldhq.dev/updates/desktop/alpha.json` at startup and once a day. This feed is built from the reviewed website manifest. Its channel must be `alpha`. Desktop compares the three version numbers and the alpha sequence numerically, so alpha.10 follows alpha.9. A stable or RC response cannot trigger an alpha offer. Other builds keep the separate `/desktop/download/release.json` check using the build number.
+
+The update prompt opens the fixed address `https://unfoldhq.dev/desktop`. The app downloads and installs nothing by itself. People can turn off checks in Settings, General. Already published builds keep their original check until the next manual upgrade.
 
 The first public builds, 2 and 3 of 30 December 2026, had the version of Orca and count as 2 and 3, so they hear about 0.1.0 as well. Homebrew installs 0.1.0 over them; Scoop, apt and dnf see a lower number than 1.4.327 and ask to do that by hand.
 

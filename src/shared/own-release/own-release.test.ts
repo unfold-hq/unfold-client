@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isNewerThanThisApp, readOwnRelease } from './own-release'
+import { isNewerThanThisApp, readOwnRelease, releaseUrlFor } from './own-release'
 import { releaseNumber } from './release-number'
 
 describe('readOwnRelease', () => {
@@ -26,6 +26,30 @@ describe('readOwnRelease', () => {
 })
 
 const FIRST_PUBLIC_BUILD = { version: '1.4.327', build: 3 }
+
+it('keeps the legacy stable feed and cross-channel offers out of alpha installs', () => {
+  const installed = '0.1.0-alpha.9'
+  expect(releaseUrlFor(installed)).toBe('https://unfoldhq.dev/updates/desktop/alpha.json')
+  expect(readOwnRelease({ version: '0.5.0', build: 5000 }, installed)).toBeNull()
+  expect(readOwnRelease({ channel: 'alpha', version: '0.1.0-rc.1' }, installed)).toBeNull()
+  expect(readOwnRelease({ channel: 'stable', version: '0.1.0-alpha.10' }, installed)).toBeNull()
+  expect(readOwnRelease({ channel: 'alpha', version: '0.1.0-alpha.10' }, '0.1.0')).toBeNull()
+})
+
+it.each([
+  ['0.1.0-alpha.10', true],
+  ['0.1.0-alpha.9', false],
+  ['0.1.0-alpha.2', false],
+  ['0.0.9-alpha.99', false],
+  ['0.1.1-alpha.1', true]
+])('compares the sequence of %s numerically within its release', (version, newer) => {
+  const installed = '0.1.0-alpha.9'
+  const release = readOwnRelease({ channel: 'alpha', version }, installed)
+  if (!release) {
+    throw new Error('Expected an alpha')
+  }
+  expect(isNewerThanThisApp(release, installed)).toBe(newer)
+})
 
 it('counts 0.1.0 as newer than the first public builds, which had the version of Orca', () => {
   expect(isNewerThanThisApp(FIRST_PUBLIC_BUILD, '0.1.0')).toBe(false)
