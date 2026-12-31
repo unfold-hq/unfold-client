@@ -118,6 +118,7 @@ export function ProjectSessions({
     return (
       <SessionRow key={line.key} rowKey={line.key} projectKey={project.key} sessionKeys={keys}>
         <UnifiedThreadRow
+          dense
           thread={line.thread}
           archived={line.archived}
           snoozed={line.snoozed}
@@ -153,11 +154,8 @@ export function ProjectSessions({
     own.folders.length === 0 &&
     !project.others.some(({ kind }) => kind === 'pending' || project.key === NO_PROJECT)
   return (
-    <div
-      className="flex min-h-0 flex-1 flex-col border-t border-worktree-sidebar-section-divider"
-      data-project-sessions={project.key}
-    >
-      <div className="group/project-sessions flex h-9 shrink-0 items-center gap-0.5 pr-2 pl-3.5">
+    <div className="flex min-h-0 flex-1 flex-col" data-project-sessions={project.key}>
+      <div className="group/project-sessions flex h-8 shrink-0 items-center gap-0.5 pr-2 pl-3.5">
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground/80">
           {label}
         </span>

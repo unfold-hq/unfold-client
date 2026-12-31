@@ -64,7 +64,7 @@ export function ProjectFolderSection({
         <ContextMenuTrigger asChild>
           <div
             data-glide-key={folder.id}
-            className="flex h-7.5 items-center gap-1.5 rounded-lg px-2 text-[13px] text-foreground/85 hover:text-foreground"
+            className="flex h-6.5 items-center gap-1.5 rounded-lg px-2 text-[13px] text-foreground/85 hover:text-foreground"
           >
             {naming ? (
               <>
