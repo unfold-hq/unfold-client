@@ -128,7 +128,6 @@ export const skippedLastStepNarrow = defineFixture({
   }
 })
 
-// A single-select pick before its auto-advance: the tile fills, rings and its number turns into a check.
 export const pickedSingle = defineFixture({
   width: 720,
   render: () => <FocusedQuestion />,
@@ -145,8 +144,6 @@ export const optionFocus = defineFixture({
   interact: focusOn((frame) => frame.querySelectorAll<HTMLElement>('button[aria-pressed]')[1])
 })
 
-// Picked and keyboard-focused at once: the inner ring and check, plus the outside outline. One step,
-// so the pick's auto-advance submits in place instead of moving to another step before the capture.
 export const pickedFocus = defineFixture({
   width: 720,
   render: () => <FocusedQuestion />,
@@ -175,7 +172,10 @@ export const requiredSkippedStep = defineFixture({
   interact: async (frame) => {
     await nextQuestion(frame)
     frame.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')[0]?.click()
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await new Promise(requestAnimationFrame)
+    Array.from(frame.querySelectorAll('button'))
+      .find((button) => button.textContent === 'Next')
+      ?.click()
     await new Promise(requestAnimationFrame)
   }
 })
@@ -188,7 +188,6 @@ export const requiredPassedStep = defineFixture({
   interact: async (frame) => {
     frame.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')[0]?.click()
     await new Promise(requestAnimationFrame)
-    // The arrow cancels the pick's auto-advance, so two presses reach the last step.
     await nextQuestion(frame)
     await nextQuestion(frame)
   }

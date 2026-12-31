@@ -147,6 +147,7 @@ function codexMcpServerRow(
     name: entry.name,
     status,
     source: entry.pluginId ? 'plugin' : null,
+    toolNames: status === 'connected' && entry.tools ? Object.keys(entry.tools) : undefined,
     toolCount: status === 'connected' ? Object.keys(entry.tools ?? {}).length : null,
     error: status === 'failed' ? readableCodexMcpError(entry.toolsError) : null,
     // Codex's OAuth callback listener lives in the app-server, which only a running chat keeps up.

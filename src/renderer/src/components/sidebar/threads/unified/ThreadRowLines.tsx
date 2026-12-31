@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
+import { ThreadRenameEditorContext } from './ThreadRenameInput'
 
 /** The project or the workspace a thread is in. */
 export function ThreadPlace({ icon, name }: { icon?: ReactNode; name: string }): React.JSX.Element {
@@ -34,6 +35,7 @@ export function ThreadRowLines({
   marks: ReactNode
   corner: ReactNode
 }): React.JSX.Element {
+  const editor = useContext(ThreadRenameEditorContext)
   const marksBesideTitle = (dense || !!above) && !below
   return (
     <>
@@ -45,13 +47,14 @@ export function ThreadRowLines({
       ) : null}
       <div className="@container/thread-title flex items-start gap-1.5">
         <div
-          aria-hidden
+          aria-hidden={editor ? undefined : true}
           className={cn(
             'line-clamp-2 min-w-0 flex-1 text-[13px] leading-5 font-medium break-words text-foreground transition-colors duration-150 ease-out motion-reduce:transition-none',
-            titleClassName
+            titleClassName,
+            editor && 'pointer-events-auto relative z-10'
           )}
         >
-          {title}
+          {editor ?? title}
         </div>
         {above ? null : <div className="flex max-w-1/2 shrink-0 text-xs">{corner}</div>}
         {marksBesideTitle ? (

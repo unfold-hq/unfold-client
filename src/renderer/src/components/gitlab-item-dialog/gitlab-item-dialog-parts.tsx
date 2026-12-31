@@ -1,3 +1,4 @@
+import { ReviewAgent } from '@/components/review-context/ReviewAgent'
 import React from 'react'
 import { AlertTriangle, ExternalLink, LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
@@ -174,6 +175,7 @@ export function CommentCard({
             </Button>
           ) : null}
           <span>
+            <ReviewAgent comment={comment} />
             {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString(intlLocale) : ''}
           </span>
         </div>

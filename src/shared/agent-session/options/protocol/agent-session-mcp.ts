@@ -17,6 +17,7 @@ export type AgentSessionMcpServer = {
   status: AgentSessionMcpServerStatus
   /** Where the agent found the server, e.g. claudeai, project, user, local, plugin; null when unknown. */
   source: string | null
+  toolNames?: string[]
   toolCount: number | null
   /** Short reason for a failed server, as the agent reported it. */
   error: string | null

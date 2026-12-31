@@ -67,7 +67,8 @@ export function SteerField({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const fieldRef = useRef<HTMLTextAreaElement>(null)
-  const { draft, busy, passedOn, problem } = useAgentWords(look.id)
+  const { drafts, busy, passedOn, problem } = useAgentWords(look.id)
+  const draft = drafts.get(look.question?.id ?? '') ?? ''
   useEffect(() => {
     if (takesKeyboard > 0) {
       fieldRef.current?.focus()
@@ -82,14 +83,14 @@ export function SteerField({
     ) : null
   }
   const { ask, effect } = wordsFor(say, t)
-  const done = passedOn ? wordsFor(passedOn, t).done : ''
+  const done = passedOn && !look.question ? wordsFor(passedOn, t).done : ''
   return (
     <WordsField
       fieldRef={fieldRef}
       label={t('unfold.agents.fieldLabel', '{{ask}}: {{title}}', { ask, title: look.title })}
       placeholder={ask}
       value={draft}
-      onChange={(words) => writeToAgent(look.id, words)}
+      onChange={(words) => writeToAgent(look.id, words, look.question?.id)}
       onSend={() => {
         if (say !== 'later') {
           void sayToAgent(look, draft)

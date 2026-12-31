@@ -1,5 +1,14 @@
 import { useState, type ReactNode, type TouchEvent } from 'react'
-import { Bell, BellOff, Check, Clock, Undo2, SquareArrowOutUpRight, Trash2 } from 'lucide-react'
+import {
+  Bell,
+  BellOff,
+  Check,
+  Clock,
+  Pencil,
+  Undo2,
+  SquareArrowOutUpRight,
+  Trash2
+} from 'lucide-react'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -12,6 +21,9 @@ import {
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
+import { ThreadRenameEditorContext } from './ThreadRenameInput'
+import { ThreadRenameInput } from './ThreadRenameInput'
+import { useThreadRename } from './use-thread-rename'
 import { SnoozeMenuItems } from '../snooze/SnoozeMenuItems'
 import type { SidebarThread } from '../thread-record'
 import { shownThreadTitle } from './thread-list-title'
@@ -47,10 +59,17 @@ export function UnifiedThreadMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const [target, setTarget] = useState<ReturnType<typeof captureThreadMenuTarget> | null>(null)
+  const { rowRef, capture, available, editing, begin, editor } = useThreadRename(
+    thread,
+    onOpenChange
+  )
   const open = !!target
   const changeOpen = (next: boolean): void => {
     setTarget(next ? captureThreadMenuTarget(thread.paneKey) : null)
-    onOpenChange?.(next)
+    if (next) {
+      capture()
+    }
+    onOpenChange?.(next || editing)
   }
   const select = (action: () => void) => () => target?.run(action)
   // Only activity events carry read state, including a running turn.
@@ -92,15 +111,40 @@ export function UnifiedThreadMenu({
           )
         }}
       >
-        {children}
+        <div ref={rowRef} className="min-w-0">
+          <ThreadRenameEditorContext value={editor ? <ThreadRenameInput {...editor} /> : null}>
+            {children}
+          </ThreadRenameEditorContext>
+        </div>
       </ContextMenuTrigger>
-      <ContextMenuContent onTouchStart={keepTouchFromHoverCard}>
+      <ContextMenuContent
+        onTouchStart={keepTouchFromHoverCard}
+        onCloseAutoFocus={(event) => {
+          if (editing) {
+            event.preventDefault()
+          }
+        }}
+      >
         <ContextMenuItem onSelect={select(() => actions.open(thread))}>
           <SquareArrowOutUpRight />
           {thread.saved
             ? t('threads.reopenInNewTab', 'Open in a new tab')
             : t('components.sidebar.agentRowMenu.open', 'Open')}
         </ContextMenuItem>
+        {available && doneDisabled !== 'closing' ? (
+          <ContextMenuItem
+            onSelect={(event) => {
+              event.preventDefault()
+              target?.run(() => {
+                begin(target)
+                setTarget(null)
+              })
+            }}
+          >
+            <Pencil />
+            {t('threads.rename', 'Rename')}
+          </ContextMenuItem>
+        ) : null}
         {thread.waitingWorkers?.map((worker) => (
           <ContextMenuItem key={worker.paneKey} onSelect={select(() => actions.open(worker))}>
             <SquareArrowOutUpRight />

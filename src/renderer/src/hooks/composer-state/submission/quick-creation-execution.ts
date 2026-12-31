@@ -1,3 +1,4 @@
+import { withLocalInstructions } from '@/lib/project-context/local-context'
 import type { ComposerGroups } from '../composer-groups'
 import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/work-items/linked-work-item-context'
 import { useCallback } from 'react'
@@ -150,15 +151,16 @@ export function useQuickCreationExecution(
       )
 
       const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
+      const executionHostId = ephemeralVmRecipe
+        ? ('runtime:pending-ephemeral-vm' as const)
+        : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
       const launch = quickLaunchRoutes(useAppStore.getState(), {
         agent,
         choice: options?.launchChoice,
         workspace: {
           kind: selectedRepoIsGit ? 'git-worktree' : 'folder',
           repoId,
-          executionHostId: ephemeralVmRecipe
-            ? 'runtime:pending-ephemeral-vm'
-            : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
+          executionHostId
         },
         prompt: quickDraftPrompt ?? quickPrompt,
         promptDelivery
@@ -169,7 +171,12 @@ export function useQuickCreationExecution(
         agent,
         linkedWorkItem: submitLinkedWorkItem,
         note: trimmedNote,
-        typedPrompt,
+        typedPrompt:
+          executionHostId === 'local' &&
+          !selectedRepoIsRemote &&
+          selectedRepoExecutionHostId === 'local'
+            ? withLocalInstructions(repoId, typedPrompt)
+            : typedPrompt,
         repoId,
         executionHostId: selectedRepoExecutionHostId,
         settings,

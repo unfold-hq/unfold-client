@@ -15,6 +15,7 @@ import {
   MergeRequestsList,
   RepoReadWithWslWake,
   ResolveMRDiscussion,
+  SubmitMRReview,
   RetryJob,
   UpdateIssue,
   UpdateMr,
@@ -175,6 +176,21 @@ export const GITLAB_METHODS = [
     handler: async (params, { runtime }): Promise<RpcResultByMethod['gitlab.addMRInlineComment']> =>
       runtime.addGitLabRepoMRInlineComment(params.repo, params.iid, params.input, params.projectRef)
   }),
+  defineMethod({
+    name: 'gitlab.submitMRReview',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    params: SubmitMRReview,
+    handler: async (params, { runtime }): Promise<RpcResultByMethod['gitlab.submitMRReview']> =>
+      runtime.parts.commands.reviews.gitLabMutations.submitGitLabRepoMRReview(
+        params.repo,
+        params.iid,
+        params.review,
+        params.projectRef
+      )
+  }),
+
   defineMethod({
     name: 'gitlab.resolveMRDiscussion',
     permission: 'workspace',

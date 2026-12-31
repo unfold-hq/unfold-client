@@ -129,17 +129,19 @@ export function useNativeChatAsyncQuestions({
       ),
     [scan, awaiting, settled, structure, skippedThrough]
   )
-  const promptForQueue = useCallback(
-    (texts?: readonly string[]) =>
+  const promptExcluding = useCallback(
+    (answered?: ReadonlySet<string>) =>
       aggregateAsyncQuestions(
         contributors,
         sourceScope,
-        hidden,
-        heldSteers.length ? [...(texts ?? []), ...heldSteers.map((card) => card.text)] : texts
+        answered?.size ? new Set([...hidden, ...answered]) : hidden,
+        heldSteers.length
+          ? [...(queuedTexts ?? []), ...heldSteers.map((card) => card.text)]
+          : queuedTexts
       ),
-    [contributors, sourceScope, hidden, heldSteers]
+    [contributors, sourceScope, hidden, heldSteers, queuedTexts]
   )
-  const prompt = useMemo(() => promptForQueue(queuedTexts), [promptForQueue, queuedTexts])
+  const prompt = useMemo(() => promptExcluding(), [promptExcluding])
   useEffect(() => {
     const text = scan ? takeNewAsyncQuestions(seen, sourceKey, scan.contributors, structure) : ''
     if (text || (scan && !prompt)) {
@@ -164,7 +166,7 @@ export function useNativeChatAsyncQuestions({
   )
   return {
     prompt,
-    promptForQueue,
+    promptExcluding,
     announcement,
     answerPending: scan?.answerPending === true,
     heldSteers,

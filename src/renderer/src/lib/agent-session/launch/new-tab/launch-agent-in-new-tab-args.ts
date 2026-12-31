@@ -65,6 +65,7 @@ export type LaunchAgentInNewTabArgs = LaunchAgentInNewTabRequest & {
     surface: { kind: 'local-terminal' } | { kind: 'host-published' }
   ) => boolean | void
   /** Opens instead of this agent's terminal when the host declines its structured chat. */
+  onTerminalTab?: (tabId: string) => void
   onStructuredHostDeclined?: () => StructuredLaunchTerminal
 }
 

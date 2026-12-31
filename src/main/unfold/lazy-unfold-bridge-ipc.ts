@@ -49,6 +49,12 @@ export function registerLazyUnfoldBridgeHandlers(
     const { registerKeptFilesHandlers } = await import('./kept-files-ipc')
     registerKeptFilesHandlers(ipc)
   })
+  registerLazyIpcHandleGroup(['unfold:consult-project'], async (ipc) => {
+    const { consultProject } = await import('./project-consultation')
+    ipc.handle('unfold:consult-project', (_event, input: unknown) =>
+      consultProject(input, smallModel)
+    )
+  })
   registerLazyIpcHandleGroup(TICKET_WRITER_CHANNELS, async (ipc) => {
     const { registerTicketWriterHandlers } = await import('./ticket-writer-ipc')
     registerTicketWriterHandlers(smallModel, ipc)

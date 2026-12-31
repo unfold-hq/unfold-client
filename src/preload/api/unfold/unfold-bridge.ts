@@ -27,6 +27,7 @@ export const unfoldApi = {
   },
   keepFiles: (files) => ipcRenderer.invoke('unfold:keep-files', files),
   bringFilesBack: (files) => ipcRenderer.invoke('unfold:bring-files-back', files),
+  consultProject: (args) => ipcRenderer.invoke('unfold:consult-project', args),
   writeTicket: (args) => ipcRenderer.invoke('unfold:write-ticket', args),
   cutTalk: (args) => ipcRenderer.invoke('unfold:cut-talk', args),
   catchUp: (args) => ipcRenderer.invoke('unfold:catch-up', args),

@@ -131,7 +131,7 @@ export async function standInForUnfold(
   electronApp: ElectronApplication,
   page: Page,
   projects: readonly StandInProject[],
-  { signedIn = true }: { signedIn?: boolean } = {}
+  { signedIn = true, secondServer }: { signedIn?: boolean; secondServer?: string } = {}
 ): Promise<UnfoldStandIn> {
   // The real plugin answers first, so that its own state can't arrive after the stand-in's.
   await page.evaluate(() => window.api.unfold?.request({ name: 'state', input: undefined }))
@@ -153,6 +153,19 @@ export async function standInForUnfold(
             return glue.state
           case 'project':
             return known?.view
+          case 'project-say': {
+            if (!known || !input || typeof input !== 'object' || !('text' in input)) {
+              return undefined
+            }
+            known.view.turns.push({
+              id: String(known.view.turns.length),
+              text: String(input.text),
+              stopped: false,
+              doing: '',
+              parts: [{ kind: 'said', text: known.view.goal }]
+            })
+            return known.view
+          }
           case 'project-tickets':
             return known && { lists: known.lists }
           case 'project-here':
@@ -221,18 +234,33 @@ export async function standInForUnfold(
       )
     }
   )
+  const currentState = (ready: boolean): PanelState => {
+    const state = stateOf(projects, ready)
+    if (!secondServer || !ready) {
+      return state
+    }
+    return {
+      ...state,
+      projects: state.projects.slice(0, 1),
+      spaces: [
+        {
+          connection: { phase: 'ready', server: secondServer, user: 'You', demo: false },
+          projects: state.projects.slice(1),
+          board: null,
+          problem: ''
+        }
+      ]
+    }
+  }
   const becomes = (signedInNow: boolean): Promise<void> =>
-    electronApp.evaluate(
-      ({ BrowserWindow }, state: PanelState) => {
-        if (globalThis.unfoldStandIn) {
-          globalThis.unfoldStandIn.state = state
-        }
-        for (const { webContents } of BrowserWindow.getAllWindows()) {
-          webContents.send('unfold:push', { event: 'state', payload: state }, 'stand-in')
-        }
-      },
-      stateOf(projects, signedInNow)
-    )
+    electronApp.evaluate(({ BrowserWindow }, state: PanelState) => {
+      if (globalThis.unfoldStandIn) {
+        globalThis.unfoldStandIn.state = state
+      }
+      for (const { webContents } of BrowserWindow.getAllWindows()) {
+        webContents.send('unfold:push', { event: 'state', payload: state }, 'stand-in')
+      }
+    }, currentState(signedInNow))
   await becomes(signedIn)
   return {
     signsIn: () => becomes(true),

@@ -1,3 +1,8 @@
+import {
+  changeDesktopChoice,
+  useDesktopChoice,
+  useDesktopMeasurements
+} from './desktop-measurements'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { projectViewUpdate, showsProjectView } from '#shared/unfold/project-view-settings'
 import { useTranslate } from '@/i18n/use-translate'
@@ -35,6 +40,8 @@ export function ProjectViewSetting({
 }): React.JSX.Element {
   const t = useTranslate()
   const on = showsProjectView(settings)
+  const connected = useDesktopMeasurements()
+  const { choice, busy, failed } = useDesktopChoice()
   return (
     <>
       <SettingSwitch
@@ -46,6 +53,29 @@ export function ProjectViewSetting({
         checked={on}
         onChange={(next) => void updateSettings(projectViewUpdate(next, settings))}
       />
+      {connected && (
+        <>
+          <SettingSwitch
+            title={t('unfold.measure.title', 'Share desktop performance with Unfold')}
+            text={t(
+              'unfold.measure.detail',
+              'For this account, send action names, outcomes and timings to your connected server. No content or paths. Turning this off deletes your measurements.'
+            )}
+            checked={choice?.enabled === true}
+            onChange={changeDesktopChoice}
+          />
+          {busy && <p role="status">{t('unfold.measure.busy', 'Checking your choice…')}</p>}
+          {failed && (
+            <button
+              type="button"
+              className="text-sm underline"
+              onClick={() => changeDesktopChoice(choice?.enabled !== true)}
+            >
+              {t('unfold.measure.retry', 'Could not confirm your choice. Retry')}
+            </button>
+          )}
+        </>
+      )}
       {on ? (
         <SettingSwitch
           title={t('unfold.plane.setting', 'Plane at the edge of your screen')}

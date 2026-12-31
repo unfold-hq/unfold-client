@@ -3673,6 +3673,10 @@
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Unfold. Narrow the view's filter on GitHub."
     }
   },
+  "quitRunningAgents": {
+    "detail_one": "1 agent is working on this computer. Quitting may interrupt its work. Choose Cancel to review the running agent in Projects.",
+    "detail_other": "{{count}} agents are working on this computer. Quitting may interrupt their work. Choose Cancel to review running agents in Projects."
+  },
   "resourceManager": {
     "cleanup": {
       "orphanCount_one": "{{count}} orphan terminal",
@@ -4423,6 +4427,10 @@
     "pointing": {
       "files_one": "{{count}} file",
       "files_other": "{{count}} files"
+    },
+    "running": {
+      "count_one": "{{count}} agent running",
+      "count_other": "{{count}} agents running"
     },
     "sheet": {
       "files_one": "{{count}} file",

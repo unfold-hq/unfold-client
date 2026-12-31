@@ -1,3 +1,4 @@
+import { revealTabs, useBackgroundTabs } from '@/lib/workspace/tabs/close/background-tabs'
 // A moved folder workspace has one key on both computers: its host's tabs and the chats kept here.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -522,12 +523,8 @@ describe('a moved folder workspace', () => {
     expect(chatsHere()).toEqual([['tab-host-1', 'tab-host-2']])
   })
 
-  // Close others and close all send one close per tab, as the tab bar does.
-  it.each([
-    ['a host tab', ['host-1'], ['tab-host-2', 'tab-kept']],
-    ['the others of the kept chat', ['host-1', 'host-2'], ['tab-kept']],
-    ['every tab', ['host-1', 'host-2', 'kept'], []]
-  ])('closes %s on each tab’s own computer', async (_name, closing, left) => {
+  it('hides chats without stopping sessions on either computer', async () => {
+    const closing = ['host-1', 'host-2', 'kept']
     await hydrate()
     await connect()
     const { closeItem } = createWorkspaceTabCloseCommands({
@@ -538,11 +535,13 @@ describe('a moved folder workspace', () => {
       closeItem(`tab-${id}`, { skipRunningProcessConfirm: true })
     }
     await settle()
-    expect(chatsHere().flat()).toEqual(left)
-    expect(mocks.calls).toEqual(
-      closing.map((id) => [id === 'kept' ? 'local' : 'environment', `agent-session:${id}`])
-    )
-    expect(mocks.closedInSavedLayout).toEqual(closing.includes('kept') ? ['tab-kept'] : [])
+    const ids = closing.map((id) => `tab-${id}`)
+    expect(chatsHere().flat()).toEqual(ids)
+    expect(mocks.calls).toEqual([])
+    expect(mocks.closedInSavedLayout).toEqual([])
+    expect(new Set(useBackgroundTabs.getState().keys())).toEqual(new Set(ids))
+    revealTabs(ids)
+    expect(useBackgroundTabs.getState().size).toBe(0)
   })
 
   const hostTabs = ['tab-host-1', 'tab-host-2']

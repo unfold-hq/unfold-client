@@ -1,3 +1,4 @@
+import { useReviewRefresh } from '@/components/review-context/use-review-refresh'
 import { getTaskSourceCacheScope } from '../../../../../shared/work-items/task-source-context'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
@@ -237,6 +238,7 @@ function PullRequestPageItem({
     })
   }, [workItem])
 
+  useReviewRefresh(invalidateCurrentDetailsCache, detailsPending)
   const statusItem = displayWorkItem ?? workItem
   const { announce, statusRegion } = useIsolatedStatusAnnouncement()
   const stateActions = usePullRequestStateActions({

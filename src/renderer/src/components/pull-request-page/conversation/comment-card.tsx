@@ -1,3 +1,4 @@
+import { ReviewAgent } from '@/components/review-context/ReviewAgent'
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
 import React from 'react'
 import { ExternalLink, MessageSquarePlus } from 'lucide-react'
@@ -119,6 +120,7 @@ export function ConversationCommentCard({
               {t('auto.components.PullRequestPage.d6c6679de7', 'Reply to comment')}
             </TooltipContent>
           </Tooltip>
+          <ReviewAgent comment={comment} />
           {comment.url && (
             <Tooltip>
               <TooltipTrigger asChild>

@@ -33,6 +33,7 @@ export type GitLabRpcResults = {
   'gitlab.mergeMR': GitLabMergeMRResult
   'gitlab.rateLimit': GetGitLabRateLimitResult
   'gitlab.resolveMRDiscussion': GitLabDiscussionResolveResult
+  'gitlab.submitMRReview': GitLabDiscussionResolveResult
   'gitlab.retryJob': GitLabRetryJobResult
   'gitlab.todos': GitLabTodo[]
   'gitlab.updateIssue': GitLabWriteResult

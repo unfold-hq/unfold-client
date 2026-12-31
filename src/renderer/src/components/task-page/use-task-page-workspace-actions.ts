@@ -16,11 +16,13 @@ import {
   getGitLabWorkItemWorkspaceSeed
 } from './task-page-source-context'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCatalog'>) {
+export function useTaskPageWorkspaceActions(groups: {
+  repoCatalog: Pick<TaskPageGroups['repoCatalog'], 'repos'>
+}) {
   const { repos } = groups.repoCatalog
   const { openModal } = appStoreActions
   const openComposerForItem = useCallback(
-    (item: GitHubWorkItem): void => {
+    (item: GitHubWorkItem, prompt?: string): void => {
       const linkedWorkItem: LinkedWorkItemSummary = {
         provider: 'github',
         type: item.type,
@@ -34,6 +36,7 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
           : {})
       }
       openModal('new-workspace-composer', {
+        ...(prompt ? { initialPrompt: prompt, initialNote: prompt } : {}),
         linkedWorkItem,
         initialGitHubWorkItem: item,
         taskSourceContext: getTaskPageRepoSourceContext(getWorkItemRepo(repos, item), 'github'),
@@ -87,7 +90,7 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
     [handleUseWorkItem]
   )
   const openComposerForGitLabItem = useCallback(
-    (item: GitLabWorkItem): void => {
+    (item: GitLabWorkItem, prompt?: string): void => {
       const linkedWorkItem: LinkedWorkItemSummary = {
         provider: 'gitlab',
         type: item.type,
@@ -101,6 +104,7 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
           : {})
       }
       openModal('new-workspace-composer', {
+        ...(prompt ? { initialPrompt: prompt, initialNote: prompt } : {}),
         linkedWorkItem,
         taskSourceContext: getTaskPageRepoSourceContext(
           getWorkItemRepo(repos, item),
@@ -121,5 +125,11 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
     },
     [openComposerForGitLabItem]
   )
-  return { handleUseWorkItem, handleOpenOrUseGitHubWorkItem, handleUseGitLabItem }
+  return {
+    openComposerForItem,
+    openComposerForGitLabItem,
+    handleUseWorkItem,
+    handleOpenOrUseGitHubWorkItem,
+    handleUseGitLabItem
+  }
 }

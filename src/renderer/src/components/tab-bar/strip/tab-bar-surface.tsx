@@ -1,3 +1,4 @@
+import { revealTabs } from '@/lib/workspace/tabs/close/background-tabs'
 import React from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -121,6 +122,17 @@ export function renderTabBarSurface(
 
   return (
     <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
+      {itemProjection.backgroundIds.length > 0 && (
+        <button
+          type="button"
+          className="shrink-0 px-2 text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => revealTabs(itemProjection.backgroundIds)}
+        >
+          {t('backgroundTabs.reveal', 'Show hidden tabs ({{count}})', {
+            count: itemProjection.backgroundIds.length
+          })}
+        </button>
+      )}
       {pinnedCount > 0 ? (
         <PinnedHomeTabSlot sortableIds={strip.pinnedSortableIds} withStrip={strip.stripHasTabs}>
           {renderItems([{ kind: 'tabs', start: 0, end: pinnedCount }], 0)}

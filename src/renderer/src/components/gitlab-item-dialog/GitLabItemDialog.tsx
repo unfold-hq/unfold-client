@@ -1,3 +1,4 @@
+import { useReviewRefresh } from '@/components/review-context/use-review-refresh'
 import { useCallback, useMemo } from 'react'
 import { getTaskSourceCacheScope } from '../../../../shared/work-items/task-source-context'
 import { GitLabItemDialogView } from './gitlab-item-dialog-view'
@@ -13,6 +14,7 @@ import { useGitLabPrimaryActions } from './use-gitlab-primary-actions'
 import { useGitLabReviewActions } from './use-gitlab-review-actions'
 
 export default function GitLabItemDialog({
+  embedded,
   item,
   repoPath,
   repoId,
@@ -56,6 +58,10 @@ export default function GitLabItemDialog({
   const handleRefresh = useCallback(() => {
     setRefreshNonce((n) => n + 1)
   }, [setRefreshNonce])
+  useReviewRefresh(
+    handleRefresh,
+    state.loading || state.editingDetails || !!state.actionInFlight || !!state.inlineCommentBody
+  )
   const detailsEditing = useGitLabDetailsEditing(
     item,
     repoSelector,
@@ -81,6 +87,7 @@ export default function GitLabItemDialog({
 
   return (
     <GitLabItemDialogView
+      embedded={embedded}
       item={item}
       onClose={onClose}
       onCreateWorkspace={onCreateWorkspace}

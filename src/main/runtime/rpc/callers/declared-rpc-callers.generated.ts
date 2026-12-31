@@ -898,6 +898,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'gitlab.rateLimit': CALLERS_0,
   'gitlab.resolveMRDiscussion': CALLERS_8,
   'gitlab.retryJob': CALLERS_8,
+  'gitlab.submitMRReview': CALLERS_8,
   'gitlab.todos': CALLERS_8,
   'gitlab.updateIssue': CALLERS_8,
   'gitlab.updateMR': CALLERS_8,

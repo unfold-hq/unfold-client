@@ -1,3 +1,4 @@
+import { matchesBackgroundTab, useBackgroundTabs } from '@/lib/workspace/tabs/close/background-tabs'
 import { useStructuredChatTabNames } from '@/runtime/native-chat/naming/structured-chat-name-observation'
 import { useMemo, useState } from 'react'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
@@ -24,6 +25,7 @@ import { useBotGroups } from '@/lib/bot-group-list'
 const EMPTY_TERMINAL_TABS: readonly TerminalTab[] = []
 
 export type TabBarItemProjection = {
+  backgroundIds: string[]
   orderedItems: TabBarItem[]
   sortableIds: string[]
   dropIndicatorByVisibleId: Map<string, DropIndicator>
@@ -101,7 +103,7 @@ export function useTabBarItemProjection({
     () => agentSessionTabs?.map((tab) => tab.id) ?? [],
     [agentSessionTabs]
   )
-  const orderedItems = useMemo(
+  const allItems = useMemo(
     () =>
       buildOrderedTabItems({
         tabBarOrder,
@@ -132,6 +134,25 @@ export function useTabBarItemProjection({
       unifiedTabByVisibleId
     ]
   )
+  const background = useBackgroundTabs()
+  const backgroundIds = useMemo(() => {
+    if (!background.size) {
+      return []
+    }
+    const hidden = new Set(
+      unifiedTabs
+        .filter((tab) => matchesBackgroundTab(tab, background.get(tab.id)))
+        .map((tab) => tab.id)
+    )
+    return allItems.map((item) => item.unifiedTabId).filter((id) => hidden.has(id))
+  }, [allItems, background, unifiedTabs])
+  const orderedItems = useMemo(() => {
+    if (!backgroundIds.length) {
+      return allItems
+    }
+    const hidden = new Set(backgroundIds)
+    return allItems.filter((item) => !hidden.has(item.unifiedTabId))
+  }, [allItems, backgroundIds])
   const orderedIds = useMemo(() => orderedItems.map((item) => item.id), [orderedItems])
   // Why: dnd-kit re-renders every tab when this array's identity changes, and the items rebuild on any tab write.
   const [sortableIds, setSortableIds] = useState(orderedIds)
@@ -228,6 +249,7 @@ export function useTabBarItemProjection({
   )
 
   return {
+    backgroundIds,
     orderedItems,
     sortableIds,
     dropIndicatorByVisibleId,

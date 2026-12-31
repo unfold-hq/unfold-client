@@ -1,4 +1,5 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { useAnsweredQuestion } from './agent-words'
 import type { WorkLook } from '#shared/unfold/unfold-contract'
 import { installWindowVisibilityTimeoutPoller } from '@/lib/window-activity/window-visibility-timeout-poller'
 import { readAnswer, useKeptAnswer, useUnfoldAnswer } from '../connection/use-unfold-answer'
@@ -46,11 +47,19 @@ export function useWorkLook(id: string): {
 } {
   const { output, problem, again } = useUnfoldAnswer('work-look', id ? { id } : null)
   useEffect(() => (id ? watch(id, true) : undefined), [id])
-  return { look: output, problem, again: useCallback(() => again(), [again]) }
+  return { look: useCurrentLook(id, output), problem, again: useCallback(() => again(), [again]) }
 }
 
 /** The same for a row in a list, which reads less often and says nothing when it cannot. */
 export function useWorkGlance(id: string): WorkLook | undefined {
   useEffect(() => (id ? watch(id, false) : undefined), [id])
-  return useKeptAnswer('work-look', id ? { id } : null)
+  return useCurrentLook(id, useKeptAnswer('work-look', id ? { id } : null))
+}
+
+function useCurrentLook(id: string, look: WorkLook | undefined): WorkLook | undefined {
+  const answered = useAnsweredQuestion(id, look?.question?.id)
+  return useMemo<WorkLook | undefined>(
+    () => (look && answered ? { ...look, question: null, say: '' } : look),
+    [look, answered]
+  )
 }

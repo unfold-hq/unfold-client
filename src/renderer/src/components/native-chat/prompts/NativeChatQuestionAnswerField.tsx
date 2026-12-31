@@ -33,8 +33,7 @@ export function NativeChatQuestionAnswerField({
   onChange,
   onPointerChoose,
   onEnter,
-  attach,
-  onAttachStart
+  attach
 }: {
   /** The card's question index: each question's answer has its own hidden-character notice. */
   step: number
@@ -57,8 +56,6 @@ export function NativeChatQuestionAnswerField({
   onPointerChoose: () => void
   onEnter: () => void
   attach?: NativeChatQuestionAttachments
-  /** A pick's delayed advance must not send before the chosen files arrive. */
-  onAttachStart?: () => void
 }): React.JSX.Element {
   const scopeKey = `${useId()}:${step}`
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
@@ -198,7 +195,6 @@ export function NativeChatQuestionAnswerField({
           <NativeChatQuestionAttachButton
             disabled={disabled}
             onAttach={() => {
-              onAttachStart?.()
               attach.pick()
             }}
           />

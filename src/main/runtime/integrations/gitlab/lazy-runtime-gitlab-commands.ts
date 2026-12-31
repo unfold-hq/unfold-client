@@ -100,6 +100,9 @@ export class LazyRuntimeGitLabMutationCommands implements GitLabMutationSurface 
     ...args
   ) => (await this.load()).addGitLabRepoMRInlineComment(...args)
 
+  submitGitLabRepoMRReview: GitLabMutationSurface['submitGitLabRepoMRReview'] = async (...args) =>
+    (await this.load()).submitGitLabRepoMRReview(...args)
+
   resolveGitLabRepoMRDiscussion: GitLabMutationSurface['resolveGitLabRepoMRDiscussion'] = async (
     ...args
   ) => (await this.load()).resolveGitLabRepoMRDiscussion(...args)

@@ -1,5 +1,6 @@
-import type { HTMLAttributes, ReactNode } from 'react'
+import { useContext, type HTMLAttributes, type ReactNode } from 'react'
 import { Activity, Moon } from 'lucide-react'
+import { ThreadRenameEditorContext } from '../../threads/unified/ThreadRenameInput'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
 import { useAgentRowConversationNaming } from '@/components/dashboard/rows/use-agent-row-conversation-name'
@@ -112,6 +113,7 @@ export function ThreadRowCard({
   below: ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
+  const editor = useContext(ThreadRenameEditorContext)
   const { card } = look
   const speaksForFolder = look.lastKey === rowKey
   const unread =
@@ -191,7 +193,7 @@ export function ThreadRowCard({
                   {t('auto.components.sidebar.WorktreeTitleInlineRename.2f42ae024f', 'Unread:')}
                 </span>
               ) : null}
-              {title}
+              {editor ?? title}
             </span>
             <WorktreeCardNotificationsMutedBadge worktreeId={card.worktree.id} />
             {speaksForFolder ? <FolderMarks look={look} /> : null}

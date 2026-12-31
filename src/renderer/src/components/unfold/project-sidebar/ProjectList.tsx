@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { FolderTree } from 'lucide-react'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
@@ -43,15 +43,6 @@ const askByItsShownName = (repo: Repo): void =>
       repo.displayName
   )
 
-const sharesProject = (project: SidebarProject, projects: readonly SidebarProject[]): boolean =>
-  projects.some((other) => other !== project && other.unfold?.id === project.unfold?.id)
-
-/** A project keeps its line when it gets or loses its folder; two folders of one project differ. */
-const lineKeyOf = (project: SidebarProject, projects: readonly SidebarProject[]): string =>
-  project.unfold && !sharesProject(project, projects)
-    ? withoutFolder(project.unfold).key
-    : project.key
-
 /** Every project on one line, with the one thing in it that asks for the user. */
 export function ProjectList({
   projects,
@@ -72,7 +63,24 @@ export function ProjectList({
 }): React.JSX.Element {
   const t = useTranslate()
   const root = useRef<HTMLDivElement>(null)
-  useRowGlide(root, projects.map((project) => lineKeyOf(project, projects)).join('\n'))
+  const lines = useMemo(() => {
+    const seen = new Set<string>()
+    const shared = new Set<string>()
+    for (const { unfold } of projects) {
+      if (!unfold) {
+        continue
+      }
+      if (seen.has(unfold.id)) {
+        shared.add(unfold.id)
+      }
+      seen.add(unfold.id)
+    }
+    return projects.map(({ unfold, key }) => ({
+      line: unfold && !shared.has(unfold.id) ? withoutFolder(unfold).key : key,
+      shared: unfold && shared.has(unfold.id)
+    }))
+  }, [projects])
+  useRowGlide(root, lines.map(({ line }) => line).join('\n'))
   const modifiers = useShortcutKeyDetails('workspace.selectByIndex').keys.slice(0, -1)
   const settings = useAppStoreKey(
     'settings',
@@ -90,7 +98,12 @@ export function ProjectList({
     },
     settings
   )
+  const grouped = projects.some((row) => row.unfold?.server)
   const waitingIn = useUnfoldNow(({ state }) => state?.projects)
+  const waitingById = useMemo(
+    () => new Map(waitingIn?.map(({ id, waiting }) => [id, waiting])),
+    [waitingIn]
+  )
   return (
     <div
       ref={root}
@@ -100,9 +113,9 @@ export function ProjectList({
       {projects.map((project, index) => {
         const { heading, group, key, unfold } = project
         const label = projectNameOf(project) ?? t('startPage.noProject', 'No project')
-        const line = lineKeyOf(project, projects)
-        const folder = unfold && sharesProject(project, projects) ? heading?.label : undefined
-        const waiting = waitingIn?.find(({ id }) => id === unfold?.id)?.waiting ?? 0
+        const { line, shared } = lines[index]!
+        const folder = shared ? heading?.label : undefined
+        const waiting = unfold ? (waitingById.get(unfold.id) ?? 0) : 0
         const mark = worstThreadMark(
           project.threads.map(({ thread }) => thread),
           records
@@ -116,6 +129,7 @@ export function ProjectList({
             aria-current={selected || undefined}
             onClick={() => onOpen(project)}
             className={cn(
+              'active:bg-worktree-sidebar-accent',
               'flex h-7 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-[13px] outline-none',
               'transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring motion-reduce:transition-none',
               selected
@@ -157,6 +171,13 @@ export function ProjectList({
         )
         return (
           <div key={line} data-glide-key={line} className="group/project-row relative">
+            {grouped && (index === 0 || unfold?.server !== projects[index - 1]?.unfold?.server) ? (
+              <div className="px-2 pt-2 pb-1 text-2xs font-medium text-muted-foreground wrap-anywhere">
+                {unfold?.server
+                  ? new URL(unfold.server).host
+                  : t('unfold.localProjects', 'Local projects')}
+              </div>
+            ) : null}
             {group && group.key !== projects[index - 1]?.group?.key ? (
               <div className="flex h-6 items-center gap-1.5 px-2 text-2xs font-medium text-muted-foreground">
                 <FolderTree className="size-3" />

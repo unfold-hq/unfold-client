@@ -169,16 +169,48 @@ export function quitFromUserCommand(): void {
   app.quit()
 }
 
-export function quitFromSystemTray(): void {
+let quitPromptOpen = false
+
+function requestMenuQuit(): void {
+  if (quitPromptOpen || state.isQuitting) {
+    return
+  }
+  if (state.isServeMode) {
+    quitFromUserCommand()
+    return
+  }
+  const rows = state.core.runtime?.parts.agents.paneAgentStatuses.list() ?? []
+  const active = new Set(
+    rows.filter((row) => !row.connectionId && row.state === 'working').map((row) => row.paneKey)
+  )
+  if (!active.size) {
+    quitFromUserCommand()
+    return
+  }
+  quitPromptOpen = true
+  void import('../quit/quit-with-running-agents')
+    .then(({ confirmQuitWithRunningAgents }) =>
+      confirmQuitWithRunningAgents(active.size, showMessageBoxOnMainWindow)
+    )
+    .then((confirmed) => {
+      if (confirmed && !state.isQuitting) {
+        quitFromUserCommand()
+      }
+    })
+    .catch((error) => console.error('[quit] Could not confirm quit:', error))
+    .finally(() => {
+      quitPromptOpen = false
+    })
+}
+
+function revealForTrayQuit(): void {
   if (mainWindow()) {
     showMainWindowFromTray()
   }
-  quitFromUserCommand()
 }
 
 // Why bounded: a renderer that never pulls the request must not stop sessions on a later reload.
 const QUIT_AND_STOP_ALL_SESSIONS_REQUEST_TTL_MS = 30_000
-let quitAndStopAllSessionsConfirming = false
 // The renderer that consumed the request; only it may then ask main to quit.
 let stoppingAllSessionsWebContentsId: number | null = null
 
@@ -194,10 +226,10 @@ export function showMessageBoxOnMainWindow(
 // The renderer retires tabs along with their sessions so they won't reopen on the next launch.
 export function quitAndStopAllSessionsFromUserCommand(): void {
   // Why: under orca serve a user Quit only closes the windows (#15537), so this would never quit.
-  if (state.isServeMode || quitAndStopAllSessionsConfirming || isWindowRevealBlocked()) {
+  if (state.isServeMode || quitPromptOpen || isWindowRevealBlocked()) {
     return
   }
-  quitAndStopAllSessionsConfirming = true
+  quitPromptOpen = true
   // Why reveal first: the dialog is a sheet on this window, invisible while it is minimized or hidden.
   if (mainWindow()) {
     showMainWindowFromTray()
@@ -232,7 +264,7 @@ export function quitAndStopAllSessionsFromUserCommand(): void {
   })()
     .catch((error) => console.error('[quit] Quit Completely failed:', error))
     .finally(() => {
-      quitAndStopAllSessionsConfirming = false
+      quitPromptOpen = false
     })
 }
 
@@ -261,7 +293,8 @@ export async function quitAfterRendererStoppedAllSessions(
     return false
   }
   // Why reveal: the window may have been hidden while Kill all ran, and a quit-time save prompt must show.
-  quitFromSystemTray()
+  revealForTrayQuit()
+  quitFromUserCommand()
   return true
 }
 
@@ -294,7 +327,10 @@ export function getSystemTrayOptions(): SystemTrayOptions | null {
       showMainWindowFromTray()
       runUserInitiatedUpdateCheck()
     },
-    onQuit: quitFromSystemTray,
+    onQuit: () => {
+      revealForTrayQuit()
+      requestMenuQuit()
+    },
     ...(state.isServeMode
       ? {}
       : { onQuitAndStopAllSessions: quitAndStopAllSessionsFromUserCommand })
@@ -304,7 +340,7 @@ export function getSystemTrayOptions(): SystemTrayOptions | null {
 export function getAppMenuQuitHandlers(): AppMenuQuitHandlers {
   return state.isServeMode
     ? { onQuit: quitFromUserCommand }
-    : { onQuitAndStopAllSessions: quitAndStopAllSessionsFromUserCommand }
+    : { onQuit: requestMenuQuit, onQuitAndStopAllSessions: quitAndStopAllSessionsFromUserCommand }
 }
 
 // Every caller waits for the saved rollout block so the launch's icon owner is decided once, correctly.

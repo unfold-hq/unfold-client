@@ -43,7 +43,10 @@ export function MoreInUnfold({
             className="flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-[13px] text-muted-foreground outline-none transition-colors duration-150 hover:bg-worktree-sidebar-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring motion-reduce:transition-none"
           >
             <ProjectMark project={project} />
-            <span className="min-w-0 flex-1 truncate">{projectNameOf(project)}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere">
+              {project.unfold?.server ? `${new URL(project.unfold.server).host} · ` : ''}
+              {projectNameOf(project)}
+            </span>
           </button>
         ))}
       </Collapse>

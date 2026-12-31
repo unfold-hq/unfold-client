@@ -1,5 +1,11 @@
 import { useVisibleThreadReviews } from '../../sidebar/threads/unified/use-visible-thread-reviews'
 import { useDesktopChatSync } from '../desktop-chats/sync'
+import {
+  useDesktopMeasurements,
+  useDesktopFrameSamples,
+  desktopAction
+} from '../desktop-measurements'
+import { appStoreActions } from '@/store/actions'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -34,7 +40,9 @@ import { takeAddedFolder, useAddedFolder } from './find-folder'
 import { LeftSessions } from './LeftSessions'
 import { followRemovedFolders } from './listed-in-unfold'
 import { NoProjectYet } from './NoProjectYet'
+import { RunningSessions } from './RunningSessions'
 import { ProjectList } from './ProjectList'
+import { MyAttention } from './MyAttention'
 import { ProjectSessions } from './ProjectSessions'
 import {
   keepListed,
@@ -150,9 +158,12 @@ function Projects({
   visible: boolean
   onRevealReady?: () => void
 }): React.JSX.Element {
+  useDesktopMeasurements()
+  useDesktopFrameSamples()
   const profile = useAppStoreKey('activeOrcaProfileId')
   useDesktopChatSync(profile)
   useLayoutEffect(() => () => finishCustomSnooze(null), [profile])
+  const [scrollPositions] = useState(() => new Map<string, number>())
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const list = useListedThreads('repo', false)
   const { build, folded, frontKey } = useThreadListRows(list, view)
@@ -243,6 +254,16 @@ function Projects({
         onConfirmSuppressExternalWorktreeInbox={nothing}
         onOpenWorktreeVisibility={handleOpenWorktreeVisibility}
       />
+      <RunningSessions projects={projects} onOpen={actions.open} />
+      <MyAttention
+        projects={projects}
+        actions={rowActions}
+        onOpen={(target) => {
+          selectProject(target.key)
+          appStoreActions.setRightSidebarOpen(true)
+          appStoreActions.setRightSidebarTab('unfold-work')
+        }}
+      />
       <ProjectSplit
         enabled={!!project}
         projects={
@@ -254,7 +275,11 @@ function Projects({
               records={records}
               projectGroups={projectGroups}
               groupDialogs={groupDialogs}
-              onOpen={openProject}
+              onOpen={(target) => {
+                const done = desktopAction('project')
+                openProject(target)
+                done()
+              }}
             />
             <HiddenProjectsSection />
           </>
@@ -275,6 +300,7 @@ function Projects({
             frontKey={marksCurrent ? frontKey : undefined}
             revealedKey={revealedKey}
             scrollerRef={setScroller}
+            scrollPositions={scrollPositions}
           />
         ) : (
           <NoProjectYet />
