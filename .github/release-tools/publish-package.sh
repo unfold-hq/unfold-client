@@ -37,5 +37,13 @@ printf '%s' "$GH_TOKEN" | oras push --username "$GITHUB_ACTOR" --password-stdin 
   --annotation "org.opencontainers.image.version=$version" \
   --annotation "org.opencontainers.image.created=$(jq -r .published_at ../release.json)" \
   "$target" "${assets[@]}"
-printf '%s' "$GH_TOKEN" | oras manifest fetch --username "$GITHUB_ACTOR" --password-stdin "$target" | jq -er '.layers[] | (.digest | sub("^sha256:"; "")) + "  " + .annotations["org.opencontainers.image.title"]' | LC_ALL=C sort | diff -u ../digests -
+
+for delay in 2 4 8 16 32 0; do
+  if printf '%s' "$GH_TOKEN" | oras manifest fetch --username "$GITHUB_ACTOR" --password-stdin "$target" > ../manifest.json; then
+    break
+  fi
+  if (( delay == 0 )); then exit 1; fi
+  sleep "$delay"
+done
+jq -er '.layers[] | (.digest | sub("^sha256:"; "")) + "  " + .annotations["org.opencontainers.image.title"]' ../manifest.json | LC_ALL=C sort | diff -u ../digests -
 echo "Verified ${#assets[@]} files in $target"
