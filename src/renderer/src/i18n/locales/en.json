@@ -37893,6 +37893,22 @@
       "noProjectHint": "Make a project in Unfold and connect a list to it. Its tickets stand here.",
       "signInHint": "The tickets of all your projects stand here then.",
       "source": "Unfold"
+    },
+    "chat": {
+      "title": "Desktop chats and LiteLLM",
+      "error": "Could not update chats. Check your Unfold connection and server support.",
+      "forget": "Stop syncing on this computer",
+      "consent": "Sync all existing and new chats in {{name}} to {{server}}? Only you can read and continue them in Unfold. The server can decrypt 30 days of history. Messages wait up to 24 hours for this computer. Unlinking erases the synced copies and waiting messages. Local chats stay here.",
+      "link": "Link this workspace",
+      "web": "Open my chats in Unfold",
+      "choose": "Start a new chat through LiteLLM",
+      "none": "No Team models are available.",
+      "unlink": "Unlink and erase synced copies",
+      "you": "You",
+      "answer": "Reply",
+      "cancel": "Cancel",
+      "prompt": "Message",
+      "send": "Send to this session"
     }
   }
 }

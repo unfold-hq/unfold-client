@@ -169,7 +169,7 @@ export type StartInput = {
 }
 
 /** A project in the list. */
-export type ProjectRow = { id: string; name: string; waiting: number }
+export type ProjectRow = { server?: string; id: string; name: string; waiting: number }
 /** Who has a piece of work: the reader, a colleague called `name`, or the agents, with where those are in `chip`. */
 export type WorkHolder = { by: 'you' | 'person' | 'agents'; name: string; chip: string; tone: Tone }
 /** One piece of a project's work, with who has it and what it waits for when a person has to do something. */
@@ -218,7 +218,7 @@ export type ProjectTurn = {
 export type ProjectAbout = {
   brief: string
   repositories: string[]
-  files: { name: string; bytes: number }[]
+  files: { name: string; bytes: number; id?: string; onDemand?: boolean }[]
   team: string
 }
 /** A project as a person works in it: their conversation, all its work by what it needs, and what every agent there reads. */
@@ -251,7 +251,14 @@ export type Change = {
 /** What the panel should show next, when a command, the status bar, Unfold itself or a new workspace asked for it. `id` is a Work Item, or empty. `started` says the start form made that Work Item, so the form is empty again. */
 export type Asked = { view: 'board' | 'start' | 'work'; id: string; started: boolean; at: number }
 /** Everything the panel shows before a person opens a Work Item. `problem` says what could not be read just now. */
+export type Space = {
+  connection: ConnectionView
+  projects: ProjectRow[]
+  board: Board | null
+  problem: string
+}
 export type PanelState = {
+  spaces?: Space[]
   connection: ConnectionView
   suggestedServer: string
   board: Board | null
@@ -299,7 +306,7 @@ export type TakenTicket = { workItemId: string; path: string; said: string; mess
 /** The project of Unfold that a project of the app is. `choices` are the projects it can be when Unfold cannot tell. */
 export type ProjectHere = {
   id: string
-  choices: { id: string; name: string }[]
+  choices: { id: string; name: string; server?: string }[]
   repository: string
 }
 
@@ -426,6 +433,12 @@ export type WorkChange = Pick<
 /** Every request the panel makes of the worker, by name. */
 export type Requests = {
   state: { output: PanelState }
+  'space-connect': { input: { server: string }; output: PanelState }
+  'space-password': {
+    input: { server: string; name: string; password: string }
+    output: PanelState
+  }
+  'space-remove': { input: { server: string }; output: PanelState }
   connect: { input: { server: string }; output: PanelState }
   password: { input: { name: string; password: string }; output: PanelState }
   'cancel-sign-in': { output: PanelState }
@@ -443,6 +456,10 @@ export type Requests = {
   'agent-preview': { input: { id: string }; output: Preview }
   project: { input: { id: string }; output: ProjectView }
   show: { input: { id: string }; output: PanelState }
+  'desktop-chats': {
+    input: { id: string; version: 1; op: string; [key: string]: unknown }
+    output: Record<string, unknown>
+  }
   'project-here': { input: { path: string; name: string; chosen: string }; output: ProjectHere }
   'project-tickets': { input: { id: string }; output: { lists: TicketList[] } }
   ticket: { input: TicketRef; output: TicketView }
@@ -455,6 +472,14 @@ export type Requests = {
   }
   /** Adds words, in Markdown, to a ticket that is there already. No agent starts on it. */
   'ticket-add': { input: TicketRef & { text: string }; output: { said: string } }
+  'desktop-choice': {
+    input: { revision: string; enabled: boolean } | null
+    output: { enabled: boolean; revision: string }
+  }
+  'desktop-samples': {
+    input: { revision: string; samples: { action: string; outcome: string; ms: number }[] }
+    output: { accepted: number }
+  }
   'ticket-take': { input: TicketRef & { project: string }; output: TakenTicket }
   /** The agents see `picture`, a PNG, JPEG or WebP in base64. */
   'ticket-give': {

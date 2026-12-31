@@ -17,6 +17,7 @@ import { PanelNotice } from './PanelNotice'
 import { ProjectChoice } from './ProjectChoice'
 import { TicketsTab } from './TicketsTab'
 import { chooseUnfoldProject, useUnfoldProjectOf } from './unfold-project-of'
+import { DesktopChats } from '../desktop-chats/DesktopChats'
 import { WorkTab } from './WorkTab'
 
 export default function ProjectPanel({ tab }: { tab: UnfoldTab }): React.JSX.Element {
@@ -147,6 +148,7 @@ function PanelOfProject({
   }
   return (
     <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
+      <DesktopChats id={here.id} repo={project.repoId} />
       {tab === 'unfold-work' ? (
         <WorkTab
           projectId={here.id}
