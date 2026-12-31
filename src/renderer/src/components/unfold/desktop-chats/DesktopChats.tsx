@@ -8,8 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { getIntlLocale } from '@/i18n/i18n'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import {
   analytics,
@@ -451,12 +450,13 @@ function PersonalHosts({
   register: () => void
 }) {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const labels = info.hosts.map((host) => {
     const name =
       host.kind === 'local'
         ? t('unfold.host.local', 'Local computer')
         : t('unfold.host.cluster', 'Kubernetes')
-    return [name, new Date(host.seen).toLocaleString(getIntlLocale())].join(' · ')
+    return [name, new Date(host.seen).toLocaleString(locale)].join(' · ')
   })
   return (
     <>
