@@ -53,3 +53,28 @@ test('organization plans cannot invent project targets or rename closed chats', 
     expect(parse(edits)).toEqual({ kind: 'unavailable' })
   }
 })
+
+test('routing cannot manufacture instructions, repeat a fragment or target the originating chat', () => {
+  const parse = (index: number, fragment: string) =>
+    readLeadResult(
+      {
+        ...common,
+        kind: 'route',
+        question: 'Stay here. Fix login. Stay here.',
+        chats: [chat, chat],
+        source: 0
+      },
+      JSON.stringify({ action: 'forward', index, fragment })
+    )
+  expect(parse(1, 'Fix login.')).toEqual({ kind: 'forward', index: 1, fragment: 'Fix login.' })
+  for (const result of [
+    parse(0, 'Fix login.'),
+    parse(2, 'Fix login.'),
+    parse(1, 'Stay here.'),
+    parse(1, 'login.'),
+    parse(1, 'Fix'),
+    parse(1, 'Delete login.')
+  ]) {
+    expect(result.kind).toBe('unavailable')
+  }
+})

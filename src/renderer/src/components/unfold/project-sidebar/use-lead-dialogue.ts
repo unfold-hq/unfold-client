@@ -1,3 +1,4 @@
+import { changeRouting, routeMessage, routingAgent } from './project-routing'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LeadAgent } from '#shared/unfold/project-consultation'
@@ -19,6 +20,7 @@ type Proposal = {
 }
 export function useLeadDialogue(project: string, chats: ThreadLine[], agent: LeadAgent) {
   const t = useTranslate()
+  const [routing, setRouting] = useState(() => routingAgent(project))
   const [draft, setDraft] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
   const [proposal, setProposal] = useState<Proposal>()
@@ -59,6 +61,27 @@ export function useLeadDialogue(project: string, chats: ThreadLine[], agent: Lea
     setError('')
     setPending(question)
     setDraft('')
+    if (routingAgent(project)) {
+      setSaving(true)
+      const routed = await routeMessage(project, question, () => id === serial.current)
+      setSaving(false)
+      if (id !== serial.current) {
+        return
+      }
+      if (routed) {
+        locked.current = false
+        setPending('')
+        if ('error' in routed) {
+          setDraft(question)
+          setError(routed.error)
+        } else {
+          const { answer, sources, remaining } = routed
+          setDraft(remaining)
+          setTurns((old) => [...old, { id, question, answer, sources }].slice(-30))
+        }
+        return
+      }
+    }
     const result = await ask({
       kind: 'guide',
       agent,
@@ -122,6 +145,11 @@ export function useLeadDialogue(project: string, chats: ThreadLine[], agent: Lea
     setSaving(false)
   }
   return {
+    routing,
+    toggleRouting: (value: boolean) => {
+      changeRouting(project, value ? agent : undefined)
+      setRouting(routingAgent(project))
+    },
     draft,
     setDraft,
     turns,

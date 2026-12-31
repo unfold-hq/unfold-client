@@ -1,3 +1,4 @@
+import { listRoutingProjects, resetRouting } from './project-routing'
 import { useVisibleThreadReviews } from '../../sidebar/threads/unified/use-visible-thread-reviews'
 import { useDesktopChatSync } from '../desktop-chats/sync'
 import {
@@ -184,6 +185,8 @@ function Projects({
   }, [rows])
   const { projects, more } = useProjectsOfUnfold(inApp)
   useVisibleThreadReviews(scroller, null, null, visible && view.reviews ? projects : null)
+  useLayoutEffect(() => listRoutingProjects(projects), [projects])
+  useLayoutEffect(() => resetRouting, [profile])
   const addedFolder = useAddedFolder()
   useEffect(() => takeAddedFolder(addedFolder, projects), [projects, addedFolder])
   useEffect(() => {
