@@ -15,6 +15,14 @@ export const binding = z.object({
 export type Binding = z.infer<typeof binding>
 export const status = z.object({
   version: z.literal(1),
+  personal: z
+    .object({
+      protocol: z.literal(1),
+      registered: z.boolean(),
+      hosts: z.array(z.object({ kind: z.enum(['local', 'kubernetes']), seen: z.number() }))
+    })
+    .optional()
+    .catch(undefined),
   generation: z.string().optional(),
   page: z.string().url(),
   offers: z.array(z.object({ team: z.string(), model: z.string() })),

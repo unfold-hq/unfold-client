@@ -1,5 +1,8 @@
 import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
-import { getWorktreeExecutionHostId } from '#shared/execution-host/execution-host'
+import {
+  getWorktreeExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '#shared/execution-host/execution-host'
 import { useEffect, useState, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -264,6 +267,23 @@ function WorkspaceChats(props: Parameters<typeof useWorkspaceChats>[0]) {
               >
                 {t('unfold.chat.web', 'Open my chats in Unfold')}
               </Button>
+              {info.personal && (
+                <PersonalHosts
+                  info={info.personal}
+                  busy={busy}
+                  local={props.host === LOCAL_EXECUTION_HOST_ID}
+                  register={() =>
+                    void perform(async () => {
+                      await request(link, 'portable', {
+                        protocol: 1,
+                        action: 'register',
+                        kind: 'local',
+                        confirmed: true
+                      })
+                    })
+                  }
+                />
+              )}
               <p>{t('unfold.chat.choose', 'Start a new chat through LiteLLM')}</p>
               {!info.offers.length && (
                 <p>{t('unfold.chat.none', 'No Team models are available.')}</p>
@@ -414,6 +434,42 @@ function ChatBody({
       >
         {t('unfold.chat.send', 'Send to this session')}
       </Button>
+    </>
+  )
+}
+
+function PersonalHosts({
+  info,
+  busy,
+  local,
+  register
+}: {
+  info: NonNullable<Status['personal']>
+  busy: boolean
+  local: boolean
+  register: () => void
+}) {
+  const t = useTranslate()
+  const labels = info.hosts.map((host) => {
+    const name =
+      host.kind === 'local'
+        ? t('unfold.host.local', 'Local computer')
+        : t('unfold.host.cluster', 'Kubernetes')
+    return [name, new Date(host.seen).toLocaleString()].join(' · ')
+  })
+  return (
+    <>
+      {labels.length > 0 && (
+        <p>
+          {t('unfold.host.last', 'Personal hosts by last registration. A host may be offline.')}{' '}
+          {labels.join(' / ')}
+        </p>
+      )}
+      {local && !info.registered && (
+        <Button variant="outline" disabled={busy} onClick={register}>
+          {t('unfold.host.show', 'Show this computer on my other devices')}
+        </Button>
+      )}
     </>
   )
 }
