@@ -37424,8 +37424,8 @@
       "settingDescription": "The sidebar shows your projects, with the sessions and folders of the project you choose below them. Turning this on also turns on the unified sidebar."
     },
     "measure": {
-      "title": "Share desktop performance with Unfold",
-      "detail": "For this account, send action names, outcomes and timings to your connected server. No content or paths. Turning this off deletes your measurements.",
+      "title": "Share desktop performance with {{server}} as {{user}}",
+      "detail": "Share action names, outcomes and timings without content or paths. With multiple servers, only actions in this server’s projects count. Turning this off deletes your measurements here.",
       "busy": "Checking your choice…",
       "retry": "Could not confirm your choice. Retry"
     },

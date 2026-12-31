@@ -15,7 +15,7 @@ export async function startInFolder(
   folderId: string,
   requestedSurface: 'chat' | 'terminal'
 ): Promise<void> {
-  const finish = desktopAction(requestedSurface === 'chat' ? 'chat' : 'cli')
+  const finish = desktopAction(requestedSurface === 'chat' ? 'chat' : 'cli', project.unfold?.server)
   const state = useAppStore.getState()
   const rows = selectWorktreesByRepo(state)
   const workspaces = [...project.repoIds]

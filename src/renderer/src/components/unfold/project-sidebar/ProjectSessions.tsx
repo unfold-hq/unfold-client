@@ -132,7 +132,7 @@ export function ProjectSessions({
   const place = (keys: readonly string[], folderId: string | null): void =>
     placeSession(project.key, keys, folderId)
   const newFolder = (keys?: readonly string[], parentId?: string): void => {
-    desktopAction('folder_create')()
+    desktopAction('folder_create', project.unfold?.server)()
     setNaming(
       addProjectFolder(project.key, t('unfold.folders.untitled', 'New folder'), keys?.[0], parentId)
     )
@@ -156,7 +156,7 @@ export function ProjectSessions({
           actions={actions}
           onSelectThread={() => {
             switching.current?.finish('cancelled')
-            const finish = desktopAction('session')
+            const finish = desktopAction('session', project.unfold?.server)
             if (line.key === frontKey) {
               finish()
               switching.current = null
@@ -193,6 +193,7 @@ export function ProjectSessions({
   const renderFolders = (parentId?: string): ReactNode =>
     (tree.children.get(parentId) ?? []).map((folder) => (
       <ProjectFolderSection
+        server={project.unfold?.server}
         key={folder.id}
         projectKey={project.key}
         folder={folder}

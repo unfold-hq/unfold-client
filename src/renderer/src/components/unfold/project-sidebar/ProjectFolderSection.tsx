@@ -37,6 +37,7 @@ import { foldProjectFolder, removeProjectFolder, renameProjectFolder } from './p
 import { useSessionDrop } from './session-drag'
 
 export function ProjectFolderSection({
+  server,
   projectKey,
   folder,
   folders,
@@ -51,6 +52,7 @@ export function ProjectFolderSection({
   hasChildren,
   children
 }: {
+  server: string | undefined
   projectKey: string
   folder: ProjectFolder
   folders: readonly ProjectFolder[]
@@ -112,7 +114,7 @@ export function ProjectFolderSection({
       <ContextMenu
         onOpenChange={(shown) => {
           if (shown) {
-            desktopAction('folder_menu')()
+            desktopAction('folder_menu', server)()
           }
         }}
       >
@@ -151,7 +153,7 @@ export function ProjectFolderSection({
                   type="button"
                   aria-expanded={open}
                   onClick={() => {
-                    desktopAction(open ? 'folder_close' : 'folder_open')()
+                    desktopAction(open ? 'folder_close' : 'folder_open', server)()
                     foldProjectFolder(projectKey, folder.id, open)
                   }}
                   onDoubleClick={() => onNamingChange(true)}
@@ -173,7 +175,7 @@ export function ProjectFolderSection({
                 <DropdownMenu
                   onOpenChange={(shown) => {
                     if (shown) {
-                      desktopAction('folder_menu')()
+                      desktopAction('folder_menu', server)()
                     }
                   }}
                 >
