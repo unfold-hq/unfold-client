@@ -1,12 +1,47 @@
 ---
 name: orca-chat-visuals
-description: Show a chart, diagram, table, report or mockup in this Unfold chat as a standalone HTML
-  page. Use when a visual would help the user understand your answer. Only available when the
-  ORCA_CHAT_SCRATCH_DIR environment variable is set.
+description: Illustrate complex choices inside Unfold question cards using interactive LikeC4 or
+  Mermaid diagrams. Also show charts, reports and mockups as HTML pages when ORCA_CHAT_SCRATCH_DIR is set.
 user-invocable: false
 ---
 
 # Visuals in an Unfold chat
+
+## Interactive questions
+
+When asking someone to choose between technical options, put a small diagram in the question text
+itself if seeing the paths would clarify the decision. Use LikeC4 for system boundaries and
+relationships, or Mermaid for branching flows. Keep simple choices short. Always explain the
+consequences in words too, so the question works in a text-only client.
+
+Include one fenced `likec4` block with a self-contained model and view, or one fenced `mermaid`
+block. For a guided walkthrough, follow it with a fenced `question-tour` JSON array. Use the
+diagram's exact node IDs. The optional `option` is the one-based position in the actual choice
+list. Check every mapping before asking. Without a tour, name choice nodes `option1`, `option2`
+and so on to bind them. The viewer can play through nodes without choosing an answer.
+
+For example, with choices “Wait for the catalogue” and “Use the private copy”, put this in the
+question field (the title for request_user_input_async):
+
+````markdown
+Which version should Unfold load? I recommend waiting unless you need the new version now.
+
+```mermaid
+flowchart TD
+  desktop[Unfold Desktop] --> catalogue[Wait for the catalogue]
+  desktop --> folder[Use the private copy]
+```
+
+```question-tour
+[
+  {"node":"desktop","caption":"Both choices keep your sign-in."},
+  {"node":"catalogue","caption":"The installed version stays in place.","option":1},
+  {"node":"folder","caption":"Local edits run without another prompt.","option":2}
+]
+```
+````
+
+## Standalone HTML replies
 
 Unfold can show a standalone HTML page with your reply, and people also open that page on its own in a
 browser, so give it normal page padding. Use one whenever a visual would make the answer clearer.

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { parseQuestionDiagram } from './diagrams/question-diagram'
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNativeChatQuestionForm } from './use-native-chat-question-form'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -39,6 +40,8 @@ import {
 
 // Reserve a non-option index so single-select holds either an option or typed text.
 const TYPED_ANSWER = -1
+
+const QuestionDiagramExplorer = lazy(() => import('./diagrams/QuestionDiagramExplorer'))
 
 export function NativeChatQuestionCard({
   prompt,
@@ -96,6 +99,10 @@ export function NativeChatQuestionCard({
   useLayoutEffect(
     () => attachments?.setQuestion(index, takesFiles),
     [attachments, index, takesFiles]
+  )
+  const diagram = useMemo(
+    () => parseQuestionDiagram(q.question, q.options.length),
+    [q.question, q.options.length]
   )
   const showsPreviews = askQuestionShowsPreviews(q)
   // A typed-answer-only step drops the icons, so its question, answer and the composer share one text edge.
@@ -316,7 +323,12 @@ export function NativeChatQuestionCard({
       // How many choices its digit keys pick, for a surface that sends other typing elsewhere.
       data-native-chat-question-options={q.options.length}
       role="group"
-      aria-label={nativeChatQuestionCardLabel(t, q, index, total)}
+      aria-label={nativeChatQuestionCardLabel(
+        t,
+        diagram ? { ...q, question: diagram.title } : q,
+        index,
+        total
+      )}
       tabIndex={-1}
       // The card opens focused but must not look picked or ringed; options draw their own focus.
       className={cn(
@@ -353,7 +365,10 @@ export function NativeChatQuestionCard({
                 headerRef={headerRef}
                 index={index}
                 total={total}
-                question={renderNativeChatQuestion(q.question, look?.renderQuestion)}
+                question={renderNativeChatQuestion(
+                  diagram?.title ?? q.question,
+                  look?.renderQuestion
+                )}
                 disabled={isSubmitting}
                 cancelDisabled={isCancelling}
                 onCollapse={onCollapse}
@@ -364,6 +379,18 @@ export function NativeChatQuestionCard({
                 data-native-chat-dock-unsqueezed
                 className="native-chat-question-card-body flex min-h-0 shrink-0 flex-col overflow-visible"
               >
+                {diagram ? (
+                  <Suspense fallback={<div className="h-64" />}>
+                    <QuestionDiagramExplorer
+                      key={`${index}:${q.question}`}
+                      diagram={diagram}
+                      options={q.options}
+                      selected={selections[index] ?? []}
+                      disabled={blocked}
+                      onPick={pickOption}
+                    />
+                  </Suspense>
+                ) : null}
                 {q.options.length > 0 ? (
                   <div
                     // Two choices stay in view to compare before the transcript keeps its larger share.
