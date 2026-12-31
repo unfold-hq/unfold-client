@@ -19,6 +19,7 @@ export const status = z.object({
     .object({
       protocol: z.literal(1),
       registered: z.boolean(),
+      mobileSharing: z.literal(1).optional(),
       hosts: z.array(z.object({ kind: z.enum(['local', 'kubernetes']), seen: z.number() }))
     })
     .optional()
@@ -42,6 +43,9 @@ export const status = z.object({
 })
 export type Status = z.infer<typeof status>
 export const conversation = z.object({
+  access: z.string().optional(),
+  shareRevision: z.number().optional(),
+  portable: z.boolean().optional(),
   chat: z.string(),
   revision: z.number(),
   model: z.string(),

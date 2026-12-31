@@ -17,6 +17,15 @@ import {
   type Credential
 } from './unfold-projects'
 
+import {
+  readSession,
+  inspectProject,
+  instruction,
+  sendInstruction,
+  ProjectUnavailable
+} from './project-session'
+import { ProjectSessions } from './ProjectSessions'
+
 const key = 'unfold.personal.android.v1'
 type Ticket = Awaited<ReturnType<typeof begin>>
 
@@ -55,12 +64,20 @@ function ProjectList() {
   const [ticket, setTicket] = useState<Ticket>()
   const [account, setAccount] = useState<Credential>()
   const [items, setItems] = useState<Awaited<ReturnType<typeof listProjects>>>()
+  const [history, setHistory] = useState<{
+    chat: string
+    data: Awaited<ReturnType<typeof readSession>>
+  }>()
+  const [detail, setDetail] = useState<Awaited<ReturnType<typeof inspectProject>>>()
+  const [notice, setNotice] = useState<string>()
   const active = useRef<AbortController | null>(null)
 
   async function run(work: (signal: AbortSignal) => Promise<void>) {
     active.current?.abort()
     const controller = new AbortController()
     active.current = controller
+    setNotice(undefined)
+    setHistory(undefined)
     wait(true)
     fail(false)
     try {
@@ -71,6 +88,10 @@ function ProjectList() {
       }
       setTicket(undefined)
       fail(true)
+      setDetail(undefined)
+      if (error instanceof ProjectUnavailable) {
+        setItems(undefined)
+      }
       if (error instanceof AccessLost) {
         setAccount(undefined)
         setItems(undefined)
@@ -85,6 +106,7 @@ function ProjectList() {
 
   async function refresh(saved: Credential, signal: AbortSignal) {
     setItems(undefined)
+    setDetail(undefined)
     const projects = await listProjects(saved, signal)
     if (!signal.aborted) {
       setItems(projects)
@@ -105,18 +127,23 @@ function ProjectList() {
   }, [])
 
   useEffect(() => {
-    if (!account || busy) {
+    if (!account) {
       return
     }
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         void run((signal) => refresh(account, signal))
       } else {
+        active.current?.abort()
+        setHistory(undefined)
+        wait(false)
         setItems(undefined)
+        setDetail(undefined)
+        setNotice(undefined)
       }
     })
     return () => subscription.remove()
-  }, [account, busy])
+  }, [account])
 
   const signIn = (input: string) => {
     show(false)
@@ -145,7 +172,12 @@ function ProjectList() {
 
   return (
     <View style={styles.group}>
-      {failed && (
+      {notice && (
+        <Text accessibilityRole="alert" style={styles.detail}>
+          {notice}
+        </Text>
+      )}
+      {failed && !notice && (
         <Text accessibilityRole="alert" style={styles.detail}>
           {label(
             'retry',
@@ -166,21 +198,115 @@ function ProjectList() {
             </Text>
           )}
           {items?.map((project) => (
-            <Pressable
-              key={project.tenant + '/' + project.id}
-              accessibilityRole="link"
-              onPress={() =>
-                void Linking.openURL(
-                  account.origin + '/#projects/' + encodeURIComponent(project.id)
-                ).catch(() => fail(true))
-              }
-            >
-              <Text style={styles.link}>{project.name}</Text>
-              <Text style={styles.detail}>{project.tenant}</Text>
-              {project.hosts.length > 0 && (
-                <Text style={styles.detail}>{hostSummary(project.hosts, label)}</Text>
+            <View key={project.tenant + '/' + project.id} style={styles.project}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                accessibilityState={{ expanded: detail?.project.id === project.id }}
+                onPress={() => {
+                  setNotice(undefined)
+                  setHistory(undefined)
+                  if (detail?.project.id === project.id) {
+                    setDetail(undefined)
+                    return
+                  }
+                  setDetail(undefined)
+                  void run(async (signal) => {
+                    const value = await inspectProject(account, project, signal)
+                    if (!signal.aborted) {
+                      setDetail(value)
+                    }
+                  })
+                }}
+              >
+                <Text style={styles.link}>{project.name}</Text>
+                <Text style={styles.detail}>{project.tenant}</Text>
+                {project.hosts.length > 0 && (
+                  <Text style={styles.detail}>{hostSummary(project.hosts, label)}</Text>
+                )}
+              </Pressable>
+              {detail?.project.id === project.id && detail.project.tenant === project.tenant && (
+                <>
+                  <ProjectSessions
+                    detail={detail}
+                    history={history}
+                    onRead={(row) => {
+                      if (history?.chat === row.chat) {
+                        setHistory(undefined)
+                        return
+                      }
+                      void run(async (signal) => {
+                        const data = await readSession(account, project.id, row, signal)
+                        if (!signal.aborted) {
+                          setHistory({ chat: row.chat, data })
+                        }
+                      })
+                    }}
+                    label={label}
+                    busy={busy}
+                    onSend={(row, operation, text) => {
+                      void run(async (signal) => {
+                        const result = await sendInstruction(
+                          account,
+                          instruction(project.id, row, operation, text),
+                          signal
+                        )
+                        if (signal.aborted) {
+                          return
+                        }
+                        setNotice(
+                          result === 'received'
+                            ? label(
+                                'received',
+                                'Received by Unfold. Refresh to check pickup.',
+                                'Ontvangen door Unfold. Vernieuw om te zien of de opdracht is opgehaald.'
+                              )
+                            : result === 'conflict'
+                              ? label(
+                                  'conflict',
+                                  'Session changed. Instruction refused.',
+                                  'Sessie gewijzigd. Opdracht geweigerd.'
+                                )
+                              : label(
+                                  'unknown',
+                                  'Delivery unknown. Check the session before sending again.',
+                                  'Ontvangst onbekend. Controleer de sessie voordat je opnieuw verstuurt.'
+                                )
+                        )
+                        const updated = await inspectProject(account, project, signal)
+                        if (!signal.aborted) {
+                          setDetail(updated)
+                        }
+                      })
+                    }}
+                  />
+                  <SheetSecondaryButton
+                    disabled={busy}
+                    label={label('reload', 'Refresh session status', 'Sessiestatus vernieuwen')}
+                    onPress={() =>
+                      void run(async (signal) => {
+                        const updated = await inspectProject(account, project, signal)
+                        if (!signal.aborted) {
+                          setDetail(updated)
+                        }
+                      })
+                    }
+                  />
+                </>
               )}
-            </Pressable>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() =>
+                  void Linking.openURL(
+                    account.origin + '/#projects/' + encodeURIComponent(project.id)
+                  ).catch(() => fail(true))
+                }
+              >
+                <Text style={styles.link}>
+                  {label('openWeb', 'Open in browser', 'Openen in browser')}
+                </Text>
+              </Pressable>
+            </View>
           ))}
           <SheetSecondaryButton
             label={label('refresh', 'Refresh projects', 'Projecten vernieuwen')}
@@ -193,6 +319,7 @@ function ProjectList() {
             onPress={() =>
               void run(async () => {
                 setItems(undefined)
+                setDetail(undefined)
                 await SecureStore.deleteItemAsync(key)
                 setAccount(undefined)
                 await forget(account)
@@ -246,6 +373,7 @@ function ProjectList() {
 }
 
 const sheet = themedStyleSheet((colors) => ({
+  project: { gap: spacing.sm },
   group: { gap: spacing.sm, padding: spacing.lg },
   title: { ...type.rowTitle, color: colors.textSecondary },
   detail: { ...type.rowSubtitle, color: colors.textMuted },
