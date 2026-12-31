@@ -19,7 +19,15 @@ function lastReleaseBehindThisCheckout() {
 export function ownVersion(env = process.env) {
   const version = env.UNFOLD_DESKTOP_VERSION || lastReleaseBehindThisCheckout()
   if (!VERSION.test(version)) {
-    throw new Error(`UNFOLD_DESKTOP_VERSION is "${version}", and a release is named like 0.1.0, 0.1.0-alpha.1 or 0.1.0-rc.1`)
+    throw new Error(
+      `UNFOLD_DESKTOP_VERSION is "${version}", and a release is named like 0.1.0, 0.1.0-alpha.1 or 0.1.0-rc.1`
+    )
   }
   return version
+}
+
+export function isReleaseBuild() {
+  return Boolean(
+    process.env.UNFOLD_DESKTOP_VERSION && process.env.GITHUB_EVENT_NAME !== 'pull_request'
+  )
 }
