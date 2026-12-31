@@ -1,3 +1,4 @@
+import { UnfoldProjects } from './UnfoldProjects'
 import { Clipboard, Laptop, ScanQrCode } from 'lucide-react-native'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
@@ -62,6 +63,7 @@ export function MobileHomeEmptyState(props: {
             'Open Unfold on your computer, then Settings → Mobile.'
           )}
         />
+        <UnfoldProjects />
       </ScrollView>
       <View style={[styles.foot, wide]}>
         <SheetPrimaryButton

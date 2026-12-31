@@ -1,3 +1,4 @@
+import { UnfoldProjects } from './UnfoldProjects'
 import { ChevronRight, Plus, Trash2 } from 'lucide-react-native'
 import { memo, useCallback, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -145,6 +146,7 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
       </Pressable>
       {waitsForOrca ? <OrcaUnreachableLine /> : null}
       <SignedOutLine />
+      <UnfoldProjects />
     </>
   )
 }

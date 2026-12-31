@@ -102,6 +102,12 @@ adb shell -n wm size
 CHECKS
 ```
 
+## Sign in to projects on Android
+
+Choose **Sign in to Unfold projects** on Home. Enter the HTTPS origin of your Unfold installation. Check the address and compare the short code before approving in the browser. The server needs browser sign-in enabled. The phone stores its own credential in Android secure storage. It never needs a Mac credential. Project names come from the server at sign-in, on refresh and after returning to Home. A project opens in the browser with the browser's own session.
+
+Use **Sign out of Unfold** to remove the credential and request revocation. If the server cannot be reached, also revoke the Android sign-in from the web app. Access expires under the installation's editor sign-in policy. Pairing a runtime separately still controls access to its terminals and files.
+
 ## Pair With Desktop Unfold
 
 1. Open Unfold desktop.
