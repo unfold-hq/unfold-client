@@ -1,3 +1,4 @@
+import { useVisibleThreadReviews } from '../../sidebar/threads/unified/use-visible-thread-reviews'
 import { useDesktopChatSync } from '../desktop-chats/sync'
 import {
   useDesktopMeasurements,
@@ -10,6 +11,7 @@ import { useShallow } from '@/store/shallow'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { unifiedSidebarView, type UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
+import { ProjectSplit } from './ProjectSplit'
 import HiddenProjectsSection from '../../sidebar/hidden-projects/HiddenProjectsSection'
 import { SidebarLoadingStatus } from '../../sidebar/SidebarLoadingStatus'
 import { setVisibleWorktreeShortcutTargets } from '../../sidebar/worktree-list/listing/visible-worktrees'
@@ -181,6 +183,7 @@ function Projects({
     }
   }, [rows])
   const { projects, more } = useProjectsOfUnfold(inApp)
+  useVisibleThreadReviews(scroller, null, null, visible && view.reviews ? projects : null)
   const addedFolder = useAddedFolder()
   useEffect(() => takeAddedFolder(addedFolder, projects), [projects, addedFolder])
   useEffect(() => {
@@ -261,40 +264,48 @@ function Projects({
           appStoreActions.setRightSidebarTab('unfold-work')
         }}
       />
-      <ProjectList
-        projects={projects}
-        more={more}
-        selectedKey={project?.key}
-        records={records}
-        projectGroups={projectGroups}
-        groupDialogs={groupDialogs}
-        onOpen={(target) => {
-          const done = desktopAction('project')
-          openProject(target)
-          done()
-        }}
-      />
-      <HiddenProjectsSection />
-      {project ? (
-        <ProjectSessions
-          key={project.key}
-          project={project}
-          snoozed={snoozed}
-          done={done}
-          records={records}
-          view={view}
-          visible={visible}
-          folds={folded}
-          namesHomeHosts={namesHomeHosts}
-          actions={rowActions}
-          frontKey={marksCurrent ? frontKey : undefined}
-          revealedKey={revealedKey}
-          scrollerRef={setScroller}
-          scrollPositions={scrollPositions}
-        />
-      ) : (
-        <NoProjectYet />
-      )}
+      <ProjectSplit
+        enabled={!!project}
+        projects={
+          <>
+            <ProjectList
+              projects={projects}
+              more={more}
+              selectedKey={project?.key}
+              records={records}
+              projectGroups={projectGroups}
+              groupDialogs={groupDialogs}
+              onOpen={(target) => {
+                const done = desktopAction('project')
+                openProject(target)
+                done()
+              }}
+            />
+            <HiddenProjectsSection />
+          </>
+        }
+      >
+        {project ? (
+          <ProjectSessions
+            key={project.key}
+            project={project}
+            snoozed={snoozed}
+            done={done}
+            records={records}
+            view={view}
+            visible={visible}
+            folds={folded}
+            namesHomeHosts={namesHomeHosts}
+            actions={rowActions}
+            frontKey={marksCurrent ? frontKey : undefined}
+            revealedKey={revealedKey}
+            scrollerRef={setScroller}
+            scrollPositions={scrollPositions}
+          />
+        ) : (
+          <NoProjectYet />
+        )}
+      </ProjectSplit>
       <LeftSessions
         lines={left}
         view={view}

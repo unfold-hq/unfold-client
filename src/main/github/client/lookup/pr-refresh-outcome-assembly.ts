@@ -87,6 +87,9 @@ export function assemblePRRefreshFoundOutcome(args: {
       updatedAt: data.updatedAt,
       mergeable,
       ...(data.reviewDecision !== undefined ? { reviewDecision: data.reviewDecision } : {}),
+      ...(data.mergeQueuePosition !== undefined
+        ? { mergeQueuePosition: data.mergeQueuePosition }
+        : {}),
       ...(data.autoMergeEnabled !== undefined ? { autoMergeEnabled: data.autoMergeEnabled } : {}),
       ...(data.autoMergeAllowed !== undefined ? { autoMergeAllowed: data.autoMergeAllowed } : {}),
       ...(stackMergeMetadata || data.mergeQueueRequired !== undefined

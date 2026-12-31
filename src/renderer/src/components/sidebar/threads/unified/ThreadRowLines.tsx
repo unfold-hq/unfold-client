@@ -18,6 +18,7 @@ const META_ROW_TONE_CLASS_NAME =
 
 /** A row's words, with its state at the top right and its agent at the bottom right. */
 export function ThreadRowLines({
+  dense = false,
   title,
   titleClassName,
   above,
@@ -26,6 +27,7 @@ export function ThreadRowLines({
   marks,
   corner
 }: {
+  dense?: boolean
   title: string
   titleClassName?: string
   /** A place on its own line over the title; the state moves up beside it. */
@@ -37,7 +39,7 @@ export function ThreadRowLines({
   corner: ReactNode
 }): React.JSX.Element {
   const editor = useContext(ThreadRenameEditorContext)
-  const marksBesideTitle = !!above && !below && !folderPath
+  const marksBesideTitle = (dense || !!above) && !below && !folderPath
   return (
     <>
       {above ? (

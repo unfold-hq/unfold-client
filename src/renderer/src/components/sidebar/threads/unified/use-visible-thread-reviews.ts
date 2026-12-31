@@ -37,12 +37,37 @@ export function useVisibleThreadReviews(
     }
     const observer = new ResizeObserver(update)
     scrollers.forEach((area) => observer.observe(area))
+    const changes = new MutationObserver((records) => {
+      if (
+        records.some(
+          (record) =>
+            record.type === 'attributes' ||
+            [...record.addedNodes, ...record.removedNodes].some(
+              (node) =>
+                node instanceof Element &&
+                (node.matches('[data-review-worktree]') ||
+                  node.querySelector('[data-review-worktree]'))
+            )
+        )
+      ) {
+        update()
+      }
+    })
+    scrollers.forEach((area) =>
+      changes.observe(area, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-review-worktree']
+      })
+    )
     update()
     const stopVisibility = installWorktreeVisibleRefreshVisibilityListener(update)
     const stopScrolls = scrollers.map((area) =>
       installVisibleReviewCardScrollListener(area, update)
     )
     return () => {
+      changes.disconnect()
       observer.disconnect()
       stopVisibility()
       stopScrolls.forEach((stop) => stop())

@@ -17,6 +17,7 @@ import {
 
 const sidebarFields = (withWorkflowRun: boolean): string => `{
       number title state url updatedAt isDraft mergeable reviewDecision mergeStateStatus
+      mergeQueueEntry { position }
       autoMergeRequest { enabledAt }
       baseRefName headRefName baseRefOid headRefOid isCrossRepository
       headRepositoryOwner { login }
@@ -56,6 +57,7 @@ const pullRequestSchema = lazyZodSchema(() =>
     mergeable: z.enum(['UNKNOWN', 'MERGEABLE', 'CONFLICTING']),
     reviewDecision: z.enum(['APPROVED', 'CHANGES_REQUESTED', 'REVIEW_REQUIRED']).nullable(),
     mergeStateStatus: z.string().nullable(),
+    mergeQueueEntry: z.object({ position: z.number() }).nullish(),
     autoMergeRequest: z.object({ enabledAt: z.string() }).nullable(),
     baseRefName: z.string(),
     headRefName: z.string(),
@@ -237,9 +239,10 @@ export async function parsePullRequestSidebarResponse(
   const validStack = stack.success && entry.success && entry.data.position <= stack.data.size
   const stackMetadataChecked =
     stackErrors.length === 0 && ((pr.stack === null && pr.stackEntry === null) || validStack)
-  const { commits: _commits, stackEntry: _stackEntry, ...metadata } = pr
+  const { mergeQueueEntry, commits: _commits, stackEntry: _stackEntry, ...metadata } = pr
   return {
     ...metadata,
+    ...(mergeQueueEntry ? { mergeQueuePosition: mergeQueueEntry.position } : {}),
     baseRefOid: pr.baseRefOid ?? undefined,
     headRefOid: pr.headRefOid ?? undefined,
     statusCheckRollup: statusCheckRollup ?? [],
