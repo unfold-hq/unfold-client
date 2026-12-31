@@ -229,6 +229,8 @@ another key does not install over it, so a phone that has the test build removes
 
 ## Android Release
 
+See the [Desktop and Remote release guide](../docs/releases.md) for channels, versioning and promotion.
+
 Unfold Remote ships as `dev.unfoldhq.remote`. From the repository root:
 
 ```bash

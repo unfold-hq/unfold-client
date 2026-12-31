@@ -79,28 +79,7 @@ On the Mac:
 
 ## Release a version
 
-The Release workflow uses `@webgrip/semantic-release-config` with three branches.
-The fork commit is the `v0.0.0` baseline. Conventional commits after it determine the version.
-
-| Branch | First tag | GitHub visibility |
-| --- | --- | --- |
-| development | v0.1.0-alpha.1 | Prerelease |
-| rc | v0.1.0-rc.1 | Prerelease |
-| main | v0.1.0 | Latest |
-
-Push features and fixes to development. After reviewing the published alpha, fast-forward
-rc to its tagged commit. Create rc at that commit for the first promotion. After testing
-the published RC, fast-forward main to that exact commit. A merge commit changes the SHA
-and fails the promotion check. Only stable builds generate download page metadata.
-
-The Android build and shared desktop build start together. Desktop packages the
-shared output in three parallel Ubuntu jobs for Linux x64, Windows x64 and macOS
-arm64. The Linux job also starts the AppImage. A failed job leaves the draft
-unpublished without cancelling the other platforms. Publication requires all five
-desktop files, the APK and SHA256SUMS.
-For a failed build, rerun failed jobs or dispatch Release on the same branch with the
-draft version (without v). Leave the version empty to calculate a new release.
-Published releases cannot be rebuilt in place.
+See the [Desktop and Remote release guide](../../../docs/releases.md) for channel selection, versioning, parallel builds, promotion and draft recovery.
 
 The desktop app and the phone app share one version. It is not the version of Orca: the app keeps that one inside (`package.json`, `orca --version`), because plugins and paired computers compare it. `own-version.mjs` reads ours from `UNFOLD_DESKTOP_VERSION`, or from the last tag in a build on your own computer.
 

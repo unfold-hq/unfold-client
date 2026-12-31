@@ -6,7 +6,7 @@ Unfold Client is a soft fork of [Orca](https://github.com/stablyai/orca) by Love
 - **Unfold Remote** pairs your phone with your computer. Both devices need a direct network connection, such as the same Wi-Fi or a private network.
 - **The Unfold plugin** connects to an Unfold server you choose. You can also use the desktop app on its own.
 
-[Desktop downloads](https://unfoldhq.dev/desktop) · [Build both apps](config/scripts/own-app/README.md) · [Mobile setup](mobile/README.md)
+[Release guide](docs/releases.md) · [Desktop downloads](https://unfoldhq.dev/desktop) · [Build both apps](config/scripts/own-app/README.md) · [Mobile setup](mobile/README.md)
 
 ## Staying in sync with Orca
 
