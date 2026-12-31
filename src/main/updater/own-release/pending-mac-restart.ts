@@ -1,7 +1,7 @@
 import { app } from 'electron'
-let pending: { install: () => void; cancel: () => void } | undefined
+let pending: { install: () => Promise<void>; cancel: () => void } | undefined
 
-export function requestMacRestart(install: () => void, cancel: () => void) {
+export function requestMacRestart(install: () => Promise<void>, cancel: () => void) {
   pending = { install, cancel }
   try {
     app.quit()
@@ -17,14 +17,14 @@ export function cancelMacRestart() {
   current?.cancel()
 }
 
-export function finishMacRestart() {
+export async function finishMacRestart() {
   const current = pending
   pending = undefined
   if (!current) {
     return
   }
   try {
-    current.install()
+    await current.install()
   } catch (error) {
     console.error('[own-release] Could not replace Unfold', error)
   }

@@ -1,5 +1,5 @@
-import { renameSync, statSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
+import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
+import { rm, rename, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { BrowserWindow, dialog } from 'electron'
 import { OWN_VERSION } from '#shared/own-release/own-version'
@@ -73,21 +73,21 @@ export async function offerMacUpdate(manual: boolean, wanted: () => boolean) {
     if (response !== 1 || (!manual && !wanted())) {
       return 'later'
     }
-    if (blocked()) {
+    if ((await getMacUpdateRunningInstances()).length || blocked()) {
       return 'busy'
     }
     pending = true
     requestMacRestart(
-      () => {
+      async () => {
         const previous = join(stage.folder, 'Previous.app')
-        if (statSync(installedMacApp).ino !== stage.inode) {
+        if ((await stat(installedMacApp)).ino !== stage.inode) {
           throw new Error('Installation changed during update')
         }
-        renameSync(installedMacApp, previous)
+        await rename(installedMacApp, previous)
         try {
-          renameSync(stage.bundle, installedMacApp)
+          await rename(stage.bundle, installedMacApp)
         } catch (error) {
-          renameSync(previous, installedMacApp)
+          await rename(previous, installedMacApp)
           throw error
         }
       },

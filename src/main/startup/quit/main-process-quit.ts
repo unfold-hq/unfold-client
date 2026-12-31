@@ -316,7 +316,7 @@ function installWillQuitHandler(): void {
         console.error('[quit] Desktop core shutdown failed:', error)
       } finally {
         daemonDisconnectDone = true
-        finishMacRestart()
+        await finishMacRestart()
         app.quit()
       }
     })()

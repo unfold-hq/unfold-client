@@ -1,15 +1,27 @@
 import { createHash } from 'node:crypto'
-import { execFile } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 import { access, mkdir, mkdtemp, open, readFile, rm, stat, readdir } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { join } from 'node:path'
-import { promisify } from 'node:util'
+import { z } from 'zod'
 import { app } from 'electron'
 import { gt, valid } from 'semver'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 
-const run = promisify(execFile)
+async function run(program: string, args: string[], options = { timeout: 15000 }) {
+  const result = await runProcess({
+    program,
+    args,
+    timeoutMs: options.timeout,
+    maxOutputBytes: 1024 * 1024,
+    killOnOutputLimit: true
+  })
+  if (result.code !== 0 || result.timedOut || result.outputTruncated) {
+    throw new Error(`${program} failed to prepare the update`)
+  }
+  return result
+}
 const repo = 'unfold-hq/unfold-client'
 export const installedMacApp = '/Applications/Unfold.app'
 type Release = {
@@ -56,7 +68,24 @@ export async function publishedMacRelease(current: string) {
   if (!response.ok) {
     throw new Error(`Release check failed: ${response.status}`)
   }
-  return latestMacRelease((await response.json()) as Release[], current)
+  const releases = z.array(
+    z.object({
+      draft: z.boolean(),
+      tag_name: z.string(),
+      assets: z.array(
+        z.object({
+          name: z.string(),
+          digest: z
+            .string()
+            .nullish()
+            .transform((value) => value ?? ''),
+          state: z.string(),
+          size: z.number()
+        })
+      )
+    })
+  )
+  return latestMacRelease(releases.parse(await response.json()), current)
 }
 
 async function download(asset: Asset, archive: string) {
