@@ -93,8 +93,11 @@ rc to its tagged commit. Create rc at that commit for the first promotion. After
 the published RC, fast-forward main to that exact commit. A merge commit changes the SHA
 and fails the promotion check. Only stable builds generate download page metadata.
 
-The workflow builds the desktop installers and Android APK from the tag, starts the
-Linux app and publishes the draft once all files and SHA256SUMS are present.
+The Android build and shared desktop build start together. Desktop packages the
+shared output in three parallel Ubuntu jobs for Linux x64, Windows x64 and macOS
+arm64. The Linux job also starts the AppImage. A failed job leaves the draft
+unpublished without cancelling the other platforms. Publication requires all five
+desktop files, the APK and SHA256SUMS.
 For a failed build, rerun failed jobs or dispatch Release on the same branch with the
 draft version (without v). Leave the version empty to calculate a new release.
 Published releases cannot be rebuilt in place.
