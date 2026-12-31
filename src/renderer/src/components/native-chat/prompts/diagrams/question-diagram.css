@@ -1,0 +1,49 @@
+[data-question-diagram] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+[data-question-diagram][data-zoomed] {
+  cursor: grab;
+  user-select: none;
+}
+[data-question-diagram-art] > .mermaid-block,
+[data-question-diagram-art] > svg,
+[data-question-diagram-art] > .mermaid-block > svg {
+  width: 100%;
+  max-width: none !important;
+  height: 100%;
+}
+[data-question-diagram] :is(.pele-node, [data-question-model-node]) {
+  cursor: pointer;
+}
+[data-question-diagram]
+  :is(.pele-node, [data-question-model-node]):is([data-tour-current], :hover) {
+  outline: 2px dashed var(--chart-1);
+  outline-offset: 3px;
+}
+[data-question-diagram] :is(.pele-node, [data-question-model-node])[data-tour-selected] {
+  outline: 3px solid var(--chart-2);
+  outline-offset: 2px;
+}
+
+[data-question-model-node] {
+  --model-color: var(--chart-1);
+}
+[data-question-model-node][data-color='green'],
+[data-question-model-node][data-color='secondary'] {
+  --model-color: var(--chart-2);
+}
+[data-question-model-node][data-color='amber'],
+[data-question-model-node][data-color='orange'] {
+  --model-color: var(--chart-4);
+}
+[data-question-model-node] > rect {
+  stroke: var(--model-color);
+  fill: color-mix(in srgb, var(--model-color) 16%, var(--background));
+}
+[data-question-diagram] [data-question-model-node][data-tour-current] > rect {
+  stroke-width: 5px;
+}

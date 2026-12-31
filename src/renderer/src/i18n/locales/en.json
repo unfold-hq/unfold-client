@@ -24088,6 +24088,21 @@
         "collapse": "Collapse",
         "expand": "Expand"
       },
+      "diagram": {
+        "view": "Diagram view",
+        "likec4": "LikeC4",
+        "mermaid": "Mermaid",
+        "out": "Zoom out",
+        "in": "Zoom in",
+        "fit": "Fit diagram",
+        "expand": "Expand",
+        "error": "Could not draw this model. You can still answer below.",
+        "loading": "Drawing diagram…",
+        "pause": "Pause",
+        "play": "Play",
+        "step": "Walkthrough step",
+        "back": "Return to question"
+      },
       "question": {
         "otherPlaceholder": "Type your answer",
         "cancel": "Cancel",

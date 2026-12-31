@@ -272,6 +272,7 @@ export const electronViteConfig: UserConfig = {
     },
     resolve: {
       alias: {
+        'node:events': resolve('node_modules/events/events.js'),
         ...markdownParserAliases,
         '@renderer': resolve('src/renderer/src'),
         '@': resolve('src/renderer/src')
