@@ -131,8 +131,7 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     createParent: createRepo.createParent,
     setCreateParent: createRepo.setCreateParent
   })
-  const createKind: 'git' | 'folder' =
-    createRepo.createKindChoice ?? (createGitAvailability === 'unavailable' ? 'folder' : 'git')
+  const createKind: 'git' | 'folder' = createRepo.createKindChoice ?? 'folder'
 
   const {
     cloneUrl,
@@ -417,7 +416,7 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
             }
           })
         }}
-        onCreate={() => void createRepo.handleCreate(createKind)}
+        onCreate={(name) => void createRepo.handleCreate(createKind, name)}
       />
     </AddRepoDialogChrome>
   )

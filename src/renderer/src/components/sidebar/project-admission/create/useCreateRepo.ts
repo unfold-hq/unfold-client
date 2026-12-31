@@ -96,8 +96,7 @@ export function useCreateRepo(
   }, [mountedRef, options.runtimeEnvironmentId])
 
   const handleCreate = useCallback(
-    async (kind: 'git' | 'folder') => {
-      const name = createName.trim()
+    async (kind: 'git' | 'folder', name: string) => {
       // Block unresolved hosts so creation cannot silently fall back to this computer.
       if (!name || !createParent.trim() || options.hostId === null) {
         return
@@ -236,7 +235,6 @@ export function useCreateRepo(
       }
     },
     [
-      createName,
       createParent,
       fetchWorktrees,
       folderHandoff,

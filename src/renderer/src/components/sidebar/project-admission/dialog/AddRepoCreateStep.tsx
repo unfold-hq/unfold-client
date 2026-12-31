@@ -1,4 +1,4 @@
-import { useSubmitAttempt, useFieldError } from '@/components/ui/field-error'
+import { useSubmitAttempt } from '@/components/ui/field-error'
 import React, { useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, Folder, GitBranch, Loader2 } from 'lucide-react'
 import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
@@ -19,8 +19,7 @@ import {
   joinCreateProjectPath,
   type GitAvailability
 } from '../create/create-project-defaults'
-
-const CREATE_PROJECT_NAME_PLACEHOLDER = 'project-name'
+import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 
 type CreateStepProps = {
   createName: string
@@ -42,7 +41,7 @@ type CreateStepProps = {
   onParentChange: (value: string) => void
   onKindChange: (kind: 'git' | 'folder') => void
   onPickParent: () => void
-  onCreate: () => void
+  onCreate: (name: string) => void
 }
 
 export function CreateStep({
@@ -70,7 +69,8 @@ export function CreateStep({
   // Remote hosts need typed paths; expose Location so creation does not appear blocked.
   const [advancedOpen, setAdvancedOpen] = useState(manualParentEntry)
   const [attempted, setAttempted] = useSubmitAttempt()
-  const nameError = useFieldError(attempted && !createName.trim())
+  const [defaultName] = useState(() => `untitled-${createNonSecureContextUuid().slice(0, 8)}`)
+  const projectName = createName.trim() || defaultName
   const isFolderKind = createKind === 'folder'
   const createsGitRepo = !isFolderKind && gitAvailability !== 'unavailable'
   const enclosingGitRepo = useEnclosingGitRepo(
@@ -113,10 +113,9 @@ export function CreateStep({
       runtimeEnvironmentId
     ]
   )
-  const targetPathPreview = useMemo(() => {
-    const name = createName.trim() || CREATE_PROJECT_NAME_PLACEHOLDER
-    return createParent.trim() ? joinCreateProjectPath(createParent, name) : ''
-  }, [createName, createParent])
+  const targetPathPreview = createParent.trim()
+    ? joinCreateProjectPath(createParent, projectName)
+    : ''
   const gitKindLabel = t('auto.components.sidebar.AddRepoCreateStep.11fd2a7db8', 'Git repository')
   const folderKindLabel = t('auto.components.sidebar.AddRepoCreateStep.folder', 'Folder')
   const kindLabel = isFolderKind ? folderKindLabel : gitKindLabel
@@ -129,8 +128,8 @@ export function CreateStep({
     setAttempted(true)
     if (!createParent.trim()) {
       setAdvancedOpen(true)
-    } else if (createName.trim() && canSubmit) {
-      onCreate()
+    } else if (canSubmit) {
+      onCreate(projectName)
     }
   }
   if (browsingParent && runtimeEnvironmentId) {
@@ -152,8 +151,8 @@ export function CreateStep({
         </DialogTitle>
         <DialogDescription>
           {t(
-            'auto.components.sidebar.AddRepoCreateStep.b100311784',
-            'Name it and Unfold will create a real project with sensible defaults.'
+            'auto.components.sidebar.add.repo.local.start.actions.d72789705e',
+            'Start from an empty folder'
           )}
         </DialogDescription>
       </DialogHeader>
@@ -165,11 +164,11 @@ export function CreateStep({
             htmlFor="create-project-name"
             className="text-[11px] font-medium text-muted-foreground block"
           >
-            {t('auto.components.sidebar.AddRepoCreateStep.a8149a3a5a', 'Name')}
+            {t('auto.components.sidebar.AddRepoCreateStep.a8149a3a5a', 'Name')}{' '}
+            {t('auto.components.settings.RuntimeHostAccessForm.optional', '(optional)')}
           </label>
           <Input
             id="create-project-name"
-            {...nameError.props}
             value={createName}
             onChange={(e) => onNameChange(e.target.value)}
             onKeyDown={(e) => {
@@ -178,14 +177,13 @@ export function CreateStep({
                 submit()
               }
             }}
-            placeholder={t('auto.components.sidebar.AddRepoCreateStep.0ae45b8238', 'my-project')}
+            placeholder={defaultName}
             className="h-11 text-sm font-mono"
             disabled={isCreating}
             autoFocus
             autoComplete="off"
             spellCheck={false}
           />
-          {nameError.hint}
         </div>
         <ToggleGroup
           type="single"

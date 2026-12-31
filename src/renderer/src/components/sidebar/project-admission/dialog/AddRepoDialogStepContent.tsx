@@ -84,7 +84,7 @@ type AddRepoDialogStepContentProps = {
   onCreateParentChange: (parent: string) => void
   onCreateKindChange: (kind: 'git' | 'folder') => void
   onPickCreateParent: () => void
-  onCreate: () => void
+  onCreate: (name: string) => void
 }
 
 export function AddRepoDialogStepContent({
