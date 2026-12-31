@@ -98,7 +98,8 @@ const STATES: SidebarThread[] = [
 const rows = (
   saved: Partial<UnifiedSidebarView>,
   width: number,
-  interact?: (frame: HTMLElement) => Promise<void>
+  interact?: (frame: HTMLElement) => Promise<void>,
+  mergeQueuePosition?: number
 ) =>
   defineFixture({
     width,
@@ -116,6 +117,7 @@ const rows = (
                 data: {
                   provider: 'github',
                   number: 43922,
+                  mergeQueuePosition,
                   title: 'Fix the totals',
                   state: 'open',
                   url: 'https://example.com/pull/43922',
@@ -172,6 +174,19 @@ export const detailedLoaderOff = defineFixture({
     settings: { ...getDefaultSettings('/home/test'), experimentalNewAgentLoader: false }
   }
 })
+export const queuedReview = rows(
+  {},
+  280,
+  async (frame) => {
+    frame
+      .querySelector<HTMLElement>('button[data-review-worktree]')
+      ?.dispatchEvent(
+        new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: 150 })
+      )
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+  },
+  2
+)
 export const detailedNarrow = rows({}, 212)
 export const flat = rows({ threadGroupBy: 'none' }, 280)
 export const withoutProjectName = rows({ projectName: false }, 212)

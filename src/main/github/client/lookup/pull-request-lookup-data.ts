@@ -38,6 +38,7 @@ export type PullRequestLookupData = {
   autoMergeRequest?: unknown
   autoMergeEnabled?: boolean
   autoMergeAllowed?: boolean | null
+  mergeQueuePosition?: number
   mergeQueueRequired?: boolean | null
   viewerCanMerge?: boolean | null
   mergeMethodSettings?: GitHubPRMergeMethodSettings
