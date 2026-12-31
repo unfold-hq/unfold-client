@@ -108,7 +108,7 @@ export function ProjectList({
     <div
       ref={root}
       data-project-list=""
-      className="worktree-sidebar-scrollbar max-h-2/5 shrink-0 overflow-x-hidden overflow-y-auto px-1.5 pb-1.5"
+      className="worktree-sidebar-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-1.5"
     >
       {projects.map((project, index) => {
         const { heading, group, key, unfold } = project
@@ -130,7 +130,7 @@ export function ProjectList({
             onClick={() => onOpen(project)}
             className={cn(
               'active:bg-worktree-sidebar-accent',
-              'flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-[13px] outline-none',
+              'flex h-7 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-[13px] outline-none',
               'transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring motion-reduce:transition-none',
               selected
                 ? 'bg-worktree-sidebar-accent font-semibold text-foreground'
