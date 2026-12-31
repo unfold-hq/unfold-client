@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto'
 import { runProcess } from '@orca/process-host'
-import { access, mkdir, mkdtemp, open, readFile, rm, stat, readdir } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, open, readFile, stat, readdir } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { app } from 'electron'
 import { gt, valid } from 'semver'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
+import { rm } from '../../filesystem/asar-transparent-fs'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 
 async function run(program: string, args: string[], options = { timeout: 15000 }) {
@@ -145,6 +146,14 @@ async function verify(bundle: string, version: string) {
   await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle], { timeout: 180000 })
 }
 
+export async function discardMacUpdateFiles(path: string): Promise<void> {
+  try {
+    await rm(path, { recursive: true, force: true })
+  } catch (error) {
+    console.warn('[own-release] Could not remove temporary update files', error)
+  }
+}
+
 export async function stageMacRelease(asset: Asset, mayPrepare: () => boolean) {
   await access('/Applications', constants.W_OK)
   const cache = join(app.getPath('userData'), 'mac-releases')
@@ -185,12 +194,12 @@ export async function stageMacRelease(asset: Asset, mayPrepare: () => boolean) {
         path !== archive &&
         /^(?:stage-[A-Za-z0-9]{6}|[a-f0-9]{64}\.zip)$/.test(name)
       ) {
-        await rm(path, { recursive: true, force: true })
+        await discardMacUpdateFiles(path)
       }
     }
     return { folder, bundle, archive, inode: original.ino }
   } catch (error) {
-    await rm(folder, { recursive: true, force: true })
+    await discardMacUpdateFiles(folder)
     throw error
   }
 }

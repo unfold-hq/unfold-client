@@ -1,12 +1,17 @@
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
-import { rm, rename, stat } from 'node:fs/promises'
+import { rename, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { BrowserWindow, dialog } from 'electron'
 import { OWN_VERSION } from '#shared/own-release/own-version'
 import { translateMain as t } from '../../i18n/main-i18n'
 import { mainProcessState as state } from '../../startup/main-process-state'
 import { hasAutomaticInstallBlockingWork } from '../lifecycle/automatic-install-blocking-work'
-import { installedMacApp, publishedMacRelease, stageMacRelease } from './mac-release'
+import {
+  discardMacUpdateFiles,
+  installedMacApp,
+  publishedMacRelease,
+  stageMacRelease
+} from './mac-release'
 import { requestMacRestart } from './pending-mac-restart'
 
 function blocked() {
@@ -91,12 +96,12 @@ export async function offerMacUpdate(manual: boolean, wanted: () => boolean) {
           throw error
         }
       },
-      () => void rm(stage.folder, { recursive: true, force: true }).catch(console.warn)
+      () => void discardMacUpdateFiles(stage.folder)
     )
     return 'restarting'
   } finally {
     if (!pending) {
-      await rm(stage.folder, { recursive: true, force: true })
+      await discardMacUpdateFiles(stage.folder)
     }
   }
 }
