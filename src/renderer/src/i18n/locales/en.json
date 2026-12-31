@@ -37380,6 +37380,7 @@
     "unreachable": "unfoldhq.dev did not answer. Try again later."
   },
   "unfold": {
+    "resizeProjects": "Resize projects and sessions",
     "projects": {
       "title": "Projects",
       "actions": "Project actions for {{name}}",

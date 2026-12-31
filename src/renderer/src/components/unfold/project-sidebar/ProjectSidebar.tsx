@@ -4,6 +4,7 @@ import { useShallow } from '@/store/shallow'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { unifiedSidebarView, type UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
+import { ProjectSplit } from './ProjectSplit'
 import HiddenProjectsSection from '../../sidebar/hidden-projects/HiddenProjectsSection'
 import { SidebarLoadingStatus } from '../../sidebar/SidebarLoadingStatus'
 import { setVisibleWorktreeShortcutTargets } from '../../sidebar/worktree-list/listing/visible-worktrees'
@@ -240,35 +241,43 @@ function Projects({
         onConfirmSuppressExternalWorktreeInbox={nothing}
         onOpenWorktreeVisibility={handleOpenWorktreeVisibility}
       />
-      <ProjectList
-        projects={projects}
-        more={more}
-        selectedKey={project?.key}
-        records={records}
-        projectGroups={projectGroups}
-        groupDialogs={groupDialogs}
-        onOpen={openProject}
-      />
-      <HiddenProjectsSection />
-      {project ? (
-        <ProjectSessions
-          key={project.key}
-          project={project}
-          snoozed={snoozed}
-          done={done}
-          records={records}
-          view={view}
-          visible={visible}
-          folds={folded}
-          namesHomeHosts={namesHomeHosts}
-          actions={rowActions}
-          frontKey={marksCurrent ? frontKey : undefined}
-          revealedKey={revealedKey}
-          scrollerRef={setScroller}
-        />
-      ) : (
-        <NoProjectYet />
-      )}
+      <ProjectSplit
+        enabled={!!project}
+        projects={
+          <>
+            <ProjectList
+              projects={projects}
+              more={more}
+              selectedKey={project?.key}
+              records={records}
+              projectGroups={projectGroups}
+              groupDialogs={groupDialogs}
+              onOpen={openProject}
+            />
+            <HiddenProjectsSection />
+          </>
+        }
+      >
+        {project ? (
+          <ProjectSessions
+            key={project.key}
+            project={project}
+            snoozed={snoozed}
+            done={done}
+            records={records}
+            view={view}
+            visible={visible}
+            folds={folded}
+            namesHomeHosts={namesHomeHosts}
+            actions={rowActions}
+            frontKey={marksCurrent ? frontKey : undefined}
+            revealedKey={revealedKey}
+            scrollerRef={setScroller}
+          />
+        ) : (
+          <NoProjectYet />
+        )}
+      </ProjectSplit>
       <LeftSessions
         lines={left}
         view={view}

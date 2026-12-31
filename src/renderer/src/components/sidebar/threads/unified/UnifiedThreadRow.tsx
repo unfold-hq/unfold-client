@@ -55,6 +55,7 @@ function snoozeMenuState(thread: SidebarThread, snoozed: boolean, snoozable: boo
 
 /** One thread in the thread list. */
 export function UnifiedThreadRow({
+  dense = false,
   thread: listed,
   archived,
   snoozed,
@@ -66,6 +67,7 @@ export function UnifiedThreadRow({
   about,
   moreMenuItems
 }: {
+  dense?: boolean
   thread: SidebarThread
   archived: boolean
   snoozed: boolean
@@ -144,13 +146,13 @@ export function UnifiedThreadRow({
   const row = (
     <div
       className={cn(
-        'pb-1',
+        dense ? 'pb-0.5' : 'pb-1',
         // Under a heading, the card starts at its icon's left edge; Snoozed and Done have none, so the words align.
         archived || snoozed ? 'pl-0.5' : view.threadGroupBy !== 'none' && 'pl-2.5'
       )}
     >
       <ThreadRowFrame
-        layout="detailed"
+        layout={dense ? 'dense' : 'detailed'}
         label={facts.label}
         selected={selected}
         revealed={revealed}
@@ -159,6 +161,7 @@ export function UnifiedThreadRow({
         onOpen={() => actions.open(thread)}
       >
         <ThreadRowLines
+          dense={dense}
           title={facts.title}
           titleClassName={cn(
             // Colour alone: a change of weight would wrap the title anew; hover and focus match selection.
