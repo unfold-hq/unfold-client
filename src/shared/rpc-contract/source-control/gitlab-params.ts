@@ -1,3 +1,4 @@
+import { GitLabReviewSchema } from '#shared/gitlab/review'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
@@ -173,6 +174,14 @@ export const AddMRInlineComment = lazyZodSchema(() =>
       startSha: requiredString('Start SHA is required'),
       headSha: requiredString('Head SHA is required')
     }),
+    projectRef: GitLabProjectRef
+  })
+)
+
+export const SubmitMRReview = lazyZodSchema(() =>
+  RepoSelector.extend({
+    iid: z.number().int().positive(),
+    review: GitLabReviewSchema,
     projectRef: GitLabProjectRef
   })
 )

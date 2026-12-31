@@ -1,3 +1,6 @@
+import { useRef, useState } from 'react'
+import { ReviewDiff } from './ReviewDiff'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useCommentField } from '@/components/diff-comments/use-comment-field'
 import { inlineCommentLineNumber } from './inline-comment-line'
 import { useFieldError } from '@/components/ui/field-error'
@@ -16,6 +19,9 @@ type Props = {
 }
 
 export function GitLabFilesTab({ item, state, reviewActions }: Props) {
+  const [split, setSplit] = useState(false)
+  const [viewed, setViewed] = useState<Set<string>>(new Set())
+  const form = useRef<HTMLDivElement>(null)
   const t = useTranslate()
   const {
     details,
@@ -55,7 +61,7 @@ export function GitLabFilesTab({ item, state, reviewActions }: Props) {
         </div>
       ) : details?.files?.length ? (
         <>
-          <div className="rounded-md border border-border/50 bg-muted/20 p-3">
+          <div ref={form} className="rounded-md border border-border/50 bg-muted/20 p-3">
             <div className="grid grid-cols-[minmax(0,1fr)_80px] gap-2">
               <select
                 {...fileField.props}
@@ -112,37 +118,84 @@ export function GitLabFilesTab({ item, state, reviewActions }: Props) {
             </div>
           </div>
           <div className="space-y-2">
-            {details.files.map((file) => (
-              <div key={file.path} className="rounded-md border border-border/50 bg-muted/10">
-                <div className="flex items-center justify-between gap-2 border-b border-border/40 px-3 py-2">
-                  <div className="min-w-0">
-                    <div className="break-all font-mono text-xs text-foreground">{file.path}</div>
-                    {file.oldPath ? (
-                      <div className="break-all font-mono text-[11px] text-muted-foreground">
-                        {t('auto.components.GitLabItemDialog.a7eb4f4916', 'from')} {file.oldPath}
-                      </div>
-                    ) : null}
+            <div className="flex gap-1">
+              <Button
+                size="sm"
+                variant={!split ? 'secondary' : 'ghost'}
+                aria-pressed={!split}
+                onClick={() => setSplit(false)}
+              >
+                {t('auto.components.GitHubItemDialog.6e43a16435', 'Inline')}
+              </Button>
+              <Button
+                size="sm"
+                variant={split ? 'secondary' : 'ghost'}
+                aria-pressed={split}
+                onClick={() => setSplit(true)}
+              >
+                {t('auto.components.PullRequestPage.diffSplit', 'Split')}
+              </Button>
+            </div>
+            {details.files.map((file) => {
+              const key = JSON.stringify([item.url, details.headSha, file.path])
+              return (
+                <div key={file.path} className="rounded-md border border-border/50 bg-muted/10">
+                  <div className="flex items-center justify-between gap-2 border-b border-border/40 px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="break-all font-mono text-xs text-foreground">{file.path}</div>
+                      {file.oldPath ? (
+                        <div className="break-all font-mono text-[11px] text-muted-foreground">
+                          {t('auto.components.GitLabItemDialog.a7eb4f4916', 'from')} {file.oldPath}
+                        </div>
+                      ) : null}
+                    </div>
+                    <label className="ml-auto flex items-center gap-1 text-xs">
+                      <Checkbox
+                        checked={viewed.has(key)}
+                        onCheckedChange={(value) =>
+                          setViewed((previous) => {
+                            const next = new Set(previous)
+                            if (value) {
+                              next.add(key)
+                            } else {
+                              next.delete(key)
+                            }
+                            return next
+                          })
+                        }
+                      />
+                      {t('auto.components.GitHubItemDialog.af924014f8', 'Viewed')}
+                    </label>
+                    <div className="shrink-0 text-[11px] text-muted-foreground">
+                      <span className="text-[color:var(--git-decoration-added)]">
+                        +{file.additions}
+                      </span>{' '}
+                      <span className="text-[color:var(--git-decoration-deleted)]">
+                        -{file.deletions}
+                      </span>
+                    </div>
                   </div>
-                  <div className="shrink-0 text-[11px] text-muted-foreground">
-                    <span className="text-[color:var(--git-decoration-added)]">
-                      +{file.additions}
-                    </span>{' '}
-                    <span className="text-[color:var(--git-decoration-deleted)]">
-                      -{file.deletions}
-                    </span>
-                  </div>
+                  {file.diff ? (
+                    <ReviewDiff
+                      diff={file.diff}
+                      split={split}
+                      onLine={(n) => {
+                        setInlineCommentFilePath(file.path)
+                        setInlineCommentLine(String(n))
+                        form.current?.querySelector('textarea')?.focus()
+                      }}
+                    />
+                  ) : (
+                    <div className="px-3 py-3 text-xs text-muted-foreground">
+                      {t(
+                        'auto.components.GitLabItemDialog.007423f585',
+                        'Diff content unavailable.'
+                      )}
+                    </div>
+                  )}
                 </div>
-                {file.diff ? (
-                  <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words px-3 py-2 font-mono text-[11px] leading-4 text-foreground scrollbar-sleek">
-                    {file.diff}
-                  </pre>
-                ) : (
-                  <div className="px-3 py-3 text-xs text-muted-foreground">
-                    {t('auto.components.GitLabItemDialog.007423f585', 'Diff content unavailable.')}
-                  </div>
-                )}
-              </div>
-            ))}
+              )
+            })}
           </div>
         </>
       ) : details && details.files === undefined ? (

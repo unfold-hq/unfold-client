@@ -1,3 +1,4 @@
+import { useProjectRevision } from '../connection/use-unfold'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
@@ -16,9 +17,11 @@ export function useUnfoldProjectOf(
     project ? (settings?.unfoldProjects?.[project.key] ?? '') : ''
   )
   const alone = chosen === STANDS_ALONE
+  const revision = useProjectRevision()
   const read = useUnfoldAnswer(
     'project-here',
-    project?.path && !alone ? { path: project.path, name: project.name, chosen } : null
+    project?.path && !alone ? { path: project.path, name: project.name, chosen } : null,
+    revision
   )
   const known = project?.path ? undefined : project?.unfold?.id
   return useMemo(

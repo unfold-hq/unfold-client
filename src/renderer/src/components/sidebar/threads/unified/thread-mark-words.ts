@@ -1,13 +1,14 @@
 import type { Translate } from '@/i18n/use-translate'
+import { agentStateLabel } from '@/lib/agent-status/presentation/agent-state-label'
 import type { ThreadMark } from './thread-mark'
 
-/** A mark in one or two words; active states and unread dots need none. */
 export function threadMarkWords(
   mark: ThreadMark,
   t: Translate
 ): [words: string, className: string] | null {
   switch (mark) {
     case 'working':
+      return [agentStateLabel('working', t), 'text-agent-working-text']
     case 'monitoring':
     case 'done':
     case 'unread':

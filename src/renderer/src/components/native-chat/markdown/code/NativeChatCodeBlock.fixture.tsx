@@ -1,3 +1,4 @@
+import { NativeChatVisualOwnerContext } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatCodeBlock } from './NativeChatCodeBlock'
 
@@ -59,4 +60,21 @@ export const unlabeledWrapped = defineFixture({
     frame.querySelector<HTMLButtonElement>('[data-native-chat-code-block] button')?.click()
     revealActions(frame)
   }
+})
+
+const shellOwner = {
+  target: { kind: 'local' },
+  sessionId: 'example',
+  worktreeId: 'example'
+} as const
+
+export const shell = defineFixture({
+  width: 420,
+  render: () => (
+    <NativeChatVisualOwnerContext.Provider value={shellOwner}>
+      <div className="native-chat-appearance bg-background p-4">
+        <NativeChatCodeBlock language="bash">{'mise run codex-check\n'}</NativeChatCodeBlock>
+      </div>
+    </NativeChatVisualOwnerContext.Provider>
+  )
 })

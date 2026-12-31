@@ -1,3 +1,4 @@
+import { backgroundAgentTab } from '@/lib/workspace/tabs/close/background-tabs'
 import { useCallback } from 'react'
 import { hasUnsentBrowserNotes } from '@/store/slices/browser/annotations/browser-page-annotation'
 import { useAppStore } from '../../../store/index'
@@ -52,6 +53,9 @@ export function useTerminalBulkCloseActions(
           (unifiedTab?.contentType === 'browser' &&
             hasUnsentBrowserNotes(state, unifiedTab.entityId))
         ) {
+          continue
+        }
+        if (unifiedTab && backgroundAgentTab(state, unifiedTab)) {
           continue
         }
         if (unifiedTab && isEditorTabContentType(unifiedTab.contentType)) {

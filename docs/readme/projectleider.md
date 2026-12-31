@@ -1,0 +1,47 @@
+# De projectleider in Unfold Desktop
+
+Kies links een project en open **Project lead** boven de chats. Bij meerdere servers zie je ook de servernaam naast het project. Met **My attention** boven de projectlijst vind je projecten waar werk of een chat op je wacht. Het getal naast die knop telt projecten. Zonder serververbinding zie je er alleen lokale chats.
+
+## Begin met één gesprek
+
+Open **Project lead** en typ meteen je vraag. Gebruik de microfoon om te dicteren. Staat dicteren uit, kies dan **Set up dictation** om de spraakinstellingen te openen. Druk op Enter om te versturen. Een voorbeeld aanklikken vult alleen het tekstvak. Je hoeft geen server te kiezen of gesprekken aan te vinken. Stel gerust een vervolgvraag zoals “Welke daarvan wacht op mij?” Klik op een bron om de oorspronkelijke chat te openen.
+
+De gekozen AI ontvangt je vraag, maximaal drie eerdere vragen en antwoorden, mapnamen en van maximaal veertig recente chats in dit project de titel, status en een kort fragment. Dit kan geld kosten. Een fragment geeft geen volledig beeld. Controleer belangrijke conclusies in de bron. Via **…** kun je de AI wijzigen. Het gesprek blijft in dit venster tot je van project of account wisselt. Stoppen voorkomt dat een laat antwoord verschijnt. Een gestarte aanvraag kan nog kosten maken.
+
+## Laat je gesprekken ordenen
+
+Vraag bijvoorbeeld “Zet de gesprekken over inloggen bij elkaar en maak de titels korter.” Je krijgt een voorstel. Vink uit wat je wilt houden en kies **Apply changes** of verwerp het hele voorstel met **Discard**. **Undo** draait de laatste toegepaste indeling terug zolang het voorstel nog in beeld is. Geef nieuwe titels even tijd om te verschijnen.
+
+De projectleider gebruikt bestaande mappen of maakt een nieuwe hoofdmap in de zijbalk. Bestanden op schijf blijven staan. Alleen geopende ingebouwde chats kunnen een nieuwe titel krijgen. Als een gesprek intussen verplaatst of hernoemd is, controleer dan de actuele indeling en vraag opnieuw een voorstel. Bij een onbereikbare host kan een naamswijziging mislukken.
+
+## Vraag iets over het werk
+
+Open **… → Project conversation** voor het gesprek met de gekoppelde server. Meld je zo nodig aan bij Unfold en kies het bijbehorende project. Je ziet je eigen gesprek met dat project. Vraag bijvoorbeeld “Wat houdt de oplevering tegen?” Druk op Enter om je vraag te stellen. Shift+Enter begint een nieuwe regel.
+
+Controleer bij een voorstel de volledige opdracht, de bestemming en de getoonde kosten voordat je beslist. Met **Decline** wijs je een voorstel af. **Stop response** stopt het antwoord dat nog wordt geschreven. Het stopt geen werk dat al is gestart.
+
+## Eén vraag over meerdere chats
+
+Kies **… → Ask chats**. Een nog niet verstuurde projectvraag komt mee in het lege tekstvak. Typ bijvoorbeeld “Waarom verspringt het scherm als ik een vraag krijg?” Kies de AI die de vraag mag verwerken, Codex of Claude. Druk op Enter om de actie op de knop uit te voeren. Shift+Enter begint een nieuwe regel.
+
+| Keuze            | Wat er gebeurt                                                                                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auto**         | De AI kiest maximaal drie relevante chats, stelt voor elke chat een deelvraag en vergelijkt de resultaten.                                                                                                        |
+| **Pick related** | **Find related chats** toont eerst de voorgestelde chats met de reden en de deelvraag. Haal chats weg of vink andere aan. De volgende knop raadpleegt je selectie. Als je de vraag wijzigt, vervalt het voorstel. |
+| **Manual**       | Je kiest zelf maximaal zes bronnen. Alleen de gekozen chats worden geraadpleegd.                                                                                                                                  |
+
+In Auto en Pick related ontvangt de gekozen AI voor de selectie titels en maximaal 500 tekens per chat uit maximaal 40 recente projectchats met tekst. Een chat hoeft geen ticket te hebben. De AI kan ook niets vinden. Kies dan zelf een chat of maak je vraag specifieker.
+
+Standaard leest de AI per gekozen chat maximaal 8.000 tekens uit de laatste 32 geladen berichten, of de laatste voorvertoning als het gesprek niet geladen is. Het antwoord vermeldt de bron en een letterlijk fragment. De app controleert of het citaat in de gebruikte tekst voorkomt. Controleer de interpretatie met **Open chat**. De AI kan context missen. Voor selectie, elke geraadpleegde bron en het combineren van meerdere antwoorden kunnen afzonderlijke kosten gelden.
+
+## Vraag het aan de agents zelf
+
+Vink in Auto of Pick related **Ask idle agents in their chats** aan. Alleen geopende, beschikbare ingebouwde chats van dit project komen in aanmerking. Bij **Ask live agents** krijgt iedere geselecteerde agent je vraag met zijn deelvraag en een unieke referentie. De agent krijgt het verzoek om alleen te antwoorden. De gebruikelijke rechten, gereedschappen en kosten van die chat blijven gelden.
+
+De projectleider wacht per chat maximaal 90 seconden na acceptatie en verwerkt twee chats tegelijk. Alleen een antwoord dat met de juiste referentie begint telt mee. Een antwoord kan in de voorvertoning zijn ingekort. De gekozen AI ontvangt de gevonden antwoorden voor de samenvatting. Bij een ontbrekend antwoord kun je het oorspronkelijke gesprek openen. Controleer dit voordat je opnieuw verstuurt.
+
+Wil je precies dezelfde tekst rechtstreeks naar geopende chats sturen, kies dan **Manual** en **Send directly to agents instead**. Je ziet per chat de bezorgstatus. Voorvertoningen kunnen bij een eerdere vraag horen.
+
+## Stoppen en opnieuw beginnen
+
+**Stop after current calls** of het sluiten van het venster stopt de volgende stappen. Al verstuurde vragen kunnen nog worden uitgevoerd en kosten veroorzaken. Er is geen automatische herhaling. Met **New question** wis je de selectie en het antwoord. De resultaten van **Ask chats** zijn tijdelijk en verdwijnen bij het wisselen van project. Het projectgesprek zelf blijft bij Unfold.

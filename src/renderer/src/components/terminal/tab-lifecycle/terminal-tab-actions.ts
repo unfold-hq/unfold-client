@@ -1,3 +1,4 @@
+import { backgroundAgentTab } from '@/lib/workspace/tabs/close/background-tabs'
 import {
   getTerminalNoticeLifetime,
   retireTerminalNoticeLifetime
@@ -96,6 +97,15 @@ export function closeTerminalTab(tabId: string, options: CloseTerminalTabOptions
   )
   if (pinnedClose === 'stopped') {
     return
+  }
+
+  if (options.reason === 'user' && !options.rejectPinned && !options.lifecyclePtyId) {
+    const tab = state.unifiedTabsByWorktree[worktreeId]?.find(
+      (item) => item.contentType === 'terminal' && item.entityId === terminalTabId
+    )
+    if (tab && backgroundAgentTab(state, tab)) {
+      return
+    }
   }
 
   // Guard before web routing so X, middle-click, menu, keyboard and host-backed closes share running-process policy (#10142).

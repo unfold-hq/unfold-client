@@ -9101,7 +9101,6 @@
           "046751dbfb": "Bu klasörü ayrı bir Unfold projesi olarak ekleyin."
         },
         "AddRepoCreateStep": {
-          "0ae45b8238": "my-project",
           "a8149a3a5a": "Ad",
           "11fd2a7db8": "Git reposu",
           "folder": "Klasör",
@@ -9109,7 +9108,6 @@
           "gitRequiredForGitRepo": "Git reposu için Git gereklidir. Git olmadan oluşturmak için Klasör'ü seçin.",
           "insideGitRepo": "Bu konum {{repo}} Git repository'sinin içinde. Proje, onun içine yerleşmiş ayrı bir repository olacak. Kendi repository'si olmayan bir proje oluşturmak için Klasör'ü seçin.",
           "c7b9f94456": "Yeni proje oluştur",
-          "b100311784": "Bir ad verin, Unfold makul varsayılanlarla gerçek bir proje oluştursun.",
           "685b5eefe1": "{{parent}} içinde {{kind}}",
           "2a762f3b19": "Bu sunucuda Git kontrol ediliyor...",
           "c234df77f7": "Oluşturmadan önce bir üst klasör seçin veya girin.",
@@ -24253,6 +24251,8 @@
         "subtitle": "Dosyalar, ajanın okuyabileceği yollar olarak mesajınıza eklenir."
       },
       "copyCode": "Kodu kopyala",
+      "pasteInNewTerminal": "Yeni terminale yapıştır",
+      "terminalPasteUnconfirmed": "Yapıştırma doğrulanamadı. Tekrar denemeden önce terminali kontrol edin.",
       "wrapLines": "Satırları kaydır",
       "disableLineWrap": "Satır kaydırmayı kapat",
       "htmlPreview": "HTML önizlemesi",

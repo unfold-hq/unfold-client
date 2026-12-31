@@ -1,5 +1,6 @@
 // @protected-copy: preserve code controls used by approval prompts.
 import React, { useContext, useEffect, useRef, useState } from 'react'
+import { NativeChatTerminalDraftButton } from './NativeChatTerminalDraftButton'
 import { WrapText } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -56,6 +57,9 @@ export function NativeChatCodeBlock({
   const colored = useSeenOnScreen(content, highlights && deferHighlight && !sourceHidden)
   const actions = code ? (
     <>
+      {language && !plain && previewAvailable ? (
+        <NativeChatTerminalDraftButton language={language} code={code} />
+      ) : null}
       <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />
       <NativeChatCopyButton
         platformLineEndings

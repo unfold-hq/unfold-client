@@ -22,6 +22,7 @@ export function claudeMcpServer(row: McpServerStatus): AgentSessionMcpServer {
     name: row.name,
     status: row.status,
     source: row.source ?? row.scope ?? null,
+    toolNames: row.status === 'connected' ? row.tools?.map((tool) => tool.name) : undefined,
     toolCount: row.status === 'connected' ? (row.tools?.length ?? 0) : null,
     error: row.status === 'failed' ? agentSessionMcpFailureMessage(row.error ?? '') : null,
     // A disabled server must be enabled before the CLI will authenticate it.

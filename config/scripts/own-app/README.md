@@ -1,6 +1,6 @@
 # Build Unfold Desktop
 
-Unfold Desktop is Orca without any call to its makers, under our own name. It sends no usage data, asks the makers for no updates, news or switches, has no account, relay, sharing or feedback, and loads no runtime or plugin list from them. The phone app follows the same rule.
+Unfold Desktop is Orca without any call to its makers, under our own name. By default it sends no usage data. It asks the makers for no updates, news or switches, has no account, relay, sharing or feedback, and loads no runtime or plugin list from them. The phone app follows the same rule.
 
 ## Three layers
 
@@ -17,6 +17,14 @@ GitHub, the model providers and a plugin's own server stay reachable. Those are 
 These keep their Orca name on purpose, because plugins, agents and scripts rely on them: the command `orca`, `orca://` links, `ORCA_*` variables, `.orca` folders and plugin ids.
 
 `make-icons.mjs` draws every icon from Unfold's mark (`pnpm run build:icons`).
+
+## Project context
+
+Open **Context** in the project sidebar and choose **Add context**. Each addition requires a destination. Local references and instructions live in this desktop profile under the folder's repository ID. The app adds instructions to ordinary local chat messages, including first prompts. Slash commands skip them. **Add to draft** inserts a file path or link into the current local chat for review. Removing a reference leaves the original file alone.
+
+Shared instructions and links use the project's existing message to current and future agents. Shared files open the project's browser settings because they require a browser session. Choose **Add files on request** on a server that offers it. Older servers only have automatic attachments. Refresh the panel after adding files. The file delivery label and download link require a plugin that reports them.
+
+**What can this agent access?** shows project MCP settings and the active chat's reported options and skills. Open the chat's server list or use `/mcp` to search server and tool names. Providers that only report a tool count cannot supply individual names. A listing does not grant authorization.
 
 ## The walks through the projects
 
@@ -158,3 +166,9 @@ The import is one commit, `chore: import Orca <version>`, without the makers' ow
 6. Start it in a closed network and compare what it asks for with the official app.
 
 The makers' own updater stays off: `looksForUpdates()` in `src/main/updater/releases/looks-for-updates.ts` is its one switch.
+
+## Optional desktop measurements
+
+In project view, a connected user can enable measurements in Settings. Collection pauses while multiple servers are connected. The choice belongs to the account on the connected Unfold server. Older versions of the plugin or server may not support it. Only fixed action names, outcomes and rounded elapsed milliseconds leave the renderer, with the current consent revision. No session identifiers, text, filenames or paths are collected. Switching off deletes the account’s samples on the server when confirmed.
+
+Samples wait in memory for up to 15 seconds, with a limit of 50 per batch. Offline or excess samples can be lost. Frame timings use two animation callbacks as a presentation estimate. Output samples start at the visible chat commit when its journal grows, at most once per second. Startup measures renderer navigation through the first measurement mount. Neither measures process launch or agent readiness. The personal dashboard includes today and six previous UTC days. Shared results cover seven completed days and require five people per action and outcome.

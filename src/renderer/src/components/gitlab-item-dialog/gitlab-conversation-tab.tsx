@@ -1,3 +1,4 @@
+import { GitLabReply } from './ReviewControls'
 import { LoaderCircle } from 'lucide-react'
 import { TabsContent } from '@/components/ui/tabs'
 import { useTranslate } from '@/i18n/use-translate'
@@ -24,15 +25,19 @@ export function GitLabConversationTab({ item, state, reviewActions }: Props) {
         </div>
       ) : details?.comments?.length ? (
         details.comments.map((comment) => (
-          <CommentCard
-            key={comment.id}
-            comment={comment}
-            canResolve={isMR}
-            resolving={resolvingThreadId === comment.threadId}
-            onResolve={(threadId, resolved) =>
-              void reviewActions.handleResolveDiscussion(threadId, resolved)
-            }
-          />
+          <div key={comment.id}>
+            <CommentCard
+              comment={comment}
+              canResolve={isMR}
+              resolving={resolvingThreadId === comment.threadId}
+              onResolve={(threadId, resolved) =>
+                void reviewActions.handleResolveDiscussion(threadId, resolved)
+              }
+            />
+            {isMR && comment.threadId && (
+              <GitLabReply discussionId={comment.threadId} actions={reviewActions} />
+            )}
+          </div>
         ))
       ) : (
         <p className="text-sm text-muted-foreground">

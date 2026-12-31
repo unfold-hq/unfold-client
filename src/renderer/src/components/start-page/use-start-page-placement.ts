@@ -1,3 +1,4 @@
+import { withLocalInstructions } from '@/lib/project-context/local-context'
 import {
   type ComposerHostPairing,
   readComposerHostPairing
@@ -270,7 +271,12 @@ export function useStartPagePlacement(args: StartPagePlacementArgs) {
         launch: {
           ...(agent && prompt.trim()
             ? {
-                prompt,
+                prompt:
+                  !projectless &&
+                  place?.hostId === 'local' &&
+                  (!choice?.executionHostId || choice.executionHostId === 'local')
+                    ? withLocalInstructions(place.id, prompt)
+                    : prompt,
                 ...(promptImages.length
                   ? { promptAttachments: imageSendAttachments(promptImages) }
                   : {}),

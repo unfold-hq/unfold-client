@@ -211,7 +211,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     sendBlockedReason: hostSendGate.sendBlockedReason ?? install.sendBlockedReason
   })
   const unfoldPane = { ...activeProps, worktreeId: ownerWorktreeId }
-  useTellOpenChat(unfoldPane, controller, surface.rootRef)
+  useTellOpenChat(unfoldPane, controller, surface.rootRef, composerTransport)
   const { stripes, transport } = useStripes(unfoldPane, controller, forks, composerTransport)
   const continuation = useNativeChatInterruptedContinuation({
     ...controller,

@@ -3098,9 +3098,6 @@
   "auto.components.setup.guide.SetupGuideProgressRing.dac3a4724a": {
     "ko": "설정 단계 {{value1}}개 중 {{value0}}개 완료"
   },
-  "auto.components.sidebar.AddRepoCreateStep.0ae45b8238": {
-    "ko": "my-project"
-  },
   "auto.components.sidebar.AddRepoCreateStep.11fd2a7db8": {
     "ko": "Git 저장소"
   },

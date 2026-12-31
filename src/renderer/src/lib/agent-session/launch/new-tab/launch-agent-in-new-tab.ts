@@ -257,6 +257,7 @@ function openAgentInNewTab(
       ...(onPromptDelivered ? { onPromptDelivered } : {}),
       ...(onPromptDeliveryUnconfirmed ? { onPromptDeliveryUnconfirmed } : {})
     })
+    args.onTerminalTab?.(launched.tabId)
     return {
       surface: { kind: 'local-terminal', tabId: launched.tabId },
       startupPlan,
@@ -322,6 +323,7 @@ function openAgentInNewTab(
 
   // Persist tab order or terminals-first reconciliation would jump the new tab to index 0.
   persistAgentLaunchTabOrder(worktreeId, tab.id)
+  args.onTerminalTab?.(tab.id)
 
   return {
     surface: { kind: 'local-terminal', tabId: tab.id },

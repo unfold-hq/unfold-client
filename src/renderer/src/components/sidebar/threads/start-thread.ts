@@ -1,3 +1,5 @@
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
+import { launchPaneKey } from './thread-record'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { LaunchAgentInNewTabArgs } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-args'
 import { getRuntimeEnvironmentRegistration } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
@@ -75,6 +77,7 @@ export function createThreadOwnerChangeCheck(hostId: ExecutionHostId) {
 }
 
 type ThreadLaunchOptions = {
+  onSession?: (key: string) => void
   /** Null opens a plain terminal; absent uses the workspace's default agent. */
   agent?: TuiAgent | null
   /** What a plain terminal runs first. */
@@ -319,6 +322,7 @@ export async function startThread(
     }
     const result = launchAgentInNewTabWithOutcome({
       ...options.launch,
+      onTerminalTab: (tabId) => options.onSession?.(launchPaneKey(tabId)),
       requestId: createNonSecureContextUuid(),
       agent,
       worktreeId,
@@ -351,6 +355,14 @@ export async function startThread(
         return opening
       }
     })
+    if (options.onSession && result && !('refused' in result)) {
+      const onSession = options.onSession
+      void result.structuredSettlement?.then((outcome) => {
+        if (outcome.kind === 'structured') {
+          onSession(chatPaneKey(outcome.sessionId))
+        }
+      })
+    }
     if (inBackground) {
       const started = await startAgentLaunchInBackground(result, worktreeId)
       // A server that never answered may have started it, so its folder stays.

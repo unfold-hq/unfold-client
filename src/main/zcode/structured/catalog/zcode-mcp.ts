@@ -75,6 +75,7 @@ export async function manageZcodeMcp(
           name,
           status,
           source: readString(sourceObj?.kind) ?? readString(entry.source) ?? null,
+          toolNames: reportedTools(entry.tools),
           toolCount,
           error: readString(entry.error) ?? null,
           canSignIn: false,
@@ -101,6 +102,7 @@ export async function manageZcodeMcp(
         name,
         status,
         source: readString(entry?.source) ?? null,
+        toolNames: reportedTools(rawTools),
         toolCount:
           typeof entry?.toolCount === 'number'
             ? entry.toolCount
@@ -117,4 +119,11 @@ export async function manageZcodeMcp(
   } catch (error) {
     return { status: 'failed', message: agentSessionMcpFailureMessage(error) }
   }
+}
+
+function reportedTools(tools: unknown): string[] | undefined {
+  if (!Array.isArray(tools)) {
+    return undefined
+  }
+  return tools.flatMap((tool) => readString(tool) ?? readString(asRecord(tool)?.name) ?? [])
 }

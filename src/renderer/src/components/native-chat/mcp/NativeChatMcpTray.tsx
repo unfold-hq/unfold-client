@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -364,7 +365,16 @@ function McpTrayList({
   const t = useTranslate()
   const pending = state.pending
   const atRest = isTrayAtRest(state)
-  const groups = groupAgentSessionMcpServers(state.servers)
+  const [filter, setFilter] = useState('')
+  const query = filter.trim().toLowerCase()
+  const groups = groupAgentSessionMcpServers(
+    state.servers.filter(
+      (server) =>
+        server.name.toLowerCase().includes(query) ||
+        server.toolNames?.some((name) => name.toLowerCase().includes(query)) ||
+        server.name === state.signIn?.server
+    )
+  )
   // Unfold's group sits above the agent's own, so the list grows to keep them in view.
   const tall = groups.some((group) => group.source === ORCA_MCP_SOURCE)
   return (
@@ -374,6 +384,21 @@ function McpTrayList({
         tall ? 'max-h-80' : 'max-h-52'
       )}
     >
+      <div className="sticky top-0 z-10 bg-popover px-3 py-1">
+        <Input
+          type="search"
+          density="compact"
+          aria-label={t('unfold.tools.search', 'Find a server or tool')}
+          placeholder={t('unfold.tools.search', 'Find a server or tool')}
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+        />
+      </div>
+      {groups.length === 0 && (
+        <p role="status" className="px-3 py-2 text-muted-foreground">
+          {t('unfold.tools.none', 'No matching servers or tools.')}
+        </p>
+      )}
       {groups.map((group) => {
         // Servers the agent reports no source for are its own; under Unfold's, say whose.
         const label =
@@ -390,6 +415,7 @@ function McpTrayList({
                 <NativeChatMcpServerRow
                   key={server.name}
                   server={server}
+                  query={query}
                   runtime={runtime}
                   hostName={hostName}
                   {...(signInWithOrca && server.orca?.signsIn && server.orca.url !== null

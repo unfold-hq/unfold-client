@@ -60,6 +60,7 @@ export function UnifiedThreadRow({
   snoozed,
   namesHomeHosts,
   actions,
+  onSelectThread,
   selected,
   revealed,
   view,
@@ -71,6 +72,7 @@ export function UnifiedThreadRow({
   snoozed: boolean
   namesHomeHosts: boolean
   actions: UnifiedThreadActions
+  onSelectThread?: () => void
   selected: boolean
   revealed: boolean
   view: UnifiedSidebarView
@@ -156,7 +158,7 @@ export function UnifiedThreadRow({
         revealed={revealed}
         dimmed={recedingBusy}
         lit={menuOpen}
-        onOpen={() => actions.open(thread)}
+        onOpen={onSelectThread ?? (() => actions.open(thread))}
       >
         <ThreadRowLines
           title={facts.title}

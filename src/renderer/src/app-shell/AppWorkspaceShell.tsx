@@ -1,3 +1,4 @@
+import { ReviewsHost } from '@/components/reviews/ReviewsHost'
 import { useSavedStartPages } from '@/components/start-page/saved-start-pages'
 import { startsNewWorkspaceByDefault } from '#shared/settings/unified-sidebar-view'
 import { buildProjectWindowComposerModalData } from '@/lib/workspace/creation/project-window-create-target'
@@ -400,6 +401,7 @@ export function AppWorkspaceShell(props: {
                       <SharedBotPendingPageHost />
                     </div>
                   </AgentStage>
+                  <ReviewsHost />
                 </div>
               </div>
             </div>

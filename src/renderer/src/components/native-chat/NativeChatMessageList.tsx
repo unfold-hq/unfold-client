@@ -74,6 +74,7 @@ import { useNativeChatTurnDiffs } from './tools/diffs/use-native-chat-turn-diffs
 import { useNativeChatTurnOpenedPullRequests } from './tools/pull-requests/use-native-chat-turn-opened-pull-requests'
 import { NativeChatPullRequestChangeContext } from './tools/pull-requests/NativeChatOpenedPullRequestCard'
 import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-transcript-tail-row'
+import { useDesktopOutputFrame } from '../unfold/desktop-measurements'
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatLiveStepScope } from './conversation/turns/NativeChatLiveClock'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
@@ -146,7 +147,8 @@ export function NativeChatMessageList({
   })
   const { agentId: subagentId, messages, turnRows, working, rowsInOrder } = scope
   const { stripes, timedRows } = useStripesBeside(subagentId, paneStripes, rowsBeside)
-  useRereadWorkersOnNewRows(journalItems?.length ?? 0)
+  useRereadWorkersOnNewRows(journalItems?.length ?? 0, isVisible)
+  useDesktopOutputFrame(isVisible, journalItems?.length ?? 0)
   // Pending reads cannot page, and failed ones only by hand; recovery remounts the sentinel to recheck its range.
   const showOlderHistory =
     hasMore && (session.readPhase === 'ready' || catchUp === 'failed') && scope.pagesHistory

@@ -1,5 +1,6 @@
-import type { MouseEventHandler, ReactNode } from 'react'
+import { useContext, type MouseEventHandler, type ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
+import { ThreadRenameEditorContext } from './ThreadRenameInput'
 
 export type CardRowLayout = 'compact' | 'full'
 
@@ -22,6 +23,7 @@ export function CardRowFrame({
   onOpen: MouseEventHandler<HTMLButtonElement>
   end?: ReactNode
 }): React.JSX.Element {
+  const editor = useContext(ThreadRenameEditorContext)
   const compact = layout === 'compact'
   const isTab = layout === 'tab'
   return (
@@ -61,14 +63,15 @@ export function CardRowFrame({
           </span>
         ) : null}
         <span
-          aria-hidden
+          aria-hidden={editor ? undefined : true}
           className={cn(
             'pointer-events-none min-w-0 flex-1 truncate',
+            editor && 'pointer-events-auto relative z-10',
             selected ? 'text-foreground' : 'text-muted-foreground',
             !icon && 'tabular-nums group-hover/compact-agent-row:text-worktree-sidebar-foreground'
           )}
         >
-          {title}
+          {editor ?? title}
         </span>
         {compact || isTab ? (
           end

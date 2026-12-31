@@ -1,6 +1,9 @@
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { forgeCredentialTarget } from '@/runtime/source-control/forge/forge-credential-target'
+import type { GitLabReview } from '#shared/gitlab/review'
 import { inlineCommentLineNumber } from './inline-comment-line'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { getCommentBodySubmitState } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { translate } from '@/i18n/i18n'
@@ -284,7 +287,9 @@ export function useGitLabReviewActions(
     [claimDetailsOwner, item, mountedRef, repoSelector, setDetails, setResolvingThreadId]
   )
 
+  const submission = useGitLabSubmission(item, repoSelector, state, handleRefresh, onItemChanged)
   return {
+    ...submission,
     handleChangeReviewer,
     handleResolveDiscussion,
     handleSubmitInlineComment,
@@ -293,3 +298,45 @@ export function useGitLabReviewActions(
 }
 
 export type GitLabReviewActions = ReturnType<typeof useGitLabReviewActions>
+
+function useGitLabSubmission(
+  item: GitLabWorkItem | null,
+  repoSelector: GitLabDialogRepoSelector | null,
+  state: GitLabItemDialogState,
+  handleRefresh: () => void,
+  onItemChanged: () => void
+) {
+  const { details, claimDetailsOwner } = state
+  const [submitting, setSubmitting] = useState(false)
+  async function submitReview(review: GitLabReview) {
+    if (!item || item.type !== 'mr' || !repoSelector || submitting || !details) {
+      return false
+    }
+    const owns = claimDetailsOwner()
+    setSubmitting(true)
+    const id = repoSelector.sourceContext?.repoId || repoSelector.repoId
+    const result = await Promise.resolve()
+      .then(() =>
+        callRuntimeRpc(forgeCredentialTarget(repoSelector), 'gitlab.submitMRReview', {
+          repo: id ? `id:${id}` : repoSelector.repoPath,
+          iid: item.number,
+          projectRef: details.item.projectRef ?? item.projectRef ?? null,
+          review
+        })
+      )
+      .catch((error: unknown) => {
+        showGitLabMutationError(error)
+        return null
+      })
+    if (owns()) {
+      setSubmitting(false)
+      handleRefresh()
+    }
+    onItemChanged()
+    if (result && !result.ok) {
+      toast.error(codeHostErrorText(result))
+    }
+    return result?.ok ?? false
+  }
+  return { submitting, submitReview }
+}

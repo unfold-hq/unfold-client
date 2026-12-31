@@ -25,7 +25,11 @@ export function NativeChatQuestionConfirmButton({
       variant={answered ? 'default' : 'outline'}
       size="sm"
       disabled={disabled}
-      onClick={onConfirm}
+      onClick={(event) => {
+        if (event.detail <= 1) {
+          onConfirm()
+        }
+      }}
       className="ml-auto h-auto min-h-8 max-w-full whitespace-normal wrap-anywhere"
     >
       {label}

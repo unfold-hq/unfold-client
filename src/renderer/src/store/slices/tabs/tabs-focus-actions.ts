@@ -1,3 +1,4 @@
+import { revealTabs } from '@/lib/workspace/tabs/close/background-tabs'
 import { isAutomaticWorkspaceOpen } from '@/lib/workspace/activation/automatic-workspace-open'
 import { isGroupUnderStartPage } from '@/lib/workspace/creation/worktree-creation-surface'
 import type { TabsSlice } from './tabs-slice-contract'
@@ -228,6 +229,7 @@ export function createTabsFocusActions(
 
       if (outcome.activated) {
         const { tab } = outcome.activated
+        revealTabs([tab.id])
         if (opts?.recordFocus !== false && isEditorTabContentType(tab.contentType)) {
           noteUserFilePick(tab.entityId)
         }

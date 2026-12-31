@@ -1,14 +1,12 @@
 import { settledThreadKey } from './thread-keys'
 import { ClosedChoices, noClosedChoices, memoizeOpenProjection } from './snooze/closed-choices'
 import { syncPhoneSnooze } from './snooze/thread-notification-sync'
-import { registerThreadChats } from '@/lib/workspace/tabs/close/listed-thread-chats'
 import { useTabsSentToOtherWindows } from '@/lib/workspace/tab-moves/tabs-sent-to-other-windows'
 import { useThreadSnapshots } from './use-thread-snapshots'
 import { useClosedThreads } from './use-closed-threads'
 import { restoreCompletion, rollbackReplacement, sameChoice } from './thread-history-writer'
 import {
   useEffect,
-  useLayoutEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -146,10 +144,6 @@ export function useThreadHistory(
     ]
   )
   const opened = selectOpened(closedWakes, saving)
-  useLayoutEffect(
-    () => registerThreadChats({ profile, records: opened.records }),
-    [profile, opened.records]
-  )
   const doneThreads = useShallow((rows: SidebarThread[]) => rows)(opened.doneThreads)
   // A reopened pane may have superseded its closed choice before leaving again.
   const closedChoices = useMemo(() => {

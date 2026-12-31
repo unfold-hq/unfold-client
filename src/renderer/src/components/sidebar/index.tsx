@@ -1,3 +1,5 @@
+import { BackgroundAgents } from './BackgroundAgents'
+import { ReviewsButton } from '../reviews/ReviewsHost'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -192,6 +194,7 @@ function Sidebar({
   const projectsSection = (
     <ThreadRowsVisible.Provider key="projects" value={projectsVisible}>
       {!sections.projects.hidden && header}
+      {!secondarySidebar && <ReviewsButton />}
       {!isPairedWebClientWindow() && (
         <>
           <SeveredTerminalDaemonBanner />
@@ -296,6 +299,7 @@ function Sidebar({
           aria-hidden={hiddenByRailPage || undefined}
           {...(setScoped ? {} : dropHandlers)}
         >
+          {sidebarOpen && !setScoped && !showingAgents && <BackgroundAgents />}
           {/* Keep one history owner across sidebar toggles, including clients without IndexedDB. */}
           {(rowsMounted || sections.threads.enabled) && (
             <>

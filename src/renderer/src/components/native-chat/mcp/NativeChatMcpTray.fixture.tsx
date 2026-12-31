@@ -78,6 +78,7 @@ function fixture(
   return defineFixture({
     width: options.width ?? 640,
     interact: async (frame) => {
+      frame.querySelector('details')?.setAttribute('open', '')
       const language = options.language ?? 'en'
       await loadRendererUiLanguage(language)
       useAppStore.setState(({ settings }) =>
@@ -148,6 +149,15 @@ function fixture(
   })
 }
 
+export const searchableTools = fixture({
+  servers: [
+    server('docs', 'connected', {
+      source: 'project',
+      toolCount: 3,
+      toolNames: ['find_document', 'read_document', 'list_folders']
+    })
+  ]
+})
 export const groupedList = fixture({ servers: CLAUDE_SERVERS })
 
 export const localSignIn = fixture({

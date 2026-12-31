@@ -6,7 +6,10 @@ import type { RuntimeGitLabMutationCommands } from '../integrations/gitlab/runti
 import type { RuntimeGitLabQueryCommands } from '../integrations/gitlab/runtime-gitlab-query-commands'
 
 type GitLabQueryName = Exclude<keyof RuntimeGitLabQueryCommands, 'constructor'>
-type GitLabMutationName = Exclude<keyof RuntimeGitLabMutationCommands, 'constructor'>
+type GitLabMutationName = Exclude<
+  keyof RuntimeGitLabMutationCommands,
+  'constructor' | 'submitGitLabRepoMRReview'
+>
 type GitHubProjectName = Exclude<keyof RuntimeGitHubProjectCommands, 'constructor'>
 type GitHubReviewQueryName =
   | 'getRepoIssue'

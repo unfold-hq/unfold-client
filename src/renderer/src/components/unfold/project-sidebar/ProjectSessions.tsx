@@ -1,7 +1,9 @@
-import { useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { desktopAction } from '../desktop-measurements'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { ProjectLead } from './ProjectLead'
 import { ChevronRight, FolderPlus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Collapse } from '@/components/ui/collapse'
+import { CollapsePresence } from '@/components/ui/collapse'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -22,12 +24,19 @@ import { ticketOfSession } from '../session-tickets'
 import { FolderMenuItems } from './FolderMenuItems'
 import { NoFolderYet } from './NoFolderYet'
 import { ProjectFolderSection } from './ProjectFolderSection'
-import { addProjectFolder, NO_PROJECT_FOLDERS, placeSession } from './project-folders'
+import { startInFolder } from './start-in-folder'
+import {
+  moveProjectFolder,
+  addProjectFolder,
+  NO_PROJECT_FOLDERS,
+  placeSession
+} from './project-folders'
 import {
   lacksFolder,
   NO_PROJECT,
   projectNameOf,
   sessionKeysOf,
+  projectSessionTree,
   threadsByFolder,
   type SidebarProject,
   type ThreadLine
@@ -57,6 +66,7 @@ export function ProjectSessions({
   actions,
   frontKey,
   revealedKey,
+  scrollPositions,
   scrollerRef
 }: {
   project: SidebarProject
@@ -72,11 +82,22 @@ export function ProjectSessions({
   /** Undefined while the start page covers the session behind it. */
   frontKey: string | undefined
   revealedKey: string | null
+  scrollPositions: Map<string, number>
   scrollerRef: Ref<HTMLDivElement>
 }): React.JSX.Element {
   const t = useTranslate()
   const [naming, setNaming] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const viewport = listRef.current?.parentElement
+    if (!viewport) {
+      return
+    }
+    viewport.scrollTop = scrollPositions.get(project.key) ?? 0
+    return () => {
+      scrollPositions.set(project.key, viewport.scrollTop)
+    }
+  }, [project.key, scrollPositions])
   const own = useAppStoreKey(
     'settings',
     (settings) => settings?.projectFolders?.[project.key] ?? NO_PROJECT_FOLDERS
@@ -93,20 +114,29 @@ export function ProjectSessions({
     }),
     [snoozed, done, project]
   )
-  useRowGlide(
-    listRef,
-    [
-      ...own.folders.flatMap(({ id }) => [id, ...(byFolder.get(id) ?? []).map(({ key }) => key)]),
-      '|',
-      ...loose.map(({ key }) => key)
-    ].join('\n')
+  const tree = useMemo(
+    () => projectSessionTree(own.folders, { byFolder, loose }),
+    [own.folders, byFolder, loose]
   )
+  useRowGlide(listRef, tree.order)
+  const switching = useRef<{ key: string; finish: ReturnType<typeof desktopAction> } | null>(null)
+  useLayoutEffect(() => {
+    if (switching.current?.key === frontKey && switching.current) {
+      switching.current.finish()
+      switching.current = null
+    }
+  }, [frontKey])
+  useLayoutEffect(() => () => switching.current?.finish('cancelled'), [])
   useSessionTicketKeys(project.key, project.threads, records)
   const label = projectNameOf(project) ?? t('startPage.noProject', 'No project')
   const place = (keys: readonly string[], folderId: string | null): void =>
     placeSession(project.key, keys, folderId)
-  const newFolder = (keys?: readonly string[]): void =>
-    setNaming(addProjectFolder(project.key, t('unfold.folders.untitled', 'New folder'), keys?.[0]))
+  const newFolder = (keys?: readonly string[], parentId?: string): void => {
+    desktopAction('folder_create')()
+    setNaming(
+      addProjectFolder(project.key, t('unfold.folders.untitled', 'New folder'), keys?.[0], parentId)
+    )
+  }
   const drop = useSessionDrop(project.key, (keys) => place(keys, null))
   // The project's own checkout goes without saying; only a copy of it is worth a second line.
   const shortView = useMemo(() => ({ ...view, workspaceName: false }), [view])
@@ -123,6 +153,17 @@ export function ProjectSessions({
           snoozed={line.snoozed}
           namesHomeHosts={namesHomeHosts}
           actions={actions}
+          onSelectThread={() => {
+            switching.current?.finish('cancelled')
+            const finish = desktopAction('session')
+            if (line.key === frontKey) {
+              finish()
+              switching.current = null
+            } else {
+              switching.current = { key: line.key, finish }
+            }
+            actions.open(line.thread)
+          }}
           selected={line.key === frontKey}
           revealed={line.key === revealedKey}
           view={line.thread.worktree.isMainWorktree ? shortView : view}
@@ -148,6 +189,31 @@ export function ProjectSessions({
     )
   }
 
+  const renderFolders = (parentId?: string): ReactNode =>
+    (tree.children.get(parentId) ?? []).map((folder) => (
+      <ProjectFolderSection
+        key={folder.id}
+        projectKey={project.key}
+        folder={folder}
+        threads={tree.subtree.get(folder.id) ?? []}
+        folders={own.folders}
+        hasChildren={tree.children.has(folder.id)}
+        onStart={(surface) => void startInFolder(project, folder.id, surface)}
+        onNew={() => newFolder(undefined, folder.id)}
+        onMove={(target) => moveProjectFolder(project.key, folder.id, target)}
+        records={records}
+        naming={naming === folder.id}
+        onNamingChange={(on) => setNaming(on ? folder.id : null)}
+        onDropSession={(keys) => place(keys, folder.id)}
+      >
+        {() => (
+          <>
+            {renderFolders(folder.id)}
+            {(byFolder.get(folder.id) ?? []).map(renderThread)}
+          </>
+        )}
+      </ProjectFolderSection>
+    ))
   const isEmpty =
     project.threads.length === 0 &&
     own.folders.length === 0 &&
@@ -176,6 +242,7 @@ export function ProjectSessions({
           </>
         )}
       </div>
+      {project.key !== NO_PROJECT && <ProjectLead project={project} actions={actions} />}
       <div
         ref={scrollerRef}
         data-unified-thread-list=""
@@ -183,20 +250,7 @@ export function ProjectSessions({
         className="worktree-sidebar-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-2"
       >
         <div ref={listRef}>
-          {own.folders.map((folder) => (
-            <ProjectFolderSection
-              key={folder.id}
-              projectKey={project.key}
-              folder={folder}
-              threads={(byFolder.get(folder.id) ?? []).map(({ thread }) => thread)}
-              records={records}
-              naming={naming === folder.id}
-              onNamingChange={(on) => setNaming(on ? folder.id : null)}
-              onDropSession={(keys) => place(keys, folder.id)}
-            >
-              {(byFolder.get(folder.id) ?? []).map(renderThread)}
-            </ProjectFolderSection>
-          ))}
+          {renderFolders()}
           <div
             {...drop.handlers}
             data-unfold-sessions=""
@@ -285,6 +339,17 @@ function HeadingButton({
   )
 }
 
+let warmed = false
+function warmReopener() {
+  if (warmed) {
+    return
+  }
+  warmed = true
+  void import('../../sidebar/threads/reopen-thread').catch(() => {
+    warmed = false
+  })
+}
+
 function SessionRow({
   rowKey,
   projectKey,
@@ -296,13 +361,24 @@ function SessionRow({
   sessionKeys: readonly string[]
   children: ReactNode
 }): React.JSX.Element {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const cancelWarm = () => clearTimeout(timer.current)
+  const warmOnIntent = () => {
+    cancelWarm()
+    timer.current = setTimeout(warmReopener, 75)
+  }
+  useLayoutEffect(() => () => clearTimeout(timer.current), [])
   const drag = useSessionDrag(projectKey, sessionKeys)
   return (
     <div
       data-thread-list-row={rowKey}
       data-glide-key={rowKey}
+      onPointerEnter={warmOnIntent}
+      onPointerLeave={cancelWarm}
+      onPointerDown={warmReopener}
+      onFocus={warmReopener}
       className={cn(
-        'transition-opacity duration-150 motion-reduce:transition-none',
+        'active:bg-worktree-sidebar-accent rounded-lg transition-opacity duration-150 motion-reduce:transition-none',
         drag.dragging && 'opacity-40'
       )}
       {...drag.handlers}
@@ -345,7 +421,9 @@ export function AsideSection({
         <span className="flex-1 text-left">{title}</span>
         <span className="text-3xs tabular-nums">{lines.length}</span>
       </button>
-      <Collapse open={open}>{lines.map(renderThread)}</Collapse>
+      <CollapsePresence value={open ? lines : null}>
+        {(shown) => shown.map(renderThread)}
+      </CollapsePresence>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { create } from 'zustand'
 import type { useStructuredAgentSession } from '@/components/native-chat/session/structured/use-structured-agent-session'
@@ -16,6 +17,7 @@ export type OpenChat = {
   /** Its folder is on this computer. */
   here: boolean
   working: boolean
+  access?: Pick<NativeChatStructuredComposerTransport, 'optionSnapshot' | 'mcpPanel'>
   /** The last message, which changes with every new one. */
   upTo: string
   messages: () => readonly NativeChatMessage[]
@@ -24,6 +26,14 @@ export type OpenChat = {
 }
 
 const useOpenChats = create<{ byTab: Readonly<Record<string, OpenChat>> }>(() => ({ byTab: {} }))
+
+export const onOpenChatsChanged = (listener: () => void) => useOpenChats.subscribe(listener)
+
+export function readOpenChat(sessionId: string, worktreeId: string): OpenChat | undefined {
+  return Object.values(useOpenChats.getState().byTab).find(
+    (chat) => chat.sessionId === sessionId && chat.worktreeId === worktreeId
+  )
+}
 
 function tellOfChat(chat: OpenChat): () => void {
   useOpenChats.setState(({ byTab }) => ({ byTab: { ...byTab, [chat.tabId]: chat } }))
@@ -65,8 +75,10 @@ export function useTellOpenChat(
     worktreeId: string | null
   },
   controller: Pick<ReturnType<typeof useStructuredAgentSession>, 'messages' | 'isWorking'>,
-  rootRef: RefObject<HTMLElement | null>
+  rootRef: RefObject<HTMLElement | null>,
+  access: NativeChatStructuredComposerTransport
 ): void {
+  const { optionSnapshot, mcpPanel } = access
   const wanted = useAppStoreKey('settings', showsProjectView)
   const { tabId, sessionId, agent, worktreeId } = pane
   const here = pane.target.kind === 'local'
@@ -87,10 +99,23 @@ export function useTellOpenChat(
       worktreeId,
       here,
       working: isWorking,
+      access: { optionSnapshot, mcpPanel },
       upTo,
       messages: () => latest.current,
       pane: () => rootRef.current
     }
     return tellOfChat(chat)
-  }, [wanted, tabId, sessionId, agent, worktreeId, here, isWorking, upTo, rootRef])
+  }, [
+    wanted,
+    tabId,
+    sessionId,
+    agent,
+    worktreeId,
+    here,
+    isWorking,
+    upTo,
+    rootRef,
+    optionSnapshot,
+    mcpPanel
+  ])
 }
