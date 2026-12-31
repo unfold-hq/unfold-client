@@ -244,7 +244,7 @@ jobs:
           pnpm install --frozen-lockfile --dir mobile
           node "$TOOLS"/android-tools.mjs --out "$HOME/android"
       - name: Make the Android app
-        run: node "$TOOLS"/build-phone-app.mjs --version "$UNFOLD_DESKTOP_VERSION"
+        run: env -u ANDROID_SDK_ROOT node "$TOOLS"/build-phone-app.mjs --version "$UNFOLD_DESKTOP_VERSION"
       - if: github.event_name != 'pull_request'
         name: Put the app on the release page
         env:
