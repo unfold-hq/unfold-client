@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    branches: [main]
+    branches: [development, rc, main]
   pull_request:
     paths:
       - .github/release-tools/**
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Build the files of this release again, such as 0.1.0. Empty releases what main holds now.
+        description: Build the files of this release again, such as 0.1.0. Leave empty to release the selected branch.
         required: false
 
 permissions:
@@ -30,6 +30,7 @@ env:
 
 jobs:
   version:
+    if: github.event_name == 'pull_request' || (github.ref_type == 'branch' && contains(fromJSON('["development","rc","main"]'), github.ref_name))
     name: Decide the version
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -38,15 +39,46 @@ jobs:
     outputs:
       version: ${{ inputs.version || steps.release.outputs.version }}
     steps:
-      - if: inputs.version == ''
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
-      - if: inputs.version == ''
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check release channel and fork baseline
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF_NAME" in
+            development) suffix='-alpha\.[1-9][0-9]*'; previous='' ;;
+            rc) suffix='-rc\.[1-9][0-9]*'; previous=alpha ;;
+            main) suffix=''; previous=rc ;;
+            *) exit 1 ;;
+          esac
+          if [[ -n "$VERSION" ]]; then
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$suffix$ ]]
+            git merge-base --is-ancestor "refs/tags/v$VERSION" HEAD
+            test "$(gh release view "v$VERSION" --json isDraft --jq .isDraft)" = true
+            exit 0
+          fi
+          base=c91841a0904c24cf044565237e6f38c68e997904
+          git merge-base --is-ancestor "$base" HEAD
+          if ! git show-ref --verify --quiet refs/tags/v0.0.0; then
+            test "$GITHUB_REF_NAME" = development
+            test -z "$(git tag --merged HEAD --list 'v[0-9]*')"
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v0.0.0 -f sha="$base"
+            git tag v0.0.0 "$base"
+          fi
+          test "$(git rev-parse 'v0.0.0^{commit}')" = "$base"
+          if [[ -n "$previous" ]]; then
+            tag=$(git tag --points-at HEAD --list "v*-$previous.*" --sort=-v:refname | head -1)
+            test -n "$tag"
+            test "$(gh release view "$tag" --json isDraft,isPrerelease --jq '.isPrerelease and (.isDraft | not)')" = true
+          fi
       - if: inputs.version == ''
         name: Install Webgrip's release tools
         run: npm ci --prefix .github/release-tools --ignore-scripts --no-audit --no-fund
@@ -123,6 +155,7 @@ jobs:
         run: |
           APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run --auto-servernum node "$TOOLS"/try-app.mjs --app "$(ls "$PWD"/installers/*.AppImage)" --picture picture-linux.png -- --no-sandbox --disable-gpu
       - name: Measure the files
+        if: "!contains(env.UNFOLD_DESKTOP_VERSION, '-')"
         run: node "$TOOLS"/download-page/describe-installers.mjs --installers installers --date "$(date +%F)" --out described
       - if: github.event_name != 'pull_request'
         name: Put the files on the release page
@@ -169,7 +202,7 @@ jobs:
   publish:
     name: Show the release
     needs: [version, desktop, phone]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.desktop.result == 'success' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.desktop.result == 'success' && needs.phone.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -187,4 +220,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           UNFOLD_DESKTOP_VERSION: ${{ needs.version.outputs.version }}
-        run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip
+        run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip .apk

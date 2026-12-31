@@ -8,9 +8,11 @@ const HIGHEST_CODE_GOOGLE_PLAY_TAKES = 2_100_000_000
 describe('phoneAppVersion', () => {
   it('gives every later release a higher Android build number', () => {
     const inOrder = [
+      '0.1.0-alpha.1',
+      '0.1.0-alpha.499',
       '0.1.0-rc.1',
       '0.1.0-rc.2',
-      '0.1.0-rc.425',
+      '0.1.0-rc.499',
       '0.1.0',
       '0.1.1-rc.1',
       '0.1.1',
@@ -37,7 +39,7 @@ describe('phoneAppVersion', () => {
     }
   )
 
-  it.each(['21.0.0', '0.1000.0', '0.1.100', '0.1.0-rc.999'])(
+  it.each(['21.0.0', '0.1000.0', '0.1.100', '0.1.0-alpha.500', '0.1.0-rc.500'])(
     'refuses %s, whose number would collide with another release',
     (version) => {
       expect(() => phoneAppVersion(version)).toThrow('too high for Android')

@@ -23,8 +23,8 @@ async function github(url, options = {}) {
 async function releaseOfThisVersion() {
   const releases = await github(`${API}?per_page=100`)
   const release = releases.find((candidate) => candidate.tag_name === tag)
-  if (!release) {
-    throw new Error(`There is no release ${tag} in ${GH_REPO}`)
+  if (!release?.draft) {
+    throw new Error(`There is no draft release ${tag} in ${GH_REPO}`)
   }
   return release
 }
@@ -59,7 +59,11 @@ async function publish(expectedEndings) {
     .map(({ name, digest }) => `${digest.replace('sha256:', '')}  ${name}\n`)
     .toSorted((one, other) => one.slice(66).localeCompare(other.slice(66)))
   await addFile('SHA256SUMS', Buffer.from(sums.join('')))
-  await github(url, { method: 'PATCH', body: JSON.stringify({ draft: false }) })
+  const prerelease = tag.includes('-')
+  await github(url, {
+    method: 'PATCH',
+    body: JSON.stringify({ draft: false, prerelease, make_latest: prerelease ? 'false' : 'true' })
+  })
   console.log(`${tag} is online`)
 }
 

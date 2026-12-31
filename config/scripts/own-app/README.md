@@ -79,13 +79,25 @@ On the Mac:
 
 ## Release a version
 
-A merge into `main` with a `feat` or a `fix` makes a release by itself; a `docs`, `ci` or `chore` does not. The workflow "Release" (`.github/workflows/release.yml`) does it with the profile that every Webgrip repository uses, `@webgrip/semantic-release-config`:
+The Release workflow uses `@webgrip/semantic-release-config` with three branches.
+The fork commit is the `v0.0.0` baseline. Conventional commits after it determine the version.
 
-1. `webgrip-release` reads the commits since the last tag, picks the next version, tags it and makes a draft release with the notes. The first one is 0.1.0. Until 1.0.0 a breaking change raises the middle number.
-2. The workflow builds the installers and the Android app from that tag, and starts the Linux app.
-3. It puts the files and their checksums on the release page, and only then makes the release visible. A draft that stays is a build that failed: start the workflow by hand with that version. Without a tag nothing was decided yet: start it by hand and leave the version empty.
+| Branch | First tag | GitHub visibility |
+| --- | --- | --- |
+| development | v0.1.0-alpha.1 | Prerelease |
+| rc | v0.1.0-rc.1 | Prerelease |
+| main | v0.1.0 | Latest |
 
-The desktop app does not wait for the phone app. When only the Android build fails, the release goes online without it and the workflow stays red. Repair the cause, then choose "Re-run failed jobs" on that run: it adds the app and writes the checksums again, and leaves the installers as they are.
+Push features and fixes to development. After reviewing the published alpha, fast-forward
+rc to its tagged commit. Create rc at that commit for the first promotion. After testing
+the published RC, fast-forward main to that exact commit. A merge commit changes the SHA
+and fails the promotion check. Only stable builds generate download page metadata.
+
+The workflow builds the desktop installers and Android APK from the tag, starts the
+Linux app and publishes the draft once all files and SHA256SUMS are present.
+For a failed build, rerun failed jobs or dispatch Release on the same branch with the
+draft version (without v). Leave the version empty to calculate a new release.
+Published releases cannot be rebuilt in place.
 
 The desktop app and the phone app share one version. It is not the version of Orca: the app keeps that one inside (`package.json`, `orca --version`), because plugins and paired computers compare it. `own-version.mjs` reads ours from `UNFOLD_DESKTOP_VERSION`, or from the last tag in a build on your own computer.
 

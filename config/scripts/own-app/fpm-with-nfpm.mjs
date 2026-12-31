@@ -83,7 +83,8 @@ writeFileSync(
     name: asked.name,
     arch: { x86_64: 'amd64', aarch64: 'arm64' }[asked.architecture] ?? asked.architecture,
     platform: 'linux',
-    version: asked.version,
+    // Debian and RPM sort a tilde before the corresponding stable version.
+    version: asked.version.replace(/[-_](alpha|rc)\./, '~$1.'),
     version_schema: 'none',
     maintainer: asked.maintainer,
     vendor: asked.vendor,
