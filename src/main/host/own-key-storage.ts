@@ -146,18 +146,21 @@ export const ownKeyStorage = {
     }
   },
   async isAsyncEncryptionAvailable(): Promise<boolean> {
+    await prepareOwnKey()
     return ownKeyStorage.isEncryptionAvailable()
   },
   encryptString(plainText: string): Buffer {
     return sealOrcadSecret(ownKey(), plainText)
   },
   async encryptStringAsync(plainText: string): Promise<Buffer> {
+    await prepareOwnKey()
     return ownKeyStorage.encryptString(plainText)
   },
   decryptString(cipher: Buffer): string {
     return openOrcadSecret(ownKey(), cipher)
   },
   async decryptStringAsync(cipher: Buffer): Promise<{ result: string; shouldReEncrypt: boolean }> {
+    await prepareOwnKey()
     return { result: ownKeyStorage.decryptString(cipher), shouldReEncrypt: false }
   }
 }
