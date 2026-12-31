@@ -22,10 +22,16 @@ export function OwnReleaseSetting(): React.JSX.Element {
   const updateSettings = appStoreActions.updateSettingsOrThrow
   const [saving, setSaving] = useState(false)
   const title = t('ownRelease.setting', 'Look for new versions')
-  const description = t(
-    'ownRelease.settingDescription',
-    'Unfold asks unfoldhq.dev when it starts and once a day. It never downloads or installs anything by itself.'
-  )
+  const description =
+    window.api.platform.get().platform === 'darwin' && window.api.platform.get().arch === 'arm64'
+      ? t(
+          'ownRelease.macUpdates',
+          'When installed in Applications, Unfold downloads published versions, including pre-releases, and asks before reopening. Updates wait while local work could be interrupted.'
+        )
+      : t(
+          'ownRelease.settingDescription',
+          'Unfold asks unfoldhq.dev when it starts and once a day. It never downloads or installs anything by itself.'
+        )
 
   function change(next: boolean): void {
     setSaving(true)
