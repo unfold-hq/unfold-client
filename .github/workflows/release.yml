@@ -12,6 +12,9 @@ on:
       - native/own-app-prebuilt/**
   workflow_dispatch:
     inputs:
+      package_version:
+        description: Publish an existing release to GitHub Packages without building it. Enter its version without v and leave the build version empty.
+        required: false
       version:
         description: Build the files of this release again, such as 0.1.0. Leave empty to release the selected branch.
         required: false
@@ -20,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event.pull_request.number || 'main' }}
+  group: release-${{ github.event.pull_request.number || (inputs.package_version && format('package-{0}', inputs.package_version)) || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -30,7 +33,7 @@ env:
 
 jobs:
   version:
-    if: github.event_name == 'pull_request' || (github.ref_type == 'branch' && contains(fromJSON('["development","rc","main"]'), github.ref_name))
+    if: github.event_name == 'pull_request' || (inputs.package_version == '' && github.ref_type == 'branch' && contains(fromJSON('["development","rc","main"]'), github.ref_name))
     name: Decide the version
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -318,3 +321,28 @@ jobs:
           GH_REPO: ${{ github.repository }}
           UNFOLD_DESKTOP_VERSION: ${{ needs.version.outputs.version }}
         run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip .dmg .apk
+
+  packages:
+    name: Publish installers to GitHub Packages
+    needs: [version, publish]
+    if: >-
+      ${{ !cancelled() && github.repository == 'unfold-hq/unfold-client' &&
+          github.ref_type == 'branch' && contains(fromJSON('["development","rc","main"]'), github.ref_name) &&
+          (needs.publish.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.package_version != '')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
+        with:
+          version: 1.5.0
+      - name: Verify the release, publish one version and check the registry digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.package_version || needs.version.outputs.version }}
+        run: bash .github/release-tools/publish-package.sh "$VERSION"
