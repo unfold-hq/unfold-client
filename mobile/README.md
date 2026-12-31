@@ -104,6 +104,10 @@ CHECKS
 
 ## Sign in to projects on Android
 
+An Android build can set `EXPO_PUBLIC_UNFOLD_PROJECTS_ORIGIN` to an HTTPS origin without credentials or a path. Home then offers **Open projects in browser** before sign-in and suggests the address for native sign-in. The browser handles interactive access gates and keeps its own session. This shortcut sends no app credentials and does not pair a computer or move a session.
+
+Only after the installation serves the Android gateway, set `EXPO_PUBLIC_UNFOLD_ANDROID_GATEWAY=1` alongside that origin to prefix native API requests there with `/android/v1`. The browser approval address stays at the original HTTPS origin. Other servers retain their regular API paths. A failed gateway request never retries through another route.
+
 Choose **Sign in to Unfold projects** on Home. Enter the HTTPS origin of your Unfold installation. Check the address and compare the short code before approving in the browser. The server needs browser sign-in enabled. The phone stores its own credential in Android secure storage. It never needs a Mac credential. Project names come from the server at sign-in, on refresh and after returning to Home. A project opens in the browser with the browser's own session.
 
 Use **Sign out of Unfold** to remove the credential and request revocation. If the server cannot be reached, also revoke the Android sign-in from the web app. Access expires under the installation's editor sign-in policy. Pairing a runtime separately still controls access to its terminals and files.

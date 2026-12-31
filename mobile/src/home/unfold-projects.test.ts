@@ -1,10 +1,13 @@
 import { expect, it } from 'vitest'
 import { instruction, personalSessions } from './project-session'
-import { checkTicket, projectOrigin } from './unfold-projects'
+import { checkTicket, projectApi, projectOrigin } from './unfold-projects'
 
 it('binds browser approval to the chosen HTTPS server and the exact device ticket', () => {
   const origin = projectOrigin('https://work.example/')
   expect(origin).toBe('https://work.example')
+  expect(projectApi(origin, origin, '1')).toBe('https://work.example/android/v1')
+  expect(projectApi(origin, origin, '0')).toBe(origin)
+  expect(projectApi(origin, 'https://other.example', '1')).toBe(origin)
   for (const address of [
     'http://work.example',
     'https://other@work.example',

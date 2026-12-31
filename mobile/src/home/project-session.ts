@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { askService } from '../account/service-request'
-import { AccessLost, type Credential } from './unfold-projects'
+import { AccessLost, projectApi, type Credential } from './unfold-projects'
 
 const identifier = z.string().min(1).max(160)
 const session = z.object({
@@ -65,7 +65,7 @@ function verify(status: number | null) {
 }
 
 async function portable(account: Credential, body: object, signal: AbortSignal) {
-  const reply = await askService(account.origin + '/api/desktop-chats', {
+  const reply = await askService(projectApi(account.origin) + '/api/desktop-chats', {
     signal,
     accessToken: account.token,
     unfoldRequest: true,
@@ -81,7 +81,7 @@ export async function inspectProject(
 ) {
   const { id, tenant } = project
   const result = await askService(
-    account.origin + '/api/client-projects/' + encodeURIComponent(id),
+    projectApi(account.origin) + '/api/client-projects/' + encodeURIComponent(id),
     {
       accessToken: account.token,
       signal

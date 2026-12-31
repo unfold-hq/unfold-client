@@ -10,6 +10,27 @@ export function projectOrigin(input: string) {
   return origin
 }
 
+function configuredProjects() {
+  const input = process.env.EXPO_PUBLIC_UNFOLD_PROJECTS_ORIGIN
+  if (!input) {
+    return undefined
+  }
+  try {
+    return projectOrigin(input)
+  } catch {
+    return undefined
+  }
+}
+
+export const projectsOrigin = configuredProjects()
+export function projectApi(
+  origin: string,
+  configured = projectsOrigin,
+  gateway = process.env.EXPO_PUBLIC_UNFOLD_ANDROID_GATEWAY
+) {
+  return gateway === '1' && origin === configured ? origin + '/android/v1' : origin
+}
+
 const ticket = z.object({
   code: z.string().regex(/^[A-Za-z0-9_-]{12}$/),
   userCode: z.string().regex(/^[A-Z]{4}-[A-Z]{4}$/),
@@ -32,7 +53,7 @@ export function checkTicket(origin: string, value: unknown) {
 
 export async function begin(input: string, signal: AbortSignal) {
   const origin = projectOrigin(input)
-  const response = await askService(origin + '/api/auth/editor', {
+  const response = await askService(projectApi(origin) + '/api/auth/editor', {
     body: { client: 'android' },
     signal
   })
@@ -49,10 +70,13 @@ export async function approved(request: Awaited<ReturnType<typeof begin>>, signa
     if (signal.aborted || Date.now() >= request.deadline) {
       break
     }
-    const response = await askService(request.origin + '/api/auth/editor/' + request.code, {
-      body: { secret: request.secret },
-      signal
-    })
+    const response = await askService(
+      projectApi(request.origin) + '/api/auth/editor/' + request.code,
+      {
+        body: { secret: request.secret },
+        signal
+      }
+    )
     if (response.status === 202 || response.status === 429 || response.status === null) {
       continue
     }
@@ -81,7 +105,7 @@ const directory = z.object({
 })
 
 async function personalHosts(account: Credential, signal: AbortSignal) {
-  const response = await askService(account.origin + '/api/desktop-chats', {
+  const response = await askService(projectApi(account.origin) + '/api/desktop-chats', {
     signal,
     accessToken: account.token,
     unfoldRequest: true,
@@ -99,7 +123,7 @@ async function personalHosts(account: Credential, signal: AbortSignal) {
 
 export class AccessLost extends Error {}
 export async function listProjects(account: Credential, signal: AbortSignal) {
-  const reply = await askService(account.origin + '/api/client-projects', {
+  const reply = await askService(projectApi(account.origin) + '/api/client-projects', {
     accessToken: account.token,
     signal
   })
@@ -120,7 +144,7 @@ export async function listProjects(account: Credential, signal: AbortSignal) {
 }
 
 export async function forget(account: Credential) {
-  const response = await askService(account.origin + '/api/logout', {
+  const response = await askService(projectApi(account.origin) + '/api/logout', {
     accessToken: account.token,
     unfoldRequest: true,
     body: {}

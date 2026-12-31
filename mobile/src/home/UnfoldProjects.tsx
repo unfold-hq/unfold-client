@@ -14,6 +14,7 @@ import {
   credential,
   forget,
   listProjects,
+  projectsOrigin,
   type Credential
 } from './unfold-projects'
 
@@ -176,6 +177,20 @@ function ProjectList() {
           )}
         </Text>
       )}
+      {projectsOrigin && !account && !ticket && (
+        <>
+          <Text style={styles.detail}>{projectsOrigin}</Text>
+          <SheetSecondaryButton
+            label={label('webProjects', 'Open projects in browser', 'Projecten openen in browser')}
+            busy={busy}
+            onPress={() =>
+              void run(async () => {
+                await Linking.openURL(projectsOrigin + '/#projects')
+              })
+            }
+          />
+        </>
+      )}
       {account ? (
         <>
           <Text style={styles.title}>
@@ -250,6 +265,7 @@ function ProjectList() {
       )}
       <TextInputModal
         visible={dialog}
+        defaultValue={projectsOrigin}
         title={label('server', 'Your Unfold server', 'Je Unfold-server')}
         placeholder={label('address', 'HTTPS server address', 'HTTPS-serveradres')}
         keyboardType="url"
