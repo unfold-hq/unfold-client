@@ -1,3 +1,5 @@
+import { nativeChatLooksLikeCommand } from '#shared/native-chat/tools/native-chat-tidy-command'
+import { workerDockStateLabel } from './worker-dock-labels'
 import {
   currentWorkerDockOpener,
   returnWorkerDockFocus,
@@ -101,6 +103,11 @@ export function WorkerDockProviderDetailsDialog({
     }
   }, [held, sessionId, target])
   const isCommand = held.kind === 'command'
+  const source = command.exact ?? launchCommand
+  const purpose =
+    isCommand && row.title !== source && !nativeChatLooksLikeCommand(row.title)
+      ? row.title.trim()
+      : ''
   return (
     <Dialog
       open
@@ -118,18 +125,29 @@ export function WorkerDockProviderDetailsDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{row.name}</DialogTitle>
+          <div className="pr-6 text-left [overflow-wrap:anywhere]">
+            <DialogTitle>{purpose || row.name}</DialogTitle>
+          </div>
+          {isCommand && !block ? (
+            <span
+              className={
+                row.state === 'running'
+                  ? 'text-sm font-medium text-status-warning-text'
+                  : 'text-sm text-muted-foreground'
+              }
+            >
+              {workerDockStateLabel(t, row.state)}
+            </span>
+          ) : null}
           {isCommand ? null : <DialogDescription>{row.title}</DialogDescription>}
         </DialogHeader>
-        {isCommand ? (
-          <WorkerDockCommandBlock
-            text={command.exact ?? launchCommand ?? row.title}
-            exact={command.exact !== null}
-            onCopy={command.copy}
-          />
-        ) : null}
         {block ? (
-          <NativeChatBackgroundTaskRun block={block} showsCommand={!isCommand} countsTime={false} />
+          <NativeChatBackgroundTaskRun
+            displayedTitle={purpose}
+            block={block}
+            showsCommand={!isCommand}
+            countsTime={false}
+          />
         ) : (
           <p className="text-sm text-muted-foreground">
             {row.reason ??
@@ -146,6 +164,13 @@ export function WorkerDockProviderDetailsDialog({
                     ))}
           </p>
         )}
+        {isCommand && (source || !purpose) ? (
+          <WorkerDockCommandBlock
+            text={source ?? row.title}
+            exact={command.exact !== null}
+            onCopy={command.copy}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   )
