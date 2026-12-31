@@ -19,61 +19,95 @@ type Action =
 type Outcome = 'ok' | 'failed' | 'cancelled' | 'timeout'
 type Sample = { action: Action; outcome: Outcome; ms: number }
 type Choice = { revision: string; enabled: boolean }
-export const useDesktopChoice = create<{ choice: Choice | null; busy: boolean; failed: boolean }>(
-  () => ({ choice: null, busy: false, failed: false })
-)
-let pending: Sample[] = []
-let generation = 0
-let sending = false
-let delivery: ReturnType<typeof setTimeout> | undefined
-
-function discard() {
-  clearTimeout(delivery)
-  delivery = undefined
-  pending = []
+type Account = { server: string; user: string }
+type Channel = {
+  account: Account
+  choice?: Choice
+  failed?: boolean
+  pending: Sample[]
+  sending?: boolean
+  delivery?: ReturnType<typeof setTimeout>
 }
 
-function scheduleDelivery() {
-  if (!sending && !delivery && pending.length) {
-    delivery = setTimeout(() => {
-      delivery = undefined
-      void flush()
-    }, 15000)
-  }
-}
+const channels = new Map<string, Channel>()
+const useChannels = create<{ list: Channel[] }>(() => ({ list: [] }))
+const publish = () => useChannels.setState({ list: [...channels.values()] })
 let firstMount: number | undefined
 let startupReported = false
 
-function add(action: Action, ms: number, outcome: Outcome = 'ok') {
+function current(channel: Channel) {
+  return channels.get(channel.account.server) === channel
+}
+
+function channelFor(server?: string) {
+  const state = useUnfoldNow.getState().state
+  if (!state) {
+    return
+  }
+  const target = server ?? (state.spaces?.length ? undefined : state.connection.server)
+  const channel = target ? channels.get(target) : undefined
+  return channel?.choice?.enabled ? channel : undefined
+}
+
+async function flush(channel: Channel) {
+  channel.delivery = undefined
+  if (!current(channel) || !channel.choice?.enabled || channel.sending || !channel.pending.length) {
+    return
+  }
+  channel.sending = true
+  try {
+    await askUnfold('space-desktop-samples', {
+      ...channel.account,
+      revision: channel.choice.revision,
+      samples: channel.pending.splice(0)
+    })
+  } catch {
+    if (current(channel)) {
+      void refresh(channel.account)
+    }
+  } finally {
+    channel.sending = false
+    schedule(channel)
+  }
+}
+
+function schedule(channel: Channel) {
+  if (current(channel) && !channel.sending && !channel.delivery && channel.pending.length) {
+    channel.delivery = setTimeout(() => void flush(channel), 15000)
+  }
+}
+
+function add(channel: Channel | undefined, action: Action, ms: number, outcome: Outcome = 'ok') {
   if (
-    useUnfoldNow.getState().state?.spaces?.length ||
-    !useDesktopChoice.getState().choice?.enabled ||
+    !channel ||
+    !current(channel) ||
+    !channel.choice?.enabled ||
     document.hidden ||
-    pending.length >= 50
+    channel.pending.length >= 50
   ) {
     return
   }
-  pending.push({ action, outcome, ms: Math.min(120000, Math.max(0, Math.round(ms))) })
-  scheduleDelivery()
+  channel.pending.push({ action, outcome, ms: Math.min(120000, Math.max(0, Math.round(ms))) })
+  schedule(channel)
 }
 
-export function desktopAction(action: Action) {
-  const epoch = generation
-  if (!useDesktopChoice.getState().choice?.enabled) {
+export function desktopAction(action: Action, server?: string) {
+  const channel = channelFor(server)
+  if (!channel) {
     return () => {}
   }
   const began = performance.now()
   let done = false
   const finish = (outcome: Outcome = 'ok') => {
-    if (done || epoch !== generation) {
+    if (done) {
       return
     }
     done = true
     clearTimeout(timer)
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        if (epoch === generation) {
-          add(action, performance.now() - began, outcome)
+        if (channelFor(server) === channel) {
+          add(channel, action, performance.now() - began, outcome)
         }
       })
     )
@@ -82,56 +116,73 @@ export function desktopAction(action: Action) {
   return finish
 }
 
-async function flush() {
-  const choice = useDesktopChoice.getState().choice
-  if (useUnfoldNow.getState().state?.spaces?.length) {
-    discard()
-    return
-  }
-  if (sending || !choice?.enabled || !pending.length) {
-    return
-  }
-  sending = true
-  const epoch = generation
-  try {
-    await askUnfold('desktop-samples', { revision: choice.revision, samples: pending.splice(0) })
-  } catch {
-    if (epoch === generation) {
-      void refreshChoice()
-    }
-  } finally {
-    sending = false
-    scheduleDelivery()
-  }
+function discard(channel: Channel) {
+  clearTimeout(channel.delivery)
+  channel.pending.length = 0
+  channels.delete(channel.account.server)
 }
 
-async function refreshChoice(input: { revision: string; enabled: boolean } | null = null) {
-  const epoch = ++generation
-  discard()
-  useDesktopChoice.setState({ choice: null, busy: true, failed: false })
+async function refresh(account: Account, change: Choice | null = null) {
+  const old = channels.get(account.server)
+  if (old) {
+    discard(old)
+  }
+  const channel: Channel = { account, pending: [] }
+  channels.set(account.server, channel)
+  publish()
   try {
-    const choice = await askUnfold('desktop-choice', input)
-    if (epoch !== generation) {
+    const choice = await askUnfold('space-desktop-choice', { ...account, change })
+    if (!current(channel)) {
       return
     }
-    useDesktopChoice.setState({ choice, busy: false })
-    if (!input && choice.enabled && !startupReported && firstMount !== undefined) {
+    const resolved = { ...channel, choice }
+    channels.set(account.server, resolved)
+    if (!change && channelFor() === resolved && !startupReported && firstMount !== undefined) {
       startupReported = true
-      add('startup', firstMount)
+      add(resolved, 'startup', firstMount)
     }
   } catch {
-    if (epoch === generation) {
-      useDesktopChoice.setState({ choice: null, failed: true, busy: false })
+    if (!current(channel)) {
+      return
     }
+    channels.set(account.server, { ...channel, failed: true })
+  }
+  publish()
+}
+
+export function changeDesktopChoice(channel: Channel, enabled?: boolean) {
+  if (!current(channel)) {
+    return
+  }
+  if (enabled === undefined) {
+    void refresh(channel.account)
+  } else if (channel.choice) {
+    void refresh(channel.account, { revision: channel.choice.revision, enabled })
   }
 }
 
-export function changeDesktopChoice(enabled: boolean) {
-  const current = useDesktopChoice.getState()
-  if (current.choice && !current.busy) {
-    void refreshChoice({ revision: current.choice.revision, enabled })
-  } else if (!current.busy) {
-    void refreshChoice()
+function syncAccounts() {
+  const { state } = useUnfoldNow.getState()
+  const accounts = new Map<string, Account>()
+  for (const { connection } of state ? [state, ...(state.spaces ?? [])] : []) {
+    if (connection.phase === 'ready' && !connection.demo) {
+      accounts.set(connection.server, { server: connection.server, user: connection.user })
+    }
+  }
+  let removed = false
+  for (const channel of channels.values()) {
+    if (accounts.get(channel.account.server)?.user !== channel.account.user) {
+      discard(channel)
+      removed = true
+    }
+  }
+  if (removed) {
+    publish()
+  }
+  for (const account of accounts.values()) {
+    if (!channels.has(account.server)) {
+      void refresh(account)
+    }
   }
 }
 
@@ -149,37 +200,33 @@ export function useDesktopOutputFrame(visible: boolean, count: number) {
 }
 
 let followers = 0
-function followAccount(account: string | null) {
+let stop: (() => void) | undefined
+function followAccounts() {
   firstMount ??= performance.now()
-  if (!account) {
-    return
-  }
   if (++followers === 1) {
-    void refreshChoice()
+    stop = useUnfoldNow.subscribe(syncAccounts)
+    syncAccounts()
   }
   return () => {
     if (--followers === 0) {
-      generation++
-      discard()
-      useDesktopChoice.setState({ choice: null, busy: false, failed: false })
+      stop?.()
+      for (const channel of channels.values()) {
+        discard(channel)
+      }
+      publish()
     }
   }
 }
 
 export function useDesktopMeasurements() {
   useUnfoldFollowed()
-  const account = useUnfoldNow(({ state }) => {
-    const connection = state?.connection
-    return !state?.spaces?.length && connection?.phase === 'ready' && !connection.demo
-      ? JSON.stringify([connection.server, connection.user])
-      : null
-  })
-  useEffect(() => followAccount(account), [account])
-  return Boolean(account)
+  useEffect(followAccounts, [])
+  return useChannels((state) => state.list)
 }
 
 export function useDesktopFrameSamples() {
-  const enabled = useDesktopChoice((state) => state.choice?.enabled)
+  const single = useUnfoldNow(({ state }) => Boolean(state && !state.spaces?.length))
+  const enabled = useChannels(({ list }) => list.length === 1 && list[0]?.choice?.enabled) && single
   useEffect(() => {
     if (!enabled) {
       return
@@ -194,7 +241,7 @@ export function useDesktopFrameSamples() {
     }
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        add('long_frame', entry.duration)
+        add(channelFor(), 'long_frame', entry.duration)
       }
     })
     if (PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) {

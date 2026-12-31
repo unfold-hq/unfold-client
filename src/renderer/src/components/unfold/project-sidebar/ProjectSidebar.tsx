@@ -276,7 +276,7 @@ function Projects({
               projectGroups={projectGroups}
               groupDialogs={groupDialogs}
               onOpen={(target) => {
-                const done = desktopAction('project')
+                const done = desktopAction('project', target.unfold?.server)
                 openProject(target)
                 done()
               }}
