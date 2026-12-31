@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import { OWN_VERSION } from '#shared/own-release/own-version'
+import { OWN_BUILD_LABEL } from '#shared/own-release/own-version'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
@@ -14,7 +14,7 @@ export function GeneralUpdateSettingsSection({
   const t = useTranslate()
   const appIcon = useAppStoreKey('settings', (settings) => settings?.appIcon)
   const version = t('settings.general.about.version', 'Unfold {{version}}', {
-    version: OWN_VERSION
+    version: OWN_BUILD_LABEL
   })
   return (
     <SettingsGroup

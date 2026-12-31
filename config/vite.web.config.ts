@@ -21,7 +21,7 @@ import {
 import { reactPluginOptions } from './build-plugins/react-compiler.ts'
 import { createDarkBuildMarkerPlugin } from './build-plugins/dark-build-marker.ts'
 import { resolveBuildSourceCommit } from './scripts/build-identity/build-source-commit.mjs'
-import { ownVersion } from './scripts/own-app/own-version.mjs'
+import { isReleaseBuild, ownVersion } from './scripts/own-app/own-version.mjs'
 
 const { darkBuildDefines }: { darkBuildDefines: () => Record<string, string> } = createRequire(
   import.meta.url
@@ -51,6 +51,7 @@ export default defineConfig({
   ],
   define: {
     ORCA_BUILD_COMMIT: JSON.stringify(resolveBuildSourceCommit()),
+    UNFOLD_RELEASE_BUILD: JSON.stringify(isReleaseBuild()),
     UNFOLD_DESKTOP_VERSION: JSON.stringify(ownVersion()),
     ...darkBuildDefines()
   },

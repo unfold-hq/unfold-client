@@ -217,6 +217,42 @@ jobs:
           shopt -s nullglob
           node "$TOOLS"/release-page.mjs add installers/*.{AppImage,deb,rpm,exe,zip}
 
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: matrix.system == 'mac-arm64'
+        with:
+          name: mac-archive
+          path: installers/*.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  dmg:
+    needs: [version, desktop]
+    runs-on: macos-15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: mac-archive
+      - name: Create and verify the Mac disk image
+        run: |
+          base="Unfold-Desktop-$VERSION-mac-arm64"
+          ditto -x -k "$base.zip" staging
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            test "$(plutil -extract "$key" raw staging/Unfold.app/Contents/Info.plist)" = "$VERSION"
+          done
+          ln -s /Applications staging/Applications
+          hdiutil create -volname Unfold -srcfolder staging -format UDZO "$base.dmg"
+          hdiutil verify "$base.dmg"
+      - if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "v$VERSION" "Unfold-Desktop-$VERSION-mac-arm64.dmg" --clobber
+
   phone:
     name: Build the Android app
     needs: version
@@ -254,8 +290,8 @@ jobs:
 
   publish:
     name: Show the release
-    needs: [version, desktop, phone]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.desktop.result == 'success' && needs.phone.result == 'success' }}
+    needs: [version, desktop, phone, dmg]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.desktop.result == 'success' && needs.phone.result == 'success' && needs.dmg.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -281,4 +317,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           UNFOLD_DESKTOP_VERSION: ${{ needs.version.outputs.version }}
-        run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip .apk
+        run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip .dmg .apk

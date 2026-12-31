@@ -1,3 +1,4 @@
+import { ownVersion } from './own-version.mjs'
 import { createHash } from 'node:crypto'
 import {
   closeSync,
@@ -113,6 +114,10 @@ function rewritePlist(app, path) {
     file,
     isApp
       ? renamed
+          .replace(
+            /(<key>CFBundle(?:ShortVersionString|Version)<\/key>\s*<string>)[^<]*/g,
+            (_, prefix) => prefix + ownVersion()
+          )
           .replace(
             /(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*<\/string>/,
             `$1${APP_FILE_NAME}</string>\n    <key>LSHasLocalizedDisplayName</key>\n    <true/>`
