@@ -37408,6 +37408,7 @@
       "detail": "Some local agents can keep working after you quit. To avoid interruptions, wait for local work to finish.",
       "scope": "Only agents actively working are counted. Agents waiting for you and ordinary terminal commands are excluded."
     },
+    "resizeProjects": "Resize projects and sessions",
     "projects": {
       "title": "Projects",
       "actions": "Project actions for {{name}}",

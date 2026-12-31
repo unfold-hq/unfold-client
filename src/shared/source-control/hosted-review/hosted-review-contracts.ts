@@ -42,6 +42,7 @@ export type HostedReviewInfo = {
   reviewDecision?: PRReviewDecision | null
   autoMergeEnabled?: boolean
   autoMergeAllowed?: boolean | null
+  mergeQueuePosition?: number
   mergeQueueRequired?: boolean | null
   mergeStateStatus?: string | null
   headSha?: string
