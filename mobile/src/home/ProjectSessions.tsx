@@ -53,10 +53,10 @@ export function ProjectSessions({
   const { project, sessions } = detail
   return (
     <View style={styles.group}>
-      {[project.goal, project.brief, project.team, ...project.targets]
+      {Array.from(new Set([project.goal, project.brief, project.team, ...project.targets]))
         .filter(Boolean)
-        .map((value, index) => (
-          <Text selectable key={index} style={styles.detail}>
+        .map((value) => (
+          <Text selectable key={value} style={styles.detail}>
             {value}
           </Text>
         ))}
@@ -94,7 +94,7 @@ export function ProjectSessions({
             {row.agent} ·{' '}
             {row.kind === 'local'
               ? label('local', 'Local computer', 'Lokale computer')
-              : 'Kubernetes'}{' '}
+              : label('cluster', 'Kubernetes', 'Kubernetes')}{' '}
             · {row.chat.slice(0, 8)}
           </Text>
           <Text style={styles.detail}>

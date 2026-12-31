@@ -37999,6 +37999,10 @@
     },
     "chat": {
       "title": "Desktop chats and LiteLLM",
+      "shareWarning": "Signed-in apps on your Unfold account with project access can read the last 50 entries and 20 instructions and direct this agent. This can incur costs.",
+      "share": "Share chat with my devices",
+      "confirmShare": "Allow reading and steering",
+      "unshare": "Stop sharing",
       "error": "Could not update chats. Check your Unfold connection and server support.",
       "forget": "Stop syncing on this computer",
       "consent": "Sync all existing and new chats in {{name}} to {{server}}? Only you can read and continue them in Unfold. The server can decrypt 30 days of history. Messages wait up to 24 hours for this computer. Unlinking erases the synced copies and waiting messages. Local chats stay here.",

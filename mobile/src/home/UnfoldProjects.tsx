@@ -64,11 +64,6 @@ function ProjectList() {
   const [ticket, setTicket] = useState<Ticket>()
   const [account, setAccount] = useState<Credential>()
   const [items, setItems] = useState<Awaited<ReturnType<typeof listProjects>>>()
-  const [history, setHistory] = useState<{
-    chat: string
-    data: Awaited<ReturnType<typeof readSession>>
-  }>()
-  const [detail, setDetail] = useState<Awaited<ReturnType<typeof inspectProject>>>()
   const [notice, setNotice] = useState<string>()
   const active = useRef<AbortController | null>(null)
 
@@ -77,7 +72,6 @@ function ProjectList() {
     const controller = new AbortController()
     active.current = controller
     setNotice(undefined)
-    setHistory(undefined)
     wait(true)
     fail(false)
     try {
@@ -88,7 +82,6 @@ function ProjectList() {
       }
       setTicket(undefined)
       fail(true)
-      setDetail(undefined)
       if (error instanceof ProjectUnavailable) {
         setItems(undefined)
       }
@@ -106,7 +99,6 @@ function ProjectList() {
 
   async function refresh(saved: Credential, signal: AbortSignal) {
     setItems(undefined)
-    setDetail(undefined)
     const projects = await listProjects(saved, signal)
     if (!signal.aborted) {
       setItems(projects)
@@ -135,10 +127,8 @@ function ProjectList() {
         void run((signal) => refresh(account, signal))
       } else {
         active.current?.abort()
-        setHistory(undefined)
         wait(false)
         setItems(undefined)
-        setDetail(undefined)
         setNotice(undefined)
       }
     })
@@ -197,117 +187,17 @@ function ProjectList() {
               {label('empty', 'No projects available.', 'Geen projecten beschikbaar.')}
             </Text>
           )}
-          {items?.map((project) => (
-            <View key={project.tenant + '/' + project.id} style={styles.project}>
-              <Pressable
-                accessibilityRole="button"
-                disabled={busy}
-                accessibilityState={{ expanded: detail?.project.id === project.id }}
-                onPress={() => {
-                  setNotice(undefined)
-                  setHistory(undefined)
-                  if (detail?.project.id === project.id) {
-                    setDetail(undefined)
-                    return
-                  }
-                  setDetail(undefined)
-                  void run(async (signal) => {
-                    const value = await inspectProject(account, project, signal)
-                    if (!signal.aborted) {
-                      setDetail(value)
-                    }
-                  })
-                }}
-              >
-                <Text style={styles.link}>{project.name}</Text>
-                <Text style={styles.detail}>{project.tenant}</Text>
-                {project.hosts.length > 0 && (
-                  <Text style={styles.detail}>{hostSummary(project.hosts, label)}</Text>
-                )}
-              </Pressable>
-              {detail?.project.id === project.id && detail.project.tenant === project.tenant && (
-                <>
-                  <ProjectSessions
-                    detail={detail}
-                    history={history}
-                    onRead={(row) => {
-                      if (history?.chat === row.chat) {
-                        setHistory(undefined)
-                        return
-                      }
-                      void run(async (signal) => {
-                        const data = await readSession(account, project.id, row, signal)
-                        if (!signal.aborted) {
-                          setHistory({ chat: row.chat, data })
-                        }
-                      })
-                    }}
-                    label={label}
-                    busy={busy}
-                    onSend={(row, operation, text) => {
-                      void run(async (signal) => {
-                        const result = await sendInstruction(
-                          account,
-                          instruction(project.id, row, operation, text),
-                          signal
-                        )
-                        if (signal.aborted) {
-                          return
-                        }
-                        setNotice(
-                          result === 'received'
-                            ? label(
-                                'received',
-                                'Received by Unfold. Refresh to check pickup.',
-                                'Ontvangen door Unfold. Vernieuw om te zien of de opdracht is opgehaald.'
-                              )
-                            : result === 'conflict'
-                              ? label(
-                                  'conflict',
-                                  'Session changed. Instruction refused.',
-                                  'Sessie gewijzigd. Opdracht geweigerd.'
-                                )
-                              : label(
-                                  'unknown',
-                                  'Delivery unknown. Check the session before sending again.',
-                                  'Ontvangst onbekend. Controleer de sessie voordat je opnieuw verstuurt.'
-                                )
-                        )
-                        const updated = await inspectProject(account, project, signal)
-                        if (!signal.aborted) {
-                          setDetail(updated)
-                        }
-                      })
-                    }}
-                  />
-                  <SheetSecondaryButton
-                    disabled={busy}
-                    label={label('reload', 'Refresh session status', 'Sessiestatus vernieuwen')}
-                    onPress={() =>
-                      void run(async (signal) => {
-                        const updated = await inspectProject(account, project, signal)
-                        if (!signal.aborted) {
-                          setDetail(updated)
-                        }
-                      })
-                    }
-                  />
-                </>
-              )}
-              <Pressable
-                accessibilityRole="link"
-                onPress={() =>
-                  void Linking.openURL(
-                    account.origin + '/#projects/' + encodeURIComponent(project.id)
-                  ).catch(() => fail(true))
-                }
-              >
-                <Text style={styles.link}>
-                  {label('openWeb', 'Open in browser', 'Openen in browser')}
-                </Text>
-              </Pressable>
-            </View>
-          ))}
+          {items && !failed && (
+            <ProjectRows
+              items={items}
+              account={account}
+              label={label}
+              busy={busy}
+              run={run}
+              setNotice={setNotice}
+              fail={fail}
+            />
+          )}
           <SheetSecondaryButton
             label={label('refresh', 'Refresh projects', 'Projecten vernieuwen')}
             busy={busy}
@@ -319,7 +209,6 @@ function ProjectList() {
             onPress={() =>
               void run(async () => {
                 setItems(undefined)
-                setDetail(undefined)
                 await SecureStore.deleteItemAsync(key)
                 setAccount(undefined)
                 await forget(account)
@@ -369,6 +258,148 @@ function ProjectList() {
         onSubmit={signIn}
       />
     </View>
+  )
+}
+
+function ProjectRows({
+  items,
+  account,
+  label,
+  busy,
+  run,
+  setNotice,
+  fail
+}: {
+  items: Awaited<ReturnType<typeof listProjects>>
+  account: Credential
+  label: (id: string, en: string, nl: string) => string
+  busy: boolean
+  run: (work: (signal: AbortSignal) => Promise<void>) => Promise<void>
+  setNotice: (value: string | undefined) => void
+  fail: (value: boolean) => void
+}) {
+  const styles = useThemedStyles(sheet)
+  const [history, setHistory] = useState<{
+    chat: string
+    data: Awaited<ReturnType<typeof readSession>>
+  }>()
+  const [detail, setDetail] = useState<Awaited<ReturnType<typeof inspectProject>>>()
+  return (
+    <>
+      {items.map((project) => (
+        <View key={project.tenant + '/' + project.id} style={styles.project}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            accessibilityState={{ expanded: detail?.project.id === project.id }}
+            onPress={() => {
+              setNotice(undefined)
+              setHistory(undefined)
+              if (detail?.project.id === project.id) {
+                setDetail(undefined)
+                return
+              }
+              setDetail(undefined)
+              void run(async (signal) => {
+                const value = await inspectProject(account, project, signal)
+                if (!signal.aborted) {
+                  setDetail(value)
+                }
+              })
+            }}
+          >
+            <Text style={styles.link}>{project.name}</Text>
+            <Text style={styles.detail}>{project.tenant}</Text>
+            {project.hosts.length > 0 && (
+              <Text style={styles.detail}>{hostSummary(project.hosts, label)}</Text>
+            )}
+          </Pressable>
+          {detail?.project.id === project.id && detail.project.tenant === project.tenant && (
+            <>
+              <ProjectSessions
+                detail={detail}
+                history={history}
+                onRead={(row) => {
+                  if (history?.chat === row.chat) {
+                    setHistory(undefined)
+                    return
+                  }
+                  void run(async (signal) => {
+                    const data = await readSession(account, project.id, row, signal)
+                    if (!signal.aborted) {
+                      setHistory({ chat: row.chat, data })
+                    }
+                  })
+                }}
+                label={label}
+                busy={busy}
+                onSend={(row, operation, text) => {
+                  setHistory(undefined)
+                  void run(async (signal) => {
+                    const result = await sendInstruction(
+                      account,
+                      instruction(project.id, row, operation, text),
+                      signal
+                    )
+                    if (signal.aborted) {
+                      return
+                    }
+                    setNotice(
+                      result === 'received'
+                        ? label(
+                            'received',
+                            'Received by Unfold. Refresh to check pickup.',
+                            'Ontvangen door Unfold. Vernieuw om te zien of de opdracht is opgehaald.'
+                          )
+                        : result === 'conflict'
+                          ? label(
+                              'conflict',
+                              'Session changed. Instruction refused.',
+                              'Sessie gewijzigd. Opdracht geweigerd.'
+                            )
+                          : label(
+                              'unknown',
+                              'Delivery unknown. Check the session before sending again.',
+                              'Ontvangst onbekend. Controleer de sessie voordat je opnieuw verstuurt.'
+                            )
+                    )
+                    const updated = await inspectProject(account, project, signal)
+                    if (!signal.aborted) {
+                      setDetail(updated)
+                    }
+                  })
+                }}
+              />
+              <SheetSecondaryButton
+                disabled={busy}
+                label={label('reload', 'Refresh session status', 'Sessiestatus vernieuwen')}
+                onPress={() =>
+                  void run(async (signal) => {
+                    setHistory(undefined)
+                    const updated = await inspectProject(account, project, signal)
+                    if (!signal.aborted) {
+                      setDetail(updated)
+                    }
+                  })
+                }
+              />
+            </>
+          )}
+          <Pressable
+            accessibilityRole="link"
+            onPress={() =>
+              void Linking.openURL(
+                account.origin + '/#projects/' + encodeURIComponent(project.id)
+              ).catch(() => fail(true))
+            }
+          >
+            <Text style={styles.link}>
+              {label('openWeb', 'Open in browser', 'Openen in browser')}
+            </Text>
+          </Pressable>
+        </View>
+      ))}
+    </>
   )
 }
 
