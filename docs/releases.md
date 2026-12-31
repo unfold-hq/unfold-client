@@ -70,4 +70,11 @@ Use the shipped dependencies to decide impact. The desktop bundle includes mobil
 
 A previous Desktop distribution used 0.4.1. Its numeric version is higher than 0.1.0. Existing clients that compare build numbers will not offer the new version automatically. For the switch, test an explicit reinstall with a backed-up profile and verify settings, projects and pairing. Review Android version codes and signing certificates separately. Do not remove user data to reset a release number.
 
-Use freshly built installers and checksums for the new version. Update the download page, cask, Scoop manifest and feed consistently. Check links before retiring superseded assets. Keep the release history of the Unfold server and Ploeg separate.
+### Cutover checklist
+
+1. Keep the 0.4.1 website downloads, Homebrew cask and Scoop manifest available throughout alpha and RC. Wait for a public, stable `v0.1.0` release with a successful publication job. A tag or draft alone is insufficient.
+2. Stage all five Desktop installers alongside 0.4.1. Verify the downloaded bytes against the new SHA256SUMS. Test installation and launch on macOS, Windows and Linux, including the reinstall path above.
+3. Switch the download page, Homebrew cask and Scoop manifest to 0.1.0 with the new hashes. Verify the public URLs and package installs. Publish `release.json` last and read it back.
+4. If any check fails, keep the old files and restore affected links. Once all checks pass and no active channel references 0.4.1, remove only the superseded 0.4.1 Desktop downloads. Verify the new downloads again.
+
+Keep Git history, release tags, user data and other applications intact.
