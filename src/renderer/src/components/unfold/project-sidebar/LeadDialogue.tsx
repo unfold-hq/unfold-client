@@ -9,12 +9,13 @@ import type { useLeadDialogue } from './use-lead-dialogue'
 type Chat = ReturnType<typeof useLeadDialogue>
 type Props = {
   chat: Chat
+  continueFrom: (turn: Chat['turns'][number]) => void
   visit: (key: string) => void
   count: number
   provider: string
   setupVoice: () => void
 }
-export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props) {
+export function LeadDialogue({ chat, continueFrom, visit, count, provider, setupVoice }: Props) {
   const t = useTranslate()
   const voice = useAppStoreKey('settings', (settings) => settings?.voice?.enabled === true)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -112,6 +113,15 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
                   ))}
                 </div>
               )}
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => continueFrom(turn)}
+              >
+                <MessagesSquare />
+                {t('unfold.from.continue', 'Continue in new chat')}
+              </Button>
             </section>
           ))}
           {pending && (

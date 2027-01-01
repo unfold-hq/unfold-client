@@ -22,7 +22,12 @@ import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-addre
 import { sendMessageToAgent } from '@/lib/agent-session/messaging/agent-message-send'
 import { ProjectLeadConversation, useLeadConnection } from './ProjectLeadConversation'
 
-type Props = { project: SidebarProject; actions: UnifiedThreadActions }
+import type { ChatSeed } from './ChatFrom'
+type Props = {
+  from: (seed: ChatSeed) => void
+  project: SidebarProject
+  actions: UnifiedThreadActions
+}
 
 export function ProjectLead(props: Props): React.JSX.Element {
   const connection = useLeadConnection(props.project.unfold?.id)
@@ -174,7 +179,7 @@ function useLead(project: SidebarProject) {
   }
 }
 export type LeadState = ReturnType<typeof useLead>
-function LeadPanel({ project, actions }: Props): React.JSX.Element {
+function LeadPanel({ project, actions, from }: Props): React.JSX.Element {
   const lead = useLead(project)
   const { t, route, open, setOpen, draft, setDraft, page, setPage, chat, sending, title, waiting } =
     lead
@@ -248,6 +253,15 @@ function LeadPanel({ project, actions }: Props): React.JSX.Element {
         ) : home ? (
           <LeadDialogue
             chat={chat}
+            continueFrom={(turn) => {
+              setOpen(false)
+              from({
+                question: turn.question,
+                sources: turn.sources,
+                answer: turn.answer,
+                snippet: true
+              })
+            }}
             setupVoice={() => {
               setOpen(false)
               openVoiceSettings()
@@ -267,7 +281,21 @@ function LeadPanel({ project, actions }: Props): React.JSX.Element {
             }}
           />
         ) : (
-          <LeadChatOptions lead={lead} actions={actions} />
+          <LeadChatOptions
+            lead={lead}
+            actions={actions}
+            from={() => {
+              const sources = route.results.filter((row) => row.answer)
+              setOpen(false)
+              from({
+                question: lead.question,
+                sources,
+                answer:
+                  route.answer || sources.map((row, i) => `[${i + 1}] ${row.answer}`).join('\n\n'),
+                snippet: !route.direct && sources.some((row) => row.preview)
+              })
+            }}
+          />
         )}
       </DialogContent>
     </Dialog>

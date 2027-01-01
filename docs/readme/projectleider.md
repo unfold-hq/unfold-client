@@ -34,6 +34,19 @@ In Auto en Pick related ontvangt de gekozen AI voor de selectie titels en maxima
 
 Standaard leest de AI per gekozen chat maximaal 8.000 tekens uit de laatste 32 geladen berichten, of de laatste voorvertoning als het gesprek niet geladen is. Het antwoord vermeldt de bron en een letterlijk fragment. De app controleert of het citaat in de gebruikte tekst voorkomt. Controleer de interpretatie met **Open chat**. De AI kan context missen. Voor selectie, elke geraadpleegde bron en het combineren van meerdere antwoorden kunnen afzonderlijke kosten gelden.
 
+## Start een chat vanuit eerdere gesprekken
+
+Kies in de projectkop het pijltje naast **+** en vervolgens **New chat from…**. Met **Select chats** kun je ook eerst gesprekken aanvinken in de zijbalk. Je vindt die actie ook via een rechtsklik op een chat. De gewone plus blijft een lege sessie openen.
+
+1. Beschrijf wat je wilt meenemen. Zoek op chattitel of map en kies maximaal zes gesprekken. Je selectie blijft bovenaan staan tijdens het zoeken.
+2. Geef eventueel per gesprek een aparte instructie. Met **Suggest with Project lead** laat je de gekozen AI aanvullende gesprekken en deelvragen voorstellen. Dezelfde grenzen voor fragmenten en modelkosten als bij **Ask chats** gelden hier.
+3. Kies **Prepare context**. Controleer het antwoord, de beschikbare citaten en eventuele ontbrekende bronnen. Pas de tekst aan. Klik op een bron om die te openen en kies daarna **Resume context review** in hetzelfde project.
+4. Met **Open new chat** zet je het onderwerp, de bewerkte context en de brontitels in het invoerveld van een nieuwe chat. Voeg je eerste opdracht toe. Pas als je het bericht verstuurt, ontvangt de nieuwe agent het concept.
+
+Onder een antwoord van **Project lead** of **Ask chats** brengt **Continue in new chat** je meteen naar de controle. Dat hergebruikt het antwoord zonder extra modelaanroep.
+
+Open bij de nieuwe chat **Chat sources** in de projectzijbalk. Je kunt een bron openen of met **Ask these sources…** een vervolgvraag over de beschikbare fragmenten stellen. Controleer het resultaat en voeg het via **Add to draft** toe aan je huidige concept. De verwijzingen worden lokaal per profiel en project bewaard. Een bron die uit de projectlijst verdwijnt is niet meer bereikbaar via dat menu. Reeds gekopieerde tekst blijft in je concept of verstuurde bericht staan.
+
 ## Vraag het aan de agents zelf
 
 Vink in Auto of Pick related **Ask idle agents in their chats** aan. Alleen geopende, beschikbare ingebouwde chats van dit project komen in aanmerking. Bij **Ask live agents** krijgt iedere geselecteerde agent je vraag met zijn deelvraag en een unieke referentie. De agent krijgt het verzoek om alleen te antwoorden. De gebruikelijke rechten, gereedschappen en kosten van die chat blijven gelden.
