@@ -1,3 +1,4 @@
+import { CLIENT_REPOSITORY_URL } from '#shared/own-release/own-links'
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatTokens } from './usage-formatters'
@@ -51,7 +52,7 @@ export function ShareCardFooter(props: {
             marginLeft: 5
           }}
         >
-          github.com/unfold-hq/unfold-client
+          {CLIENT_REPOSITORY_URL.slice('https://'.length)}
         </span>
       </div>
     </div>

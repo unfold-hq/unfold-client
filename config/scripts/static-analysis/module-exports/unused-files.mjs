@@ -6,7 +6,7 @@ const ENTRIES = [
   /^mobile\/src\/terminal\/document\/native-document-entry\.ts$/,
   /\/lowlight-unused-all-stub\.js$/,
   /^src\/packages\//,
-  /^src\/renderer\/src\/(?:popout|space|pet-window|web\/main)\.tsx$/,
+  /^src\/renderer\/src\/(?:popout|space|plane-window|pet-window|web\/main)\.tsx$/,
   /^src\/shared\/plugins\/(?:authoring|declarative)\/plugin-(?:declarative-)?host-typings\.ts$/,
   /^src\/shared\/plugins\/declarative\/runtime\/orca-module\.ts$/
 ]

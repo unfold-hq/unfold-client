@@ -13,11 +13,7 @@ import { openCloneResultCache } from '../../static-analysis/clone-result-cache/c
 import { nodeServerTestPaths } from '../../node-server/qualification/node-server-test-paths.mjs'
 import { sourceImportPath } from '../../workspace/source-imports/source-import-path.mjs'
 import { WINDOWS_BOUNDARY_TESTS } from '../../workflow/source-routing/pr-package-test-paths.mjs'
-import {
-  DEDICATED_UNIT_FILES,
-  UNIT_EXCLUDE,
-  UNIT_INCLUDE
-} from './dependency-graph/ci-unit-files.mjs'
+import { VENDORED_XTERM_TESTS, UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
 
 const VITEST_DEFAULT_INCLUDE = '**/*.{test,spec}.?(c|m)[jt]s?(x)'
 
@@ -108,15 +104,30 @@ const NON_UNIT_TEST_RUNNERS = [
 ]
 
 export const TEST_RUNNERS = [
-  { name: 'unit (config/vitest.config.ts)', include: UNIT_INCLUDE, exclude: UNIT_EXCLUDE },
   {
-    // Why mirrors: an UNIT_EXCLUDE entry no workflow names would otherwise leave CI silently.
-    name: 'dedicated unit jobs (UNIT_EXCLUDE)',
-    include: DEDICATED_UNIT_FILES,
-    // Those jobs run config/vitest.config.ts, so a file there still needs a UNIT_INCLUDE name.
-    within: UNIT_INCLUDE,
-    sources: ['.github/workflows/pr.yml', '.github/workflows/unit-tests.yml'],
-    mirrors: DEDICATED_UNIT_FILES.map((glob) => glob.replace(/\*\*$/, ''))
+    name: 'unit (unsharded)',
+    include: UNIT_INCLUDE,
+    exclude: [VENDORED_XTERM_TESTS],
+    sources: ['config/vitest.config.ts'],
+    mirrors: ['UNIT_INCLUDE', '...defaultExclude, VENDORED_XTERM_TESTS']
+  },
+  {
+    name: 'vendored xterm',
+    manual: true,
+    include: [
+      'src/packages/xterm/src/**/*.test.ts',
+      'src/packages/xterm/addons/*/src/**/*.test.ts',
+      'src/packages/xterm/tests/**/*.test.ts'
+    ],
+    sources: ['src/packages/xterm/vitest.config.mts'],
+    mirrors: ['src/**/*.test.ts', 'addons/*/src/**/*.test.ts', 'tests/**/*.test.ts']
+  },
+  {
+    name: 'Unfold plugin panel (orca/testing)',
+    manual: true,
+    include: ['resources/plugins/launch/unfold-hq.unfold/src/panel.test.tsx'],
+    sources: ['resources/plugins/launch/unfold-hq.unfold/src/panel.test.tsx'],
+    mirrors: ["from 'orca/testing'"]
   },
   ...NON_UNIT_TEST_RUNNERS
 ]

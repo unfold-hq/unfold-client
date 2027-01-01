@@ -927,10 +927,6 @@
           "sshImportSynced_one": "Added {{count}} host to Unfold.",
           "sshImportSynced_other": "Added {{count}} hosts to Unfold."
         },
-        "AddRepoCreateStep": {
-          "0ae45b8238": "my-project",
-          "b100311784": "Name it and Unfold will create a real project with sensible defaults."
-        },
         "AddRepoNestedImportStep": {
           "foundRepositories_one": "Found {{count}} repository in {{path}}.",
           "foundRepositories_other": "Found {{count}} repositories in {{path}}."

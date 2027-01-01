@@ -35,7 +35,6 @@ agy-non-google-auth.ts agyAdminSettingsUsesGateway
 agy-non-google-auth.ts agySettingsUseNonGoogleAuth
 agy-non-google-auth.ts agyUserConfigUsesGateway
 antigravity-profile-login.ts disconnectedAntigravityAccount
-app-memory-buckets.ts bucketElectronMetrics
 app-root-surface-settings.ts selectAppRootSurfaceTelemetryOptedIn
 artifact-publish-flow.ts publishArtifactFromSurface
 artifacts-settings-search.ts getArtifactsSettingsSearchEntries
@@ -97,7 +96,6 @@ dispatch-context-store.ts DISPATCHES_CREATED_BY_ANY_SQL
 electron-fixture-window.ts letFixtureGuestPaint
 electron-fixture-window.ts letFixtureWindowPaint
 event-sampling.ts resetEventSamplingForSession
-event-sampling.ts telemetryInstallSampleRate
 experiment-cohort-props.ts experimentCohortProps
 external-conversation-runtime-host.ts countClaudeBackgroundTasks
 feedback-image-attachments.ts appendFeedbackImagesToFormData
@@ -143,7 +141,6 @@ one-link-burst-streams.test-fixtures.ts openBurst
 open-performance-summary.ts bindOpenPerformanceSummary
 open-performance-summary.ts resetOpenPerformanceSummary
 opencode-inline-config.ts openCodeDisabledBackgroundCompactionConfig
-operation-mutations.ts operationMutation
 orca-account-settings-search.ts getOrcaAccountSettingsSearchEntries
 orca-runtime-layout-owner-start-fixture.ts OTHER_WORKTREE_ID
 orcad-migration-destination-fake.ts storeBackedOrcadMigrationDestination
@@ -155,7 +152,6 @@ pane-agent-identity-adapter.ts PaneReplacementProof
 pane-agent-identity-adapter.ts buildPaneAgentIdentityEvidenceWire
 parked-terminal-tab-candidates.ts indexUniqueTerminalTabsById
 picker-accept-rollup.ts rollUpPickerAccept
-pilot-mount-adapters.ts pilotMountAdapters
 plugin-bounded-json-fetch.ts fetchBoundedJson
 plugin-install-stats.ts parsePluginInstallStats
 plugin-kill-list.ts isPluginKillListTooFarInFuture
@@ -176,7 +172,6 @@ react-commit-cascade-telemetry.ts recordReactCommit
 react-commit-cascade-write-probe.ts StoreSetArgs
 relay-delivery-window.ts readRelayFlowAttachOptions
 relayed-wsl-hosts.ts noteRelayedWslMachinesListed
-release-asset-policy-live-update.ts releaseAssetPolicyDownloadUrl
 remote-outcome-rollup.ts bindRemoteOutcomeSession
 remote-owed-actions.ts isRemoteStopProof
 remote-server-last-seen-store.ts projectLastSeenWorkspaceSession
@@ -239,14 +234,11 @@ terminal-worker-restart-resume.ts RESTART_RESUME_REOPEN_WAIT_MS
 testing-host.ts MockHostError
 testing-panel.ts StoredValue
 testing-plugin-data.ts MockPluginData
-update-status-row-model.ts getUpdateStatusRowModel
 use-dismiss-on-embedded-page-focus.ts useDismissOnEmbeddedPageFocus
 use-mcp-host-workspaces.ts useMcpHostWorkspacesLoading
 use-phone-bot-item-question-steps.ts useBotItemHeldAnswers
 use-published-artifact-link.ts usePublishedArtifactLink
 validator.ts commonPropsSchema
-vitest-recording-scheduler.ts reactActQueuePrimed
-vitest-recording-scheduler.ts vitestRecordingScheduler
 well-formed-uri-component.ts encodeWellFormedURI
 window-group-claims.ts diffGroupOwners
 window-group-claims.ts pruneGroupClaimsForLayouts
