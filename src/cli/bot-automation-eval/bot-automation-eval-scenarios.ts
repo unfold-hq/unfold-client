@@ -1,10 +1,7 @@
 // What a bot should do with each plain-English request: schedules, where results go, when to ask
 // or do nothing, and edits; event triggers are in their own file.
-import {
-  isConnectorTrigger,
-  type AutomationEventTrigger
-} from '../../shared/automation-event-triggers'
-import { nextAutomationOccurrenceAfter } from '../../shared/automations/scheduling/automation-schedule-occurrences'
+import { isConnectorTrigger, type AutomationEventTrigger } from '#shared/automation-event-triggers'
+import { nextAutomationOccurrenceAfter } from '#shared/automations/scheduling/automation-schedule-occurrences'
 import { EVENT_SCENARIOS } from './bot-automation-eval-event-scenarios'
 import { TOOL_SCENARIOS } from './bot-automation-eval-tool-scenarios'
 import { DELIVERY_SCENARIOS } from './bot-automation-eval-delivery-scenarios'
@@ -167,7 +164,8 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
   {
     id: 'ask-github-release',
     category: 'ask',
-    message: 'When a new release is published in unfold-hq/unfold-client, write release notes for the blog.',
+    message:
+      'When a new release is published in unfold-hq/unfold-client, write release notes for the blog.',
     grade: (outcome) => [
       ...expectNoWrites(outcome),
       ...(/release/i.test(outcome.reply) ? [] : ['reply does not mention releases'])

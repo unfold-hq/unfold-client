@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -35,11 +35,18 @@ const CODE_PATH =
   /(?<![\w./@-])(?:src|config|docs|mobile|native|cloud|tests|\.github)\/(?:[\w.@-]+\/)*(?:[\w.@-]+(?![\w.@-]*[*<{[]))?/g
 
 function documentFiles(root) {
-  const translated = readdirSync(path.join(root, TRANSLATED_README_DIR))
+  const directory = path.join(root, TRANSLATED_README_DIR)
+  const translated = (existsSync(directory) ? readdirSync(directory) : [])
     .filter((name) => name.endsWith('.md'))
     .sort()
     .map((name) => path.posix.join('docs', 'readme', name))
-  return ['README.md', ...translated, ...CODE_GUIDES]
+  return [
+    'README.md',
+    ...translated,
+    ...CODE_GUIDES.filter(
+      (file) => file !== '.github/CONTRIBUTING.md' || existsSync(path.join(root, file))
+    )
+  ]
 }
 
 /** Every tracked file and the folders that hold them. */

@@ -46,11 +46,12 @@ export function ComputerProjects({
     () => new Map(hosts.map((host) => [host.id, homeComputerTitle(host)])),
     [hosts]
   )
-  const { rawSections, computerOf, loadingRepos } = useHomeWorkspaceSections({
+  const { rawSections, computerOf } = useHomeWorkspaceSections({
     hosts,
     clients: data.allClients,
     active: active && data.homeFocused,
     worktreeInfo: data.worktreeInfo,
+    answering: data.answers.answering,
     projectDirectory: true,
     value: DEFAULT_HOME_WORKSPACE_VIEW,
     search: all ? query : ''
@@ -58,6 +59,9 @@ export function ComputerProjects({
   if (!hosts.length) {
     return null
   }
+  const loadingRepos = hosts.some(
+    ({ id }) => !data.answers.answering.has(id) && !data.worktreeInfo[id]?.catalogUnavailable
+  )
   const heading =
     hosts.length === 1
       ? homeComputerTitle(hosts[0])

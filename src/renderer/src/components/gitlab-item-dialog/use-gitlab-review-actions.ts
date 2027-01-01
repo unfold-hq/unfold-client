@@ -12,8 +12,8 @@ import type {
   GitLabAssignableUser,
   GitLabMRReviewersUpdateResult,
   GitLabWorkItem
-} from '../../../../shared/gitlab/gitlab-types'
-import { getGitLabContextLineOldNumber } from '../../../../shared/gitlab/mr-inline-comment-position'
+} from '#shared/gitlab/gitlab-types'
+import { getGitLabContextLineOldNumber } from '#shared/gitlab/mr-inline-comment-position'
 import {
   dedupeGitLabUsers,
   gitLabUserKey,
@@ -32,6 +32,7 @@ export function useGitLabReviewActions(
 ) {
   const {
     claimDetailsOwner,
+    clearInlineCommentTarget,
     details,
     inlineCommentBody,
     inlineCommentFilePath,
@@ -65,13 +66,12 @@ export function useGitLabReviewActions(
     } catch {
       // Options stay unset so the next click asks again.
     } finally {
-      if (mountedRef.current) {
+      if (ownsResult()) {
         setReviewerOptionsLoading(false)
       }
     }
   }, [
     claimDetailsOwner,
-    mountedRef,
     repoSelector,
     reviewerOptions,
     reviewerOptionsLoading,
@@ -191,7 +191,7 @@ export function useGitLabReviewActions(
     }
     const oldLine = getGitLabContextLineOldNumber(file.diff, line)
     const ownsResult = claimDetailsOwner()
-    await sendInlineComment(async () => {
+    const sent = await sendInlineComment(async () => {
       const result = await gitLabApiFor(repoSelector).addMRInlineComment({
         ...repoSelector,
         iid: item.number,
@@ -228,9 +228,14 @@ export function useGitLabReviewActions(
       if (mountedRef.current) {
         showGitLabMutationError(error)
       }
+      return false
     })
+    if (sent) {
+      clearInlineCommentTarget()
+    }
   }, [
     claimDetailsOwner,
+    clearInlineCommentTarget,
     details,
     inlineCommentBody,
     inlineCommentFilePath,

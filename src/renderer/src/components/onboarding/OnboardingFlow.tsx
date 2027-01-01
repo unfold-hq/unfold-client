@@ -8,7 +8,7 @@ import {
   isScreenSubmitShortcut
 } from '@/lib/keyboard/screen-submit-shortcut'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
+import type { OnboardingState } from '#shared/onboarding/onboarding-state-types'
 import { AgentStep } from './AgentStep'
 import { ThemeStep } from './ThemeStep'
 import { NotificationStep } from './NotificationStep'
@@ -149,7 +149,10 @@ export default function OnboardingFlow({
         <section
           ref={flow.setLifecycleRootRef}
           role="dialog"
-          aria-label={t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Unfold onboarding')}
+          aria-label={t(
+            'auto.components.onboarding.OnboardingFlow.277ba45540',
+            'Unfold onboarding'
+          )}
           aria-modal="true"
           data-onboarding-modal
           className={cn(

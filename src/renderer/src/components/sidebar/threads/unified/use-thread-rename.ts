@@ -19,7 +19,7 @@ export function useThreadRename(thread: SidebarThread, onOpenChange?: (open: boo
   const [rename, setRename] = useState<Rename | null>(null)
   const capture = (): void => {
     const state = useAppStore.getState()
-    const reference = resolveAgentRowMenuTab(state, thread.worktree.id, thread)?.reference
+    const reference = resolveAgentRowMenuTab(state, thread.worktree.id, thread)
     setTab(
       state.unifiedTabsByWorktree[thread.worktree.id]?.find(
         (entry) => entry.id === reference?.unifiedTabId

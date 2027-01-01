@@ -258,7 +258,10 @@ async function launches() {
   const userDataDir = mkdtempSync(path.join(work, 'profile-'))
   let session = null
   try {
-    session = await launchInstalledApp({ exePath: path.join(INSTALL_DIR, 'Unfold.exe'), userDataDir })
+    session = await launchInstalledApp({
+      exePath: path.join(INSTALL_DIR, 'Unfold.exe'),
+      userDataDir
+    })
     return true
   } catch (error) {
     log(`launch failed: ${error.message.split('\n')[0]}`)

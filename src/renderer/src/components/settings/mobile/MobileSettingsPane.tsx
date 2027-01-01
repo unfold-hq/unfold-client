@@ -14,7 +14,7 @@ import {
   getMobileSidebarShortcutSearchEntry
 } from './mobile-settings-search'
 import { useTranslate } from '@/i18n/use-translate'
-import { canPhonesSignInToOpen } from '../../../../../shared/orca-profiles/phone-sign-in-availability'
+import { canPhonesSignInToOpen } from '#shared/orca-profiles/phone-sign-in-availability'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { appStoreActions } from '@/store/actions'

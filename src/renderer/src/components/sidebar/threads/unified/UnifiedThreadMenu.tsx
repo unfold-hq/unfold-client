@@ -24,12 +24,13 @@ import {
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
-import { ThreadRenameEditorContext } from './ThreadRenameInput'
-import { ThreadRenameInput } from './ThreadRenameInput'
+import { ThreadRenameEditorContext, ThreadRenameInput } from './ThreadRenameInput'
 import { useThreadRename } from './use-thread-rename'
 import { SnoozeMenuItems } from '../snooze/SnoozeMenuItems'
 import type { SidebarThread } from '../thread-record'
 import { shownThreadTitle } from './thread-list-title'
+import { ThreadStartWslHostMenuItem } from './ThreadStartWslHostMenuItem'
+import { readTerminalBell } from './read-terminal-bell'
 import { captureThreadMenuTarget } from './thread-menu-target'
 import type { UnifiedThreadActions } from './unified-threads-store'
 
@@ -75,8 +76,12 @@ export function UnifiedThreadMenu({
     onOpenChange?.(next || editing)
   }
   const select = (action: () => void) => () => target?.run(action)
-  // Only activity events carry read state, including a running turn.
-  const markable = !archived && !thread.saved && (thread.unread || thread.latestEvent !== null)
+  // Only activity events and a terminal's bell carry read state. A snoozed thread shows none.
+  const markable =
+    !archived &&
+    snooze !== 'snoozed' &&
+    !thread.saved &&
+    (thread.unread || thread.latestEvent !== null)
   return (
     <ContextMenu open={open} onOpenChange={changeOpen}>
       <ContextMenuTrigger
@@ -128,6 +133,7 @@ export function UnifiedThreadMenu({
           }
         }}
       >
+        <ThreadStartWslHostMenuItem thread={thread} />
         <ContextMenuItem onSelect={select(() => actions.open(thread))}>
           <SquareArrowOutUpRight />
           {thread.saved
@@ -159,9 +165,11 @@ export function UnifiedThreadMenu({
         {markable ? (
           <ContextMenuItem
             onSelect={select(() =>
-              thread.unread
-                ? appStoreActions.acknowledgeAgents([thread.paneKey], undefined, 'explicit')
-                : appStoreActions.unacknowledgeAgents([thread.paneKey])
+              thread.plainTerminal
+                ? readTerminalBell(thread)
+                : thread.unread
+                  ? appStoreActions.acknowledgeAgents([thread.paneKey], undefined, 'explicit')
+                  : appStoreActions.unacknowledgeAgents([thread.paneKey])
             )}
           >
             {thread.unread ? <BellOff /> : <Bell />}

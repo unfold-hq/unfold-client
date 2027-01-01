@@ -2,12 +2,12 @@
 // A server with saved headers or Unfold's own sign-in becomes Unfold's relay address plus a token, so no
 // saved value reaches the CLI's argv, env or config, and so does a command server Unfold runs once for
 // every session. A bot's token also names the bot to the runtime.
-import { BotFailureError } from '../../shared/bots/core/bot-failure-copy'
-import type { BotToolServer } from '../../shared/bot-tools'
+import { BotFailureError } from '#shared/bots/core/bot-failure-copy'
+import type { BotToolServer } from '#shared/bot-tools'
 import {
   BOT_TOOLS_TOKEN_ENV,
   MCP_TOKEN_ENV
-} from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+} from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   MCP_HOST_LIST_RELAY_OWNER,
   relayToolUrl,

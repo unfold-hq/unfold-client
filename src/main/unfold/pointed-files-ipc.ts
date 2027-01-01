@@ -5,13 +5,13 @@ import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { FolderChanges, FolderFile, UndoneChanges } from '#shared/unfold/pointing'
 // upward-import-ok: only the type of what registers the handlers
 import type { IpcHandleRegistrar } from '../ipc/lazy-ipc-handle-group'
-import { captureGitCheckpoint } from '../native-chat/checkpoints/git-checkpoint-capture'
+import { captureGitCheckpoint } from '../native-chat/checkpoints/git/git-checkpoint-capture'
 import {
   CHECKPOINT_REFS_PREFIX,
   runCheckpointGit,
   type CheckpointGitTarget
-} from '../native-chat/checkpoints/git-checkpoint-env'
-import { isGitCheckpointRepository } from '../native-chat/checkpoints/git-checkpoint-repo-probe'
+} from '../native-chat/checkpoints/git/git-checkpoint-env'
+import { isGitCheckpointRepository } from '../native-chat/checkpoints/git/git-checkpoint-repo-probe'
 import type { Store } from '../persistence/loading-store/store'
 import { resolveRegisteredWorktreePath } from '../workspaces/authorized-roots/registered-worktree-roots-cache'
 import { getLocalGitOptionsForRegisteredWorktree } from '../workspaces/execution-host/local-worktree-runtime-options'

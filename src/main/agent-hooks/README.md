@@ -6,7 +6,7 @@ status store.
 | Channel                                                                                                    | How                                                                                                                                                                                                    | What it carries                                                                                                     |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | **Managed integrations** (this folder)                                                                     | Per-agent hooks, plugins and extensions that POST to the loopback hook server. Installers are listed in `installation/managed-agent-hook-registry.ts`; each agent's code lives in `src/main/<agent>/`. | State, prompt, tool name and input, assistant reply, provider session id (resume and native chat), model, subagents |
-| **OSC 7501** (Program Status Protocol, [spec](https://www.superlogical.com/rex/docs/build/program-status)) | The agent writes its own status into the terminal stream. Unfold reads it from PTY output and answers the protocol's `?` probe.                                                                          | State, blocked `kind`, one free-text line (`msg`), child records                                                    |
+| **OSC 7501** (Program Status Protocol, [spec](https://www.superlogical.com/rex/docs/build/program-status)) | The agent writes its own status into the terminal stream. Unfold reads it from PTY output and answers the protocol's `?` probe.                                                                        | State, blocked `kind`, one free-text line (`msg`), child records                                                    |
 
 **Precedence:** hooks win, and OSC 7501 fills in wherever they don't speak. That covers:
 
@@ -69,7 +69,7 @@ terminal answered queries the way Unfold does.
 
 ### Agents that send OSC 7501
 
-| Agent                              | Verified                                 | Probe                                      | Kinds                                        | `msg` content                                                  | Children                        | Unfold integration                                        |
+| Agent                              | Verified                                 | Probe                                      | Kinds                                        | `msg` content                                                  | Children                        | Unfold integration                                      |
 | ---------------------------------- | ---------------------------------------- | ------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------- |
 | Claude Code (`claude`) ¹           | ✅ live, 2.1.355 (since 2.1.295)         | required                                   | all three                                    | task summary, "approve Write: …", "answer: Q? (A · B)", errors | ✅ subagents, background shells | hooks                                                   |
 | Codex (`codex`)                    | ✅ live, 0.179.0                         | sends without asking                       | permission seen; question and auth in source | none                                                           | —                               | hooks                                                   |
@@ -90,7 +90,7 @@ terminal answered queries the way Unfold does.
 
 ### Agents that didn't send OSC 7501 when last checked
 
-| Agent                                              | Checked                                   | Unfold integration           |
+| Agent                                              | Checked                                   | Unfold integration         |
 | -------------------------------------------------- | ----------------------------------------- | -------------------------- |
 | Gemini (`gemini`)                                  | source, 0.74.1 (2026-12-24)               | hooks                      |
 | Kilocode (`kilo`)                                  | installed package and source (2026-11-17) | —                          |
@@ -145,7 +145,7 @@ without an approval) or `{}`. A timeout, an error or Unfold being down prints `{
 proceeds as if Unfold were not there. Every other script discards the reply, so for those agents
 `agent.tool.before` only observes.
 
-| Agent                                                                                                                         | Tool events Unfold receives        | Blocks?                                             |
+| Agent                                                                                                                         | Tool events Unfold receives      | Blocks?                                             |
 | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------- |
 | Claude Code (POSIX)                                                                                                           | PreToolUse, PostToolUse(Failure) | yes                                                 |
 | Claude Code (Windows `.cmd`)                                                                                                  | same                             | no: prints `{}` first; follow-up                    |

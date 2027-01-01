@@ -97,8 +97,8 @@ export function AppRailAccountMenuContent({
       sideOffset={8}
       className={canCancelSignIn ? 'w-max min-w-52' : 'w-52'}
       onCloseAutoFocus={(event) => {
-        // Why: Settings and Unfold Account open the settings page, which focuses its search (or the deep-linked
-        // pane). Radix refocuses the trigger in a timeout after closing, which could land after the page's own
+        // Why: Settings, Unfold Account and Keyboard Shortcuts open the settings page, which focuses its search (or
+        // the deep-linked pane). Radix refocuses the trigger in a timeout after closing, which could land after the page's own
         // focus; yielding lets the page keep it.
         if (
           useAppStore.getState().activeView === 'settings' &&

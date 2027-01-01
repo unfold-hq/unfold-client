@@ -48,9 +48,8 @@ export const secretsSetResult = lazyZodSchema(() => z.object({ ok: z.literal(tru
 export const secretsDeleteParams = lazyZodSchema(() => z.strictObject({ key: storageKeySchema }))
 export const secretsDeleteResult = lazyZodSchema(() => z.object({ ok: z.literal(true) }))
 export const secretsProtectionParams = lazyZodSchema(() => z.strictObject({}).optional())
-/** `os-keyring`: encrypted with an OS key store; `unavailable`: writes are refused. */
 export const secretsProtectionResult = lazyZodSchema(() =>
-  z.object({ status: z.enum(['os-keyring', 'unavailable']) })
+  z.object({ status: z.enum(['os-keyring', 'host-key', 'unavailable']) })
 )
 
 export const settingsGetParams = lazyZodSchema(() => z.strictObject({}).optional())

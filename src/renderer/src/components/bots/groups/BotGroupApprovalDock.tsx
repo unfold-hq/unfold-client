@@ -8,7 +8,7 @@ import { sayNativeChatApprovalTranslated } from '../../native-chat/prompts/nativ
 import { agentSessionPromptQuestions } from '../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { formatAskAnswer } from '../../../../../shared/native-chat/input/questions/native-chat-ask-answer'
 import type { StructuredPromptItem } from '../../../../../shared/agent-session/view/structured-agent-session-message-projection'
-import { asyncQuestionCardKeys } from '../../native-chat/prompts/NativeChatStructuredAsyncQuestion'
+import { asyncQuestionCardKeys } from '../../native-chat/prompts/use-native-chat-async-questions'
 import { useStructuredPromptResponseHold } from '../../native-chat/prompts/use-structured-prompt-response-hold'
 import type { BotGroupSession } from './BotGroupSessionReader'
 import { useBotGroupHeldAnswers } from './use-bot-group-held-answers'
@@ -124,7 +124,12 @@ export function BotGroupApprovalDock({
         </div>
       )}
       {prompt ? (
-        <Request key={member.sessionId} session={session} prompt={prompt} />
+        <Request
+          key={member.sessionId}
+          sessionId={member.sessionId}
+          session={session}
+          prompt={prompt}
+        />
       ) : asyncQuestion && cardKeys ? (
         <NativeChatQuestionCard
           key={cardKeys.promptKey}
@@ -146,9 +151,11 @@ export function BotGroupApprovalDock({
 }
 
 function Request({
+  sessionId,
   session,
   prompt
 }: {
+  sessionId: string
   session: BotGroupSession
   prompt: StructuredPromptItem
 }): React.JSX.Element | null {
@@ -171,9 +178,11 @@ function Request({
     )
   }
   if (prompt.body.kind === 'question') {
+    const key = JSON.stringify([sessionId, session.epoch, prompt.itemId, prompt.revision])
     return (
       <NativeChatStructuredQuestionCard
-        key={`${prompt.itemId}:${prompt.revision}`}
+        key={key}
+        memoryKey={key}
         questions={agentSessionPromptQuestions(prompt.body)}
         onAnswer={(response) => void hold.respond(prompt, response)}
         isSubmitting={hold.holds(prompt)}

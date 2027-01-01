@@ -1,40 +1,46 @@
-import { asyncQuestionSourceScope } from '../../../../../shared/native-chat/input/native-chat-ask'
+import { asyncQuestionSourceScope } from '#shared/native-chat/input/native-chat-ask'
 import { structuredAgentSessionHostKey } from '../../../runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
 import type { useStructuredAgentSession } from '../session/structured/use-structured-agent-session'
-import type { AskPrompt } from '../../../../../shared/native-chat/input/questions/native-chat-ask-types'
-import { nativeChatAskDismissKey } from '../../../../../shared/native-chat/input/questions/native-chat-ask-dismiss-key'
+import type { AskPrompt } from '#shared/native-chat/input/questions/native-chat-ask-types'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   KEPT_PROMPT_VIEWS,
   useNativeChatViewState
 } from '../pane/ownership/native-chat-view-memory'
-import type { QueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
-import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { QueuedMessageCard } from '#shared/agent-session/view/structured-agent-session-queued-cards'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   type NativeChatAnswerOperation,
   formatAskAnswer,
   nativeChatAnswerEditedAway,
   nativeChatAnswerGivenBack,
   nativeChatAnswerQueued
-} from '../../../../../shared/native-chat/input/questions/native-chat-ask-answer'
-import { nativeChatAnswerSendIntent } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+} from '#shared/native-chat/input/questions/native-chat-ask-answer'
+import { nativeChatAnswerSendIntent } from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { NativeChatQuestionCard } from './NativeChatQuestionCard'
 import { NativeChatPromptStrip } from './NativeChatPromptCollapse'
 import { focusPromptCard } from '@/lib/text-input/focus/use-native-chat-prompt-card-focus'
 import type { NativeChatLiveSession } from '../session/terminal/read/native-chat-live-session-contract'
-import { useNativeChatAsyncQuestions } from './use-native-chat-async-questions'
+import {
+  asyncQuestionCardKeys,
+  type SubmittedAsyncAnswer,
+  useNativeChatAsyncQuestions
+} from './use-native-chat-async-questions'
 import {
   useStructuredAgentSessionAsyncQuestionSkip,
   type StructuredAgentSessionAsyncQuestionSkip
 } from './use-structured-agent-session-async-question-skip'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 
 const NO_SUBMISSIONS: readonly AgentJournalSubmission[] = []
 
-type PromptAnswerOperation = NativeChatAnswerOperation & { occurrenceIds: readonly string[] }
+type PromptAnswerOperation = NativeChatAnswerOperation & {
+  occurrenceIds: readonly string[]
+  submitted?: SubmittedAsyncAnswer
+}
 const NO_ANSWERS: readonly PromptAnswerOperation[] = []
 
 function useQuestionCardKey(
@@ -110,6 +116,7 @@ export function NativeChatStructuredAsyncQuestion({
   const {
     prompt: visible,
     promptExcluding,
+    omittedOccurrences,
     announcement,
     dismiss,
     ownerKey,
@@ -123,6 +130,15 @@ export function NativeChatStructuredAsyncQuestion({
     messages: session.messages,
     settled: session.readPhase === 'ready' && !blocked,
     queuedTexts,
+    submittedAnswer:
+      operations.find(
+        (answer) =>
+          answer.submitted &&
+          submissions.some(
+            (row) =>
+              row.clientMessageId === answer.clientMessageId && row.dispatchState === 'pending'
+          )
+      )?.submitted ?? operations.at(-1)?.submitted,
     skip
   })
   // A held steer is its queue card: withdrawn before its handoff, it gives its answer back.
@@ -217,6 +233,10 @@ export function NativeChatStructuredAsyncQuestion({
               callerKeepsText: true,
               onCreated: (id) => {
                 current.clientMessageId = id
+                current.submitted = {
+                  clientMessageId: id,
+                  omitted: omittedOccurrences(prompt.occurrenceIds)
+                }
               },
               onSettled: (outcome) =>
                 setOperations((active) =>
@@ -295,18 +315,6 @@ export function nativeChatStructuredAsyncQuestion(
       {...structuredAsyncQuestionSource(props.target, agent, sessionId, epoch)}
     />
   )
-}
-
-/** One async question's card: `promptKey` is its identity, `memoryKey` keeps its typed answer. */
-export function asyncQuestionCardKeys({
-  ownerKey,
-  prompt
-}: {
-  ownerKey: string
-  prompt: AskPrompt
-}): { promptKey: string; memoryKey: string } {
-  const promptKey = JSON.stringify([ownerKey, nativeChatAskDismissKey(prompt)])
-  return { promptKey, memoryKey: `async-question:${promptKey}` }
 }
 
 /** Where a structured chat's async questions come from: the host's journal at this epoch. */

@@ -13,7 +13,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import {
-  listChangedFiles,
+  listTrackedChanges,
   readBaseSources,
   resolveComparisonBase,
   runGit
@@ -70,7 +70,8 @@ export async function loadJobSelector(root, routingRoot = root) {
       return { file, workflow, trigger: pullRequestTrigger(workflow) }
     })
     .filter(({ trigger }) => trigger)
-  const read = readOutputs(workflows.find(({ file }) => file === PR_WORKFLOW).workflow)
+  const primary = workflows.find(({ file }) => file === PR_WORKFLOW)
+  const read = primary ? readOutputs(primary.workflow) : new Set()
   const prJobs = PR_CHECK_JOBS.filter((job) => read.has(job))
   return (file) => {
     const started = new Map()
@@ -81,7 +82,9 @@ export async function loadJobSelector(root, routingRoot = root) {
         : 'pr-code-change-scope.mjs'
       started.set(`pr.yml ${job}`, `${ROUTING}/${list}`)
     }
-    const e2e = [...selectPrE2eSpecs([file]), ...(hasWslSourceChange([file]) ? ['pr.yml wsl'] : [])]
+    const e2e = primary
+      ? [...selectPrE2eSpecs([file]), ...(hasWslSourceChange([file]) ? ['pr.yml wsl'] : [])]
+      : []
     for (const job of e2e) {
       started.set(job, `${ROUTING}/pr-e2e-source-routing.mjs`)
     }
@@ -165,7 +168,7 @@ export async function main(
   requestedBase = process.argv.slice(2).find((argument) => argument !== '--')
 ) {
   const comparisonBase = resolveComparisonBase(root, requestedBase)
-  const renames = listChangedFiles(root, comparisonBase).filter(
+  const renames = listTrackedChanges(root, comparisonBase).filter(
     ({ file, basePath }) => file && basePath && file !== basePath
   )
   if (renames.length === 0) {

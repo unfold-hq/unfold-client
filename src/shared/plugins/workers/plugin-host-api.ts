@@ -230,7 +230,7 @@ export const PLUGIN_HOST_API = {
   }),
   'secrets.protection': spec({
     summary:
-      'How secrets are protected at rest: `os-keyring`, or `unavailable` (no OS key store, or Linux `basic_text`), where `secrets.set` fails.',
+      'Reports `os-keyring` for the system key store, `host-key` for a local Unfold key on macOS, or `unavailable` when `secrets.set` refuses writes.',
     since: 1,
     scope: 'plugin-private',
     capability: 'secrets:own',
@@ -311,10 +311,11 @@ export function getPluginHostMethodSpec(name: string): PluginHostMethodSpec | nu
   return isPluginHostMethodName(name) ? PLUGIN_HOST_API[name] : null
 }
 
-/** The minor this host implements: the newest `since` or `paramsSince` among frozen methods. */
+/** The minor this host implements: the newest `since`, `paramsSince` or `extendedSince` among
+ *  frozen methods (a method's worker `since` is its first). */
 export const PLUGIN_HOST_API_MINOR = Math.max(
   ...PLUGIN_STABLE_HOST_METHOD_NAMES.map((name) =>
-    Math.max(PLUGIN_HOST_API[name].since, ...Object.values(PLUGIN_HOST_API[name].paramsSince ?? {}))
+    pluginHostMethodNewestMinorFor(PLUGIN_HOST_API[name], 'worker')
   )
 )
 
