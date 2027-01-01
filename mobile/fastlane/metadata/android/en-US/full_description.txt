@@ -8,13 +8,15 @@ What you can do
 • Speak your message instead of typing it
 
 What you need
-Unfold Desktop on a Mac, Windows or Linux computer, version 1.4.327 or later. The app does nothing without it. Open Mobile in Unfold Desktop, scan the code with this app, and the two are paired.
+For local sessions, use Unfold Desktop on a Mac, Windows or Linux computer. Open Mobile in Unfold Desktop, scan the code with this app, and the two are paired.
 
 How it connects
-The phone talks to your computer directly, over your own Wi-Fi. Away from home it works over a private network that you set up yourself, such as Tailscale. The connection is encrypted between the two. There is no account and no server of ours in between.
+The phone talks to your computer directly, over your own Wi-Fi. Away from home it works over a private network that you set up yourself, such as Tailscale. The connection is encrypted between the two. Pairing requires no account.
+
+On Android you can also sign in to an Unfold server that supports mobile access. You can then view projects and sessions that you have permission to access.
 
 Good to know
-• The computer has to be on, with Unfold Desktop open.
+• For local sessions, the computer has to be on, with Unfold Desktop open.
 • Notifications arrive while the app is connected to your computer. When Android closes the app in the background, they stop until you open it again.
 • We collect no usage data. A crash report stays on your phone until you share it yourself.
 

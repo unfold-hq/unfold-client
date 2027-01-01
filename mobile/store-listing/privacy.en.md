@@ -1,12 +1,14 @@
 # Privacy: Unfold Desktop Remote
 
-Version of 30 December 2026.
+Draft of 1 January 2027.
 
-Unfold Desktop Remote is the phone app that goes with Unfold Desktop. We do not receive your data: the app has no account, no usage statistics and no server of ours to talk to.
+## Signing in to Unfold on Android
 
-## What stays between your phone and your computer
+If you sign in for projects, the app connects to your chosen Unfold server over HTTPS. That server processes your sign-in and requests to view projects, computers and sessions. The phone keeps the server address and an access token in secure storage. Signing out removes them and requests revocation from the server. Ask the server operator about data retention.
 
-Everything you see and type in the app comes from your own computer or goes to it: project names, conversations with agents, terminal output, code, photos you attach and text you dictate. It travels over your own network, encrypted from your phone to your computer.
+## Direct pairing
+
+Pairing directly with Unfold Desktop requires no account. The app exchanges project names, conversations, terminal output and attachments with your computer over an encrypted connection on your network.
 
 Your phone keeps the pairing with each computer and your settings. Remove a computer in the app, or remove the app, and they are gone from your phone. On your computer you can remove a paired phone under Settings, Mobile.
 
