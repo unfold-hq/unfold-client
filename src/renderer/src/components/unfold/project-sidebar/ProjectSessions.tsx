@@ -1,3 +1,4 @@
+import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 import { useSessionScroll, useSessionSwitch } from './use-session-list'
 import { desktopAction } from '../desktop-measurements'
 import {
@@ -37,8 +38,7 @@ import { PendingWorktreeRow } from '../../sidebar/worktree-list/rows/PendingWork
 import { ticketOfSession } from '../session-tickets'
 import { FolderMenuItems } from './FolderMenuItems'
 import { NoFolderYet } from './NoFolderYet'
-import { AgentActivity, ThreadGroupActivity } from './SidebarAgentActivity'
-import { threadAgentActivity } from './sidebar-agent-activity'
+import { renderSessionAgentActivity, ThreadGroupActivity } from './SidebarAgentActivity'
 import { ProjectFolderSection } from './ProjectFolderSection'
 import { ProjectActivity } from './ProjectActivity'
 import { startInFolder } from './start-in-folder'
@@ -206,15 +206,15 @@ function ProjectSessions({
             } else {
               switching.current = { key: line.key, finish }
             }
+            openNativeChatSubagent(line.thread.paneKey, null)
             actions.open(line.thread)
           }}
           selected={line.key === frontKey}
           revealed={line.key === revealedKey}
           view={line.thread.worktree.isMainWorktree ? shortView : view}
-          renderActivity={(thread, title) => {
-            const agent = threadAgentActivity(thread, title)
-            return agent && <AgentActivity name={title} agents={[agent]} />
-          }}
+          renderActivity={(thread, title, disclosure) =>
+            renderSessionAgentActivity(thread, title, disclosure, actions.open)
+          }
           about={
             ticket && {
               mark: <SessionTicketMark ticket={ticket} />,

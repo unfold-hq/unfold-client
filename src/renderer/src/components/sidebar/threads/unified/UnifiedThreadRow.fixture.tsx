@@ -7,6 +7,8 @@ import { hoverRow } from '../../../../component-fixtures/hover-row'
 import { getWorktreeCardReviewCacheKeys } from '../../workspace-card/review/worktree-card-review-resolution'
 import type { SidebarThread } from '../thread-record'
 import { NO_PROJECT_THREAD, OPEN_THREADS, REPOS } from './unified-thread-list-fixture-data'
+import { renderSessionAgentActivity } from '@/components/unfold/project-sidebar/SidebarAgentActivity'
+import { useNativeChatOpenSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 import { UnifiedThreadRow } from './UnifiedThreadRow'
 import { NO_UNIFIED_THREADS, useUnifiedThreads } from './unified-threads-store'
 
@@ -244,3 +246,80 @@ export const menuSnooze = rows({}, 560, async (frame) => {
   await new Promise((resolve) => setTimeout(resolve, 400))
 })
 export const menuUnread = rows({}, 280, (frame) => openMenu(frame, 'Added the currency test'))
+
+function SessionAgentRowFixture() {
+  const thread = byId('totals')
+  const opened = useNativeChatOpenSubagent(thread.paneKey)
+  const entry = thread.currentAgentEntry ?? thread.paneEntry
+  const view = unifiedSidebarView({
+    ...getDefaultSettings('/home/test'),
+    experimentalUnifiedSidebar: true
+  })
+  if (!entry || !view) {
+    return null
+  }
+  const task = {
+    kind: 'agent',
+    membership: 'live',
+    firstObservedAt: entry.updatedAt,
+    observedAt: entry.updatedAt,
+    stoppable: false,
+    invocation: { invocationId: 'delegation', generation: 1 }
+  } as const
+  const open = () => {}
+  return (
+    <div className="bg-worktree-sidebar">
+      <UnifiedThreadRow
+        dense
+        thread={{
+          ...thread,
+          paneTitle: 'Research agent navigation',
+          currentAgentEntry: {
+            ...entry,
+            structuredHostOwned: true,
+            children: [
+              {
+                ...task,
+                id: 'patterns',
+                providerId: 'patterns',
+                name: 'Compare patterns',
+                state: 'working'
+              },
+              {
+                ...task,
+                id: 'sources',
+                providerId: 'sources',
+                name: 'Check sources',
+                state: 'waiting',
+                parentChildWorkId: 'patterns'
+              }
+            ]
+          }
+        }}
+        archived={false}
+        snoozed={false}
+        namesHomeHosts={false}
+        actions={{
+          open,
+          archive: open,
+          restore: open,
+          remove: open,
+          snooze: async () => true,
+          wake: open
+        }}
+        selected={false}
+        revealed={false}
+        view={{ ...view, status: true }}
+        renderActivity={(current, title, disclosure) =>
+          renderSessionAgentActivity(current, title, disclosure, open)
+        }
+      />
+      <output className="sr-only">{opened?.agentId}</output>
+    </div>
+  )
+}
+
+export const sessionAgents = defineFixture({
+  width: 360,
+  render: () => <SessionAgentRowFixture />
+})

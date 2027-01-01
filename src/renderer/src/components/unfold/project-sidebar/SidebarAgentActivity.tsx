@@ -1,5 +1,6 @@
+import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ArrowUpRight, ChevronRight } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { agentStateLabel } from '@/lib/agent-status/presentation/agent-state-label'
@@ -46,7 +47,15 @@ function AgentDot({ state }: { state: AgentListStatus }): React.JSX.Element {
   )
 }
 
-function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Element {
+type OpenActivityAgent = (destination: NonNullable<SidebarAgentActivity['destination']>) => void
+
+function AgentDetails({
+  agent,
+  onOpen
+}: {
+  agent: SidebarAgentActivity
+  onOpen?: OpenActivityAgent
+}): React.JSX.Element {
   const t = useTranslate()
   const state = agentStateLabel(agent.state, t)
   const line = (
@@ -57,11 +66,22 @@ function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Ele
     </>
   )
   const lineClass = 'flex min-h-6 items-center gap-2 rounded-sm px-1 py-0.5 text-xs'
+  const destination = agent.destination
+  const open = destination && onOpen ? () => onOpen(destination) : undefined
+  const openLabel = agent.name
+    ? t('unfold.activity.openAgent', 'Open {{name}}', { name: agent.name })
+    : t('unfold.activity.openUnnamedAgent', 'Open agent')
   return (
-    <li>
+    <li className="relative">
       {agent.children.length ? (
         <details className="group/agent-details">
-          <summary className={cn(lineClass, 'cursor-pointer [&::-webkit-details-marker]:hidden')}>
+          <summary
+            className={cn(
+              lineClass,
+              'cursor-pointer list-none hover:bg-accent [&::-webkit-details-marker]:hidden',
+              open && 'pe-7'
+            )}
+          >
             <ChevronRight
               aria-hidden="true"
               className="size-3 shrink-0 text-muted-foreground group-open/agent-details:rotate-90"
@@ -70,12 +90,31 @@ function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Ele
           </summary>
           <ul className="ml-2 border-l border-border pl-2">
             {agent.children.map((child) => (
-              <AgentDetails key={child.id} agent={child} />
+              <AgentDetails key={child.id} agent={child} onOpen={onOpen} />
             ))}
           </ul>
         </details>
+      ) : open ? (
+        <button
+          type="button"
+          className={cn(lineClass, 'w-full ps-6 text-start hover:bg-accent')}
+          onClick={open}
+        >
+          {line}
+        </button>
       ) : (
-        <div className={cn(lineClass, 'pl-6')}>{line}</div>
+        <div className={cn(lineClass, 'ps-6')}>{line}</div>
+      )}
+      {open && agent.children.length > 0 && (
+        <button
+          type="button"
+          aria-label={openLabel}
+          title={openLabel}
+          onClick={open}
+          className="absolute end-0 top-0 flex size-6 items-center justify-center rounded-sm hover:bg-accent"
+        >
+          <ArrowUpRight className="size-3" aria-hidden />
+        </button>
       )}
     </li>
   )
@@ -83,10 +122,12 @@ function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Ele
 
 export function AgentActivity({
   name,
-  agents
+  agents,
+  disclosure
 }: {
   name: string
   agents: readonly SidebarAgentActivity[]
+  disclosure?: { id: string; expanded: boolean; toggle: () => void }
 }): React.JSX.Element | null {
   const t = useTranslate()
   const dots = activityDots(agents).sort(
@@ -107,25 +148,38 @@ export function AgentActivity({
     ...[...counts].map(([state, count]) => `${agentStateLabel(state, t)} (${count})`)
   ].join(' · ')
   const overflow = states.length - VISIBLE_DOTS
+  const indicator = (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-expanded={disclosure?.expanded}
+      aria-controls={disclosure?.id}
+      onClick={disclosure?.toggle}
+      className="pointer-events-auto relative inline-flex h-5 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
+    >
+      {states.slice(0, VISIBLE_DOTS).map((state, index) => (
+        <AgentDot key={dots[index]?.id ?? 'idle'} state={state} />
+      ))}
+      {overflow > 0 && (
+        <span aria-hidden className="text-3xs tabular-nums text-muted-foreground">
+          +{overflow}
+        </span>
+      )}
+      {disclosure && (
+        <ChevronRight
+          className={cn('size-3 text-muted-foreground', disclosure.expanded && 'rotate-90')}
+          aria-hidden
+        />
+      )}
+    </button>
+  )
+  if (disclosure) {
+    return indicator
+  }
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          title={label}
-          className="pointer-events-auto relative inline-flex h-5 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
-        >
-          {states.slice(0, VISIBLE_DOTS).map((state, index) => (
-            <AgentDot key={dots[index]?.id ?? 'idle'} state={state} />
-          ))}
-          {overflow > 0 && (
-            <span aria-hidden className="text-3xs tabular-nums text-muted-foreground">
-              +{overflow}
-            </span>
-          )}
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{indicator}</PopoverTrigger>
       <PopoverContent
         side="right"
         align="start"
@@ -147,6 +201,82 @@ export function AgentActivity({
       </PopoverContent>
     </Popover>
   )
+}
+
+function SessionAgentBranches({
+  agents,
+  id,
+  expanded,
+  onOpen
+}: {
+  agents: readonly SidebarAgentActivity[]
+  id: string
+  expanded: boolean
+  onOpen: OpenActivityAgent
+}): React.JSX.Element {
+  const t = useTranslate()
+  const finished = agents.filter((agent) => agent.state === 'done' && !agent.children.length)
+  return (
+    <div id={id} hidden={!expanded} className="ms-4 border-s border-border ps-1 pt-0.5">
+      <ul>
+        {agents
+          .filter((agent) => !finished.includes(agent))
+          .map((agent) => (
+            <AgentDetails key={agent.id} agent={agent} onOpen={onOpen} />
+          ))}
+      </ul>
+      {finished.length > 0 && (
+        <details className="group/finished">
+          <summary className="flex min-h-6 cursor-pointer list-none items-center gap-2 rounded-sm px-1 text-xs text-muted-foreground hover:bg-accent">
+            <ChevronRight className="size-3 group-open/finished:rotate-90" aria-hidden />
+            {t('unfold.activity.finishedAgents', 'Finished agents ({{value0}})', {
+              value0: finished.length
+            })}
+          </summary>
+          <ul className="ms-2 border-s border-border ps-2">
+            {finished.map((agent) => (
+              <AgentDetails key={agent.id} agent={agent} onOpen={onOpen} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  )
+}
+
+export function renderSessionAgentActivity(
+  thread: SidebarThread,
+  title: string,
+  disclosure: { id: string; expanded: boolean; toggle: () => void },
+  open: (thread: SidebarThread) => void
+) {
+  const agent = threadAgentActivity(thread, title)
+  if (!agent) {
+    return undefined
+  }
+  if (!agent.children.length) {
+    return { indicator: <AgentActivity name={title} agents={[agent]} /> }
+  }
+  return {
+    indicator: <AgentActivity name={title} agents={[agent]} disclosure={disclosure} />,
+    details: (
+      <SessionAgentBranches
+        agents={agent.children}
+        id={disclosure.id}
+        expanded={disclosure.expanded}
+        onOpen={({ paneKey, agentId }) => {
+          const target =
+            paneKey === thread.paneKey
+              ? thread
+              : thread.waitingWorkers?.find((worker) => worker.paneKey === paneKey)
+          if (target) {
+            open(target)
+            openNativeChatSubagent(paneKey, agentId)
+          }
+        }}
+      />
+    )
+  }
 }
 
 export function ThreadGroupActivity({

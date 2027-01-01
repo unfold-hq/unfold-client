@@ -37888,7 +37888,10 @@
   },
   "unfold": {
     "activity": {
-      "label": "Agent activity in {{name}}"
+      "label": "Agent activity in {{name}}",
+      "openAgent": "Open {{name}}",
+      "openUnnamedAgent": "Open agent",
+      "finishedAgents": "Finished agents ({{value0}})"
     },
     "projectActivity": {
       "title": "Live activity",
