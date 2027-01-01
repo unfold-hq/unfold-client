@@ -1,4 +1,5 @@
-import { transcriptDecorations } from './transcript-decorations'
+import { NativeChatNeedsYouIsland } from './bot-items/NativeChatNeedsYouIsland'
+import { TranscriptDecorations } from './transcript-decorations'
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
 import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scroll/native-chat-transcript-scroll-context'
@@ -418,6 +419,7 @@ export function NativeChatMessageList({
   })
   const rowContext = useMemo(() => ({ ...sharedRowContext, barLine }), [sharedRowContext, barLine])
 
+  const range = transcriptWindow.visibleRange
   const list = (
     <NativeChatBotHomeScope kickoff={botHome} isVisible={isVisible}>
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
@@ -431,22 +433,16 @@ export function NativeChatMessageList({
             // An older window's end isn't the latest, so the jump stays offered there.
             showJump={showJump || session.returnToLive !== undefined}
             onJump={navigation.jumpToLatest}
-            {...transcriptDecorations({
-              isVisible,
-              slots,
-              range: transcriptWindow.visibleRange,
-              scrollRef,
-              stripes,
-              rail,
-              turnRows,
-              foldTo,
-              navigation,
-              identity: session.transcriptIdentity ?? session.sessionId,
-              transcriptKey,
-              waiting: catchUp === 'waiting',
-              latestWait,
-              marked: newRows.marker !== undefined
-            })}
+            besideJump={isVisible && <NativeChatNeedsYouIsland {...{ slots, scrollRef, range }} />}
+            overlays={
+              <TranscriptDecorations
+                {...{ isVisible, stripes, rail, turnRows, foldTo }}
+                {...{ navigation, transcriptKey, latestWait }}
+                identity={session.transcriptIdentity ?? session.sessionId}
+                waiting={catchUp === 'waiting' && slots.length > 0}
+                marked={newRows.marker !== undefined}
+              />
+            }
             label={scope.regionLabel}
             memoryKey={transcriptKey}
           >

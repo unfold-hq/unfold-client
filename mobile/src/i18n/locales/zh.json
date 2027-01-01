@@ -2712,9 +2712,6 @@
       "connectionLog": "连接日志",
       "pickComputer": "{{name}} 的连接日志，选择电脑",
       "more": "更多操作",
-      "sendFailed": "无法发送报告",
-      "copied": "已复制报告",
-      "copyFailed": "无法复制报告",
       "stateWithAttempt": "{{state}} · 第 {{attempts}} 次尝试"
     },
     "mobileWebBundleProbeRow": {

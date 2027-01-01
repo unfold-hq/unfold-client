@@ -2705,9 +2705,6 @@
       "copyReport": "Raporu kopyala",
       "noEvents": "Henüz bağlantı olayı yok. Uygulama bu bilgisayara bağlanmaya çalıştıkça görünürler.",
       "noHosts": "Henüz eşleştirilmiş bilgisayar yok.",
-      "sendFailed": "Rapor gönderilemedi",
-      "copied": "Rapor kopyalandı",
-      "copyFailed": "Rapor kopyalanamadı",
       "stateWithAttempt": "{{state}} · {{attempts}}. deneme",
       "status": {
         "connecting": "Bağlanıyor",

@@ -75,7 +75,10 @@ function PastePairingCode({ onCode, onCancel }: Props) {
         'app.pairScan.pasteCodeMessage',
         'Copy the code shown under the QR on your computer.'
       )}
-      placeholder={t('app.pairScan.pasteCodePlaceholder', 'orca://pair?code=... or paste the code')}
+      placeholder={t(
+        'app.pairScan.pasteCodePlaceholder',
+        'unfold-remote://pair?code=... or paste the code'
+      )}
       submitLabel={t('app.pairConfirm.pairButton', 'Pair')}
       value={code}
       onChangeText={(text) => {

@@ -2781,9 +2781,6 @@
       "connectionLog": "接続ログ",
       "pickComputer": "{{name}} の接続ログ、コンピュータを選択",
       "more": "その他の操作",
-      "sendFailed": "レポートを送信できませんでした",
-      "copied": "レポートをコピーしました",
-      "copyFailed": "レポートをコピーできませんでした",
       "stateWithAttempt": "{{state}} · 試行 {{attempts}} 回目"
     },
     "mobileWebBundleProbeRow": {

@@ -2862,9 +2862,6 @@
       "connectionLog": "Registro de conexión",
       "pickComputer": "Registro de conexión de {{name}}, elegir equipo",
       "more": "Más acciones",
-      "sendFailed": "No se pudo enviar el informe",
-      "copied": "Informe copiado",
-      "copyFailed": "No se pudo copiar el informe",
       "stateWithAttempt": "{{state}} · intento {{attempts}}"
     },
     "mobileWebBundleProbeRow": {

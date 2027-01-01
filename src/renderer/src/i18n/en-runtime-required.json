@@ -927,6 +927,10 @@
           "sshImportSynced_one": "Added {{count}} host to Unfold.",
           "sshImportSynced_other": "Added {{count}} hosts to Unfold."
         },
+        "AddRepoCreateStep": {
+          "0ae45b8238": "my-project",
+          "b100311784": "Name it and Unfold will create a real project with sensible defaults."
+        },
         "AddRepoNestedImportStep": {
           "foundRepositories_one": "Found {{count}} repository in {{path}}.",
           "foundRepositories_other": "Found {{count}} repositories in {{path}}."
@@ -992,7 +996,9 @@
           "linkedWorkspaceWarning_one": "{{count}} workspace in this project will also be removed from Unfold.",
           "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Unfold.",
           "openTerminalWarning_one": "{{count}} open terminal in this project will be closed.",
-          "openTerminalWarning_other": "{{count}} open terminals in this project will be closed."
+          "openTerminalWarning_other": "{{count}} open terminals in this project will be closed.",
+          "removeDescriptionLocal": "This only removes {{name}} from this app. It is still on your disk.",
+          "removeDescriptionSsh": "This only removes {{name}} from this app. Its files stay on {{host}} — re-add that SSH host to recover it."
         },
         "SetupScriptCodeBlock": {
           "showMore_one": "Show {{count}} more line",
@@ -2097,7 +2103,6 @@
       "youAndOthers_other": "You and {{count}} others"
     },
     "share": {
-      "ownersComputer": "{{name}}’s computer",
       "review": {
         "files_one": "{{count}} file",
         "files_other": "{{count}} files"
@@ -4174,18 +4179,19 @@
         "diskFull": "{{distro}} doesn’t have enough free disk space for Unfold’s server. Free up space in {{distro}}, then try again.",
         "distroListUnavailable": "Windows didn’t give Unfold its list of installed WSL distros. Try again in a moment.",
         "distroStopped": "{{distro}} stopped since the list was read. Choose Start and add to start it.",
-        "setUpCommandFailed": "Unfold couldn’t finish setting up {{distro}}. Try again.",
-        "setUpCommandUnanswered": "{{distro}} didn’t answer in time while Unfold was setting it up. Try again.",
         "distroStoppedInSetUp": "{{distro}} stopped while Unfold was setting it up. Add it again to start it.",
         "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
         "nodeDownload": "Unfold couldn’t download Node.js for the {{distro}} host. Check your network or proxy, or set a Node.js download mirror.",
         "nodeDownloadMirrorTried": "Unfold couldn’t download Node.js for the {{distro}} host, including from your Node.js download mirror. Check your network or proxy, and the mirror setting.",
         "nodeDownloadNoMirror": "Unfold couldn’t download Node.js for the {{distro}} host. Check your network or proxy, then try again.",
         "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
+        "setUpCommandFailed": "Unfold couldn’t finish setting up {{distro}}. Try again.",
+        "setUpCommandUnanswered": "{{distro}} didn’t answer in time while Unfold was setting it up. Try again.",
         "sshManaged": "{{distro}} already runs the Unfold server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.",
         "wsl1": "{{distro}} runs WSL 1, which Unfold no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}"
       },
       "statusDetails": {
+        "distroStoppedMeanwhile": "{{distro}} stopped before Unfold was done. Unfold starts it again only when you ask it to.",
         "downloadingNode": "Downloading Node.js, which the Unfold server needs. This can take several minutes on a slow connection.",
         "downloadingNodeSized": "Downloading Node.js ({{mb}} MB), which the Unfold server needs. This can take several minutes on a slow connection.",
         "guestUnanswered": "The distro is running but didn’t answer Unfold’s check.",
@@ -4197,14 +4203,13 @@
         "orcadUnanswered": "Unfold’s server in the distro didn’t answer.",
         "peerCheckFailed": "Unfold couldn’t ask the WSL host whether another Unfold on this computer still uses it: {{detail}}",
         "removalUnrecorded": "Unfold couldn’t record what this Remove left running: {{detail}}",
+        "removeCommandFailed": "Unfold couldn’t confirm that its server in {{distro}} stopped.",
+        "removeCommandUnanswered": "{{distro}} didn’t answer in time while Unfold was stopping its server.",
         "restartGaveUp_one": "Could not restart the Unfold server in {{distro}} after {{count}} attempt",
         "restartGaveUp_other": "Could not restart the Unfold server in {{distro}} after {{count}} attempts",
         "runningListUnavailable": "Windows didn’t report whether the distro is running.",
         "runsAsOtherUser": "Runs as {{user}}. To use {{defaultUser}}, remove the host and add it again.",
         "serverIdentityReset": "It runs a reset or reinstalled server, not the one this desktop paired with. Add the host again to pair with it.",
-        "distroStoppedMeanwhile": "{{distro}} stopped before Unfold was done. Unfold starts it again only when you ask it to.",
-        "removeCommandFailed": "Unfold couldn’t confirm that its server in {{distro}} stopped.",
-        "removeCommandUnanswered": "{{distro}} didn’t answer in time while Unfold was stopping its server.",
         "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs.",
         "setAsideContainer": "Unfold couldn’t check {{distro}}: Unfold is also running in a container there. Nothing was changed. Close it in the container, then try again.",
         "setAsideHolderUnproven": "Unfold can’t confirm that the last server using this data has stopped. Close Unfold anywhere else it’s connected to {{distro}}, then try again.",

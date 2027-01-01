@@ -726,6 +726,10 @@
     }
   },
   "diagnostics": {
+    "connectionDiagnosticsView": {
+      "noEvents": "No connection events yet. They appear as the app tries to connect to this computer.",
+      "noHosts": "No computers paired yet."
+    },
     "troubleshootView": {
       "problems_one": "{{count}} problem",
       "problems_other": "{{count}} problems"
@@ -1144,10 +1148,6 @@
     "filterPickers": {
       "teams_one": "{{count}} team",
       "teams_other": "{{count}} teams"
-    },
-    "filterSheet": {
-      "done": "Done",
-      "title": "Filter & display"
     },
     "pickerProjection": {
       "repos_one": "{{count}} repo",

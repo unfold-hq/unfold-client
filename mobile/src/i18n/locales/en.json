@@ -699,9 +699,6 @@
     "connectionDiagnosticsView": {
       "stateWithAttempt": "{{state}} · attempt {{attempts}}",
       "copyReport": "Copy report",
-      "sendFailed": "Couldn’t send the report",
-      "copied": "Report copied",
-      "copyFailed": "Couldn’t copy the report",
       "noEvents": "No connection events yet. They appear as the app tries to connect to this computer.",
       "noHosts": "No computers paired yet.",
       "status": {

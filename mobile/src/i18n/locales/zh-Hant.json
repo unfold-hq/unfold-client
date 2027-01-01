@@ -2712,9 +2712,6 @@
       "connectionLog": "連線記錄",
       "pickComputer": "{{name}} 的連線記錄，選擇電腦",
       "more": "更多操作",
-      "sendFailed": "無法傳送報告",
-      "copied": "已複製報告",
-      "copyFailed": "無法複製報告",
       "stateWithAttempt": "{{state}} · 第 {{attempts}} 次嘗試"
     },
     "mobileWebBundleProbeRow": {

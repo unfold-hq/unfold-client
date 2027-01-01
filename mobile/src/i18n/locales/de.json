@@ -2788,9 +2788,6 @@
       "connectionLog": "Verbindungsprotokoll",
       "pickComputer": "Verbindungsprotokoll für {{name}}, Computer auswählen",
       "more": "Weitere Aktionen",
-      "sendFailed": "Bericht konnte nicht gesendet werden",
-      "copied": "Bericht kopiert",
-      "copyFailed": "Bericht konnte nicht kopiert werden",
       "stateWithAttempt": "{{state}} · Versuch {{attempts}}"
     },
     "mobileWebBundleProbeRow": {

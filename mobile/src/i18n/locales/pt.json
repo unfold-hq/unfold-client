@@ -2862,9 +2862,6 @@
       "connectionLog": "Log de conexão",
       "pickComputer": "Log de conexão de {{name}}, escolher computador",
       "more": "Mais ações",
-      "sendFailed": "Não foi possível enviar o relatório",
-      "copied": "Relatório copiado",
-      "copyFailed": "Não foi possível copiar o relatório",
       "stateWithAttempt": "{{state}} · tentativa {{attempts}}"
     },
     "mobileWebBundleProbeRow": {

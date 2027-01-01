@@ -2864,9 +2864,6 @@
       "connectionLog": "Журнал соединения",
       "pickComputer": "Журнал соединения: {{name}}, выбрать компьютер",
       "more": "Другие действия",
-      "sendFailed": "Не удалось отправить отчёт",
-      "copied": "Отчёт скопирован",
-      "copyFailed": "Не удалось скопировать отчёт",
       "stateWithAttempt": "{{state}} · попытка {{attempts}}"
     },
     "mobileWebBundleProbeRow": {

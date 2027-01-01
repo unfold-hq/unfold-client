@@ -2781,9 +2781,6 @@
       "connectionLog": "연결 로그",
       "pickComputer": "{{name}}의 연결 로그, 컴퓨터 선택",
       "more": "추가 작업",
-      "sendFailed": "보고서를 보내지 못했습니다",
-      "copied": "보고서를 복사했습니다",
-      "copyFailed": "보고서를 복사하지 못했습니다",
       "stateWithAttempt": "{{state}} · {{attempts}}번째 시도"
     },
     "mobileWebBundleProbeRow": {

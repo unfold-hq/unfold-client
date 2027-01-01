@@ -51,10 +51,7 @@ export function ShareCardFooter(props: {
             marginLeft: 5
           }}
         >
-          {t(
-            'auto.components.stats.share.card.utils.19f4b4dc75',
-            'github.com/unfold-hq/unfold-client'
-          )}
+          github.com/unfold-hq/unfold-client
         </span>
       </div>
     </div>
