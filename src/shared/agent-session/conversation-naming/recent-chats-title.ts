@@ -2,8 +2,9 @@ import { consumeQuotedFence } from '../view/messages/antigravity-orca-context-bl
 
 const RECENT_CHATS = '[Unfold: your other chats active in the last 48 h, newest first. `'
 const LIVE_WORK = '[Unfold: your live work now, from your Items and '
-const WORKER_WARNING = '[Unfold: Worker status is unavailable. Earlier workers may still be running.]'
-const NO_LIVE_WORK = '[Unfold: you have no live work now: no open items or running workers.]'
+const WORKER_WARNING =
+  '[Unfold: Worker status is unavailable. Earlier workers may still be running.]'
+const NO_LIVE_WORK = '[Unfold: you have no live work now'
 
 function isClippedHeader(text: string, header: string): boolean {
   return (
@@ -20,12 +21,23 @@ function afterList(text: string, suffix: string): string | null {
   return end < 0 ? null : text.slice(end).trimStart()
 }
 
+function afterNoLiveWork(text: string, providerTitle: boolean): string {
+  const end = text.indexOf('.]', NO_LIVE_WORK.length)
+  if (end === -1) {
+    return providerTitle ? '' : text
+  }
+  return text.slice(end + 2).trimStart()
+}
+
 export function withoutRecentChatsForTitle(text: string, providerTitle = false): string {
   const hasWarning = text.startsWith(WORKER_WARNING)
   const prompt = hasWarning ? text.slice(WORKER_WARNING.length).trimStart() : text
   // With no other chat to list, the live-work block is sent alone.
   if (prompt.startsWith(LIVE_WORK)) {
     return afterList(prompt, 'and GitHub.]') ?? (providerTitle ? '' : text)
+  }
+  if (prompt.startsWith(NO_LIVE_WORK)) {
+    return afterNoLiveWork(prompt, providerTitle)
   }
   if (!prompt.startsWith(RECENT_CHATS)) {
     if (!providerTitle) {
@@ -43,7 +55,7 @@ export function withoutRecentChatsForTitle(text: string, providerTitle = false):
     return providerTitle ? '' : text
   }
   if (request.startsWith(NO_LIVE_WORK)) {
-    return request.slice(NO_LIVE_WORK.length).trimStart()
+    return afterNoLiveWork(request, providerTitle)
   }
   return request.startsWith(LIVE_WORK) ? (afterList(request, 'and GitHub.]') ?? request) : request
 }

@@ -132,7 +132,10 @@ describe('matchesOrcaTabQuery url and title filtering', () => {
     expect(matchesOrcaTabQuery(hidden, { url: [] }, CONTEXT)).toBe(true)
     expect(matchesOrcaTabQuery(hidden, { title: '' }, CONTEXT)).toBe(true)
 
-    const visible = makeTab({ url: 'https://github.com/unfold-hq/unfold-client', title: 'Unfold - GitHub' })
+    const visible = makeTab({
+      url: 'https://github.com/unfold-hq/unfold-client',
+      title: 'Unfold - GitHub'
+    })
     expect(
       matchesOrcaTabQuery(
         visible,

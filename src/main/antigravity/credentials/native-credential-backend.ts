@@ -95,7 +95,9 @@ function createPosixCredentialBackend(
   async function readableSlot(resolveSlot = activeSlot) {
     const slot = await resolveSlot()
     if (slot === 'unreadable') {
-      throw new Error('Unfold cannot tell which Antigravity login agy uses; refresh before retrying.')
+      throw new Error(
+        'Unfold cannot tell which Antigravity login agy uses; refresh before retrying.'
+      )
     }
     return slot
   }

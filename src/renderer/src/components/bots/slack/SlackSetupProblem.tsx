@@ -8,14 +8,14 @@ import { DialogDisclosure } from '@/components/ui/dialog-parts'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { toast } from 'sonner'
 import { connectRuntimeEnvironmentAndRecordStatus } from '@/runtime/hosts/connections/runtime-environment-explicit-connect'
-import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
+import { BOT_SLACK_DESKTOP_ERRORS } from '#shared/connector-bot-slack-contract'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import type { BotHostOutage } from '../connectors/use-bot-host-outage'
 import type { BotSlackSetupStep } from './slack-setup-step'
 import {
   slackSetupProblemDetails,
   type SlackSetupProblem
-} from '../../../../../shared/bots/connectors/slack-setup-problem-details'
+} from '#shared/bots/connectors/slack-setup-problem-details'
 
 /** Slack refused the saved token itself; `slack_refused` is any refusal, so it keeps its own words. */
 const TOKEN_REJECTED = 'grant_expired'
@@ -121,7 +121,9 @@ function problemWords(
       }
     case 'offline':
       return {
-        headline: t('bots.slack.problem.offline', 'Unfold can’t reach {{host}}.', { host: hostName }),
+        headline: t('bots.slack.problem.offline', 'Unfold can’t reach {{host}}.', {
+          host: hostName
+        }),
         next: t(
           'bots.slack.problem.offlineNext',
           'Check that Unfold is running on {{host}}, then reconnect. Unfold will check Slack again once {{host}} is back.',
@@ -197,9 +199,13 @@ export function SlackSetupProblemStep({
                 (reachable) => {
                   if (!reachable) {
                     toast.error(
-                      t('bots.slack.problem.reconnectFailed', 'Unfold still can’t reach {{host}}.', {
-                        host
-                      })
+                      t(
+                        'bots.slack.problem.reconnectFailed',
+                        'Unfold still can’t reach {{host}}.',
+                        {
+                          host
+                        }
+                      )
                     )
                   }
                   if (mountedRef.current) {

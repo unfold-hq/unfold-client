@@ -3,8 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { RuntimeClientError, RuntimeConnectionLostError } from '../../runtime/connection/types'
 import { attachMutationRecovery } from '../../runtime/connection/client-error-recovery'
 import type { RuntimeClient } from '../../runtime/client'
-import { ORCHESTRATION_REPLAY_ONLY_RETRY_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
-import type { RuntimeRequestSelection } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { ORCHESTRATION_REPLAY_ONLY_RETRY_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
+import type { RuntimeRequestSelection } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 const { printOrchestrationResultMock } = vi.hoisted(() => ({
   printOrchestrationResultMock: vi.fn()
@@ -100,7 +100,10 @@ function keyed(error: RuntimeClientError, requestId: string, unsent = false): ne
 
 function sentTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Unfold runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Unfold runtime to respond.'
+    ),
     requestId
   )
 }
@@ -117,14 +120,20 @@ function sentConnectionLost({ requestId }: SentAttempt): never {
 
 function sentUnavailable({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_unavailable', 'Unfold closed the connection before responding.'),
+    new RuntimeClientError(
+      'runtime_unavailable',
+      'Unfold closed the connection before responding.'
+    ),
     requestId
   )
 }
 
 function unsentPreflightTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Unfold runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Unfold runtime to respond.'
+    ),
     requestId,
     true
   )

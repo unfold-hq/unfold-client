@@ -164,7 +164,7 @@ test('the cross takes a terminal away on the left too', async ({
 }) => {
   await standInForUnfold(electronApp, page, PROJECTS)
   await choosesFolderOf(electronApp, page, 'Webshop', folders.code('shop-code'))
-  await page.getByRole('button', { name: 'Open terminal' }).click()
+  await page.locator('[data-start-page-open="terminal"]').click()
   await expect(terminalsOnLeft(page)).toHaveCount(1)
   await expect(row(page, 'Webshop')).toHaveAttribute('aria-current', 'true')
   await closeTerminal(page).click()
@@ -181,7 +181,7 @@ test('every project keeps what was open in it', async ({
   await standInForUnfold(electronApp, page, PROJECTS)
   await choosesFolderOf(electronApp, page, 'Price list', folders.code('prices-code'))
   await choosesFolderOf(electronApp, page, 'Webshop', folders.code('shop-code'))
-  await page.getByRole('button', { name: 'Open terminal' }).click()
+  await page.locator('[data-start-page-open="terminal"]').click()
   const terminal = closeTerminal(page)
   await expect(terminal).toBeVisible()
   await row(page, 'Price list').click()

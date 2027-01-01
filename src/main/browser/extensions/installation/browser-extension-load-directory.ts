@@ -50,7 +50,7 @@ export type PreparedBrowserExtensionDirectory = {
 }
 
 /** Chromium's id for a manifest key: the first 128 bits of SHA-256 over the key, as a–p. */
-export function chromeExtensionIdFromKey(base64Key: string): string {
+function chromeExtensionIdFromKey(base64Key: string): string {
   const digest = createHash('sha256')
     .update(Buffer.from(base64Key.replace(/-----[^-]+-----|\s/g, ''), 'base64'))
     .digest('hex')
@@ -200,7 +200,9 @@ export async function refuseOrcaFileCollisions(
   for (const path of [...ORCA_ROOT_FILES, ...workerFiles]) {
     const target = resolveInsideExtensionDirectory(directory, path)
     if (target && (await stat(target).catch(() => null))) {
-      throw new Error(`Unfold can't load this extension: its file ${path} uses a name Unfold reserves`)
+      throw new Error(
+        `Unfold can't load this extension: its file ${path} uses a name Unfold reserves`
+      )
     }
   }
 }

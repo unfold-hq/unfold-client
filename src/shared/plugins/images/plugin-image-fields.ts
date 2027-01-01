@@ -44,7 +44,7 @@ export const PLUGIN_IMAGE_RULES: Record<PluginImageKind, PluginImageRule> = {
     minHeight: 360
   }
 }
-export const PLUGIN_SCREENSHOT_LIMIT = 6
+const PLUGIN_SCREENSHOT_LIMIT = 6
 export const PLUGIN_IMAGES_TOTAL_MAX_BYTES = 8 * 1024 * 1024
 
 /** Null when an image fits its kind, else why not. */
@@ -155,7 +155,9 @@ const catalogImageSchema = lazyZodSchema(() =>
       sha256: z
         .string()
         .regex(/^[0-9a-f]{64}$/, 'must be a lowercase SHA-256 hex digest')
-        .meta(pluginFieldDoc("SHA-256 of the file's bytes; Unfold refuses bytes that differ.", NEXT)),
+        .meta(
+          pluginFieldDoc("SHA-256 of the file's bytes; Unfold refuses bytes that differ.", NEXT)
+        ),
       width: z
         .number()
         .int()

@@ -4,8 +4,8 @@ import { isWebClient } from '../components/sidebar/workspace-card/controller/wor
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
-} from '../../../shared/remote-runtime/remote-runtime-client-error-classification'
-import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/remote-runtime/remote-runtime-client-error-classification'
+import type { RuntimeHostStatusSnapshot } from '#shared/remote-runtime/host-status/runtime-host-status'
 import { relaunchFromStartupNotice } from './startup-relaunch'
 
 function hasReadyTransport(snapshots: readonly RuntimeHostStatusSnapshot[]): boolean {
@@ -30,18 +30,21 @@ export async function isWebHostUnreachableAtStartup(error: unknown): Promise<boo
 
 /** Report unreachable host and reload cleanly when its independently reconnecting transport becomes ready. */
 export function announceWebHostUnreachableAtStartup(signal: AbortSignal): void {
-  toast.error(translate('auto.startup.webHostUnreachable.title', "Couldn't reach your Unfold host"), {
-    description: translate(
-      'auto.startup.webHostUnreachable.description',
-      "Nothing was lost. Unfold will reload when the host answers, and won't save changes until then."
-    ),
-    duration: Infinity,
-    dismissible: true,
-    action: {
-      label: translate('auto.startup.webHostUnreachable.retry', 'Retry now'),
-      onClick: relaunchFromStartupNotice
+  toast.error(
+    translate('auto.startup.webHostUnreachable.title', "Couldn't reach your Unfold host"),
+    {
+      description: translate(
+        'auto.startup.webHostUnreachable.description',
+        "Nothing was lost. Unfold will reload when the host answers, and won't save changes until then."
+      ),
+      duration: Infinity,
+      dismissible: true,
+      action: {
+        label: translate('auto.startup.webHostUnreachable.retry', 'Retry now'),
+        onClick: relaunchFromStartupNotice
+      }
     }
-  })
+  )
   let reloading = false
   let unsubscribe: (() => void) | undefined
   const reloadOnce = (snapshots: readonly RuntimeHostStatusSnapshot[]): void => {

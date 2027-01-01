@@ -72,7 +72,9 @@ export async function readLinuxFallbackCredential(
       platform: 'linux'
     })
     if (appFlag === 'unreadable') {
-      throw new Error('Unfold cannot tell which Antigravity login agy uses; refresh before retrying.')
+      throw new Error(
+        'Unfold cannot tell which Antigravity login agy uses; refresh before retrying.'
+      )
     }
     if (appFlag === 'present') {
       const unified = await readFallbackTokenFile(appDataDir, 'unified')
@@ -96,15 +98,20 @@ export function isKeyringFallbackActiveAt(mtimeMs: number, now = Date.now()): bo
 }
 
 /** agy writes this after a keyring timeout and reads only its file store until it expires. */
-export function antigravityKeyringFallbackMarker(home: string): string {
-  return join(home, '.gemini', 'antigravity-cli', 'cache', 'antigravity-keyring-unavailable')
+export function antigravityKeyringFallbackMarker(home: string, appDataDir?: string): string {
+  return join(
+    appDataDir ?? join(home, '.gemini', 'antigravity-cli'),
+    'cache',
+    'antigravity-keyring-unavailable'
+  )
 }
 
 /** `active` while agy reads only its token file; `expired` once agy would retry the keyring. */
 export async function readAntigravityKeyringFallback(
-  home: string
+  home: string,
+  appDataDir?: string
 ): Promise<'active' | 'expired' | null> {
-  const marker = await lstat(antigravityKeyringFallbackMarker(home)).catch(() => null)
+  const marker = await lstat(antigravityKeyringFallbackMarker(home, appDataDir)).catch(() => null)
   if (!marker?.isFile()) {
     return null
   }

@@ -142,7 +142,10 @@ export function MobileNativeChatPermissionContext({
       ) : null}
       {newerSubject ? (
         <Text testID="native-chat-approval-needs-newer-orca" style={styles.description}>
-          {t('chat.permission.newerVersionRequired', 'This request needs a newer version of Unfold.')}
+          {t(
+            'chat.permission.newerVersionRequired',
+            'This request needs a newer version of Unfold.'
+          )}
         </Text>
       ) : null}
     </View>

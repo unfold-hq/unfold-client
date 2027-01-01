@@ -5,7 +5,8 @@ import { basename, relative, sep } from 'node:path'
 import {
   hasAutomationSchedule,
   isConnectorTrigger,
-  isLocalChatTrigger
+  isLocalChatTrigger,
+  type LocalChatEventSource
 } from '../../../shared/automation-event-triggers'
 import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -64,7 +65,8 @@ export type BotShareable = {
 /** `.orca/bot-tools.json`, as the tools file module names it. */
 const BOT_TOOLS_FILE_SEGMENTS = relative('home', botToolsPath('home')).split(sep)
 
-const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; Unfold shares only the bot's own files."
+const SHARE_SOUL_MISSING =
+  "SOUL.md is missing or is a link; Unfold shares only the bot's own files."
 
 /** An HTTP tool's address without its sign-in part, query or fragment; the path stays. */
 function shareableToolUrl(url: string): string {
@@ -100,15 +102,23 @@ function readTools(
   })
 }
 
+// A copy's reader knows no Teams rules yet, nor this computer's own chat apps.
+const isLeftOutOfCopies = <Rule extends { source: string }>(
+  rule: Rule
+): rule is Extract<Rule, { source: LocalChatEventSource | 'teams' }> =>
+  isLocalChatTrigger(rule) || rule.source === 'teams'
+
 function readAutomations(
   bot: Bot,
   automations: readonly Automation[],
   leftOut: BotShareable['leftOut']
 ): Pick<BotShareable, 'schedules' | 'eventSuggestions'> {
-  // One made for a teammate is theirs, not the sharer's to pass on. Those with no event come first, so
+  // One made for somebody else is theirs, not the sharer's to pass on. Those with no event come first, so
   // the limit drops the schedules whose event still goes out.
   const own = automations
-    .filter(({ bot: target, once }) => target?.botId === bot.id && !target.home && !once)
+    .filter(
+      ({ bot: target, once }) => target?.botId === bot.id && !target.home && !target.isFor && !once
+    )
     .sort((left, right) => Number(!!left.on?.length) - Number(!!right.on?.length))
   const schedules: BotShareable['schedules'] = []
   const eventSuggestions: BotShareable['eventSuggestions'] = []
@@ -126,11 +136,11 @@ function readAutomations(
       })
     }
     const on = automation.on ?? []
-    if (on.length > 0 && on.every(isLocalChatTrigger)) {
+    if (on.length > 0 && on.every(isLeftOutOfCopies)) {
       leftOut.push({ kind: 'automation', name: automation.name, why: 'event' })
     }
     for (const trigger of on) {
-      if (isLocalChatTrigger(trigger)) {
+      if (isLeftOutOfCopies(trigger)) {
         continue
       }
       if (!isConnectorTrigger(trigger) && !isGoogleTrigger(trigger)) {

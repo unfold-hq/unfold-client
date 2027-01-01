@@ -217,6 +217,7 @@ export function ProjectSessions({
                 </div>
               ) : line.kind === 'workspace' && project.key === NO_PROJECT ? (
                 <ThreadListWorkspaceRow
+                  wslMark={null}
                   key={line.key}
                   worktree={line.worktree}
                   repo={undefined}

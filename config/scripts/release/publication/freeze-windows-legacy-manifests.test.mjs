@@ -76,7 +76,9 @@ describe('freeze-windows-legacy-manifests', () => {
     expect(readManifestDaemonProtocolVersion(parsed)).toBe(65)
 
     // electron-updater resolves file URLs with new URL(file.url, baseUrl); absolute URL overrides base tag.
-    const newerFeedBase = new URL('https://github.com/unfold-hq/unfold-client/releases/download/v1.4.320/')
+    const newerFeedBase = new URL(
+      'https://github.com/unfold-hq/unfold-client/releases/download/v1.4.320/'
+    )
     expect(new URL(parsed.files[0].url, newerFeedBase).href).toBe(expectedUrl)
     expect(extractManifestAssetNames(frozen)).toEqual(['orca-windows-setup.exe'])
 
