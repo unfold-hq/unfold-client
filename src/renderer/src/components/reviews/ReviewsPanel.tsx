@@ -14,7 +14,7 @@ import PullRequestPage from '../pull-request-page/page/surface'
 import GitLabItemDialog from '../gitlab-item-dialog/GitLabItemDialog'
 import { presentGitHubPRMergeState } from '../github/github-pr-merge-state'
 import { NativeChatGitHubPeekChecksStatus } from '../native-chat/links/previews/NativeChatGitHubPeekChecksStatus'
-import { keyOf, openReviews, useReviews, type Review } from '../review-context/review-tabs'
+import { keyOf, openReviews, useReviews, type Review } from '@/lib/workspace/tabs/review-tabs'
 import { readReviews, reviewSources } from './review-sources'
 
 function label({ item, repo }: Review) {

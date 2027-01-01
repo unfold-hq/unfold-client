@@ -1,4 +1,4 @@
-import { closeFocusedReviews } from '@/components/review-context/review-tabs'
+import { closeFocusedReviews } from '@/lib/workspace/tabs/review-tabs'
 import type { KeybindingContext } from '../../../../../shared/keybindings/types'
 import {
   toVisibleTabType,
