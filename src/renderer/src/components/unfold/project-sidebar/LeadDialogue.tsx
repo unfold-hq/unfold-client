@@ -129,35 +129,7 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
           )}
         </div>
         {proposal && !pending && <Suggestions chat={chat} proposal={proposal} />}
-        {chat.handoff && (
-          <div className="my-4 space-y-3 rounded-xl border p-4">
-            <label className="block text-sm">
-              {t('unfold.guide.reviewSend', 'Review message to {{title}}', {
-                title: chat.handoff.title
-              })}
-              <textarea
-                className="mt-2 block w-full rounded-md border bg-background p-3"
-                rows={4}
-                maxLength={2000}
-                value={chat.handoff.prompt}
-                onChange={(event) => {
-                  const prompt = event.target.value
-                  chat.setHandoff((old) => old && { ...old, prompt })
-                }}
-              />
-            </label>
-            <Button
-              size="sm"
-              disabled={busy || !chat.handoff.prompt.trim()}
-              onClick={() => void chat.confirm()}
-            >
-              {t('unfold.guide.send', 'Send message')}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => chat.setHandoff(undefined)}>
-              {t('unfold.guide.dismissSend', 'Dismiss')}
-            </Button>
-          </div>
-        )}
+        {chat.handoff && <HandoffReview chat={chat} busy={busy} />}
         <div ref={end} className="h-2 shrink-0" />
       </div>
       <div className="space-y-2 px-5 pb-4 pt-2">
@@ -300,5 +272,41 @@ function Suggestions({ chat, proposal }: { chat: Chat; proposal: NonNullable<Cha
         </Button>
       </div>
     </section>
+  )
+}
+
+function HandoffReview({ chat, busy }: { chat: Chat; busy: boolean }) {
+  const t = useTranslate()
+  if (!chat.handoff) {
+    return null
+  }
+  return (
+    <div className="my-4 space-y-3 rounded-xl border p-4">
+      <label className="block text-sm">
+        {t('unfold.guide.reviewSend', 'Review message to {{title}}', {
+          title: chat.handoff.title
+        })}
+        <textarea
+          className="mt-2 block w-full rounded-md border bg-background p-3"
+          rows={4}
+          maxLength={2000}
+          value={chat.handoff.prompt}
+          onChange={(event) => {
+            const prompt = event.target.value
+            chat.setHandoff((old) => old && { ...old, prompt })
+          }}
+        />
+      </label>
+      <Button
+        size="sm"
+        disabled={busy || !chat.handoff.prompt.trim()}
+        onClick={() => void chat.confirm()}
+      >
+        {t('unfold.guide.send', 'Send message')}
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => chat.setHandoff(undefined)}>
+        {t('unfold.guide.dismissSend', 'Dismiss')}
+      </Button>
+    </div>
   )
 }
