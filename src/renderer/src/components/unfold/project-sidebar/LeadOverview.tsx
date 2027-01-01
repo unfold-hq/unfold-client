@@ -1,3 +1,4 @@
+import { LeadQuestions, SavedAnswers } from './LeadQuestions'
 import { useState } from 'react'
 import { ArrowUpRight, AtSign, CircleHelp } from 'lucide-react'
 import {
@@ -15,7 +16,7 @@ import {
   CommandEmpty
 } from '@/components/ui/command'
 import { RelativeTimeLabel } from '@/components/relative-time-label'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { destination, leadStatus, placeOf } from './lead-session-info'
 import type { Job } from './lead-book'
 import type { Chat } from './LeadDialogue'
@@ -112,10 +113,17 @@ export function overview(chat: Chat) {
   const rows = chat.chats.map((line, i) => {
     const current = chat.activity[i]
     const old = before.get(line.key)
+    const events = current.records.filter(
+      (_, index) => !old?.events?.includes(current.events[index])
+    )
+    const gap = old?.events?.length && !current.events.some((e) => old.events?.includes(e))
     return {
       line,
       status: leadStatus(line),
-      updated: !old || current.at !== old.at || current.status !== old.status
+      events,
+      gap,
+      old,
+      updated: events.length > 0 || !old || current.at !== old.at || current.status !== old.status
     }
   })
   return {
@@ -128,6 +136,9 @@ export function overview(chat: Chat) {
 }
 export function LeadOverview({ chat, visit }: { chat: Chat; visit: (key: string) => void }) {
   const t = useTranslate()
+  const locale = useIntlLocale()
+  const last = chat.turns.at(-1)
+  const gone = chat.log.book.seen.filter((old) => !chat.activity.some((a) => a.key === old.key))
   const { rows, waiting, unknown, working, updated } = overview(chat)
   const [filter, setFilter] = useState('')
   const [changes, onlyChanges] = useState(false)
@@ -168,6 +179,27 @@ export function LeadOverview({ chat, visit }: { chat: Chat; visit: (key: string)
           {t('unfold.coordination.unknown', 'Unconfirmed')} · {unknown}
         </span>
       </div>
+      <p className="text-xs text-muted-foreground">
+        {t(
+          'unfold.events.scope',
+          'Changes from retained session events since the last checkpoint. A history gap may hide transitions.'
+        )}
+      </p>
+      {last?.read && (
+        <p className="text-xs">
+          {t('unfold.events.last', 'Last answer')} ·{' '}
+          {t(
+            'unfold.coordination.evidence',
+            '{{count}} sources used as input · {{partial}} incomplete histories',
+            { count: last.read.length, partial: last.read.filter((s) => s.partial).length }
+          )}
+        </p>
+      )}
+      {gone.map((g) => (
+        <p key={g.key}>
+          {t('unfold.events.gone', 'No longer in project')} · {g.label ?? g.key}
+        </p>
+      ))}
       <Input
         aria-label={t('unfold.coordination.find', 'Search chats, folders or Work Items')}
         placeholder={t('unfold.coordination.find', 'Search chats, folders or Work Items')}
@@ -187,15 +219,25 @@ export function LeadOverview({ chat, visit }: { chat: Chat; visit: (key: string)
           size="sm"
           variant="outline"
           onClick={() => {
-            chat.log.change((book) => ({ ...book, seen: chat.activity }))
+            chat.log.change((book) => ({
+              ...book,
+              seen: chat.activity.map(({ key, at, status, events }, i) => ({
+                key,
+                at,
+                status,
+                events,
+                label: destination(chat.chats[i], t).label
+              }))
+            }))
             onlyChanges(false)
           }}
         >
           {t('unfold.coordination.seen', 'Mark overview as seen')}
         </Button>
       </div>
+      <SavedAnswers chat={chat} />
       {!visible.length && <p>{t('unfold.coordination.none', 'No matching chats')}</p>}
-      {visible.map(({ line, status, updated }) => {
+      {visible.map(({ line, status, updated, events, gap, old }) => {
         const { thread, key } = line
         const entry = thread.currentAgentEntry ?? thread.paneEntry
         const message = entry?.lastAssistantMessageIsToolOutput
@@ -225,6 +267,34 @@ export function LeadOverview({ chat, visit }: { chat: Chat; visit: (key: string)
               <ArrowUpRight />
             </Button>
             <p className="text-xs text-muted-foreground">{placeOf(line, t)}</p>
+            {agentListStatusNeedsYou(status) && (
+              <LeadQuestions chat={chat} line={line} visit={visit} />
+            )}
+            {updated && (
+              <details className="text-xs">
+                <summary className="cursor-pointer">
+                  {old
+                    ? t('unfold.events.log', 'Changes since checkpoint')
+                    : t('unfold.events.first', 'First seen here')}{' '}
+                  · {events.length}
+                </summary>
+                {old && (
+                  <p>
+                    {t('unfold.events.previous', 'Previous checkpoint')} · {old.status} ·{' '}
+                    {new Date(old.at).toLocaleString(locale)}
+                  </p>
+                )}
+                {!!gap && <p>{t('unfold.events.gap', 'Earlier events unavailable')}</p>}
+                {events.map(({ at, status }) => (
+                  <p key={JSON.stringify([at, status])}>
+                    {new Date(at).toLocaleString(locale)} · {activityStatusLabel(status, t)}
+                  </p>
+                ))}
+                {!events.length && (
+                  <p>{t('unfold.events.activity', 'New activity without a status change')}</p>
+                )}
+              </details>
+            )}
             {message && (
               <details open={agentListStatusNeedsYou(status)}>
                 <summary className="cursor-pointer text-xs">

@@ -168,11 +168,14 @@ function Conversation({
                                 .find((row) => row.id === turn.id)
                                 ?.parts.find((row) => row.kind === 'offer' && row.id === part.id)
                               if (
+                                latest.id !== id ||
+                                latest.turns.find((r) => r.id === turn.id)?.stopped ||
                                 !latest.mayTalk ||
                                 latest.answering ||
                                 current?.kind !== 'offer' ||
                                 current.state !== 'open' ||
                                 current.label !== part.label ||
+                                current.workItemId !== part.workItemId ||
                                 agreement(current) !== agreement(part)
                               ) {
                                 setError(

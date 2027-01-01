@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { Availability, Planner, Workspace } from './LeadPlanning'
+import { schedule } from './lead-admission'
+import { LeadQuestions } from './LeadQuestions'
+import { useState, useSyncExternalStore } from 'react'
+import { onOpenChatsChanged } from '../ticket-sheet/open-chats'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
 import { available, destination, placeOf } from './lead-session-info'
-import { capacity, changed, packet, ready, sameDestination, type Job } from './lead-book'
+import { changed, packet, ready, sameDestination, type Job } from './lead-book'
 import { DestinationButton, PickDestination } from './LeadOverview'
 import type { Chat } from './LeadDialogue'
 
@@ -23,51 +27,33 @@ function Task({ chat, visit, row, draft }: { row: Job } & Props) {
       ? undefined
       : chat.chats.find((l) => l.key === to.key && sameDestination(destination(l, t), to))
   const stale = changed(row.context, book.notes, chat.activity)
-  const edit = (patch: Partial<Job>) => update(row.id, { confirmed: false, ...patch })
-  const canSend = line && available(line, t)
+  const edit = (patch: Partial<Job>) =>
+    update(row.id, {
+      confirmed: false,
+      joined: undefined,
+      ...('confirmed' in patch
+        ? {}
+        : { revision: (row.revision ?? 1) + 1, access: undefined, mismatch: undefined }),
+      ...patch
+    })
+  const canSend = useSyncExternalStore(onOpenChatsChanged, () => !!line && available(line, t))
   const editable = state === 'draft'
   const live = state === 'accepted' || state === 'uncertain'
   return (
     <section className="space-y-3 border-t py-4 wrap-anywhere">
-      <div className="flex flex-wrap items-center gap-2">
-        {editable ? (
-          <DestinationButton to={to} open={() => choose(true)} />
-        ) : (
-          typeof to !== 'string' && <b>{to.label}</b>
-        )}
-        {line && (
-          <Button variant="link" size="sm" onClick={() => visit(line.key)}>
-            {t('unfold.coordination.open', 'Open chat')}
-          </Button>
-        )}
-        {!editable && (
-          <span role="status">
-            {state === 'accepted'
-              ? t('unfold.coordination.accepted', 'Recorded in chat')
-              : state === 'uncertain'
-                ? t('unfold.coordination.uncertain', 'Delivery unknown')
-                : state === 'verified'
-                  ? t('unfold.coordination.checked', 'Result checked')
-                  : state === 'closed'
-                    ? t('unfold.coordination.closed', 'Closed locally')
-                    : t('unfold.coordination.failed', 'Not delivered')}
-          </span>
-        )}
-      </div>
-      {line && <p className="text-xs text-muted-foreground">{placeOf(line, t)}</p>}
-      {line?.thread.currentAgentState && (
-        <p className="text-xs">
-          {line.thread.currentAgentEntry?.lastAssistantMessage || line.thread.responsePreview}
-        </p>
-      )}
-      {!!row.context.length && (
-        <p className="text-xs">{row.context.map((c) => `${c.title} v${c.revision}`).join(' · ')}</p>
-      )}
-      {row.reason && <p className="text-xs text-muted-foreground">{row.reason}</p>}
+      <TaskHeader row={row} line={line} visit={visit} choose={choose} />
       {choosing && (
         <PickDestination
           chat={chat}
-          select={(next) => edit({ to: next, reason: undefined })}
+          select={(next) =>
+            edit({
+              to: next,
+              reason: undefined,
+              rank: undefined,
+              joined: undefined,
+              selected: false
+            })
+          }
           close={() => choose(false)}
         />
       )}
@@ -81,6 +67,7 @@ function Task({ chat, visit, row, draft }: { row: Job } & Props) {
       ) : (
         <p className="whitespace-pre-wrap">{row.text}</p>
       )}
+      <Workspace chat={chat} row={row} edit={edit} />
       <Conditions chat={chat} row={row} edit={edit} />
       {editable && to !== 'here' && (
         <Availability chat={chat} row={row} visit={visit} canSend={!!canSend} />
@@ -93,7 +80,13 @@ function Task({ chat, visit, row, draft }: { row: Job } & Props) {
           <Button
             size="sm"
             disabled={
-              locked || !!stale.length || !ready(book, row) || (typeof to !== 'string' && !canSend)
+              locked ||
+              !!stale.length ||
+              !ready(book, row) ||
+              (typeof to !== 'string' &&
+                (!canSend ||
+                  !row.access ||
+                  (row.selected && !schedule(book).some((p) => p.row === row && p.admitted))))
             }
             onClick={() =>
               typeof to === 'string' ? draft(packet(row), to === 'managed') : void deliver(row)
@@ -108,6 +101,7 @@ function Task({ chat, visit, row, draft }: { row: Job } & Props) {
         )}
         {editable && to === 'here' && (
           <Button
+            disabled={!!row.condition && !row.text.trimEnd().endsWith(row.condition)}
             size="sm"
             onClick={() => {
               if (chat.log.change((b) => ({ ...b, jobs: b.jobs.filter((j) => j.id !== row.id) }))) {
@@ -126,7 +120,7 @@ function Task({ chat, visit, row, draft }: { row: Job } & Props) {
           </Button>
         )}
         {state === 'accepted' && row.reply && (
-          <Button size="sm" onClick={() => update(row.id, { state: 'verified' })}>
+          <Button size="sm" disabled={locked} onClick={() => void check(row, true)}>
             {t('unfold.coordination.verifyResult', 'I verified the result')}
           </Button>
         )}
@@ -149,7 +143,7 @@ function Task({ chat, visit, row, draft }: { row: Job } & Props) {
             {t('unfold.coordination.release', 'Release slot without verifying')}
           </Button>
         )}
-        {!live && !book.jobs.some((j) => j.after === row.id) && (
+        {!live && !book.jobs.some((j) => j.after === row.id || j.joined === row.id) && (
           <Button
             size="sm"
             variant="ghost"
@@ -176,7 +170,7 @@ export function LeadTasks(props: Props) {
       <p className="text-sm">
         {t(
           'unfold.coordination.tasksHelp',
-          'Each message needs your choice. Only its text and attached notes go with it. Checking a receipt never resends work.'
+          'Review the message, settings and selected notes before sending. Checking a receipt never resends work.'
         )}
       </p>
       <details>
@@ -214,12 +208,20 @@ export function LeadTasks(props: Props) {
           )}
         </p>
       </details>
+      <Planner chat={props.chat} />
       {book.jobs.length === 0 && (
         <p>{t('unfold.coordination.empty', 'Use @ or preview a message to prepare work.')}</p>
       )}
-      {book.jobs.map((row) => (
-        <Task {...props} key={row.id} row={row} />
-      ))}
+      {props.chat.focusJob && (
+        <Button size="sm" variant="outline" onClick={() => props.chat.setFocusJob(undefined)}>
+          {t('unfold.library.returnAll', 'Show all assignments')}
+        </Button>
+      )}
+      {book.jobs
+        .filter((j) => !props.chat.focusJob || props.chat.focusJob === j.id)
+        .map((row) => (
+          <Task {...props} key={row.id} row={row} />
+        ))}
     </div>
   )
 }
@@ -335,84 +337,75 @@ function Conditions({
     </>
   )
 }
-function Availability({
-  chat,
-  visit,
+
+function TaskHeader({
   row,
-  canSend
-}: Pick<Props, 'chat' | 'visit'> & { row: Job; canSend: boolean }) {
+  line,
+  visit,
+  choose
+}: {
+  row: Job
+  line?: Chat['chats'][number]
+  visit: (key: string) => void
+  choose: (open: boolean) => void
+}) {
   const t = useTranslate()
-  const { book } = chat.log
-  const { to } = row
-  const { full, over, owner, waiting, prior, total } = capacity(book, row)
-  const stale = changed(row.context, book.notes, chat.activity)
+  const { to, state } = row
+  const editable = state === 'draft'
   return (
-    <div role="status" className="space-y-1 text-xs">
-      {!!stale.length && (
-        <p>
-          {t(
-            'unfold.coordination.stale',
-            'Source changed. Replace or remove the attached version.'
-          )}{' '}
-          {stale.map((x) => x.title).join(', ')}
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        {editable ? (
+          <DestinationButton to={to} open={() => choose(true)} />
+        ) : (
+          typeof to !== 'string' && <b>{to.label}</b>
+        )}
+        {line && (
+          <Button variant="link" size="sm" onClick={() => visit(line.key)}>
+            {t('unfold.coordination.open', 'Open chat')}
+          </Button>
+        )}
+        {!editable && (
+          <span role="status">
+            {state === 'accepted'
+              ? t('unfold.coordination.accepted', 'Recorded in chat')
+              : state === 'uncertain'
+                ? t('unfold.coordination.uncertain', 'Delivery unknown')
+                : state === 'verified'
+                  ? t('unfold.coordination.checked', 'Result checked')
+                  : state === 'closed'
+                    ? t('unfold.coordination.closed', 'Closed locally')
+                    : t('unfold.coordination.failed', 'Not delivered')}
+          </span>
+        )}
+      </div>
+      {line && <p className="text-xs text-muted-foreground">{placeOf(line, t)}</p>}
+      {line && <LeadQuestions line={line} visit={visit} />}
+      {row.condition && (
+        <div className="text-xs space-y-1">
+          <p>{t('unfold.routes.hold', 'Keep this condition with the request')}</p>
+          <mark className="bg-accent text-accent-foreground whitespace-pre-wrap">
+            {row.condition}
+          </mark>
+          {!row.text.trimEnd().endsWith(row.condition) && (
+            <p role="alert">
+              {t(
+                'unfold.routes.restore',
+                'Restore the original condition at the end before continuing.'
+              )}
+            </p>
+          )}
+        </div>
+      )}
+      {line?.thread.currentAgentState && (
+        <p className="text-xs">
+          {line.thread.currentAgentEntry?.lastAssistantMessage || line.thread.responsePreview}
         </p>
       )}
-      {waiting && (
-        <p>
-          {t('unfold.coordination.waitResult', 'Waiting for a checked result')} · {prior?.text}
-        </p>
+      {!!row.context.length && (
+        <p className="text-xs">{row.context.map((c) => `${c.title} v${c.revision}`).join(' · ')}</p>
       )}
-      {row.text.trimStart().startsWith('/') && (
-        <p>{t('unfold.coordination.commands', 'Use commands directly in their own chat.')}</p>
-      )}
-      {typeof to !== 'string' && (
-        <>
-          {!canSend && (
-            <p>
-              {t(
-                'unfold.coordination.notReady',
-                'Open the destination and resolve pending work before sending. Your draft stays here.'
-              )}
-            </p>
-          )}
-          {owner && (
-            <p>
-              {t('unfold.coordination.busy', 'Chat or resource in use')} · {owner.text}
-              {typeof owner.to !== 'string' && (
-                <Button
-                  size="sm"
-                  variant="link"
-                  onClick={() => {
-                    if (typeof owner.to !== 'string') {
-                      visit(owner.to.key)
-                    }
-                  }}
-                >
-                  {t('unfold.coordination.openExisting', 'Open existing work')}
-                </Button>
-              )}
-            </p>
-          )}
-          {full && <p>{t('unfold.coordination.full', 'No free slots in this project.')}</p>}
-          {over && (
-            <p>
-              {t(
-                'unfold.coordination.over',
-                'The estimate is missing or exceeds the planning budget.'
-              )}
-            </p>
-          )}
-          <p>
-            {total === null
-              ? t('unfold.coordination.noPrice', 'Cost unknown. Sending can start paid work.')
-              : t(
-                  'unfold.coordination.total',
-                  'Estimated total including this message is {{amount}} USD. Actual charges can differ.',
-                  { amount: (total / 100).toFixed(2) }
-                )}
-          </p>
-        </>
-      )}
-    </div>
+      {row.reason && <p className="text-xs text-muted-foreground">{row.reason}</p>}
+    </>
   )
 }

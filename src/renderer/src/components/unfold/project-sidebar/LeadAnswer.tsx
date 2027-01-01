@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { LeadReadings } from './LeadReadings'
 import { ArrowUpRight, MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { conditional } from '#shared/unfold/lead-division'
 import { job, changed, sameDestination, type Turn } from './lead-book'
-import { destination, placeOf } from './lead-session-info'
-import { ask } from './use-consultation'
+import { destination, placeOf, matchTicket } from './lead-session-info'
+
 import type { Chat } from './LeadDialogue'
 
 export function preview(text: string, chat: Chat, t: Translate) {
@@ -26,11 +26,18 @@ export function preview(text: string, chat: Chat, t: Translate) {
   if (parts.length > 12) {
     return [job(all)]
   }
-  const options = chat.chats.map((line) => ({ d: destination(line, t), place: placeOf(line, t) }))
+  const options = chat.chats.map((line) => ({
+    d: destination(line, t),
+    place: placeOf(line, t)
+  }))
   return parts.map((part) => {
     const label = part.toLowerCase()
     if (part.endsWith('?') || /\b(maybe|perhaps|idea|misschien|idee)\b/iu.test(label)) {
       return job(part)
+    }
+    const ticket = matchTicket(part, chat.chats, t)
+    if (ticket) {
+      return ticket
     }
     const rules = chat.log.book.rules?.filter((r) => label.includes(r.phrase.toLowerCase())) ?? []
     if (rules.length) {
@@ -50,10 +57,8 @@ export function preview(text: string, chat: Chat, t: Translate) {
             t('unfold.coordination.ruleConflict', 'A matching destination is missing or ambiguous.')
           )
     }
-    const found = options.filter(({ d, place }) =>
-      [d.label, ...place.split(' · ').filter((k) => /\d/u.test(k))].some(
-        (name) => name.length >= 3 && label.includes(name.toLowerCase())
-      )
+    const found = options.filter(
+      ({ d }) => d.label.length >= 3 && label.includes(d.label.toLowerCase())
     )
     if (found.length === 1) {
       return job(part, found[0].d, found[0].place)
@@ -76,9 +81,8 @@ type Props = {
 }
 export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
   const locale = useIntlLocale()
+
   const t = useTranslate()
-  const [second, setSecond] = useState('')
-  const [busy, working] = useState(false)
   const read = turn.read ?? turn.sources
   const missing = read.filter((c) => c.partial)
   const older = changed(read, chat.log.book.notes, chat.activity)
@@ -97,38 +101,10 @@ export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
       title: name,
       text: report,
       inputs: read,
+      facts: turn.facts,
       question: turn.question
     })
     chat.setTab('context')
-  }
-  async function compare() {
-    if (busy) {
-      return
-    }
-    working(true)
-    const result = await ask({
-      kind: 'guide',
-      agent: chat.agent,
-      question: turn.question,
-      history: [],
-      folders: [],
-      chats: read.map((c) => ({
-        title: c.title,
-        text: c.text ?? '',
-        state: 'reference',
-        canRename: false,
-        folder: ''
-      }))
-    })
-    setSecond(
-      result.kind === 'guide'
-        ? [
-            result.answer,
-            ...result.facts.map((f) => `${f.statement} — ${read[f.index]?.title}`)
-          ].join('\n\n')
-        : t('unfold.coordination.retry', 'No independent result. Check the provider.')
-    )
-    working(false)
   }
   return (
     <div className="space-y-3">
@@ -202,7 +178,8 @@ export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
         <details className="whitespace-normal">
           <summary className="cursor-pointer text-xs">
             {t('unfold.coordination.sources', 'Sources cited')} · {turn.sources.length} /{' '}
-            {read.length}
+            {read.length} · {t('unfold.library.searched', 'Chat histories searched')} ·{' '}
+            {read.filter((c) => c.searched).length}
           </summary>
           {read.map((c) => (
             <div key={c.key} className="border-b py-2">
@@ -210,7 +187,18 @@ export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
                 {cited.includes(c.key)
                   ? t('unfold.coordination.cited', 'Cited')
                   : t('unfold.coordination.included', 'Included')}{' '}
-                · {c.title} {c.revision ? `v${c.revision}` : ''}
+                · {c.title}{' '}
+                {c.revision ? `v${c.revision}` : c.at ? new Date(c.at).toLocaleString(locale) : ''}
+                {c.searched && <> · {t('unfold.library.lookup', 'History searched')}</>}
+                {c.note &&
+                  chat.log.book.notes.find((n) => n.id === c.note)?.versions.length !==
+                    c.revision && (
+                    <>
+                      {' '}
+                      · {t('unfold.library.now', 'Current version')}{' '}
+                      {chat.log.book.notes.find((n) => n.id === c.note)?.versions.length ?? '—'}
+                    </>
+                  )}
               </span>
               {!c.note && (
                 <Button size="sm" variant="link" onClick={() => visit(c.key)}>
@@ -235,26 +223,16 @@ export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
         <Button size="sm" variant="ghost" disabled={!!chat.editor} onClick={save}>
           {t('unfold.library.saveAs', 'Save as report')}
         </Button>
-        {turn.read && (
-          <Button size="sm" variant="ghost" disabled={busy} onClick={() => void compare()}>
-            {busy
-              ? t('unfold.coordination.comparing', 'Comparing')
-              : t(
-                  'unfold.coordination.compare',
-                  'Independent reading with {{agent}} · charges may apply',
-                  { agent: chat.agent }
-                )}
-          </Button>
-        )}
       </div>
-      {second && (
-        <section className="border-l pl-3">
-          <h3 className="font-medium">
-            {t('unfold.coordination.second', 'Same source versions without earlier answers')}
-          </h3>
-          <p className="whitespace-pre-wrap">{second}</p>
-        </section>
+      {!!turn.history?.length && (
+        <details className="text-xs">
+          <summary className="cursor-pointer">
+            {t('unfold.readings.past', 'Prior messages included')} · {turn.history.length}
+          </summary>
+          <p className="whitespace-pre-wrap">{turn.history.join('\n\n')}</p>
+        </details>
       )}
+      {turn.read && <LeadReadings chat={chat} turn={turn} />}
     </div>
   )
 }

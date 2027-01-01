@@ -12,8 +12,8 @@ import { ask } from './use-consultation'
 import { organize, projectSnapshot, proposedChanges, type Change } from './lead-organization'
 import type { ThreadLine } from './project-rows'
 
-import { job, type Evidence, type Job, type Turn } from './lead-book'
-import { activityOf, destination } from './lead-session-info'
+import { job, type Evidence, type Job, type Reading, type Turn } from './lead-book'
+import { activityOf, destination, matchTicket } from './lead-session-info'
 import { useLeadBook } from './use-lead-book'
 import { conditional } from '#shared/unfold/lead-division'
 type Review = {
@@ -84,6 +84,7 @@ function useLeadState(chats: ThreadLine[], agent: LeadAgent, identity: string) {
   const activity = chats.map(activityOf)
   const log = useLeadBook(identity, chats, activity)
   const [editor, setEditor] = useState<Editor>()
+  const [focusJob, setFocusJob] = useState<string>()
   const [picked, pick] = useState<string[]>([])
   const [references, selectNotes] = useState<Evidence[]>([])
   const [history, includeHistory] = useState<number[]>([])
@@ -120,6 +121,7 @@ function useLeadState(chats: ThreadLine[], agent: LeadAgent, identity: string) {
     if (!jobs.length || !log.change((book) => ({ ...book, jobs: [...book.jobs, ...jobs] }))) {
       return false
     }
+    setFocusJob(undefined)
     setTab('tasks')
     return true
   }
@@ -173,6 +175,8 @@ function useLeadState(chats: ThreadLine[], agent: LeadAgent, identity: string) {
       activity,
       tab,
       setTab,
+      focusJob,
+      setFocusJob,
       picked,
       pick,
       references,
@@ -227,16 +231,18 @@ function proposals(
   t: ReturnType<typeof useTranslate>
 ) {
   const parts = result.parts
+  const eligible = snapshot.rows.map((r) => r.line)
   if (parts.some((part) => part.to !== 'here')) {
     return parts.map((part) => {
       const row = typeof part.to === 'number' ? snapshot.rows[part.to] : undefined
       const to = typeof part.to === 'string' ? part.to : row ? destination(row.line, t) : 'here'
-      return job(part.text, to, part.reason)
+      const ticket = to !== 'here' && matchTicket(part.text, eligible, t)
+      return ticket || job(part.text, to, part.reason)
     })
   } else if (result.handoff && !conditional(question) && result.handoff.prompt === question) {
     const row = snapshot.rows[result.handoff.index]
     if (row) {
-      return [job(question, destination(row.line, t))]
+      return [matchTicket(question, eligible, t) ?? job(question, destination(row.line, t))]
     }
   }
   return []
@@ -245,7 +251,8 @@ export function useLeadDialogue(
   project: string,
   chats: ThreadLine[],
   agent: LeadAgent,
-  identity: string
+  identity: string,
+  projectId?: string
 ) {
   const t = useTranslate()
   const { begin, finish, active, busy, setTurns, setPending, setError, data } = useLeadState(
@@ -329,6 +336,7 @@ export function useLeadDialogue(
         at: Date.now(),
         total: chats.length,
         sources,
+        history: prepared.earlier,
         read: evidence,
         facts: result.facts
       }
@@ -393,12 +401,13 @@ export function useLeadDialogue(
     const id = begin()
     setPending(question)
     setDraft('')
-    const { matches, partial } = await searchProject(input, question, t, () => active(id)).catch(
-      () => ({
-        matches: new Map<string, { text: string; score: number }>(),
-        partial: new Set(picked)
-      })
-    )
+    const { matches, partial, searched } = await searchProject(input, question, t, () =>
+      active(id)
+    ).catch(() => ({
+      matches: new Map<string, { text: string; score: number }>(),
+      searched: new Set<string>(),
+      partial: new Set(picked)
+    }))
     if (!active(id)) {
       return
     }
@@ -408,6 +417,7 @@ export function useLeadDialogue(
       title: data.title,
       at: line.thread.latestTimestamp,
       text: data.text,
+      searched: searched.has(line.key),
       partial: partial.has(line.key)
     }))
     const earlier = turns
@@ -425,5 +435,16 @@ export function useLeadDialogue(
     }
     await submit(prepared)
   }
-  return { ...data, send, submit }
+  function appendReading(turn: Turn, lane: 'a' | 'b', item: Reading) {
+    setTurns((old) =>
+      old.map((origin) => {
+        if (origin !== turn) {
+          return origin
+        }
+        const branches = origin.branches ?? { a: [], b: [] }
+        return { ...origin, branches: { ...branches, [lane]: [...branches[lane], item] } }
+      })
+    )
+  }
+  return { ...data, send, submit, appendReading, projectId }
 }

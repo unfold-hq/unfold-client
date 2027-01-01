@@ -77,7 +77,7 @@ function useLead(project: SidebarProject, identity: string) {
   const chats = project.threads.filter(({ thread }) => !thread.plainTerminal)
   const [live, setLive] = useState(false)
   const route = useConsultation({ chats, question, selected, setSelected })
-  const chat = useLeadDialogue(project.key, chats, route.agent, identity)
+  const chat = useLeadDialogue(project.key, chats, route.agent, identity, project.unfold?.id)
   function setOpen(next: boolean) {
     if (next) {
       showInProject(project.key, leadPaneOf(project.key))
@@ -294,11 +294,18 @@ function LeadPanel({
               ? t('unfold.consult.codex', 'Codex')
               : t('unfold.consult.claude', 'Claude')
           }
-          visit={(key) => {
+          visit={(key: string, pane?: string) => {
             const line = lead.chats.find((row) => row.key === key)
             if (line) {
               setOpen(false)
-              actions.open(line.thread.waitingWorkers?.[0] ?? line.thread)
+              const target = pane
+                ? [line.thread, ...(line.thread.waitingWorkers ?? [])].find(
+                    (th) => th.paneKey === pane
+                  )
+                : (line.thread.waitingWorkers?.[0] ?? line.thread)
+              if (target) {
+                actions.open(target)
+              }
             }
           }}
         />

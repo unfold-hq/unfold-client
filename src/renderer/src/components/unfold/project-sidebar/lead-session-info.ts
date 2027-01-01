@@ -9,7 +9,7 @@ import { sessionKeysOf, type ThreadLine } from './project-rows'
 import { useUnifiedThreads } from '../../sidebar/threads/unified/unified-threads-store'
 import { useAppStore } from '@/store'
 import { readOpenChat } from '../ticket-sheet/open-chats'
-import type { Destination } from './lead-book'
+import { job, type Destination } from './lead-book'
 
 export function leadStatus({ thread }: ThreadLine) {
   if (thread.waitingWorkers?.length) {
@@ -22,7 +22,20 @@ export function leadStatus({ thread }: ThreadLine) {
 }
 export function activityOf(line: ThreadLine) {
   const { thread, key } = line
-  return { key, at: thread.latestTimestamp, status: leadStatus(line) }
+  const entry = thread.currentAgentEntry ?? thread.paneEntry ?? thread.latestEvent?.entry
+  const state = leadStatus(line)
+  const history = (entry?.stateHistory ?? []).map((h) => ({
+    at: h.observedAt ?? h.startedAt,
+    status: h.interrupted ? ('interrupted' as const) : h.state
+  }))
+  const stamp =
+    entry?.stateObservedAt ??
+    entry?.stateStartedAt ??
+    thread.latestEvent?.observedAt ??
+    thread.latestTimestamp
+  const records = [...history, { at: stamp, status: state }]
+  const events = records.map((record) => JSON.stringify([record.at, record.status]))
+  return { key, at: thread.latestTimestamp, status: state, events, records }
 }
 export function destination(line: ThreadLine, t: Translate): Destination {
   const { thread, key } = line
@@ -38,17 +51,18 @@ export function destination(line: ThreadLine, t: Translate): Destination {
     label: threadRowTitle(thread, undefined, t)
   }
 }
-export function placeOf(line: ThreadLine, t: Translate) {
+export function ticketFor(line: ThreadLine, t: Translate) {
   const { thread } = line
   const target = destination(line, t)
   const keys = sessionKeysOf(thread, useUnifiedThreads.getState().records)
-  const ticket = ticketOfSession(
-    useAppStore.getState().settings?.sessionTickets,
-    keys,
-    target.workspace
-  )
+  return ticketOfSession(useAppStore.getState().settings?.sessionTickets, keys, target.workspace)
+}
+export function placeOf(line: ThreadLine, t: Translate) {
+  const { thread } = line
+  const target = destination(line, t)
+  const ticket = ticketFor(line, t)
   return [
-    ticket?.identifier,
+    ticket?.identifier ?? ticket?.workItemId,
     ticket?.title,
     thread.worktree.displayName,
     thread.worktree.branch,
@@ -70,10 +84,42 @@ export function available(line: ThreadLine, t: Translate) {
   const { thread } = line
   return (
     !!chat &&
+    chat.status === 'ready' &&
+    !chat.questions?.().prompts.length &&
     !chat.working &&
     !thread.worktree.isArchived &&
     !thread.currentAgentState &&
     !thread.waitingWorkers?.length &&
     !thread.currentAgentEntry?.pendingPromptIds?.length
   )
+}
+
+export function matchTicket(part: string, chats: ThreadLine[], t: Translate) {
+  const label = part.toLowerCase()
+  const options = chats.map((line) => ({ line, ticket: ticketFor(line, t) }))
+  const tokens = label.match(/[\p{L}\d_#-]+/gu) ?? []
+  const exact = options.filter(
+    ({ ticket }) =>
+      ticket &&
+      [ticket.identifier, ticket.workItemId].some(
+        (id) =>
+          id && tokens.some((word) => word === id.toLowerCase() || word === `#${id.toLowerCase()}`)
+      )
+  )
+  if (exact.length) {
+    return exact.length === 1
+      ? job(
+          part,
+          destination(exact[0].line, t),
+          t('unfold.routes.ticket', 'Same Work Item · {{place}}', {
+            place: placeOf(exact[0].line, t)
+          })
+        )
+      : job(
+          part,
+          'here',
+          t('unfold.routes.ties', 'Several chats match this Work Item. Choose one.')
+        )
+  }
+  return undefined
 }

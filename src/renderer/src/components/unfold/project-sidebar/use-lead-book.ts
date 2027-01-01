@@ -1,15 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { sendMessageToAgent } from '@/lib/agent-session/messaging/agent-message-send'
 import { useTranslate } from '@/i18n/use-translate'
-import { numberedChat } from '../ticket-sheet/sheet'
+import { inspect, readBack } from './lead-inspection'
+import { accessChanges, schedule } from './lead-admission'
 import type { ThreadLine } from './project-rows'
-import { available, destination, transport } from './lead-session-info'
+import { available, destination } from './lead-session-info'
 import {
   blankBook,
   changed,
   packet,
   ready,
-  receipt,
   sameDestination,
   type Activity,
   type Job,
@@ -86,15 +86,25 @@ export function useLeadBook(identity: string, chats: ThreadLine[], activity: Act
       jobs: old.jobs.map((j) => (j.id === id ? { ...j, ...patch } : j))
     }))
   }
-  function check(row: Job) {
+  function find(row: Job) {
     const target = row.to
-    if (typeof target === 'string') {
+    return typeof target === 'string'
+      ? undefined
+      : current.current.chats.find(
+          (l) => l.key === target.key && sameDestination(destination(l, t), target)
+        )
+  }
+  async function check(row: Job, verify = false) {
+    const line = find(row)
+    if (!line) {
       return
     }
-    const line = current.current.chats.find((l) => l.key === target.key)
-    const chat = line && sameDestination(destination(line, t), target) && transport(line, t)
-    const proof = chat && receipt(row, numberedChat(chat.messages()).lines)
+    const proof = await readBack(line, t, row).catch(() => undefined)
+    if (!mounted.current || !current.current.book.jobs.includes(row)) {
+      return
+    }
     if (!proof) {
+      update(row.id, { reply: undefined, receiptAt: undefined })
       warn(
         t(
           'unfold.coordination.missingReceipt',
@@ -103,9 +113,28 @@ export function useLeadBook(identity: string, chats: ThreadLine[], activity: Act
       )
       return
     }
+    const approved = verify && !!proof.reply && proof.reply === row.reply && !proof.mismatch.length
+    update(row.id, { ...proof, state: approved ? 'verified' : 'accepted' })
+  }
+  async function probe(row: Job) {
+    const line = find(row)
+    const result = line && (await inspect(line, t, row).catch(() => undefined))
+    if (!mounted.current || !current.current.book.jobs.includes(row)) {
+      return
+    }
+    if (!result || result.busy) {
+      update(row.id, { access: undefined })
+      warn(
+        t(
+          'unfold.access.offline',
+          'The session is offline, unavailable or busy. Reconnect and check again.'
+        )
+      )
+      return
+    }
     update(row.id, {
-      state: 'accepted',
-      reply: chat.working ? undefined : proof.reply.slice(0, 2000)
+      access: result.missing.length ? undefined : result.access,
+      mismatch: result.missing
     })
   }
   async function deliver(row: Job) {
@@ -120,9 +149,17 @@ export function useLeadBook(identity: string, chats: ThreadLine[], activity: Act
     setLocked(true)
     try {
       await navigator.locks.request(key, async () => {
+        const original = find(row)
+        const checked = original && row.access && (await inspect(original, t, row))
         const { book: now, chats: lines, activity: actual } = current.current
         const line = lines.find((l) => l.key === target.key)
         if (
+          !checked ||
+          !row.access ||
+          checked.busy ||
+          checked.missing.length ||
+          accessChanges(row.access, checked.access).length ||
+          (row.selected && !schedule(now).some((item) => item.row === row && item.admitted)) ||
           !mounted.current ||
           !line ||
           !sameDestination(destination(line, t), target) ||
@@ -131,6 +168,9 @@ export function useLeadBook(identity: string, chats: ThreadLine[], activity: Act
           !ready(now, row) ||
           changed(row.context, now.notes, actual).length
         ) {
+          if (now.jobs.includes(row)) {
+            update(row.id, { access: undefined, confirmed: false })
+          }
           warn(blocked)
           return
         }
@@ -143,7 +183,13 @@ export function useLeadBook(identity: string, chats: ThreadLine[], activity: Act
           prompt: packet(row)
         }).catch(() => null)
         if (result && result.status !== 'unconfirmed') {
-          update(row.id, { state: result.status === 'sent' ? 'accepted' : 'refused' })
+          const sent = result.status === 'sent'
+          if (update(row.id, { state: sent ? 'accepted' : 'refused' }) && sent) {
+            const recorded = current.current.book.jobs.find((j) => j.id === row.id)
+            if (recorded) {
+              await check(recorded)
+            }
+          }
         }
       })
     } catch {
@@ -156,5 +202,5 @@ export function useLeadBook(identity: string, chats: ThreadLine[], activity: Act
     }
     setLocked(false)
   }
-  return { book, change, update, check, deliver, error, locked }
+  return { book, change, update, probe, check, deliver, error, locked }
 }

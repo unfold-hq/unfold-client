@@ -1,3 +1,4 @@
+import { accessChanges, missingLines, missingTools, schedule } from './lead-admission'
 import { test, expect } from 'vitest'
 import {
   blankBook,
@@ -76,4 +77,66 @@ test('only checked dependencies can release a draft, within the estimated total 
   expect(ready(book, { ...next, requirement: 'Browser', confirmed: true })).toBe(true)
   expect(ready({ ...book, jobs: [{ ...first, state: 'closed' }] }, next)).toBe(false)
   expect(ready({ ...book, jobs: [] }, next)).toBe(false)
+})
+
+test('a condition cannot be dropped from the edited assignment or bypassed by retargeting', () => {
+  const original = job('Test de export. Wacht tot mijn akkoord.', target)
+  expect(ready(blankBook(), original)).toBe(true)
+  expect(ready(blankBook(), { ...original, text: 'Test de export.', to: 'new' })).toBe(false)
+  expect(
+    ready(blankBook(), {
+      ...job('Run the tests only after approval', other),
+      text: 'Run the tests'
+    })
+  ).toBe(false)
+})
+
+test('two drafts in one selection cannot both consume the last shared slot or reservation', () => {
+  const a = { ...job('Export', target), estimate: '0.50', rank: 3, selected: true }
+  const b = {
+    ...job('Preview', other),
+    estimate: '0.60',
+    rank: 1,
+    selected: true,
+    resource: 'Preview'
+  }
+  const c = {
+    ...job('Review', { ...target, session: 'third' }),
+    estimate: '0.40',
+    rank: 2,
+    selected: true
+  }
+  const book = { ...blankBook(), jobs: [a, b, c] }
+  expect(schedule(book).map((p) => [p.row.text, p.admitted, p.total])).toEqual([
+    ['Preview', true, 60],
+    ['Review', true, 100],
+    ['Export', false, 150]
+  ])
+  expect(schedule({ ...book, limit: 3, budget: '1.49' })[2].over).toBe(true)
+  expect(schedule({ ...book, jobs: [b, { ...c, resource: ' preview ' }] })[1].admitted).toBe(false)
+  expect(schedule({ ...book, budget: '1', jobs: [{ ...a, estimate: '' }] })[0]).toMatchObject({
+    admitted: false,
+    total: null
+  })
+  expect(ready(book, { ...a, joined: b.id })).toBe(false)
+})
+
+test('an omitted rule, different authority or disconnected tool cannot pass the original check', () => {
+  const access = { modes: ['mode=ask'], tools: ['deploy.read'], folder: '/work', epoch: 'e1' }
+  const row = {
+    ...job('Test output\nKeep files intact', target),
+    access,
+    tools: 'deploy.read',
+    browser: true
+  }
+  expect(missingLines(row, packet(row).replace('\nKeep files intact', ''))).toEqual([
+    'Keep files intact'
+  ])
+  expect(missingTools(row, ['deploy.read', 'fake_browser'])).toEqual(['browser_navigate'])
+  expect(missingTools(row, ['browser_navigate'])).toEqual(['deploy.read'])
+  expect(accessChanges(access, { ...access, modes: ['mode=auto'], epoch: 'e2' })).toEqual([
+    'session',
+    'mode=ask',
+    'mode=auto'
+  ])
 })

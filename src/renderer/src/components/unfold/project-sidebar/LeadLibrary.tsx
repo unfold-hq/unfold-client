@@ -1,10 +1,11 @@
+import { DecisionExport, Impact, Paragraphs } from './LeadVersions'
 import { useState } from 'react'
 import { createNonSecureContextUuid as uid } from '#shared/identifiers/non-secure-context-uuid'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { changed, latest, type Evidence, type Note } from './lead-book'
+import { changed, latest, type Revision, type Evidence, type Note } from './lead-book'
 import { RoutingRules, ShareNote, type Exchange } from './LeadRouting'
 export type { Exchange, Transfer } from './LeadRouting'
 import { destination, placeOf } from './lead-session-info'
@@ -16,6 +17,7 @@ export type Editor = {
   id?: string
   inputs: Evidence[]
   question?: string
+  facts?: Revision['facts']
 }
 export function LeadLibrary({ chat, exchange }: { chat: Chat; exchange: Exchange }) {
   const t = useTranslate()
@@ -101,6 +103,8 @@ export function LeadLibrary({ chat, exchange }: { chat: Chat; exchange: Exchange
           </details>
         </details>
       )}
+      <DecisionExport />
+      <Impact chat={chat} />
       <NoteEditor chat={chat} />
       {book.notes.map((n) => (
         <NoteHistory chat={chat} n={n} key={n.id} used={used} limit={limit} />
@@ -190,7 +194,12 @@ function NoteEditor({ chat }: { chat: Chat }) {
     if (!editor?.text.trim() || !editor.title.trim()) {
       return
     }
-    const version = { at: Date.now(), text: editor.text, inputs: editor.inputs }
+    const version = {
+      at: Date.now(),
+      text: editor.text,
+      inputs: editor.inputs,
+      facts: editor.facts
+    }
     const updated = change((old) => {
       const prior = old.notes.find((n) => n.id === editor.id)
       const next: Note = {
@@ -291,7 +300,13 @@ function NoteHistory({
   const { editor, setEditor } = chat
   function editNote(n: Note) {
     const revision = n.versions.at(-1)!
-    setEditor({ id: n.id, title: n.title, text: revision.text, inputs: revision.inputs })
+    setEditor({
+      id: n.id,
+      title: n.title,
+      text: revision.text,
+      inputs: revision.inputs,
+      facts: revision.facts
+    })
   }
   function replace(n: Note, patch: Partial<Note>) {
     change((old) => ({
@@ -303,9 +318,7 @@ function NoteHistory({
   const active = chat.references.some((c) => c.note === n.id)
   const last = n.versions.at(-1)!
   const baseline = n.approved ? n.versions[n.approved - 1] : undefined
-  const affected = book.jobs.filter((j) =>
-    j.context.some((c) => c.note === n.id && c.revision !== ref.revision)
-  )
+
   const outdated = changed(last.inputs, book.notes, chat.activity)
   return (
     <article className="space-y-2 border-t pt-2 wrap-anywhere" key={n.id}>
@@ -323,11 +336,7 @@ function NoteHistory({
         {n.title} ·{' '}
         {t('unfold.library.version', 'Version {{number}}', { number: n.versions.length })}
       </label>
-      {!!affected.length && (
-        <Button size="sm" variant="link" onClick={() => chat.setTab('tasks')}>
-          {t('unfold.library.affected', 'Assignments using older versions')} · {affected.length}
-        </Button>
-      )}
+
       {!!outdated.length && (
         <p>
           {t('unfold.library.outdated', 'Changed or unavailable sources')} ·{' '}
@@ -339,6 +348,7 @@ function NoteHistory({
           <b>
             {t('unfold.library.compare', 'Compared with approved version')} {n.approved}
           </b>
+          <Paragraphs before={baseline} current={last} chat={chat} />
           {last.inputs.map((input) => {
             const old = baseline.inputs.find((c) => c.key === input.key)
             return (

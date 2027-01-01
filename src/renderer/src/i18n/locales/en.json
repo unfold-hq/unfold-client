@@ -38695,8 +38695,6 @@
       "cited": "Cited",
       "included": "Included",
       "comparing": "Comparing",
-      "compare": "Independent reading with {{agent}} · charges may apply",
-      "second": "Same source versions without earlier answers",
       "talk": "Chat",
       "wait": "Needs you",
       "sourcesTab": "Sources",
@@ -38743,7 +38741,7 @@
       "release": "Release slot without verifying",
       "remove": "Remove from list",
       "review": "Review proposed work",
-      "tasksHelp": "Each message needs your choice. Only its text and attached notes go with it. Checking a receipt never resends work.",
+      "tasksHelp": "Review the message, settings and selected notes before sending. Checking a receipt never resends work.",
       "capacity": "Personal chat limits",
       "slots": "Open assignments",
       "budget": "Planning budget in USD",
@@ -38831,7 +38829,98 @@
       "remove": "Remove",
       "phrase": "When the message contains",
       "addRule": "Save rule",
-      "test": "Try a message locally"
+      "test": "Try a message locally",
+      "searched": "Chat histories searched",
+      "lookup": "History searched",
+      "now": "Current version",
+      "returnAll": "Show all assignments"
+    },
+    "routes": {
+      "ticket": "Same Work Item · {{place}}",
+      "ties": "Several chats match this Work Item. Choose one.",
+      "hold": "Keep this condition with the request",
+      "restore": "Restore the original condition at the end before continuing."
+    },
+    "events": {
+      "scope": "Changes from retained session events since the last checkpoint. A history gap may hide transitions.",
+      "last": "Last answer",
+      "gone": "No longer in project",
+      "log": "Changes since checkpoint",
+      "first": "First seen here",
+      "previous": "Previous checkpoint",
+      "gap": "Earlier events unavailable",
+      "activity": "New activity without a status change"
+    },
+    "access": {
+      "required": "Check folder, browser and tools",
+      "path": "Required workspace path",
+      "names": "Required MCP tools, separated by commas",
+      "browser": "Require a connected browser navigation tool",
+      "files": "No workspace files will be transferred. Included notes",
+      "check": "Check destination",
+      "mode": "Reported settings",
+      "unknown": "Permissions unknown",
+      "read": "Read from destination journal",
+      "missing": "Missing or changed at destination",
+      "differ": "Extra text or a different order",
+      "offline": "The session is offline, unavailable or busy. Reconnect and check again."
+    },
+    "plan": {
+      "ranked": "Tracker list positions found for {{count}} drafts. Unranked drafts follow in creation order.",
+      "fail": "Tracker order is unavailable.",
+      "noLimit": "No team allowance reported",
+      "try": "Plan a combination",
+      "explain": "This checks slots, estimated spend, dependencies and reservations. Check each destination separately before sending. Managed starts need approval from Ploeg.",
+      "order": "Refresh tracker order",
+      "unknown": "Cost unknown",
+      "teams": "Check managed team allowances",
+      "fits": "Fits",
+      "hold": "Waiting for conditions",
+      "if": "Estimate including this request",
+      "joined": "Following this assignment without starting a second one",
+      "use": "Accept the checked result for this assignment",
+      "leave": "Leave and keep draft",
+      "join": "Join existing test"
+    },
+    "questions": {
+      "closed": "Question changed or unavailable. Check the source chat. Your draft is saved.",
+      "resolved": "Answer recorded.",
+      "pending": "Open request",
+      "open": "Review original request",
+      "draft": "Answer this question",
+      "answer": "Send answer to {{name}}",
+      "saved": "Local answer drafts, including expired questions"
+    },
+    "readings": {
+      "compare": "Compare two independent chats",
+      "scope": "Each starts with the same question and frozen sources. Follow-ups include only the last three exchanges on that side. Each request may incur charges.",
+      "shared": "Identical starting inputs",
+      "past": "Prior messages included",
+      "follow": "Follow up in {{lane}}",
+      "ask": "Ask {{agent}} in {{lane}}",
+      "next": "Messages for the next question"
+    },
+    "decision": {
+      "export": "Prepare a decision for a colleague",
+      "safe": "Write only what the recipient may see. Check the public reference and text. This saves a separate file without chat details or access grants.",
+      "date": "Decision date",
+      "public": "Optional public HTTPS reference",
+      "invalid": "Use a full public HTTPS address without credentials, query or fragment.",
+      "sees": "Recipient preview",
+      "save": "Save just this text"
+    },
+    "impact": {
+      "search": "Find a decision and its assignments",
+      "query": "Search all versions, questions and destinations",
+      "older": "Superseded by v{{number}}",
+      "review": "Review assignment and destination",
+      "replace": "Update draft to v{{number}}"
+    },
+    "versions": {
+      "removed": "Previous passage",
+      "recheck": "Unchanged conclusion needs new evidence",
+      "old": "Old evidence",
+      "new": "New passage"
     }
   }
 }

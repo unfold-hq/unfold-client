@@ -1,9 +1,14 @@
 import type { LeadPart } from './project-consultation'
 
+export function conditionOf(text: string) {
+  const match =
+    /\b(?:not|never|unless|until|only|except|without|before|after|if|wait|stop|hold|pending|once|provided|don['’]t|niet|geen|nooit|tenzij|totdat|alleen|pas|behalve|zonder|voordat|nadat|als|wacht|mits|zolang|eerst|na|zodra|afhankelijk|akkoord|goedkeuring|onder voorbehoud)\b/iu.exec(
+      text
+    )
+  return match ? text.slice(match.index).trimEnd() : undefined
+}
 export function conditional(text: string) {
-  return /\b(?:not|never|unless|until|only|except|without|before|after|if|wait|stop|don['’]t|niet|geen|nooit|tenzij|totdat|alleen|pas|behalve|zonder|voordat|nadat|als|wacht|mits|zolang|eerst)\b/iu.test(
-    text
-  )
+  return !!conditionOf(text)
 }
 
 export function validDivision(question: string, parts: LeadPart[], count: number) {

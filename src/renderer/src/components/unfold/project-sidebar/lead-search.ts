@@ -49,6 +49,7 @@ export async function searchProject(
     )
     .slice(0, 24)
   const matches = new Map<string, ReturnType<typeof bestPassage>>()
+  const searched = new Set<string>()
   let next = 0
   const partial = new Set<string>()
   async function worker() {
@@ -76,6 +77,7 @@ export async function searchProject(
               partial.add(line.key)
               break
             }
+            searched.add(line.key)
             for (const { body } of result.page.items.toReversed()) {
               if (body.kind !== 'message' || (body.role !== 'assistant' && body.role !== 'user')) {
                 continue
@@ -113,5 +115,5 @@ export async function searchProject(
     }
   }
   await Promise.all([worker(), worker()])
-  return { matches, partial }
+  return { matches, partial, searched }
 }

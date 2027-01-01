@@ -3,7 +3,10 @@ import { OPEN_THREADS } from '../../sidebar/threads/unified/unified-thread-list-
 import { LeadDialogue } from './LeadDialogue'
 import { useLeadDialogue } from './use-lead-dialogue'
 import type { ThreadLine } from './project-rows'
-import { blankBook, job } from './lead-book'
+import { Planner } from './LeadPlanning'
+import { LeadReadings } from './LeadReadings'
+import { Paragraphs } from './LeadVersions'
+import { blankBook, job, type Reading } from './lead-book'
 
 const lines: ThreadLine[] = OPEN_THREADS.map((thread) => ({
   kind: 'thread',
@@ -14,11 +17,68 @@ const lines: ThreadLine[] = OPEN_THREADS.map((thread) => ({
   thread
 }))
 const many: ThreadLine[] = Array.from({ length: 61 }, (_, i) => ({ ...lines[2], key: String(i) }))
-type Page = 'briefing' | 'conversation' | 'status' | 'tasks' | 'context'
+type Page =
+  | 'capacity'
+  | 'compare'
+  | 'revision'
+  | 'briefing'
+  | 'conversation'
+  | 'status'
+  | 'tasks'
+  | 'context'
 const identity = (page: Page) => `fixture:coordination:${page}`
 function Example({ page }: { page: Page }) {
   const sessions = page === 'briefing' ? many : lines
   const chat = useLeadDialogue('fixture', sessions, 'codex', identity(page))
+  const source = { key: 'release', title: 'Checkout tests', text: '14 tests passed', at: 10 }
+  const item: Reading = {
+    question: 'Can we ship?',
+    agent: 'codex',
+    at: Date.UTC(2026, 1, 1),
+    answer: 'The checkout tests passed. Release approval is still missing.',
+    facts: [],
+    history: [],
+    sources: [0]
+  }
+  if (page === 'capacity' || page === 'compare' || page === 'revision') {
+    return (
+      <div className="space-y-3 bg-background p-4 text-sm">
+        {page === 'capacity' ? (
+          <Planner chat={chat} />
+        ) : page === 'compare' ? (
+          <LeadReadings
+            chat={chat}
+            turn={{
+              ...item,
+              id: 1,
+              sources: [source],
+              read: [source],
+              branches: {
+                a: [item],
+                b: [
+                  {
+                    ...item,
+                    agent: 'claude',
+                    answer: 'Check the test scope. The report covers checkout only.'
+                  }
+                ]
+              }
+            }}
+          />
+        ) : (
+          <Paragraphs
+            chat={chat}
+            before={{ at: 11, inputs: [source], text: 'Checkout passed.' }}
+            current={{
+              at: 14,
+              inputs: [],
+              text: 'Checkout passed.\n\nNo new test report arrived.'
+            }}
+          />
+        )}
+      </div>
+    )
+  }
   return (
     <div className="flex h-[690px] w-full flex-col bg-background">
       <LeadDialogue
@@ -46,10 +106,26 @@ const example = (page: Page, width: number) =>
       const book = {
         ...blankBook(),
         notes: [note],
-        jobs: [
-          job('Check the totals in the checkout summary.', 'new'),
-          job('Do we need a second test?')
-        ]
+        budget: '1.00',
+        jobs:
+          page === 'capacity'
+            ? ['Checkout review', 'Mobile layout', 'Release notes'].map((title, i) => ({
+                ...job(title, {
+                  key: title,
+                  workspace: 'demo',
+                  label: title,
+                  host: 'local',
+                  agent: 'codex',
+                  session: title
+                }),
+                selected: true,
+                estimate: ['0.60', '0.40', '0.20'][i],
+                rank: i + 1
+              }))
+            : [
+                job('Check the totals. Wait for my approval.', 'new'),
+                job('Do we need a second test?')
+              ]
       }
       localStorage.setItem(`unfold-coordination:${identity(page)}`, JSON.stringify(book))
       localStorage.setItem(
@@ -71,7 +147,8 @@ const example = (page: Page, width: number) =>
                       title: i === 0 ? 'Checkout review' : `Test ${i}`,
                       at: thread.latestTimestamp,
                       text: 'Review pending.',
-                      partial: i >= 38
+                      partial: i >= 38,
+                      searched: i < 38
                     })),
                     sources: [{ key: '0', title: 'Checkout review' }],
                     facts: [
@@ -97,3 +174,6 @@ export const proposals = example('tasks', 420)
 export const sources = example('context', 420)
 
 export const briefing = example('briefing', 720)
+export const capacity = example('capacity', 480)
+export const readings = example('compare', 740)
+export const versions = example('revision', 420)
