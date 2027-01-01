@@ -3,4 +3,7 @@
   <queries>
     <package android:name="com.android.vending" />
   </queries>
+  <application>
+    <receiver android:name=".UpdateConfirmation" android:exported="false" />
+  </application>
 </manifest>

@@ -38,6 +38,8 @@ export class OwnReleaseCheck {
   constructor(
     private readonly updater: {
       isWanted: () => boolean
+      automatic?: () => boolean
+      delayDays?: () => number
       currentStatus: () => UpdateStatus
       sendStatus: (status: UpdateStatus) => void
     }
@@ -97,14 +99,18 @@ export class OwnReleaseCheck {
     this.isRunning = true
     this.nextCheckAt = Date.now() + DAY_MS
     try {
-      if (
-        process.platform === 'darwin' &&
-        process.arch === 'arm64' &&
-        app.isPackaged &&
-        process.execPath === '/Applications/Unfold.app/Contents/MacOS/Unfold'
-      ) {
-        const { offerMacUpdate } = await import('./mac-restart')
-        const result = await offerMacUpdate(this.isPersonWaiting, this.updater.isWanted)
+      if (app.isPackaged) {
+        const { offerDesktopUpdate } = await import('./desktop-restart')
+        const result = await offerDesktopUpdate(
+          this.isPersonWaiting,
+          this.updater.isWanted,
+          this.updater.automatic ?? (() => false),
+          this.updater.delayDays?.() ?? 0
+        )
+        if (result === 'unsupported') {
+          this.publish(await fetchOwnRelease())
+          return
+        }
         this.nextCheckAt =
           Date.now() + (result === 'busy' ? 5 * 60_000 : result === 'later' ? DAY_MS : RETRY_MS)
         if (this.isPersonWaiting) {
