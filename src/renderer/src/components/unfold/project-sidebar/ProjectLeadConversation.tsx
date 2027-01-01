@@ -162,14 +162,34 @@ function Conversation({
                           size="sm"
                           variant={yes ? 'default' : 'outline'}
                           onClick={() =>
-                            void perform(() =>
-                              askUnfold('project-decide', {
+                            void perform(async () => {
+                              const latest = await askUnfold('project', { id })
+                              const current = latest.turns
+                                .find((row) => row.id === turn.id)
+                                ?.parts.find((row) => row.kind === 'offer' && row.id === part.id)
+                              if (
+                                !latest.mayTalk ||
+                                latest.answering ||
+                                current?.kind !== 'offer' ||
+                                current.state !== 'open' ||
+                                current.label !== part.label ||
+                                agreement(current) !== agreement(part)
+                              ) {
+                                setError(
+                                  t(
+                                    'unfold.coordination.expired',
+                                    'This request changed or is no longer available. Review its current status before deciding.'
+                                  )
+                                )
+                                return latest
+                              }
+                              return askUnfold('project-decide', {
                                 id,
                                 offer: part.id,
                                 yes,
                                 agreed: agreement(part)
                               })
-                            )
+                            })
                           }
                         >
                           {yes ? part.label : t('unfold.lead.decline', 'Decline')}

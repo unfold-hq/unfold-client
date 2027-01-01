@@ -1,30 +1,54 @@
-import { useEffect, useRef } from 'react'
-import { ArrowUpRight, FolderOpen, MessagesSquare, ListChecks, Mic } from 'lucide-react'
+import { LeadOverview, DestinationButton, PickDestination, overview } from './LeadOverview'
+import { LeadTasks } from './LeadTasks'
+import { LeadLibrary, type Exchange } from './LeadLibrary'
+import { destination } from './lead-session-info'
+import { LeadAnswer, preview } from './LeadAnswer'
+import { useEffect, useRef, useState } from 'react'
+import { FolderOpen, ListChecks, Mic, MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { useNowSnapshot } from '@/lib/window-activity/use-now'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { WordsField } from '../agents/WordsField'
 import type { useLeadDialogue } from './use-lead-dialogue'
 
-type Chat = ReturnType<typeof useLeadDialogue>
+export type Chat = ReturnType<typeof useLeadDialogue>
 type Props = {
   chat: Chat
   continueFrom: (turn: Chat['turns'][number]) => void
   visit: (key: string) => void
   count: number
+  exchange: Exchange
+  draft: (text: string, managed: boolean) => void
   provider: string
   setupVoice: () => void
 }
-export function LeadDialogue({ chat, continueFrom, visit, count, provider, setupVoice }: Props) {
+export function LeadDialogue({
+  chat,
+  continueFrom,
+  visit,
+  count,
+  provider,
+  setupVoice,
+  exchange,
+  draft: stageDraft
+}: Props) {
   const t = useTranslate()
-  const voice = useAppStoreKey('settings', (settings) => settings?.voice?.enabled === true)
+
   const field = useRef<HTMLTextAreaElement>(null)
   const end = useRef<HTMLDivElement>(null)
-  const { draft, setDraft, turns, pending, proposal, saving, error } = chat
-  const busy = !!pending || saving
+  const { setDraft, turns, pending, proposal, saving } = chat
+  const { tab, setTab } = chat
+  const status = overview(chat)
+  const selected = chat.picked.length + chat.references.length + chat.history.length
+  const due = useNowSnapshot(
+    60000,
+    (now) => chat.log.book.notes.filter((n) => n.repeat && n.repeat.due <= now).length
+  )
+  const review = chat.review
   useEffect(() => {
     field.current?.focus()
-  }, [])
+  }, [tab])
   useEffect(() => {
     if (turns.length || pending) {
       const element = end.current
@@ -34,7 +58,197 @@ export function LeadDialogue({ chat, continueFrom, visit, count, provider, setup
         element?.scrollIntoView({ block: 'nearest' })
       }
     }
-  }, [turns, pending, proposal?.status])
+  }, [turns, pending, proposal?.status, tab])
+  return (
+    <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col">
+      <nav className="flex flex-wrap gap-1 border-b px-2 py-2">
+        {(
+          [
+            ['conversation', t('unfold.coordination.talk', 'Chat')],
+            [
+              'status',
+              `${t('unfold.coordination.wait', 'Needs you')} · ${status.waiting.length} / ${count}`
+            ],
+            ['context', `${t('unfold.coordination.sourcesTab', 'Sources')} · ${selected}`],
+            [
+              'tasks',
+              `${t('unfold.coordination.tasks', 'Work')} · ${
+                chat.log.book.jobs.filter((j) => j.state === 'draft').length
+              }`
+            ]
+          ] as const
+        ).map(([id, label]) => (
+          <Button
+            key={id}
+
+            size="sm"
+            variant={tab === id ? 'secondary' : 'ghost'}
+            aria-pressed={tab === id}
+            onClick={() => {
+              chat.setReview(undefined)
+              setTab(id)
+            }}
+          >
+            {label}
+          </Button>
+        ))}
+      </nav>
+      {!!due && (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            chat.setReview(undefined)
+            setTab('context')
+          }}
+        >
+          {t('unfold.library.due', 'Reports due for review')} · {due}
+        </Button>
+      )}
+      {chat.log.error && (
+        <p role="alert" className="px-4 py-2 text-sm">
+          {chat.log.error}
+        </p>
+      )}
+      <div
+        key={review ? 'review' : tab}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek px-4 py-4 text-sm wrap-anywhere"
+      >
+        {tab === 'context' && <LeadLibrary chat={chat} exchange={exchange} />}
+        {tab === 'tasks' && <LeadTasks chat={chat} visit={visit} draft={stageDraft} />}
+        {tab === 'status' && <LeadOverview chat={chat} visit={visit} />}
+        {tab === 'conversation' && review && <ReviewInput chat={chat} review={review} />}
+        {tab === 'conversation' && !review && (
+          <>
+            {status.waiting.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {t('unfold.coordination.wait', 'Needs you')}
+                {status.waiting.slice(0, 3).map(({ line }) => (
+                  <Button
+                    key={line.key}
+                    variant="link"
+                    size="sm"
+                    className="max-w-full h-auto whitespace-normal text-left"
+                    onClick={() => visit(line.key)}
+                  >
+                    {destination(line, t).label}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {!turns.length && !pending && (
+              <Introduction
+                count={count}
+                apply={(label) => {
+                  setDraft(label)
+                  if (count && !selected) {
+                    setTab('context')
+                  }
+                  field.current?.focus()
+                }}
+              />
+            )}
+            <div className="space-y-5" aria-live="polite">
+              {turns.map((turn) => (
+                <section key={turn.id} className="space-y-3">
+                  <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl bg-muted px-4 py-2.5">
+                    {turn.question}
+                  </p>
+                  <LeadAnswer turn={turn} chat={chat} visit={visit} continueFrom={continueFrom} />
+                </section>
+              ))}
+              {pending && (
+                <>
+                  <p className="ml-auto w-fit max-w-[88%] break-words rounded-2xl bg-muted px-4 py-2.5">
+                    {pending}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                    {t('unfold.guide.reading', 'Thinking about your question…')}
+                    <Button variant="outline" size="sm" disabled={saving} onClick={chat.stop}>
+                      {t('unfold.guide.stop', 'Stop')}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+            {proposal && !pending && <Suggestions chat={chat} proposal={proposal} />}
+
+            <div ref={end} className="h-2 shrink-0" />
+          </>
+        )}
+      </div>
+      {tab === 'conversation' && !review && (
+        <Compose
+          chat={chat}
+          field={field}
+          provider={provider}
+          selected={selected}
+          setupVoice={setupVoice}
+        />
+      )}
+    </div>
+  )
+}
+function ReviewInput({ chat, review }: { chat: Chat; review: NonNullable<Chat['review']> }) {
+  const t = useTranslate()
+  return (
+    <section className="space-y-3">
+      <h2 className="font-semibold">
+        {t('unfold.coordination.reviewInput', 'Review what goes to {{agent}}', {
+          agent: review.agent
+        })}
+      </h2>
+      <p className="whitespace-pre-wrap">{review.question}</p>
+      {[...review.read, ...review.notes].map((c, i) => {
+        const data = review.snapshot.rows[i]?.data
+        return (
+          <details key={c.key} className="border-t py-2">
+            <summary className="cursor-pointer">
+              {c.title} ·{' '}
+              {c.revision
+                ? `v${c.revision}`
+                : [data?.folder, data?.state].filter(Boolean).join(' · ')}{' '}
+              {c.partial && t('unfold.coordination.incomplete', 'Partial history')}
+            </summary>
+            <p className="whitespace-pre-wrap py-2">{c.text}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                chat.pick((rows) => rows.filter((key) => key !== c.key))
+                chat.selectNotes((rows) => rows.filter((note) => note.key !== c.key))
+                chat.setReview(undefined)
+              }}
+            >
+              {t('unfold.coordination.removeSource', 'Remove and return')}
+            </Button>
+          </details>
+        )
+      })}
+      {review.earlier.map((text, i) => (
+        <p key={JSON.stringify([text, i])} className="border-l pl-3 whitespace-pre-wrap">
+          {text}
+        </p>
+      ))}
+      <p className="text-xs text-muted-foreground">
+        {t(
+          'unfold.coordination.charge',
+          'Model charges may apply. Assignments require separate confirmation.'
+        )}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => void chat.submit(review)}>
+          {t('unfold.coordination.sendInput', 'Ask {{agent}}', { agent: review.agent })}
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => chat.setReview(undefined)}>
+          {t('unfold.coordination.back', 'Back to draft')}
+        </Button>
+      </div>
+    </section>
+  )
+}
+function Introduction({ count, apply }: { count: number; apply: (label: string) => void }) {
+  const t = useTranslate()
   const prompts = [
     {
       icon: FolderOpen,
@@ -44,156 +258,142 @@ export function LeadDialogue({ chat, continueFrom, visit, count, provider, setup
     { icon: MessagesSquare, label: t('unfold.guide.progress', 'What changed recently?') }
   ]
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek px-6 pt-5 text-sm">
-        {!turns.length && !pending && (
-          <div className="mx-auto my-auto w-full max-w-lg space-y-5 py-5">
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold">
-                {t('unfold.guide.hello', 'How can I help with this project?')}
-              </h2>
-              <p className="text-muted-foreground">
-                {count
-                  ? t(
-                      'unfold.guide.intro',
-                      'Ask about any project chat. To send work directly, type “Send to Chat title: your task”. Other handoffs are drafts.'
-                    )
-                  : t(
-                      'unfold.guide.none',
-                      'There are no chats here yet. Tell me what you’re working on and I’ll help you get started.'
-                    )}
-              </p>
-            </div>
-            <div className="space-y-2">
-              {(count
-                ? prompts
-                : [
-                    {
-                      icon: ListChecks,
-                      label: t('unfold.guide.start', 'Help me plan the first steps.')
-                    }
-                  ]
-              ).map(({ icon: Icon, label }) => (
-                <Button
-                  key={label}
-                  variant="outline"
-                  className="h-auto w-full justify-start whitespace-normal text-left"
-                  onClick={() => {
-                    setDraft(label)
-                    field.current?.focus()
-                  }}
-                >
-                  <Icon className="size-4 shrink-0 text-muted-foreground" />
-                  {label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="space-y-5" aria-live="polite">
-          {turns.map((turn) => (
-            <section key={turn.id} className="space-y-3">
-              <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl bg-muted px-4 py-2.5">
-                {turn.question}
-              </p>
-              <p className="whitespace-pre-wrap break-words leading-relaxed">{turn.answer}</p>
-              {!!turn.sources.length && (
-                <div className="flex flex-wrap gap-2">
-                  {turn.sources.map((source) => (
-                    <Button
-                      key={source.key}
-                      variant="outline"
-                      size="sm"
-                      className="h-auto min-h-8 max-w-full whitespace-normal break-all text-left"
-                      onClick={() => visit(source.key)}
-                    >
-                      {source.title}
-                      <ArrowUpRight className="size-3" />
-                    </Button>
-                  ))}
-                </div>
+    <div className="mx-auto my-auto w-full max-w-lg space-y-3 py-3">
+      <div className="space-y-2">
+        <h2 className="text-xl font-semibold">
+          {t('unfold.coordination.hello', 'What should we work on?')}
+        </h2>
+        <p className="text-muted-foreground">
+          {count
+            ? t(
+                'unfold.coordination.intro',
+                'Choose sources for a briefing or use @ to prepare an assignment.'
+              )
+            : t(
+                'unfold.guide.none',
+                'There are no chats here yet. Tell me what you’re working on and I’ll help you get started.'
               )}
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => continueFrom(turn)}
-              >
-                <MessagesSquare />
-                {t('unfold.from.continue', 'Continue in new chat')}
-              </Button>
-            </section>
-          ))}
-          {pending && (
-            <>
-              <p className="ml-auto w-fit max-w-[88%] break-words rounded-2xl bg-muted px-4 py-2.5">
-                {pending}
-              </p>
-              <div className="flex items-center justify-between gap-2 text-muted-foreground">
-                {t('unfold.guide.reading', 'Thinking about your question…')}
-                <Button variant="outline" size="sm" disabled={saving} onClick={chat.stop}>
-                  {t('unfold.guide.stop', 'Stop')}
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
-        {proposal && !pending && <Suggestions chat={chat} proposal={proposal} />}
-        {chat.handoff && <HandoffReview chat={chat} busy={busy} />}
-        <div ref={end} className="h-2 shrink-0" />
-      </div>
-      <div className="space-y-2 px-5 pb-4 pt-2">
-        {chat.partial > 0 && (
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'unfold.guide.partialHistory',
-              'Full history unavailable for {{count}} chats. I used available excerpts.',
-              { count: chat.partial }
-            )}
-          </p>
-        )}
-        {error && (
-          <p role="alert" className="text-sm">
-            {error}
-          </p>
-        )}
-        {!voice && (
-          <Button variant="ghost" size="xs" disabled={busy} onClick={setupVoice}>
-            <Mic className="size-3.5" />
-            {t('unfold.guide.voice', 'Set up dictation')}
-          </Button>
-        )}
-        <WordsField
-          fieldRef={field}
-          label={t('unfold.lead.ask', 'Ask the project lead')}
-          placeholder={t('unfold.guide.placeholder', 'Ask a question or tell me what to organize…')}
-          value={draft}
-          onChange={setDraft}
-          busy={busy}
-          onSend={() => void chat.send()}
-          sendLabel={t('unfold.guide.send', 'Send message')}
-        />
-        <label className="flex items-start gap-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={!!chat.routing}
-            disabled={busy}
-            onChange={(event) => chat.toggleRouting(event.target.checked)}
-          />
-          {t(
-            'unfold.guide.routing',
-            'Automatically route plain messages from other open chats while the project sidebar is active. {{provider}} checks up to 40 chat excerpts per message. Matching text can start work in another chat. Charges may apply.',
-            { provider: chat.routing ?? provider }
-          )}
-        </label>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'unfold.guide.notice',
-            'Project history is searched locally through your connected hosts. {{provider}} receives recent turns, folder names and up to 40 excerpts. Sending work can incur charges.',
-            { provider }
-          )}
         </p>
       </div>
+      <div className="space-y-2">
+        {(count
+          ? prompts
+          : [
+              {
+                icon: ListChecks,
+                label: t('unfold.guide.start', 'Help me plan the first steps.')
+              }
+            ]
+        ).map(({ icon: Icon, label }) => (
+          <Button
+            key={label}
+            variant="outline"
+            className="h-auto w-full justify-start whitespace-normal text-left"
+            onClick={() => apply(label)}
+          >
+            <Icon className="size-4 shrink-0 text-muted-foreground" />
+            {label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  )
+}
+function Compose({
+  chat,
+  field,
+  provider,
+  selected,
+  setupVoice
+}: Pick<Props, 'chat' | 'provider' | 'setupVoice'> & {
+  selected: number
+  field: React.RefObject<HTMLTextAreaElement | null>
+}) {
+  const t = useTranslate()
+  const voice = useAppStoreKey('settings', (settings) => settings?.voice?.enabled === true)
+  const { draft, setDraft, pending, saving, error, setTab } = chat
+  const busy = !!pending || saving
+  const [choose, pick] = useState(false)
+  const routing = chat.target !== 'here'
+  return (
+    <div className="space-y-2 border-t px-4 pb-4 pt-2">
+      {error && (
+        <p role="alert" className="text-sm">
+          {error}
+        </p>
+      )}
+      {!voice && (
+        <Button variant="ghost" size="xs" disabled={busy} onClick={setupVoice}>
+          <Mic className="size-3.5" />
+          {t('unfold.guide.voice', 'Set up dictation')}
+        </Button>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <DestinationButton to={chat.target} open={() => pick(true)} />
+        {choose && (
+          <PickDestination
+            chat={chat}
+            select={chat.selectTarget}
+            close={() => {
+              pick(false)
+              field.current?.focus()
+            }}
+          />
+        )}
+        {!routing && (
+          <Button size="sm" variant="ghost" onClick={() => setTab('context')}>
+            {t('unfold.coordination.context', 'Selected sources')} · {selected}
+          </Button>
+        )}
+        {draft.trim() && !routing && (
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
+              if (chat.stage(preview(draft, chat, t))) {
+                setDraft('')
+              }
+            }}
+          >
+            {t('unfold.coordination.preview', 'Preview routes locally')}
+          </Button>
+        )}
+      </div>
+      <WordsField
+        fieldRef={field}
+        label={t('unfold.lead.ask', 'Ask the project lead')}
+        placeholder={t('unfold.guide.placeholder', 'Ask a question or tell me what to organize…')}
+        value={draft}
+        onChange={(value) => {
+          if (value === '@') {
+            pick(true)
+            return
+          }
+          setDraft(value)
+        }}
+        busy={busy}
+        onSend={() => void chat.send()}
+        sendLabel={
+          routing
+            ? t('unfold.coordination.prepare', 'Prepare draft')
+            : selected
+              ? t('unfold.coordination.check', 'Review sources')
+              : t('unfold.guide.send', 'Send message')
+        }
+      />
+      <p className="text-xs text-muted-foreground">
+        {routing
+          ? t(
+              'unfold.coordination.reviewHint',
+              'Review the draft before sending. No context is attached automatically.'
+            )
+          : t(
+              'unfold.coordination.privacy',
+              '{{provider}} receives this question and only the context you select. Model charges may apply.',
+              { provider }
+            )}
+      </p>
     </div>
   )
 }
@@ -282,41 +482,5 @@ function Suggestions({ chat, proposal }: { chat: Chat; proposal: NonNullable<Cha
         </Button>
       </div>
     </section>
-  )
-}
-
-function HandoffReview({ chat, busy }: { chat: Chat; busy: boolean }) {
-  const t = useTranslate()
-  if (!chat.handoff) {
-    return null
-  }
-  return (
-    <div className="my-4 space-y-3 rounded-xl border p-4">
-      <label className="block text-sm">
-        {t('unfold.guide.reviewSend', 'Review message to {{title}}', {
-          title: chat.handoff.title
-        })}
-        <textarea
-          className="mt-2 block w-full rounded-md border bg-background p-3"
-          rows={4}
-          maxLength={2000}
-          value={chat.handoff.prompt}
-          onChange={(event) => {
-            const prompt = event.target.value
-            chat.setHandoff((old) => old && { ...old, prompt })
-          }}
-        />
-      </label>
-      <Button
-        size="sm"
-        disabled={busy || !chat.handoff.prompt.trim()}
-        onClick={() => void chat.confirm()}
-      >
-        {t('unfold.guide.send', 'Send message')}
-      </Button>
-      <Button variant="ghost" size="sm" onClick={() => chat.setHandoff(undefined)}>
-        {t('unfold.guide.dismissSend', 'Dismiss')}
-      </Button>
-    </div>
   )
 }

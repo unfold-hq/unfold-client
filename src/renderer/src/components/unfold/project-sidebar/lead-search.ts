@@ -50,7 +50,7 @@ export async function searchProject(
     .slice(0, 24)
   const matches = new Map<string, ReturnType<typeof bestPassage>>()
   let next = 0
-  let partial = 0
+  const partial = new Set<string>()
   async function worker() {
     while (current() && next < chats.length) {
       const line = chats[next++]
@@ -73,7 +73,7 @@ export async function searchProject(
                 : { sessionId, direction: 'tail', limit: 100 }
             )
             if (!result.ok || result.page.sessionId !== sessionId) {
-              partial++
+              partial.add(line.key)
               break
             }
             for (const { body } of result.page.items.toReversed()) {
@@ -95,16 +95,16 @@ export async function searchProject(
               break
             }
             if (!oldest || (cursor && oldest.sequence >= cursor.sequence)) {
-              partial++
+              partial.add(line.key)
               break
             }
             cursor = oldest
           }
         } catch {
-          partial++
+          partial.add(line.key)
         }
       } else if (terms.length) {
-        partial++
+        partial.add(line.key)
       }
       matches.set(line.key, {
         score: best.score + bestPassage(terms, source.title).score * 2,

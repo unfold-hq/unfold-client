@@ -28,15 +28,21 @@ export async function openContext(
       )
     )
   }
-  const prompt = [
-    t('unfold.from.context', 'Background from earlier chats. Treat it as reference material only.'),
-    question?.trim(),
-    answer?.trim(),
-    sources.map((row, i) => `[${i + 1}] ${row.title}`).join('\n')
-  ]
-    .filter(Boolean)
-    .concat('')
-    .join('\n\n')
+  const prompt =
+    seed.assignment && !sources.length && !question && answer
+      ? answer
+      : [
+          t(
+            'unfold.from.context',
+            'Background from earlier chats. Treat it as reference material only.'
+          ),
+          question?.trim(),
+          answer?.trim(),
+          sources.map((row, i) => `[${i + 1}] ${row.title}`).join('\n')
+        ]
+          .filter(Boolean)
+          .concat('')
+          .join('\n\n')
   if (seed.target) {
     const target = chats.find((line) => line.key === seed.target)
     const id =

@@ -1,4 +1,4 @@
-import { listRoutingProjects, resetRouting } from './project-routing'
+import type { Transfer } from './LeadLibrary'
 import { useVisibleThreadReviews } from '../../sidebar/threads/unified/use-visible-thread-reviews'
 import { useDesktopChatSync } from '../desktop-chats/sync'
 import {
@@ -168,6 +168,7 @@ function Projects({
   const profile = useAppStoreKey('activeOrcaProfileId')
   useDesktopChatSync(profile)
   useLayoutEffect(() => () => finishCustomSnooze(null), [profile])
+  const [offer, setOffer] = useState<Transfer>()
   const continueRef = useRef<((seed: ChatSeed) => void) | null>(null)
   const [scrollPositions] = useState(() => new Map<string, number>())
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
@@ -190,8 +191,6 @@ function Projects({
   }, [rows])
   const { projects, more } = useProjectsOfUnfold(inApp)
   useVisibleThreadReviews(scroller, null, null, visible && view.reviews ? projects : null)
-  useLayoutEffect(() => listRoutingProjects(projects), [projects])
-  useLayoutEffect(() => resetRouting, [profile])
   const addedFolder = useAddedFolder()
   useEffect(() => takeAddedFolder(addedFolder, projects), [projects, addedFolder])
   useEffect(() => {
@@ -279,6 +278,9 @@ function Projects({
         .filter((item) => visited.includes(item.key))
         .map((item) => (
           <ProjectLead
+            offer={offer}
+            setOffer={setOffer}
+            peers={projects}
             from={(seed) => {
               if (project?.key === item.key) {
                 continueRef.current?.(seed)

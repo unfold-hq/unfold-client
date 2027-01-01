@@ -1,22 +1,28 @@
-import { changeRouting, routingAgent } from './project-routing'
+import type { Editor } from './LeadLibrary'
 import { toast } from 'sonner'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import type { LeadAgent } from '#shared/unfold/project-consultation'
+import type { LeadAgent, GuideAnswer } from '#shared/unfold/project-consultation'
 import { searchProject } from './lead-search'
 import { directRequest } from './lead-request'
-import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
+
 import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
 import { sendMessageToAgent } from '@/lib/agent-session/messaging/agent-message-send'
 import { ask } from './use-consultation'
 import { organize, projectSnapshot, proposedChanges, type Change } from './lead-organization'
 import type { ThreadLine } from './project-rows'
 
-type Turn = {
-  id: number
+import { job, type Evidence, type Job, type Turn } from './lead-book'
+import { activityOf, destination } from './lead-session-info'
+import { useLeadBook } from './use-lead-book'
+import { conditional } from '#shared/unfold/lead-division'
+type Review = {
   question: string
-  answer: string
-  sources: { key: string; title: string }[]
+  snapshot: ReturnType<typeof projectSnapshot>
+  read: Evidence[]
+  notes: Evidence[]
+  earlier: string[]
+  agent: LeadAgent
 }
 type Proposal = {
   snapshot: ReturnType<typeof projectSnapshot>
@@ -71,18 +77,19 @@ function useSaveConversation(key: string, turns: Turn[], draft: string) {
     }
   }, [key, turns, draft, t])
 }
-export function useLeadDialogue(
-  project: string,
-  chats: ThreadLine[],
-  agent: LeadAgent,
-  identity: string
-) {
+function useLeadState(chats: ThreadLine[], agent: LeadAgent, identity: string) {
   const key = `unfold-lead:${identity}`
   const [saved] = useState(() => restore(key))
-  const [handoff, setHandoff] = useState<{ key: string; title: string; prompt: string }>()
-  const [partial, setPartial] = useState(0)
   const t = useTranslate()
-  const [routing, setRouting] = useState(() => routingAgent(project))
+  const activity = chats.map(activityOf)
+  const log = useLeadBook(identity, chats, activity)
+  const [editor, setEditor] = useState<Editor>()
+  const [picked, pick] = useState<string[]>([])
+  const [references, selectNotes] = useState<Evidence[]>([])
+  const [history, includeHistory] = useState<number[]>([])
+  const [review, setReview] = useState<Review>()
+  const [target, selectTarget] = useState<Job['to']>('here')
+  const [tab, setTab] = useState<'conversation' | 'context' | 'tasks' | 'status'>('conversation')
   const [draft, setDraft] = useState(saved.draft)
   const [turns, setTurns] = useState<Turn[]>(saved.turns)
   const [proposal, setProposal] = useState<Proposal>()
@@ -109,106 +116,12 @@ export function useLeadDialogue(
     setPending('')
     setDraft((value) => value || pending)
   }
-  async function deliver(line: ThreadLine, question: string, prompt: string) {
-    if (locked.current || !prompt.trim()) {
-      return
+  function stage(jobs: Job[]) {
+    if (!jobs.length || !log.change((book) => ({ ...book, jobs: [...book.jobs, ...jobs] }))) {
+      return false
     }
-    const sessionId = chatPaneKeySessionId(line.thread.paneKey)
-    if (!sessionId || line.thread.saved || !current.current.includes(line)) {
-      setError(t('unfold.lead.refused', 'Chat unavailable. Open it to continue.'))
-      return
-    }
-    const id = ++serial.current
-    const title = threadRowTitle(line.thread, undefined, t)
-    locked.current = true
-    setSaving(true)
-    setError('')
-    setHandoff(undefined)
-    const answer = await sendToChat(sessionId, line.thread.worktree.id, prompt, t)
-    if (serial.current !== id) {
-      return
-    }
-    setTurns((old) => [...old, { id, question, answer, sources: [{ key: line.key, title }] }])
-    setDraft((value) => (value.trim() === question ? '' : value))
-    locked.current = false
-    setSaving(false)
-  }
-  async function send() {
-    const question = draft.trim()
-    if (!question || locked.current) {
-      return
-    }
-    if (question.length > 2000) {
-      setError(t('unfold.guide.long', 'Shorten your message to 2,000 characters.'))
-      return
-    }
-    const direct = directRequest(
-      question,
-      chats.map((line) => ({ line, title: threadRowTitle(line.thread, undefined, t) }))
-    )
-    if (direct) {
-      return deliver(direct.line, question, direct.prompt)
-    }
-    setHandoff(undefined)
-    setPartial(0)
-    const id = ++serial.current
-    locked.current = true
-    setError('')
-    setPending(question)
-    setDraft('')
-    const { matches, partial: missing } = await searchProject(
-      chats,
-      question,
-      t,
-      () => id === serial.current
-    ).catch(() => ({
-      matches: new Map<string, { score: number; text: string }>(),
-      partial: chats.length
-    }))
-    if (id !== serial.current) {
-      return
-    }
-    setPartial(missing)
-    const snapshot = projectSnapshot(project, current.current, t, matches)
-    const result = await ask({
-      kind: 'guide',
-      agent,
-      question,
-      chats: snapshot.rows.map((r) => r.data),
-      folders: snapshot.folders,
-      history: turns
-        .slice(-3)
-        .flatMap((turn) => [turn.question.slice(0, 1200), turn.answer.slice(0, 1200)])
-    })
-    if (id !== serial.current) {
-      return
-    }
-    locked.current = false
-    setPending('')
-    if (result.kind !== 'guide') {
-      setDraft((value) => value || question)
-      setError(
-        t(
-          'unfold.guide.failed',
-          'I couldn’t get an answer. Check your AI connection or choose a different provider in More.'
-        )
-      )
-      return
-    }
-    const sources = result.sources
-      .map((index) => snapshot.rows[index])
-      .map(({ line, title }) => ({ key: line.key, title }))
-    if (result.handoff) {
-      const row = snapshot.rows[result.handoff.index]
-      if (row) {
-        setHandoff({ key: row.line.key, title: row.title, prompt: result.handoff.prompt })
-      }
-    }
-    const changes = proposedChanges(snapshot, result.edits)
-    setTurns((old) => [...old, { id, question, answer: result.answer, sources }])
-    if (changes.length) {
-      setProposal({ snapshot, changes, selected: changes, status: 'review' })
-    }
+    setTab('tasks')
+    return true
   }
   async function apply() {
     if (!proposal || locked.current || !proposal.selected.length) {
@@ -239,32 +152,276 @@ export function useLeadDialogue(
     setSaving(false)
   }
   return {
-    routing,
-    toggleRouting: (value: boolean) => {
-      changeRouting(project, value ? agent : undefined)
-      setRouting(routingAgent(project))
-    },
+    serial,
+    locked,
+    setTurns,
+    setPending,
+    setError,
+    data: {
+      chats,
+      agent,
+      editor,
+      setEditor,
+      log,
+      activity,
+      tab,
+      setTab,
+      picked,
+      pick,
+      references,
+      selectNotes,
+      history,
+      includeHistory,
+      target,
+      selectTarget,
+      draft,
+      setDraft,
+      turns,
+      clearTurns: () => {
+        setTurns([])
+        includeHistory([])
+        setProposal(undefined)
+        setReview(undefined)
+      },
+      stage,
+      pending,
+      review,
+      setReview,
+      stop,
+      error,
+      proposal,
+      setProposal,
+      saving,
+      apply
+    }
+  }
+}
+
+function askPrepared({ notes, question, agent, snapshot, earlier }: Review) {
+  const material = notes.map((r) => ({
+    title: r.title,
+    text: r.text ?? '',
+    folder: '',
+    canRename: false,
+    state: 'reference'
+  }))
+  return ask({
+    kind: 'guide',
+    agent,
+    question,
+    chats: [...snapshot.rows.map((r) => r.data), ...material],
+    folders: snapshot.folders,
+    history: earlier
+  })
+}
+function proposals(
+  result: GuideAnswer,
+  { question, snapshot }: Review,
+  t: ReturnType<typeof useTranslate>
+) {
+  const parts = result.parts
+  if (parts.some((part) => part.to !== 'here')) {
+    return parts.map((part) => {
+      const row = typeof part.to === 'number' ? snapshot.rows[part.to] : undefined
+      const to = typeof part.to === 'string' ? part.to : row ? destination(row.line, t) : 'here'
+      return job(part.text, to, part.reason)
+    })
+  } else if (result.handoff && !conditional(question) && result.handoff.prompt === question) {
+    const row = snapshot.rows[result.handoff.index]
+    if (row) {
+      return [job(question, destination(row.line, t))]
+    }
+  }
+  return []
+}
+export function useLeadDialogue(
+  project: string,
+  chats: ThreadLine[],
+  agent: LeadAgent,
+  identity: string
+) {
+  const t = useTranslate()
+  const { serial, locked, setTurns, setPending, setError, data } = useLeadState(
+    chats,
+    agent,
+    identity
+  )
+  const {
     draft,
     setDraft,
+    target,
+    selectTarget,
+    stage,
+    picked,
+    pick,
+    references,
+    selectNotes,
+    history,
+    includeHistory,
     turns,
-    handoff,
-    setHandoff,
-    partial,
-    confirm() {
-      const line = current.current.find((item) => item.key === handoff?.key)
-      if (!line || !handoff) {
-        setError(t('unfold.lead.refused', 'Chat unavailable. Open it to continue.'))
+    setReview,
+    setTab,
+    setProposal,
+    log
+  } = data
+  async function submit(prepared: Review) {
+    if (locked.current) {
+      return
+    }
+    const { snapshot, question, read, notes } = prepared
+    if (
+      prepared.agent !== agent ||
+      notes.some(
+        (r) =>
+          !log.book.notes.some((note) => note.id === r.note && note.versions.length === r.revision)
+      ) ||
+      read.some((c) => !chats.some((line) => line.key === c.key))
+    ) {
+      setReview(undefined)
+      setError(
+        t(
+          'unfold.guide.reviewChanged',
+          'Sources or provider changed. Please review the request again.'
+        )
+      )
+      return
+    }
+    const id = ++serial.current
+    locked.current = true
+    setPending(question)
+    setDraft('')
+    setReview(undefined)
+    const result = await askPrepared(prepared)
+    if (id !== serial.current) {
+      return
+    }
+    locked.current = false
+    setPending('')
+    if (result.kind !== 'guide') {
+      setDraft((value) => value || question)
+      setError(
+        t(
+          'unfold.guide.failed',
+          'I couldn’t get an answer. Check your AI connection or choose a different provider in More.'
+        )
+      )
+      return
+    }
+    const evidence = [...read, ...notes]
+    const sources = result.sources.map((i) => evidence[i]).filter(Boolean)
+    const changes = proposedChanges(
+      snapshot,
+      result.edits.filter((e) => e.index < read.length)
+    )
+    setTurns((old) => [
+      ...old,
+      {
+        id,
+        question,
+        answer: result.answer,
+        agent,
+        at: Date.now(),
+        total: chats.length,
+        sources,
+        read: evidence,
+        facts: result.facts
+      }
+    ])
+    setProposal(
+      changes.length ? { snapshot, changes, selected: changes, status: 'review' } : undefined
+    )
+    const assignments = proposals(result, prepared, t)
+    if (assignments.length) {
+      stage(assignments)
+    }
+    includeHistory([])
+    pick([])
+    selectNotes([])
+  }
+  async function send() {
+    const question = draft.trim()
+    if (!question || locked.current) {
+      return
+    }
+    if (question.length > 2000) {
+      setError(t('unfold.guide.long', 'Shorten your message to 2,000 characters.'))
+      return
+    }
+    const direct = directRequest(
+      question,
+      chats.map((line) => ({ line, title: threadRowTitle(line.thread, undefined, t) }))
+    )
+    setError('')
+    if (target !== 'here' || direct) {
+      if (target === 'here' && !direct?.line) {
+        setError(
+          t('unfold.guide.chooseExplicit', 'No unique match. Choose the destination with @.')
+        )
         return
       }
-      return deliver(line, handoff.prompt, handoff.prompt)
-    },
-    pending,
-    stop,
-    send,
-    error,
-    proposal,
-    setProposal,
-    saving,
-    apply
+      const route = target === 'here' && direct?.line ? destination(direct.line, t) : target
+      const task = job(target === 'here' && direct ? direct.prompt : question, route)
+      if (stage([task])) {
+        setDraft('')
+        selectTarget('here')
+      }
+      return
+    }
+    const input = chats.filter((line) => picked.includes(line.key))
+    if (
+      input.length !== picked.length ||
+      references.some(
+        (r) =>
+          !log.book.notes.some((note) => note.id === r.note && note.versions.length === r.revision)
+      )
+    ) {
+      setError(
+        t(
+          'unfold.guide.sourceChanged',
+          'A source changed or disappeared. Choose the context again.'
+        )
+      )
+      setTab('context')
+      return
+    }
+    const id = ++serial.current
+    locked.current = true
+    setPending(question)
+    setDraft('')
+    const { matches, partial } = await searchProject(
+      input,
+      question,
+      t,
+      () => id === serial.current
+    ).catch(() => ({
+      matches: new Map<string, { text: string; score: number }>(),
+      partial: new Set(picked)
+    }))
+    if (id !== serial.current) {
+      return
+    }
+    const snapshot = projectSnapshot(project, input, t, matches)
+    const read: Evidence[] = snapshot.rows.map(({ line, data }) => ({
+      key: line.key,
+      title: data.title,
+      at: line.thread.latestTimestamp,
+      text: data.text,
+      partial: partial.has(line.key)
+    }))
+    const earlier = turns
+      .filter((turn) => history.includes(turn.id))
+      .slice(-3)
+      .flatMap((turn) => [turn.question.slice(0, 1200), turn.answer.slice(0, 1200)])
+    const prepared = { question, snapshot, read, notes: references, earlier, agent }
+    locked.current = false
+    setPending('')
+    if (read.length || references.length || earlier.length) {
+      setReview(prepared)
+      setDraft(question)
+      setTab('conversation')
+      return
+    }
+    await submit(prepared)
   }
+  return { ...data, send, submit }
 }
