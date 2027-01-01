@@ -257,6 +257,8 @@ export default function ReviewsPanel() {
   const back = () => useReviews.setState({ active: null })
   return (
     <aside
+      data-reviews-panel
+      tabIndex={-1}
       aria-label={title}
       className={
         wide

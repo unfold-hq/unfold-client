@@ -39,3 +39,11 @@ export function openReviews(review?: Review, query = '') {
         : state.tabs
   }))
 }
+
+export function closeFocusedReviews(): boolean {
+  if (!useReviews.getState().visible || !document.activeElement?.closest('[data-reviews-panel]')) {
+    return false
+  }
+  useReviews.setState({ visible: false })
+  return true
+}

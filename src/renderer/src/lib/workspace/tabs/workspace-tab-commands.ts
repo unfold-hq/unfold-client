@@ -1,3 +1,4 @@
+import { closeFocusedReviews } from '@/components/review-context/review-tabs'
 import type { KeybindingContext } from '../../../../../shared/keybindings/types'
 import {
   toVisibleTabType,
@@ -183,6 +184,9 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
   const state = useAppStore.getState()
   if (command.type === 'close') {
     if (!command.target) {
+      if (!command.worktreeId && closeFocusedReviews()) {
+        return true
+      }
       if (selectEmptyFloatingWorkspacePanelVisible(state)) {
         window.dispatchEvent(new Event(TOGGLE_FLOATING_TERMINAL_EVENT))
         return true
