@@ -1,0 +1,138 @@
+[
+  {
+    "state": "reserved",
+    "reason": "Sharing, accounts and team controls need an Unfold authorization model.",
+    "files": [
+      "src/renderer/src/components/artifacts/ArtifactPublishedLinkPanel.tsx",
+      "src/renderer/src/components/artifacts/ArtifactSharingOffNotice.tsx",
+      "src/renderer/src/components/artifacts/ArtifactSignInPrompt.tsx",
+      "src/renderer/src/components/artifacts/artifact-published-link-client.ts",
+      "src/renderer/src/components/artifacts/use-dismiss-on-embedded-page-focus.ts",
+      "src/renderer/src/components/artifacts/use-published-artifact-link.ts",
+      "src/renderer/src/components/bots/sharing/BotSharedLinksList.tsx",
+      "src/renderer/src/components/settings/accounts/orca/LinkedAccountsList.tsx",
+      "src/renderer/src/components/settings/accounts/orca/LinkedAccountsSettings.tsx",
+      "src/renderer/src/components/settings/accounts/orca/OrcaAccountOptionalBadge.tsx",
+      "src/renderer/src/components/settings/accounts/orca/OrcaAccountSettingsPane.tsx",
+      "src/renderer/src/components/settings/accounts/orca/ServerOrcaAccountPane.tsx",
+      "src/renderer/src/components/settings/accounts/orca/orca-account-settings-search.ts",
+      "src/renderer/src/components/settings/accounts/orca/teams-link-places.ts",
+      "src/renderer/src/components/settings/artifacts/ArtifactsSettingsPane.tsx",
+      "src/renderer/src/components/settings/artifacts/artifacts-settings-search.ts",
+      "src/renderer/src/components/settings/bots/SharedLinksSettingsPane.tsx",
+      "src/renderer/src/components/settings/mobile/pairing/RelayHostSignIn.tsx",
+      "src/renderer/src/components/settings/skills/sharing/ShareSkillsSettingsPane.tsx",
+      "src/renderer/src/components/settings/skills/sharing/share-skills-settings-search.ts"
+    ],
+    "exports": {
+      "src/renderer/src/components/settings/mobile/pairing/RelayHostSignIn.tsx": [
+        "RelayHostSignIn"
+      ],
+      "src/renderer/src/components/settings/skills/sharing/share-skills-settings-search.ts": [
+        "getSkillsButtonSettingsSearchEntries"
+      ]
+    }
+  },
+  {
+    "state": "disabled",
+    "reason": "Unfold distributes its own releases and does not start the Orca update scheduler.",
+    "files": [
+      "mobile/src/home/GetOrcaLine.tsx",
+      "mobile/src/home/MobileHomeAppMoveBanner.web.tsx",
+      "src/main/orcad/host-runtime/orcad-update-schedule-host.ts",
+      "src/renderer/src/components/settings/updates/AboutDisclosureRow.tsx",
+      "src/renderer/src/components/settings/updates/AutomaticUpdatesSetting.tsx",
+      "src/renderer/src/components/settings/updates/GeneralRemoteServerUpdates.tsx",
+      "src/renderer/src/components/settings/updates/ReleaseBuildNotice.tsx",
+      "src/renderer/src/components/settings/updates/ReleaseBuildPicker.tsx",
+      "src/renderer/src/components/settings/updates/ReleaseChannelRow.tsx",
+      "src/renderer/src/components/settings/updates/ReleaseChannelSection.tsx",
+      "src/renderer/src/components/settings/updates/RemoteServerAboutRow.tsx",
+      "src/renderer/src/components/settings/updates/ServerAutomaticUpdatesSetting.tsx",
+      "src/renderer/src/components/settings/updates/ServerRestartButton.tsx",
+      "src/renderer/src/components/settings/updates/ServerUpdateSummary.tsx",
+      "src/renderer/src/components/settings/updates/UpdateDelaySetting.tsx",
+      "src/renderer/src/components/settings/updates/UpdateStatusDetails.tsx",
+      "src/renderer/src/components/settings/updates/UpdateStatusRow.tsx",
+      "src/renderer/src/components/settings/updates/automatic-updates-setting-state.ts",
+      "src/renderer/src/components/settings/updates/run-update-check.ts",
+      "src/renderer/src/components/settings/updates/server-restart-copy.ts",
+      "src/renderer/src/components/settings/updates/update-status-details-text.ts",
+      "src/renderer/src/components/settings/updates/update-status-row-model.ts",
+      "src/renderer/src/components/settings/updates/use-refresh-focus-handoff.ts"
+    ],
+    "exports": {
+      "mobile/src/home/GetOrcaLine.tsx": ["GetOrcaLine"],
+      "mobile/src/home/MobileHomeAppMoveBanner.web.tsx": ["MobileHomeAppMoveBanner"],
+      "src/renderer/src/components/settings/updates/ServerAutomaticUpdatesSetting.tsx": [
+        "ServerAutomaticUpdatesSetting"
+      ],
+      "src/main/orcad/host-runtime/orcad-update-schedule-host.ts": ["startOrcadUpdateSchedule"]
+    }
+  },
+  {
+    "state": "disabled",
+    "reason": "Usage collection and analytics transport remain disconnected.",
+    "files": [
+      "src/main/telemetry/app-opened-setting-props.ts",
+      "src/main/telemetry/experiment-cohort-props.ts",
+      "src/main/telemetry/linux-platform-props.ts",
+      "src/main/telemetry/picker-accept-rollup.ts",
+      "src/main/telemetry/sidebar-choice.ts",
+      "src/main/telemetry/signing-provider.ts",
+      "src/main/telemetry/updater-telemetry.ts",
+      "src/renderer/src/components/onboarding/telemetry/FirstLaunchBanner.tsx",
+      "src/renderer/src/components/onboarding/telemetry/TelemetryFirstLaunchSurface.tsx"
+    ],
+    "exports": {
+      "src/main/telemetry/daily-usage-rollup.ts": [
+        "bindDailyUsageSession",
+        "canReplayHeldUsageDaily",
+        "clearPendingDailyUsage",
+        "isCountedUsageEvent",
+        "recordFeatureInteractionUsage",
+        "recordUsageEvent"
+      ],
+      "src/shared/backend/desktop-http-contract.ts": ["DESKTOP_TELEMETRY_HTTP_FETCH_METHOD"],
+      "src/main/startup/main-process-observers.ts": ["registerCodexServerTelemetry"],
+      "src/shared/telemetry/telemetry-event-classification.ts": ["DesktopCoreOwnerTelemetryMark"],
+      "src/main/telemetry/updater-telemetry.ts": ["bindUpdaterTelemetrySession"]
+    }
+  },
+  {
+    "state": "reserved",
+    "reason": "Feedback and diagnostics need an explicit destination and consent.",
+    "files": [
+      "src/main/ipc/feedback/feedback-image-attachments.ts",
+      "src/renderer/src/components/settings/privacy/PrivacyDiagnosticBundleControls.tsx",
+      "src/renderer/src/components/settings/privacy/PrivacyDiagnosticsSection.tsx",
+      "src/renderer/src/components/settings/privacy/PrivacyPane.tsx",
+      "src/renderer/src/components/settings/privacy/diagnostics-bundle-error-copy.ts",
+      "src/renderer/src/components/settings/privacy/privacy-search.ts",
+      "src/renderer/src/components/sidebar/sidebar-feedback/FeedbackUpdatePromptDialog.tsx",
+      "src/renderer/src/components/sidebar/sidebar-feedback/SidebarFeedbackDialog.tsx",
+      "src/renderer/src/components/sidebar/sidebar-feedback/SidebarFeedbackImageAttachments.tsx",
+      "src/renderer/src/components/sidebar/sidebar-feedback/feedback-image-attachments.ts",
+      "src/renderer/src/components/sidebar/sidebar-feedback/feedback-image-shrink.ts",
+      "src/renderer/src/components/sidebar/sidebar-feedback/feedback-update-prompt.ts",
+      "src/renderer/src/components/sidebar/sidebar-feedback/use-feedback-image-drop.ts",
+      "src/renderer/src/components/sidebar/sidebar-feedback/use-sidebar-feedback-environment-prefill.ts",
+      "src/renderer/src/components/sidebar/sidebar-feedback/use-sidebar-feedback-images.ts",
+      "src/shared/feedback/feedback-image-limits.ts"
+    ],
+    "exports": {}
+  },
+  {
+    "state": "disabled",
+    "reason": "Orca plugin statistics, promotions and managed relay upgrades stay inactive.",
+    "files": [
+      "src/main/plugins/catalog/plugin-bounded-json-fetch.ts",
+      "src/renderer/src/components/star-nag/StarNagCard.tsx",
+      "src/renderer/src/components/star-nag/StarNagCardBody.tsx",
+      "src/shared/plugins/catalog/plugin-install-stats.ts"
+    ],
+    "exports": {
+      "mobile/src/transport/relay/mobile-relay-direct-upgrade.ts": ["upgradeDirectMobileRelay"]
+    }
+  }
+]

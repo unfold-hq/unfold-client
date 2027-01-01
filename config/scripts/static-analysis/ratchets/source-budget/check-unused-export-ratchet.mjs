@@ -1,3 +1,4 @@
+import { filterUpstreamExceptions } from '../../../own-app/upstream-exceptions.mjs'
 import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -54,11 +55,11 @@ function importedBy(importers) {
 
 export async function main(root = process.cwd(), arg = undefined) {
   const graph = await readModuleGraph(root)
-  const { unused, ownFile } = findUnreadExports(graph)
+  const { unused: unread, ownFile } = findUnreadExports(graph)
+  const { unused, files } = filterUpstreamExceptions(unread, findUnusedFiles(graph))
   const entries = unused.map(({ file, name }) => `${path.posix.basename(file)} ${name}`)
   const collect = () => [...new Set(entries)].sort()
   const exportsResult = runEntryRatchet({ ...RATCHET, collect }, root, arg)
-  const files = findUnusedFiles(graph)
   const filesResult = runCountRatchet(
     {
       ...FILE_RATCHET,

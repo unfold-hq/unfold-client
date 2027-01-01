@@ -164,3 +164,11 @@ The import is one commit, `chore: import Orca <version>`, without the makers' ow
 6. Start it in a closed network and compare what it asks for with the official app.
 
 The makers' own updater stays off: `looksForUpdates()` in `src/main/updater/releases/looks-for-updates.ts` is its one switch.
+
+## Review retained upstream code
+
+[The fork inventory](upstream-exceptions.json) records files outside the application import graph and exports with no reader. Reserved features may support future Unfold work. Disabled features stay disconnected by design. Neither state grants runtime access or turns a feature on.
+
+Run `pnpm check:unused-export-ratchet` after an import. A file exemption uses its full path. An export exemption also requires its exact name. Remove entries when a file becomes reachable, an export acquires a reader or upstream removes it. Duplicate and stale entries fail the check. Review new findings individually and keep the upstream baselines separate. Check the actual data flow before connecting accounts, sharing or diagnostics.
+
+The Linux package omits the upstream package repository resources. Unfold ships its own installers and does not enroll the machine in Orca's update repositories.
