@@ -1,6 +1,6 @@
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { createElement, useEffect, useRef, useState, type ReactNode } from 'react'
-import { CircleHelp, ListOrdered } from 'lucide-react'
+import { CircleHelp, GitPullRequest, ListOrdered } from 'lucide-react'
 import type { HostAuthorityKey } from '#shared/execution-host/host-authority'
 import {
   parseChangeRequestUrl,
@@ -14,6 +14,8 @@ import {
 import {
   DropdownMenu,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuContent,
   DropdownMenuItem
 } from '@/components/ui/dropdown-menu'
@@ -184,7 +186,7 @@ function Marks({ urls, authority }: { urls: string[]; authority: HostAuthorityKe
     return null
   }
   const single = rows.length === 1
-  const label = rows.map((row) => row.label).join('\n')
+  const label = single ? first.label : `${t('workspace.links.reviews', 'Reviews')} · ${rows.length}`
   const button = (
     <button
       type="button"
@@ -200,12 +202,8 @@ function Marks({ urls, authority }: { urls: string[]; authority: HostAuthorityKe
         }
       }}
     >
-      {[...counts].map(([state, count]) => (
-        <span key={state} className="flex items-center gap-0.5">
-          <Glyph state={state} />
-          {single ? first.id : count}
-        </span>
-      ))}
+      {single ? <Glyph state={first.state} /> : <GitPullRequest className="size-3.5" aria-hidden />}
+      {single ? first.id : rows.length}
     </button>
   )
   return single ? (
@@ -214,6 +212,17 @@ function Marks({ urls, authority }: { urls: string[]; authority: HostAuthorityKe
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuLabel>
+          <span className="flex items-center gap-3">
+            {[...counts].map(([state, count]) => (
+              <span key={state} className="flex items-center gap-0.5">
+                <Glyph state={state} />
+                {count}
+              </span>
+            ))}
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
         {rows.map((row) => (
           <DropdownMenuItem key={row.url} onSelect={() => void openChatReview(row.url, authority)}>
             <Glyph state={row.state} />
