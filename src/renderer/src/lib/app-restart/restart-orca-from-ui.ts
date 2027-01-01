@@ -10,15 +10,28 @@ export function restartOrcaFromUi(
   t: Translate,
   options: { canReport?: () => boolean; onFailed?: () => void } = {}
 ): void {
-  toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Unfold…'))
-  void window.api.app.restart().catch((error) => {
-    if (options.canReport && !options.canReport()) {
-      return
-    }
-    options.onFailed?.()
-    toast.error(
-      t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Unfold."),
-      { description: readIpcErrorDetail(error) }
-    )
-  })
+  void window.api.app
+    .restart()
+    .then((result) => {
+      if (options.canReport && !options.canReport()) {
+        return
+      }
+      if (result === false) {
+        options.onFailed?.()
+        return
+      }
+      toast.info(
+        t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Unfold…')
+      )
+    })
+    .catch((error) => {
+      if (options.canReport && !options.canReport()) {
+        return
+      }
+      options.onFailed?.()
+      toast.error(
+        t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Unfold."),
+        { description: readIpcErrorDetail(error) }
+      )
+    })
 }
