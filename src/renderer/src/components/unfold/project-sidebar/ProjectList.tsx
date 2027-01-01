@@ -24,11 +24,12 @@ import { worstThreadMark } from '../../sidebar/threads/unified/thread-mark'
 import { ThreadMarkGlyph } from '../../sidebar/threads/unified/ThreadMarkGlyph'
 import type { ThreadRecords } from '../../sidebar/threads/unified/thread-sort'
 import { useUnfoldNow } from '../connection/use-unfold'
+import { ThreadGroupActivity } from './SidebarAgentActivity'
 import { ProjectMark } from './ProjectMark'
 import { FolderlessRowMenu } from './FolderlessRowMenu'
 import { listUnfoldProject } from './listed-in-unfold'
 import { MoreInUnfold } from './MoreInUnfold'
-import { projectNameOf, withoutFolder, type SidebarProject } from './project-rows'
+import { projectNameOf, withoutFolder, type SidebarProject, type ThreadLine } from './project-rows'
 import { useProjectSelection } from './project-selection'
 import { ROW_MENU_CLASS } from './row-menu-class'
 import { useRowGlide } from './use-row-glide'
@@ -49,6 +50,8 @@ export function ProjectList({
   more,
   selectedKey,
   records,
+  snoozed,
+  showActivity,
   projectGroups,
   groupDialogs,
   onOpen
@@ -57,6 +60,8 @@ export function ProjectList({
   more: readonly SidebarProject[]
   selectedKey: string | undefined
   records: ThreadRecords
+  snoozed: readonly ThreadLine[]
+  showActivity: boolean
   projectGroups: readonly ProjectGroup[]
   groupDialogs: ProjectGroupDialogs
   onOpen: (project: SidebarProject) => void
@@ -81,6 +86,16 @@ export function ProjectList({
     }))
   }, [projects])
   useRowGlide(root, lines.map(({ line }) => line).join('\n'))
+  const snoozedByRepo = useMemo(() => {
+    const byRepo = new Map<string, ThreadLine[]>()
+    for (const line of snoozed) {
+      const repo = line.thread.worktree.repoId
+      const group = byRepo.get(repo) ?? []
+      group.push(line)
+      byRepo.set(repo, group)
+    }
+    return byRepo
+  }, [snoozed])
   const modifiers = useShortcutKeyDetails('workspace.selectByIndex').keys.slice(0, -1)
   const settings = useAppStoreKey(
     'settings',
@@ -116,58 +131,69 @@ export function ProjectList({
         const { line, shared } = lines[index]!
         const folder = shared ? heading?.label : undefined
         const waiting = unfold ? (waitingById.get(unfold.id) ?? 0) : 0
-        const mark = worstThreadMark(
-          project.threads.map(({ thread }) => thread),
-          records
-        )
+        const threads = project.threads.map(({ thread }) => thread)
+        const mark = worstThreadMark(threads, records)
+        const activityThreads = [
+          ...threads,
+          ...[...project.repoIds].flatMap((repo) =>
+            (snoozedByRepo.get(repo) ?? []).map(({ thread }) => thread)
+          )
+        ]
+        const showMark =
+          mark && (!showActivity || mark === 'unread' || mark === 'woke' || mark === 'limited')
         const selected = key === selectedKey
         const hasMenu = heading?.repo !== undefined || unfold !== undefined
         const row = (
-          <button
-            type="button"
-            data-project-row={key}
-            aria-current={selected || undefined}
-            onClick={() => onOpen(project)}
+          <div
             className={cn(
-              'active:bg-worktree-sidebar-accent',
-              'flex h-7 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-[13px] outline-none',
-              'transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring motion-reduce:transition-none',
+              'flex h-7 w-full min-w-0 items-center rounded-lg px-2 text-[13px]',
+              'transition-colors duration-150 motion-reduce:transition-none',
+              hasMenu && 'pr-7',
               selected
                 ? 'bg-worktree-sidebar-accent font-semibold text-foreground'
                 : 'text-foreground/85 hover:bg-worktree-sidebar-accent/60 hover:text-foreground'
             )}
           >
-            <ProjectMark project={project} />
-            <span className="min-w-0 flex-1 truncate">
-              {label}
-              {folder ? (
-                <span className="ml-1.5 font-normal text-muted-foreground">{folder}</span>
-              ) : null}
-            </span>
-            <span
-              className={cn(
-                'flex items-center gap-1.5 group-hover/project-row:hidden',
-                'group-has-[[data-state=open]]/project-row:hidden'
-              )}
+            <button
+              type="button"
+              data-project-row={key}
+              aria-current={selected || undefined}
+              onClick={() => onOpen(project)}
+              className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
             >
-              {waiting > 0 ? (
-                <span
-                  className="text-2xs font-normal text-status-warning-text tabular-nums"
-                  title={t('unfold.projects.waiting', 'Waits for you: {{count}}', {
-                    count: waiting
-                  })}
-                >
-                  {waiting}
+              <ProjectMark project={project} />
+              <span className="min-w-0 flex-1 truncate">
+                {label}
+                {folder ? (
+                  <span className="ml-1.5 font-normal text-muted-foreground">{folder}</span>
+                ) : null}
+              </span>
+              <span
+                className={cn(
+                  'flex items-center gap-1.5 group-hover/project-row:hidden',
+                  'group-has-[[data-state=open]]/project-row:hidden'
+                )}
+              >
+                {waiting > 0 ? (
+                  <span
+                    className="text-2xs font-normal text-status-warning-text tabular-nums"
+                    title={t('unfold.projects.waiting', 'Waits for you: {{count}}', {
+                      count: waiting
+                    })}
+                  >
+                    {waiting}
+                  </span>
+                ) : null}
+                {showMark ? <ThreadMarkGlyph mark={mark} quiet /> : null}
+              </span>
+              {index < NUMBER_KEYS && modifiers.length > 0 ? (
+                <span className="hidden group-hover/project-row:inline-flex">
+                  <ShortcutKeyCombo size="chip" keys={[...modifiers, String(index + 1)]} />
                 </span>
               ) : null}
-              {mark ? <ThreadMarkGlyph mark={mark} quiet /> : null}
-            </span>
-            {index < NUMBER_KEYS && modifiers.length > 0 ? (
-              <span className={cn('hidden group-hover/project-row:inline-flex', hasMenu && 'mr-6')}>
-                <ShortcutKeyCombo size="chip" keys={[...modifiers, String(index + 1)]} />
-              </span>
-            ) : null}
-          </button>
+            </button>
+            {showActivity && <ThreadGroupActivity name={label} threads={activityThreads} />}
+          </div>
         )
         return (
           <div key={line} data-glide-key={line} className="group/project-row relative">

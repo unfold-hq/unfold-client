@@ -307,6 +307,8 @@ function Projects({
               projects={projects}
               more={more}
               selectedKey={project?.key}
+              snoozed={snoozed}
+              showActivity={view.status}
               records={records}
               projectGroups={projectGroups}
               groupDialogs={groupDialogs}

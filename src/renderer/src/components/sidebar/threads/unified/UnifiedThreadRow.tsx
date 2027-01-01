@@ -46,6 +46,13 @@ function rowMark(
   return mark === 'woke' ? mark : threadCornerMark(thread, mark)
 }
 
+function markWithActivity(
+  mark: ThreadMark | undefined,
+  activity: ReactNode
+): ThreadMark | undefined {
+  return !activity || mark === 'unread' || mark === 'woke' || mark === 'limited' ? mark : undefined
+}
+
 function snoozeMenuState(thread: SidebarThread, snoozed: boolean, snoozable: boolean) {
   if (thread.plainTerminal) {
     return undefined
@@ -67,7 +74,8 @@ export function UnifiedThreadRow({
   view,
   folderPath,
   about,
-  moreMenuItems
+  moreMenuItems,
+  renderActivity
 }: {
   dense?: boolean
   thread: SidebarThread
@@ -83,6 +91,7 @@ export function UnifiedThreadRow({
   /** What the session works on: it names one without a name yet, and its place stands in for the workspace. */
   about?: { mark: ReactNode; title: string; place?: ReactNode }
   moreMenuItems?: ReactNode
+  renderActivity?: (thread: SidebarThread, title: string) => ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const [contextOpen, setContextOpen] = useState(false)
@@ -136,6 +145,8 @@ export function UnifiedThreadRow({
     quiet && !archived && (facts.mark === 'working' || facts.mark === 'monitoring')
   const namesProject = archived || snoozed || view.threadGroupBy !== 'repo'
   const mark = archived || snoozed ? undefined : rowMark(thread, facts.mark, view.status)
+  const activity = view.status && !archived ? renderActivity?.(thread, facts.title) : undefined
+  const visibleMark = markWithActivity(mark, activity)
   // Without statuses, unread is the only mark, and it does not stand in for the time.
   const state = (
     <ThreadMarkSwap mark={mark}>
@@ -144,7 +155,7 @@ export function UnifiedThreadRow({
       ) : view.timestamp && !(mark && view.status) ? (
         <ThreadRowTime at={thread.latestTimestamp} layout="corner" />
       ) : null}
-      {mark ? <ThreadMarkState mark={mark} /> : null}
+      {visibleMark ? <ThreadMarkState mark={visibleMark} /> : null}
     </ThreadMarkSwap>
   )
   const row = (
@@ -183,6 +194,7 @@ export function UnifiedThreadRow({
           }
           corner={
             <span className="flex h-5 min-w-0 items-center">
+              {activity}
               {hasMenu && !closing ? (
                 <RowHoverControls time={state} hoverOnly held={snoozeOpen}>
                   <ThreadRowControls

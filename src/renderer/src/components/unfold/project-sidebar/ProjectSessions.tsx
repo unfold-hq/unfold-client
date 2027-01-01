@@ -23,6 +23,8 @@ import { PendingWorktreeRow } from '../../sidebar/worktree-list/rows/PendingWork
 import { ticketOfSession } from '../session-tickets'
 import { FolderMenuItems } from './FolderMenuItems'
 import { NoFolderYet } from './NoFolderYet'
+import { AgentActivity, ThreadGroupActivity } from './SidebarAgentActivity'
+import { threadAgentActivity } from './sidebar-agent-activity'
 import { ProjectFolderSection } from './ProjectFolderSection'
 import { startInFolder } from './start-in-folder'
 import {
@@ -119,6 +121,10 @@ export function ProjectSessions({
     () => projectSessionTree(own.folders, { byFolder, loose }),
     [own.folders, byFolder, loose]
   )
+  const projectThreads = useMemo(
+    () => [...project.threads, ...aside.snoozed].map(({ thread }) => thread),
+    [project.threads, aside.snoozed]
+  )
   useRowGlide(listRef, tree.order)
   const switching = useRef<{ key: string; finish: ReturnType<typeof desktopAction> } | null>(null)
   useLayoutEffect(() => {
@@ -176,6 +182,10 @@ export function ProjectSessions({
           selected={line.key === frontKey}
           revealed={line.key === revealedKey}
           view={line.thread.worktree.isMainWorktree ? shortView : view}
+          renderActivity={(thread, title) => {
+            const agent = threadAgentActivity(thread, title)
+            return agent && <AgentActivity name={title} agents={[agent]} />
+          }}
           about={
             ticket && {
               mark: <SessionTicketMark ticket={ticket} />,
@@ -212,6 +222,7 @@ export function ProjectSessions({
         onNew={() => newFolder(undefined, folder.id)}
         onMove={(target) => moveProjectFolder(project.key, folder.id, target)}
         records={records}
+        showActivity={view.status}
         naming={naming === folder.id}
         onNamingChange={(on) => setNaming(on ? folder.id : null)}
         onDropSession={(keys) => place(keys, folder.id)}
@@ -234,6 +245,7 @@ export function ProjectSessions({
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground/80">
           {label}
         </span>
+        {view.status && <ThreadGroupActivity name={label} threads={projectThreads} />}
         {lacksFolder(project) ? null : (
           <>
             <HeadingButton
