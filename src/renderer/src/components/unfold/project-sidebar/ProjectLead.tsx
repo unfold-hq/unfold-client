@@ -1,6 +1,6 @@
 import { openVoiceSettings } from '../../dictation/dictation-toasts'
 import { LeadDialogue } from './LeadDialogue'
-import { useLeadDialogue } from './use-lead-dialogue'
+import { sendToChat, useLeadDialogue } from './use-lead-dialogue'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -12,35 +12,37 @@ import { LeadChatOptions } from './LeadChatOptions'
 import { useConsultation } from './use-consultation'
 import { useState, useRef } from 'react'
 import { Compass, ArrowLeft, Ellipsis, Check } from 'lucide-react'
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { createPortal } from 'react-dom'
+import { PaneHeader } from '../agents/PaneHeader'
+import { leadPaneOf, useStage, putAway } from '../agents/stage'
+import { showInProject } from './show-in-project'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useLeadSession } from './lead-session'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
 import type { UnifiedThreadActions } from '../../sidebar/threads/unified/unified-threads-store'
 import { projectNameOf, type SidebarProject } from './project-rows'
 import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
-import { sendMessageToAgent } from '@/lib/agent-session/messaging/agent-message-send'
 import { ProjectLeadConversation, useLeadConnection } from './ProjectLeadConversation'
 
 type Props = { project: SidebarProject; actions: UnifiedThreadActions }
 
 export function ProjectLead(props: Props): React.JSX.Element {
+  const profile = useAppStoreKey('activeOrcaProfileId')
   const connection = useLeadConnection(props.project.unfold?.id)
-  return (
-    <LeadPanel
-      key={JSON.stringify([
-        props.project.key,
-        props.project.unfold?.id,
-        connection?.server,
-        connection?.phase === 'ready' ? connection.user : null
-      ])}
-      {...props}
-    />
-  )
+  const identity = JSON.stringify([
+    profile,
+    props.project.key,
+    props.project.unfold?.id,
+    connection?.server,
+    connection?.phase === 'ready' ? connection.user : null
+  ])
+  return <LeadPanel key={identity} identity={identity} {...props} />
 }
-function useLead(project: SidebarProject) {
+function useLead(project: SidebarProject, identity: string) {
   const t = useTranslate()
-  const [open, changeOpen] = useState(false)
+  const open = useStage((state) => state.order[0] === leadPaneOf(project.key))
   const [filter, setFilter] = useState('')
   const [draft, setDraft] = useState('')
   const [selected, setSelected] = useState<string[]>([])
@@ -55,21 +57,13 @@ function useLead(project: SidebarProject) {
   const chats = project.threads.filter(({ thread }) => !thread.plainTerminal)
   const [live, setLive] = useState(false)
   const route = useConsultation({ chats, question, selected, setSelected })
-  const chat = useLeadDialogue(project.key, chats, route.agent)
+  const chat = useLeadDialogue(project.key, chats, route.agent, identity)
   function setOpen(next: boolean) {
-    if (!next && chat.saving) {
-      return
+    if (next) {
+      showInProject(project.key, leadPaneOf(project.key))
+    } else {
+      putAway(leadPaneOf(project.key))
     }
-    if (!next && chat.pending) {
-      chat.stop()
-    }
-    if (!next) {
-      setPage('home')
-    }
-    if (!next && route.busy) {
-      route.stop()
-    }
-    changeOpen(next)
   }
   const waiting = chats.filter(
     ({ thread }) =>
@@ -111,30 +105,7 @@ function useLead(project: SidebarProject) {
         const previous =
           sources.find(({ thread }) => chatPaneKeySessionId(thread.paneKey) === sessionId)?.thread
             .responsePreview ?? ''
-        let result = t(
-          'unfold.lead.unknown',
-          'Delivery uncertain. Check the original chat before trying again.'
-        )
-        try {
-          const answer = await sendMessageToAgent({
-            target: { kind: 'structured-session', sessionId },
-            worktreeId,
-            prompt: question.trim()
-          })
-          if (answer.status === 'sent') {
-            result = t(
-              'unfold.lead.accepted',
-              'Accepted by chat. Open the chat to verify the answer.'
-            )
-          } else if (answer.status !== 'unconfirmed') {
-            result = t('unfold.lead.refused', 'Chat unavailable. Open it to continue.')
-          }
-        } catch {
-          result = t(
-            'unfold.lead.unknown',
-            'Delivery uncertain. Check the original chat before trying again.'
-          )
-        }
+        const result = await sendToChat(sessionId, worktreeId, question, t)
         setReceipts((current) => ({ ...current, [sessionId]: { message: result, previous } }))
       })
     )
@@ -174,103 +145,111 @@ function useLead(project: SidebarProject) {
   }
 }
 export type LeadState = ReturnType<typeof useLead>
-function LeadPanel({ project, actions }: Props): React.JSX.Element {
-  const lead = useLead(project)
-  const { t, route, open, setOpen, draft, setDraft, page, setPage, chat, sending, title, waiting } =
-    lead
+export function LeadRow({ project }: { project: SidebarProject }) {
+  const t = useTranslate()
+  const open = useStage((state) => state.order[0] === leadPaneOf(project.key))
+  const waiting = project.threads.filter(
+    ({ thread }) =>
+      thread.currentAgentState === 'waiting' ||
+      thread.currentAgentState === 'blocked' ||
+      thread.waitingWorkers?.length
+  )
+  return (
+    <div className="px-2 pb-2">
+      <Button
+        variant={open ? 'secondary' : 'ghost'}
+        size="sm"
+        aria-pressed={open}
+        className="w-full justify-start"
+        onClick={() => {
+          showInProject(project.key, leadPaneOf(project.key))
+        }}
+      >
+        <Compass className="size-4" />
+        {t('unfold.lead.title', 'Project lead')}
+        {waiting.length > 0 && (
+          <span className="ml-auto text-agent-question-text">{waiting.length}</span>
+        )}
+      </Button>
+    </div>
+  )
+}
+function LeadPanel({
+  project,
+  actions,
+  identity
+}: Props & { identity: string }): React.JSX.Element | null {
+  const lead = useLead(project, identity)
+  const { t, route, open, setOpen, draft, setDraft, page, setPage, chat, sending, title } = lead
   const advanced = page === 'advanced'
   const home = page === 'home'
   const server = page === 'work'
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <div className="px-2 pb-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full justify-start"
-          onClick={() => setOpen(true)}
-        >
-          <Compass className="size-4" />
-          {title}
-          {waiting.length > 0 && (
-            <span className="ml-auto text-agent-question-text">{waiting.length}</span>
-          )}
-        </Button>
-      </div>
-      <DialogContent
-        onOpenAutoFocus={(event) => {
-          if (home) {
-            event.preventDefault()
-          }
-        }}
-        size="flush"
-        showCloseButton
-        className={
-          advanced
-            ? 'flex h-[min(740px,90dvh)] flex-col overflow-hidden sm:max-w-[min(980px,94vw)]'
-            : 'flex h-[min(620px,90dvh)] flex-col overflow-hidden sm:max-w-2xl'
+  const host = useLeadSession((state) => (state.host?.key === project.key ? state.host.node : null))
+  if (!open || !host) {
+    return null
+  }
+  return createPortal(
+    <>
+      <PaneHeader
+        title={
+          home
+            ? title
+            : advanced
+              ? t('unfold.lead.consult', 'Ask chats')
+              : t('unfold.lead.project', 'Project conversation')
         }
-      >
-        <div className="flex items-center gap-3 border-b px-6 py-4 pr-12">
-          {home ? (
-            <Compass className="size-5 shrink-0" />
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('unfold.guide.back', 'Back to project lead')}
-              disabled={sending || route.busy}
-              onClick={() => setPage('home')}
-            >
-              <ArrowLeft />
-            </Button>
-          )}
-          <DialogTitle className="shrink-0">
-            {home
-              ? title
-              : advanced
-                ? t('unfold.lead.consult', 'Ask chats')
-                : t('unfold.lead.project', 'Project conversation')}
-          </DialogTitle>
-          <DialogDescription className="min-w-0 break-words">
+        mark={<Compass className="size-3.5" />}
+        state={
+          <>
             <span>{projectNameOf(project)}</span>
-            {project.unfold?.server && (
-              <>
-                {' '}
-                · <span>{new URL(project.unfold.server).host}</span>
-              </>
-            )}
-          </DialogDescription>
-          {home && <LeadMenu lead={lead} />}
-        </div>
-        {server ? (
-          <ProjectLeadConversation project={project} draft={draft} setDraft={setDraft} />
-        ) : home ? (
-          <LeadDialogue
-            chat={chat}
-            setupVoice={() => {
-              setOpen(false)
-              openVoiceSettings()
-            }}
-            count={lead.chats.length}
-            provider={
-              route.agent === 'codex'
-                ? t('unfold.consult.codex', 'Codex')
-                : t('unfold.consult.claude', 'Claude')
-            }
-            visit={(key) => {
-              const line = lead.chats.find((row) => row.key === key)
-              if (line) {
-                setOpen(false)
-                actions.open(line.thread)
-              }
-            }}
-          />
+            {project.unfold?.server && <span>{new URL(project.unfold.server).host}</span>}
+          </>
+        }
+        putAwayLabel={t('unfold.guide.return', 'Back to workspace')}
+        onPutAway={() => setOpen(false)}
+      >
+        {home ? (
+          <LeadMenu lead={lead} />
         ) : (
-          <LeadChatOptions lead={lead} actions={actions} />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('unfold.guide.back', 'Back to project lead')}
+            disabled={sending || route.busy}
+            onClick={() => setPage('home')}
+          >
+            <ArrowLeft />
+          </Button>
         )}
-      </DialogContent>
-    </Dialog>
+      </PaneHeader>
+      {server ? (
+        <ProjectLeadConversation project={project} draft={draft} setDraft={setDraft} />
+      ) : home ? (
+        <LeadDialogue
+          chat={chat}
+          setupVoice={() => {
+            setOpen(false)
+            openVoiceSettings()
+          }}
+          count={lead.chats.length}
+          provider={
+            route.agent === 'codex'
+              ? t('unfold.consult.codex', 'Codex')
+              : t('unfold.consult.claude', 'Claude')
+          }
+          visit={(key) => {
+            const line = lead.chats.find((row) => row.key === key)
+            if (line) {
+              setOpen(false)
+              actions.open(line.thread)
+            }
+          }}
+        />
+      ) : (
+        <LeadChatOptions lead={lead} actions={actions} />
+      )}
+    </>,
+    host
   )
 }
 

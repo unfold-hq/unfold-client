@@ -2,6 +2,10 @@ import { create } from 'zustand'
 
 /** The person's own session, among the ids of the agents' work. */
 export const OWN_CHAT = 'chat'
+const LEAD = 'project-lead '
+export const leadPaneOf = (project: string): string => LEAD + project
+export const leadProjectOf = (id: string): string =>
+  id.startsWith(LEAD) ? id.slice(LEAD.length) : ''
 const LANDING = 'landing '
 /** Where the finished work of a project goes in, as one more thing on the stage. */
 export const landingPaneOf = (projectId: string): string => `${LANDING}${projectId}`
