@@ -68,7 +68,7 @@ export async function ask(request: LeadRequest): Promise<LeadResult> {
   }
 }
 
-function rankedCandidates(
+export function rankedCandidates(
   chats: ThreadLine[],
   direct: boolean,
   t: ReturnType<typeof useTranslate>
@@ -138,9 +138,9 @@ export function useConsultation({ chats, question, selected, setSelected }: Inpu
     setMode(next)
     setSelected([])
   }
-  async function start() {
+  async function start(focus?: ReadonlyMap<string, string>) {
     const q = question.trim()
-    if (active.current || finished || !q || q.length > 2000) {
+    if (active.current || (finished && !focus) || !q || q.length > 2000) {
       return
     }
     const run = new AbortController()
@@ -148,7 +148,18 @@ export function useConsultation({ chats, question, selected, setSelected }: Inpu
     const { signal } = run
     async function execute() {
       let chosen: Source[]
-      if (mode === 'auto' || (mode === 'pick' && stage !== 'review')) {
+      if (focus) {
+        setResults([])
+        setAnswer('')
+        chosen = reviewSources(selected, chats, [], t).map((row) => ({
+          ...row,
+          focus: focus.get(row.key)?.trim() ?? ''
+        }))
+        if (chosen.length !== selected.length) {
+          setStage('failed')
+          return
+        }
+      } else if (mode === 'auto' || (mode === 'pick' && stage !== 'review')) {
         setStage('planning')
         const candidates = rankedCandidates(chats, direct, t)
         if (!candidates.length) {

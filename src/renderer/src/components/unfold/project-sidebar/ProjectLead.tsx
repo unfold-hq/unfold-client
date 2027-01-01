@@ -26,7 +26,12 @@ import { projectNameOf, type SidebarProject } from './project-rows'
 import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
 import { ProjectLeadConversation, useLeadConnection } from './ProjectLeadConversation'
 
-type Props = { project: SidebarProject; actions: UnifiedThreadActions }
+import type { ChatSeed } from './ChatFrom'
+type Props = {
+  from: (seed: ChatSeed) => void
+  project: SidebarProject
+  actions: UnifiedThreadActions
+}
 
 export function ProjectLead(props: Props): React.JSX.Element {
   const profile = useAppStoreKey('activeOrcaProfileId')
@@ -177,6 +182,7 @@ export function LeadRow({ project }: { project: SidebarProject }) {
 function LeadPanel({
   project,
   actions,
+  from,
   identity
 }: Props & { identity: string }): React.JSX.Element | null {
   const lead = useLead(project, identity)
@@ -227,6 +233,15 @@ function LeadPanel({
       ) : home ? (
         <LeadDialogue
           chat={chat}
+          continueFrom={(turn) => {
+            setOpen(false)
+            from({
+              question: turn.question,
+              sources: turn.sources,
+              answer: turn.answer,
+              snippet: true
+            })
+          }}
           setupVoice={() => {
             setOpen(false)
             openVoiceSettings()
@@ -246,7 +261,21 @@ function LeadPanel({
           }}
         />
       ) : (
-        <LeadChatOptions lead={lead} actions={actions} />
+        <LeadChatOptions
+          lead={lead}
+          actions={actions}
+          from={() => {
+            const sources = route.results.filter((row) => row.answer)
+            setOpen(false)
+            from({
+              question: lead.question,
+              sources,
+              answer:
+                route.answer || sources.map((row, i) => `[${i + 1}] ${row.answer}`).join('\n\n'),
+              snippet: !route.direct && sources.some((row) => row.preview)
+            })
+          }}
+        />
       )}
     </>,
     host

@@ -1,7 +1,21 @@
+import { useSessionScroll, useSessionSwitch } from './use-session-list'
 import { desktopAction } from '../desktop-measurements'
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref
+} from 'react'
+import { useChatSources } from './chat-sources'
+import type { ChatSeed } from './ChatFrom'
+import { ProjectChatSources, ChatFromMenu, SelectChat } from './ProjectChatSources'
+import { useLeadConnection } from './ProjectLeadConversation'
+import { ContextMenuItem } from '@/components/ui/context-menu'
 import { LeadRow } from './ProjectLead'
-import { ChevronRight, FolderPlus, Plus } from 'lucide-react'
+import { ListChecks, ChevronRight, FolderPlus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CollapsePresence } from '@/components/ui/collapse'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -55,7 +69,25 @@ export const belongsTo =
       ? thread.repo === null || thread.repo === undefined
       : project.repoIds.has(thread.worktree.repoId)
 
-export function ProjectSessions({
+export { ScopedProjectSessions as ProjectSessions }
+
+function ScopedProjectSessions(props: Omit<Parameters<typeof ProjectSessions>[0], 'scope'>) {
+  const profile = useAppStoreKey('activeOrcaProfileId')
+  const connection = useLeadConnection(props.project.unfold?.id)
+  const scope = JSON.stringify([
+    'chat-sources',
+    profile,
+    props.project.key,
+    props.project.unfold?.id,
+    connection?.server,
+    connection?.phase === 'ready' ? connection.user : null
+  ])
+  return <ProjectSessions key={scope} {...props} scope={scope} />
+}
+
+function ProjectSessions({
+  continueRef,
+  scope,
   project,
   snoozed,
   done,
@@ -70,6 +102,8 @@ export function ProjectSessions({
   scrollPositions,
   scrollerRef
 }: {
+  continueRef: Ref<(seed: ChatSeed) => void>
+  scope: string
   project: SidebarProject
   /** Of every project; only this one's are drawn. */
   snoozed: readonly ThreadLine[]
@@ -87,18 +121,10 @@ export function ProjectSessions({
   scrollerRef: Ref<HTMLDivElement>
 }): React.JSX.Element {
   const t = useTranslate()
+  const [seed, from] = useState<ChatSeed | null>(null)
+  const [selection, select] = useState<string[] | null>(null)
   const [naming, setNaming] = useState<string | null>(null)
-  const listRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const viewport = listRef.current?.parentElement
-    if (!viewport) {
-      return
-    }
-    viewport.scrollTop = scrollPositions.get(project.key) ?? 0
-    return () => {
-      scrollPositions.set(project.key, viewport.scrollTop)
-    }
-  }, [project.key, scrollPositions])
+  const listRef = useSessionScroll(project.key, scrollPositions)
   const own = useAppStoreKey(
     'settings',
     (settings) => settings?.projectFolders?.[project.key] ?? NO_PROJECT_FOLDERS
@@ -115,19 +141,18 @@ export function ProjectSessions({
     }),
     [snoozed, done, project]
   )
+  useImperativeHandle(continueRef, () => from, [from])
+  const contextProject = {
+    ...project,
+    threads: [...project.threads, ...aside.snoozed, ...aside.done]
+  }
+  const links = useChatSources(scope, contextProject.threads, records, frontKey)
   const tree = useMemo(
     () => projectSessionTree(own.folders, { byFolder, loose }),
     [own.folders, byFolder, loose]
   )
   useRowGlide(listRef, tree.order)
-  const switching = useRef<{ key: string; finish: ReturnType<typeof desktopAction> } | null>(null)
-  useLayoutEffect(() => {
-    if (switching.current?.key === frontKey && switching.current) {
-      switching.current.finish()
-      switching.current = null
-    }
-  }, [frontKey])
-  useLayoutEffect(() => () => switching.current?.finish('cancelled'), [])
+  const switching = useSessionSwitch(frontKey)
   useSessionTicketKeys(project.key, project.threads, records)
   const label = projectNameOf(project) ?? t('startPage.noProject', 'No project')
   const place = (keys: readonly string[], folderId: string | null): void =>
@@ -151,6 +176,9 @@ export function ProjectSessions({
             .map((folder) => folder.name)
             .join(' / ')
         : undefined
+    if (selection && !line.archived && !line.snoozed && !line.thread.plainTerminal) {
+      return <SelectChat key={line.key} selection={selection} select={select} line={line} />
+    }
     const ticket = ticketOfSession(tickets, keys, line.thread.worktree.id)
     return (
       <SessionRow key={line.key} rowKey={line.key} projectKey={project.key} sessionKeys={keys}>
@@ -185,12 +213,20 @@ export function ProjectSessions({
           }
           moreMenuItems={
             line.archived || line.snoozed ? undefined : (
-              <FolderMenuItems
-                folders={own.folders}
-                folderId={folderId}
-                onMove={(id) => place(keys, id)}
-                onNewFolder={() => newFolder(keys)}
-              />
+              <>
+                {!line.thread.plainTerminal && project.key !== NO_PROJECT && (
+                  <ContextMenuItem onSelect={() => select([line.key])}>
+                    <ListChecks />
+                    {t('unfold.from.select', 'Select chats')}
+                  </ContextMenuItem>
+                )}
+                <FolderMenuItems
+                  folders={own.folders}
+                  folderId={folderId}
+                  onMove={(id) => place(keys, id)}
+                  onNewFolder={() => newFolder(keys)}
+                />
+              </>
             )
           }
         />
@@ -246,10 +282,25 @@ export function ProjectSessions({
               onClick={() => startInProject(project)}
               icon={<Plus className="size-3.5" />}
             />
+            {project.key !== NO_PROJECT && <ChatFromMenu select={select} from={from} />}
           </>
         )}
       </div>
       {project.key !== NO_PROJECT && <LeadRow project={project} />}
+
+      <ProjectChatSources
+        key={seed ? JSON.stringify([seed.question, seed.sources.map((row) => row.key)]) : 'closed'}
+        links={links}
+        project={contextProject}
+        frontKey={frontKey}
+        actions={actions}
+        seed={seed}
+        from={from}
+        selection={selection}
+        select={select}
+        own={own}
+        records={records}
+      />
       <div
         ref={scrollerRef}
         data-unified-thread-list=""

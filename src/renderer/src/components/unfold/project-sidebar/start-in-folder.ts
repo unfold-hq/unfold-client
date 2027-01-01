@@ -10,12 +10,7 @@ import { startThread } from '../../sidebar/threads/start-thread'
 import { placeSession } from './project-folders'
 import { NO_PROJECT, type SidebarProject } from './project-rows'
 
-export async function startInFolder(
-  project: SidebarProject,
-  folderId: string,
-  requestedSurface: 'chat' | 'terminal'
-): Promise<void> {
-  const finish = desktopAction(requestedSurface === 'chat' ? 'chat' : 'cli', project.unfold?.server)
+export function projectDestination(project: SidebarProject) {
   const state = useAppStore.getState()
   const rows = selectWorktreesByRepo(state)
   const workspaces = [...project.repoIds]
@@ -28,8 +23,16 @@ export async function startInFolder(
     workspaces.find((row) => row.isMainWorktree) ??
     workspaces[0]
   const hostId = getResolvedExecutionHostIdForWorktree(state, workspace?.id)
-  const destination =
-    project.key !== NO_PROJECT && workspace && hostId ? { id: workspace.id, hostId } : null
+  return project.key !== NO_PROJECT && workspace && hostId ? { id: workspace.id, hostId } : null
+}
+
+export async function startInFolder(
+  project: SidebarProject,
+  folderId: string,
+  requestedSurface: 'chat' | 'terminal'
+): Promise<void> {
+  const finish = desktopAction(requestedSurface === 'chat' ? 'chat' : 'cli', project.unfold?.server)
+  const destination = projectDestination(project)
   if (!destination && project.key !== NO_PROJECT) {
     finish('failed')
     toast.error(

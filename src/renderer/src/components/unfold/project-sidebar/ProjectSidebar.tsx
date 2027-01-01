@@ -44,6 +44,7 @@ import { NoProjectYet } from './NoProjectYet'
 import { RunningSessions } from './RunningSessions'
 import { ProjectList } from './ProjectList'
 import { MyAttention } from './MyAttention'
+import type { ChatSeed } from './ChatFrom'
 import { ProjectLead } from './ProjectLead'
 import { leadProjectOf, useStage, putAway } from '../agents/stage'
 import { useLeadSession } from './lead-session'
@@ -167,6 +168,7 @@ function Projects({
   const profile = useAppStoreKey('activeOrcaProfileId')
   useDesktopChatSync(profile)
   useLayoutEffect(() => () => finishCustomSnooze(null), [profile])
+  const continueRef = useRef<((seed: ChatSeed) => void) | null>(null)
   const [scrollPositions] = useState(() => new Map<string, number>())
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const list = useListedThreads('repo', false)
@@ -277,6 +279,11 @@ function Projects({
         .filter((item) => visited.includes(item.key))
         .map((item) => (
           <ProjectLead
+            from={(seed) => {
+              if (project?.key === item.key) {
+                continueRef.current?.(seed)
+              }
+            }}
             key={JSON.stringify([profile, item.key])}
             project={{
               ...item,
@@ -322,6 +329,7 @@ function Projects({
       >
         {project ? (
           <ProjectSessions
+            continueRef={continueRef}
             key={project.key}
             project={project}
             snoozed={snoozed}

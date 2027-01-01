@@ -13,6 +13,7 @@ type Props = {
   change: (value: string) => void
   chats: ThreadLine[]
   selected: string[]
+  from: () => void
   visit: (line: ThreadLine) => void
   remove: (key: string) => void
   live: boolean
@@ -22,6 +23,7 @@ type Props = {
 }
 
 export function ConsultChats({
+  from,
   route,
   question,
   change,
@@ -133,18 +135,25 @@ export function ConsultChats({
                 </Button>
               </div>
             ) : finished ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  route.reset(mode)
-                  route.setDirect(false)
-                  change('')
-                }}
-              >
-                {t('unfold.lead.next', 'New question')}
-              </Button>
+              <>
+                {results.some((row) => row.answer) && (
+                  <Button type="button" size="sm" onClick={from}>
+                    {t('unfold.from.continue', 'Continue in new chat')}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    route.reset(mode)
+                    route.setDirect(false)
+                    change('')
+                  }}
+                >
+                  {t('unfold.lead.next', 'New question')}
+                </Button>
+              </>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
                 <Button

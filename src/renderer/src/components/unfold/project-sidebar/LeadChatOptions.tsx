@@ -8,8 +8,10 @@ import type { LeadState } from './ProjectLead'
 
 export function LeadChatOptions({
   lead,
+  from,
   actions
 }: {
+  from: () => void
   lead: LeadState
   actions: UnifiedThreadActions
 }) {
@@ -34,6 +36,7 @@ export function LeadChatOptions({
   return (
     <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,7fr)_minmax(0,3fr)] sm:grid-cols-[minmax(0,1fr)_minmax(230px,32%)] sm:grid-rows-1">
       <ConsultChats
+        from={from}
         route={route}
         live={live}
         switchLive={() => setLive((value) => !value)}
