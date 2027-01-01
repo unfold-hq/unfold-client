@@ -1,8 +1,4 @@
 import { openChatReview } from './open-chat-review'
-import { splitGitRemoteKey } from '#shared/git/remotes/git-remote-identity'
-import { lookupGitLabWorkItemByPathForSource } from '@/lib/work-items/gitlab/gitlab-work-item-source-lookup'
-import { gitLabTaskRepoSelector } from '@/components/task-page/gitlab/gitlab-task-repo-selector'
-import { openReviews } from '@/components/review-context/review-tabs'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useIsolatedStatusAnnouncement } from '@/hooks/use-status-announcement'
 import { Button } from '@/components/ui/button'
@@ -325,50 +321,18 @@ function OpenedPullRequestRow({
   const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const onLinkClick = useNativeChatLinkClick()
   const { githubRoutingAuthorityKey } = useContext(NativeChatLinkPeekContext)
-  const repos = useAppStoreKey('repos')
   const [opening, setOpening] = useState(false)
   const target = usePreviewTarget(pullRequest)
   const details = usePullRequestDetails(target)
   const { item, failed, settled, refresh } = details
   async function review() {
-    if (pullRequest.provider === 'github') {
-      setOpening(true)
-      const preferred = target?.writable ? target.repo : undefined
-      await openChatReview(
-        pullRequest.url,
-        githubRoutingAuthorityKey ?? (preferred ? githubPreviewRepoAuthorityKey(preferred) : null),
-        preferred
-      ).finally(() => setOpening(false))
-      return
-    }
-    if (pullRequest.provider === 'gitlab' && githubRoutingAuthorityKey) {
-      const { path, host } = pullRequest.slug
-      const repo = repos.find((candidate) => {
-        const key = splitGitRemoteKey(candidate.gitRemoteIdentity?.canonicalKey, (h) => h)
-        return (
-          key?.host === host.toLowerCase() &&
-          key.tail === path.toLowerCase() &&
-          githubPreviewRepoAuthorityKey(candidate) === githubRoutingAuthorityKey
-        )
-      })
-      if (repo) {
-        setOpening(true)
-        const mr = await lookupGitLabWorkItemByPathForSource({
-          ...gitLabTaskRepoSelector(repo),
-          repoId: repo.id,
-          path,
-          host,
-          iid: pullRequest.number,
-          type: 'mr'
-        }).catch(() => null)
-        setOpening(false)
-        if (mr?.type === 'mr' && mr.number === pullRequest.number) {
-          openReviews({ repo, item: mr })
-          return
-        }
-      }
-    }
-    openReviews(undefined, pullRequest.url)
+    setOpening(true)
+    const preferred = target?.writable ? target.repo : undefined
+    await openChatReview(
+      pullRequest.url,
+      githubRoutingAuthorityKey ?? (preferred ? githubPreviewRepoAuthorityKey(preferred) : null),
+      preferred
+    ).finally(() => setOpening(false))
   }
   return (
     <div className="rounded-lg border border-border/50 bg-card/50 px-3 py-2">

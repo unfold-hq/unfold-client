@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { HostAuthorityKey } from '#shared/execution-host/host-authority'
-import { parseGitHubIssueOrPRLink } from '#shared/github/repositories/links'
+import { parseChangeRequestUrl } from '#shared/native-chat/tools/native-chat-opened-pull-requests'
 import type { NativeChatTurnOpenedPullRequests } from '#shared/native-chat/tools/native-chat-opened-pull-requests'
 
 export function sessionReviewKey(
@@ -21,9 +21,7 @@ function readLinks(): Record<string, string[]> {
         Object.entries(rows).filter(
           ([, urls]) =>
             Array.isArray(urls) &&
-            urls.every(
-              (url) => typeof url === 'string' && parseGitHubIssueOrPRLink(url)?.type === 'pr'
-            )
+            urls.every((url) => typeof url === 'string' && parseChangeRequestUrl(url) !== null)
         )
       )
     }
@@ -48,9 +46,7 @@ export function recordSessionReviews(
   const before = seen.size
   for (const list of turns.values()) {
     for (const pr of list) {
-      if (pr.provider === 'github') {
-        seen.add(pr.url)
-      }
+      seen.add(pr.url)
     }
   }
   if (seen.size === before) {
