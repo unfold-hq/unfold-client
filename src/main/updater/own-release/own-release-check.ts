@@ -45,7 +45,10 @@ export class OwnReleaseCheck {
     }
   ) {}
 
-  start(): void {
+  private windowsDirectory?: string
+
+  start(windowsDirectory?: string): void {
+    this.windowsDirectory = windowsDirectory
     if (this.isStarted) {
       return
     }
@@ -105,7 +108,8 @@ export class OwnReleaseCheck {
           this.isPersonWaiting,
           this.updater.isWanted,
           this.updater.automatic ?? (() => false),
-          this.updater.delayDays?.() ?? 0
+          this.updater.delayDays?.() ?? 0,
+          this.windowsDirectory
         )
         if (result === 'unsupported') {
           this.publish(await fetchOwnRelease())

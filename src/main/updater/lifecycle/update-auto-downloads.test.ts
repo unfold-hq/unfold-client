@@ -25,6 +25,8 @@ const { dl, chkFn, bus, metered, m, N } = await vi.hoisted(async () => {
   ]
   return { dl, chkFn, bus, metered, m, N }
 })
+vi.mock('../releases/looks-for-updates', () => ({ looksForUpdates: () => true }))
+
 vi.mock('electron', () => m[0])
 vi.mock('../../bun-runtime/bun-aot-runtime-lifecycle', () => m[1])
 vi.mock('../linux-package/linux-update-package-type', () => m[2])

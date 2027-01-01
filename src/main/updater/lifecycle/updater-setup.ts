@@ -306,7 +306,9 @@ export class UpdaterSetup {
 
     registerAutoUpdaterHandlers(createUpdaterHandlerContext(autoUpdater, this.updater))
 
-    this.ownReleases.start()
+    if (!looksForUpdates()) {
+      this.ownReleases.start(installDirectory)
+    }
     monitors.start({
       lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
       forceImmediate: Boolean(

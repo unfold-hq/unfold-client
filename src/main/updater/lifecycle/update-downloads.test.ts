@@ -19,6 +19,8 @@ let linuxExternallyManagedHandler:
   | ((options?: { version?: string; isRoutineRelease?: boolean }) => Promise<boolean>)
   | null = null
 
+vi.mock('../releases/looks-for-updates', () => ({ looksForUpdates: () => true }))
+
 vi.mock('electron', async () => {
   const { EventEmitter } = await import('node:events')
   return {

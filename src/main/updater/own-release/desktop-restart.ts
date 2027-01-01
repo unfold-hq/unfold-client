@@ -7,7 +7,6 @@ import { OWN_VERSION } from '#shared/own-release/own-version'
 import { translateMain as t } from '../../i18n/main-i18n'
 import { mainProcessState as state } from '../../startup/main-process-state'
 import { hasAutomaticInstallBlockingWork } from '../lifecycle/automatic-install-blocking-work'
-import { resolveWindowsUpdateInstallDirectory } from '../lifecycle/windows-update-install-directory'
 import {
   isLegacyAppImageRuntimeIdentity,
   readLinuxPackageType
@@ -78,7 +77,12 @@ function blocked(automatic: boolean) {
   )
 }
 
-async function prepare(asset: Asset, target: Target, canRestart: () => boolean) {
+async function prepare(
+  asset: Asset,
+  target: Target,
+  canRestart: () => boolean,
+  directory?: string
+) {
   if (target === 'mac-arm64.zip') {
     const stage = await stageMacRelease(asset, canRestart)
     if (!stage) {
@@ -115,7 +119,6 @@ async function prepare(asset: Asset, target: Target, canRestart: () => boolean) 
     return
   }
   if (target === 'windows.exe') {
-    const directory = resolveWindowsUpdateInstallDirectory(process.platform, process.execPath)
     const args = ['--updated', '/S', '--force-run']
     if (directory) {
       args.push(`/D=${directory}`)
@@ -135,7 +138,8 @@ export async function offerDesktopUpdate(
   manual: boolean,
   wanted: () => boolean,
   automatic: () => boolean,
-  delayDays: number
+  delayDays: number,
+  directory?: string
 ) {
   const target = await installation()
   if (!target) {
@@ -156,7 +160,7 @@ export async function offerDesktopUpdate(
   if (!manual && !auto && (target === 'linux.deb' || target === 'linux.rpm')) {
     return 'unsupported'
   }
-  const stage = await prepare(asset, target, ready)
+  const stage = await prepare(asset, target, ready, directory)
   if (!stage) {
     const window = BrowserWindow.getFocusedWindow()
     if (manual && window) {
