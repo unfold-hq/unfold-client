@@ -42,6 +42,11 @@ Use `useAppStoreKey`, `useAppStoreEntry` or `useAppStoreFields` from `@/store/us
 
 All UI work — layout, color, typography, spacing, component selection, UX behavior — must follow [`docs/STYLEGUIDE.md`](./docs/STYLEGUIDE.md). Use the tokens defined in `src/renderer/src/assets/main.css` (the canonical source) and the shadcn primitives in `src/renderer/src/components/ui/`. Don't invent new color values, font sizes, or shadow tiers when a documented one already covers the role.
 
+# Phone reviews
+
+- Include before-and-after pictures with every phone change so a reviewer can compare the affected screens without installing a build. Use the same viewport, theme and sample data for both versions. Show the changed interaction as well as the initial view.
+- Prefer device or emulator screenshots. Label component previews and mockups clearly, describe any missing coverage and use only synthetic data. For changes with no visible difference, show the relevant screen and explain what the pictures cannot verify.
+
 # Electron UI Validation
 
 - Always run tests and agent-launched apps in the background with `ORCA_BACKGROUND_LAUNCH=1`.
