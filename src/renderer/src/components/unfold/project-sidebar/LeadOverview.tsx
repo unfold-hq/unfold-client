@@ -96,6 +96,7 @@ export function DestinationButton({ to, open }: { to: Job['to']; open: () => voi
       onClick={open}
     >
       <AtSign />
+      <span className="sr-only">{t('unfold.coordination.dest', 'Choose a destination')}</span>
       {to === 'here'
         ? t('unfold.coordination.here', 'Project lead')
         : to === 'new'
