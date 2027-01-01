@@ -459,7 +459,9 @@ it.each(['posix', 'powershell', 'cmd'] as const)(
   async (shell) => {
     const platform = shell === 'posix' ? 'linux' : 'win32'
     stubPlatform(platform)
-    const userData = await draftFolder(shell === 'powershell' ? "Unfold's $data`" : "Unfold's ^& data")
+    const userData = await draftFolder(
+      shell === 'powershell' ? "Unfold's $data`" : "Unfold's ^& data"
+    )
     for (const [agent, args] of [
       ['pi', '--model demo'],
       ['omp', '--custom demo'],

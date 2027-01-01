@@ -23,7 +23,8 @@ export const ACCOUNT_SIGN_IN_HOST_COPY = {
   claudeSignInDenied: 'Claude sign-in was denied. Please try again.',
   claudeSignInTimedOut: 'Claude sign-in took too long to finish.',
   claudePastedCodeRejected: 'Claude did not accept that code. Start the sign-in again.',
-  claudeLoginWithoutEmail: 'Claude login completed, but Unfold could not resolve the account email.',
+  claudeLoginWithoutEmail:
+    'Claude login completed, but Unfold could not resolve the account email.',
   claudeSignInFailed: CLAUDE_SIGN_IN_FAILED_MESSAGE
 } as const
 

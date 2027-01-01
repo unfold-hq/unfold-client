@@ -24,7 +24,10 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['agent', 'show'],
     summary: 'Show where an agent is, by its Unfold session ID',
-    rootHelp: { section: 'Agents', summary: 'Show where an agent is open, by its Unfold session ID' },
+    rootHelp: {
+      section: 'Agents',
+      summary: 'Show where an agent is open, by its Unfold session ID'
+    },
     usage: 'orca agent show <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],

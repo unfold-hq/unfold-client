@@ -121,7 +121,9 @@ function problemWords(
       }
     case 'offline':
       return {
-        headline: t('bots.slack.problem.offline', 'Unfold can’t reach {{host}}.', { host: hostName }),
+        headline: t('bots.slack.problem.offline', 'Unfold can’t reach {{host}}.', {
+          host: hostName
+        }),
         next: t(
           'bots.slack.problem.offlineNext',
           'Check that Unfold is running on {{host}}, then reconnect. Unfold will check Slack again once {{host}} is back.',
@@ -197,9 +199,13 @@ export function SlackSetupProblemStep({
                 (reachable) => {
                   if (!reachable) {
                     toast.error(
-                      t('bots.slack.problem.reconnectFailed', 'Unfold still can’t reach {{host}}.', {
-                        host
-                      })
+                      t(
+                        'bots.slack.problem.reconnectFailed',
+                        'Unfold still can’t reach {{host}}.',
+                        {
+                          host
+                        }
+                      )
                     )
                   }
                   if (mountedRef.current) {

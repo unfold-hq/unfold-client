@@ -101,7 +101,12 @@ describe('signed remote URL and stand-in probe caching', () => {
     expect(d?.trim()).toBe('https://github.com/unfold-hq/unfold-client.git')
     expect(spawns.getUrlCount()).toBe(1)
 
-    git(repoPath, ['remote', 'set-url', 'origin', 'https://github.com/unfold-hq/unfold-client-next.git'])
+    git(repoPath, [
+      'remote',
+      'set-url',
+      'origin',
+      'https://github.com/unfold-hq/unfold-client-next.git'
+    ])
     const updated = await getRemoteUrl(repoPath)
     expect(updated).toBe('https://github.com/unfold-hq/unfold-client-next.git')
     expect(spawns.getUrlCount()).toBe(2)
@@ -132,7 +137,12 @@ describe('signed remote URL and stand-in probe caching', () => {
     let secondRead: Promise<string | null>
     try {
       await Promise.race([firstStarted.promise, firstRead])
-      git(repoPath, ['remote', 'set-url', 'origin', 'https://github.com/unfold-hq/unfold-client-new.git'])
+      git(repoPath, [
+        'remote',
+        'set-url',
+        'origin',
+        'https://github.com/unfold-hq/unfold-client-new.git'
+      ])
       secondRead = readRemoteUrl({ repoPath }, 'origin')
     } finally {
       releaseFirst.resolve()

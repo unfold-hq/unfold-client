@@ -108,7 +108,8 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
   {
     id: 'github-mentioned-repo',
     category: 'github',
-    message: "When I'm @-mentioned in a GitHub comment in unfold-hq/unfold-client, draft a reply for me.",
+    message:
+      "When I'm @-mentioned in a GitHub comment in unfold-hq/unfold-client, draft a reply for me.",
     grade: expectCreate({ triggers: [{ on: 'github.mentioned', in: ['unfold-hq/unfold-client'] }] })
   },
   {

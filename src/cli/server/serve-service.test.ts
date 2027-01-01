@@ -192,7 +192,8 @@ describe('installServeService systemd unit protection', () => {
       }
     }
 
-    const unmanaged = '[Unit]\nDescription=Custom Unfold\n[Service]\nExecStart=/opt/orca-ide serve\n'
+    const unmanaged =
+      '[Unit]\nDescription=Custom Unfold\n[Service]\nExecStart=/opt/orca-ide serve\n'
     writeFileSync(unitPath, unmanaged)
     await expect(installServeService({ command, dryRun: false }, deps)).rejects.toMatchObject({
       code: 'service_unit_customized'

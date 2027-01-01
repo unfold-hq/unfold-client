@@ -56,7 +56,10 @@ function Approval({ importer, back }: Pick<ReviewProps, 'importer' | 'back'>) {
           count: items.length,
           defaultValue_one: 'Install {{count}} extension?'
         })}
-        description={t('browser.import.extensions.what', 'What each one can do in Unfold’s browser')}
+        description={t(
+          'browser.import.extensions.what',
+          'What each one can do in Unfold’s browser'
+        )}
         back={back}
       />
       <ImportBody>

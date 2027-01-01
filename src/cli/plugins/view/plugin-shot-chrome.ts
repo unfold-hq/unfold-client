@@ -43,7 +43,9 @@ function formatPluginChromeShot(shot: PluginChromeShotSaved, requested?: string)
   return [
     `Saved ${shot.path} (${shot.width}x${shot.height}, ${shot.theme} theme, Unfold's ${shot.region === 'window' ? 'window' : 'status bar'})`,
     ...(requested && !shot.themeApplied
-      ? [`  note: ${requested} was not applied (${shot.themeReason ?? 'Unfold could not paint it'}).`]
+      ? [
+          `  note: ${requested} was not applied (${shot.themeReason ?? 'Unfold could not paint it'}).`
+        ]
       : []),
     ...shot.errors.map((error) => `  error: ${error}`)
   ].join('\n')

@@ -161,7 +161,10 @@ export function getRuntimeServerProblemLine(
     !isOldOrcadManualUpdate(remoteUpdate)
   ) {
     return {
-      text: t('auto.components.settings.serverList.manualUpdate', 'Update Unfold on the server host'),
+      text: t(
+        'auto.components.settings.serverList.manualUpdate',
+        'Update Unfold on the server host'
+      ),
       destructive: false
     }
   }

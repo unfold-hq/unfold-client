@@ -131,7 +131,7 @@ export default function activate(orca: OrcaWorkerApi) {
 
 ## Who does what
 
-| Your plugin                                                     | Unfold                                          |
+| Your plugin                                                     | Unfold                                        |
 | --------------------------------------------------------------- | --------------------------------------------- |
 | Passes on every message of people, in every chat                | Decides who may ask, and says no              |
 | Leaves out its own posts, edits, and what the app itself writes | Starts, continues and stops the work          |

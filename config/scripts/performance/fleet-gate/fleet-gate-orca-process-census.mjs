@@ -174,7 +174,9 @@ export class LinuxOrcaCensus {
         continue
       }
       if (this.live(pid)?.start === start) {
-        throw new CensusUnsure(`Unfold process ${String(pid)} is still running but no longer matches`)
+        throw new CensusUnsure(
+          `Unfold process ${String(pid)} is still running but no longer matches`
+        )
       }
       this.known.delete(pid)
     }

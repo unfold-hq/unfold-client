@@ -118,7 +118,9 @@ export function installedElectronCandidates(
       ...(environment.LOCALAPPDATA
         ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'Unfold', 'Unfold.exe')]
         : []),
-      ...(environment.ProgramFiles ? [joinPath(environment.ProgramFiles, 'Unfold', 'Unfold.exe')] : [])
+      ...(environment.ProgramFiles
+        ? [joinPath(environment.ProgramFiles, 'Unfold', 'Unfold.exe')]
+        : [])
     ]
   }
   const servedAppImage = environment[ORCA_SERVE_APPIMAGE_ENV]

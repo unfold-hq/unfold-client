@@ -127,7 +127,10 @@ describe('parseGitHubOwnerRepo', () => {
     const aliased = 'git@[GitHub-Work:2222]:unfold-hq/unfold-client.git'
 
     for (const remote of [direct, bracketedUser, userless]) {
-      expect(parseGitHubOwnerRepo(remote), remote).toEqual({ owner: 'unfold-hq', repo: 'unfold-client' })
+      expect(parseGitHubOwnerRepo(remote), remote).toEqual({
+        owner: 'unfold-hq',
+        repo: 'unfold-client'
+      })
       expect(remoteUrlUsesSshTransport(remote), remote).toBe(true)
       expect(sshUrlPort(remote), remote).toBe(443)
       expect(normalizeGitRemoteUrl(remote), remote).toBe('ssh.github.com/unfold-hq/unfold-client')
@@ -143,8 +146,12 @@ describe('parseGitHubOwnerRepo', () => {
     expect(sshUrlPort(aliased)).toBe(2222)
     expect(sshUrlPort('git@[2001:db8::1]:unfold-hq/unfold-client.git')).toBeUndefined()
 
-    expect(parseGitHubRemoteIdentity('git@[ssh.github.com:bad]:unfold-hq/unfold-client.git')).toBeNull()
-    expect(parseGitHubRemoteIdentity('git@[ssh.github.com/sub]:unfold-hq/unfold-client.git')).toBeNull()
+    expect(
+      parseGitHubRemoteIdentity('git@[ssh.github.com:bad]:unfold-hq/unfold-client.git')
+    ).toBeNull()
+    expect(
+      parseGitHubRemoteIdentity('git@[ssh.github.com/sub]:unfold-hq/unfold-client.git')
+    ).toBeNull()
   })
 
   it('reads the host after the last @, as ssh does, and keeps domain users', () => {
@@ -153,7 +160,9 @@ describe('parseGitHubOwnerRepo', () => {
     )
     expect(normalizeGitRemoteUrl('me@corp.com@gitlab.com:team/repo')).toBe('gitlab.com/team/repo')
     expect(parseGitHubOwnerRepo('github.com@evil.example:unfold-hq/unfold-client')).toBeNull()
-    expect(parseGitHubOwnerRepo('[git@github.com@evil.example:22]:unfold-hq/unfold-client')).toBeNull()
+    expect(
+      parseGitHubOwnerRepo('[git@github.com@evil.example:22]:unfold-hq/unfold-client')
+    ).toBeNull()
     expect(rawSshTransportHost('git@ssh.dev.azure.com:v3/acme/My Project/App')).toBe(
       'ssh.dev.azure.com'
     )

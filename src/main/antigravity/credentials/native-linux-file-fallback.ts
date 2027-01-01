@@ -72,7 +72,9 @@ export async function readLinuxFallbackCredential(
       platform: 'linux'
     })
     if (appFlag === 'unreadable') {
-      throw new Error('Unfold cannot tell which Antigravity login agy uses; refresh before retrying.')
+      throw new Error(
+        'Unfold cannot tell which Antigravity login agy uses; refresh before retrying.'
+      )
     }
     if (appFlag === 'present') {
       const unified = await readFallbackTokenFile(appDataDir, 'unified')

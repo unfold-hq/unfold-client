@@ -724,7 +724,9 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     const reads = await group({ threadMessages: { [GROUP]: [said] } })
     await reads.ask('om_when')
     const { asker } = reads.fake.turns[0]!
-    expect(connectorAskerPrompt('lark', asker!).text).toContain('[Unfold: earlier in the group, from')
+    expect(connectorAskerPrompt('lark', asker!).text).toContain(
+      '[Unfold: earlier in the group, from'
+    )
     expect(asker?.context).toMatchObject([{ kind: 'earlier', text: 'The party is on Friday.' }])
 
     const blind = await group({ threadMessages: { [GROUP]: [said] }, groupMsgMissing: true })

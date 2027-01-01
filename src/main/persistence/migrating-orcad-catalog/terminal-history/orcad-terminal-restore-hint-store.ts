@@ -230,7 +230,9 @@ function readStoreDocument(path: string): TerminalRestoreHintStoreDocument | 'ne
     }
   }
   if (NewerStoreVersionSchema.safeParse(value).success) {
-    console.warn('[orcad-migration] keeping a terminal restore hint store from a newer Unfold build')
+    console.warn(
+      '[orcad-migration] keeping a terminal restore hint store from a newer Unfold build'
+    )
     return 'newer-build'
   }
   return unreadableStore()

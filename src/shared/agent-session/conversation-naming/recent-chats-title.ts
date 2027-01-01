@@ -2,7 +2,8 @@ import { consumeQuotedFence } from '../view/messages/antigravity-orca-context-bl
 
 const RECENT_CHATS = '[Unfold: your other chats active in the last 48 h, newest first. `'
 const LIVE_WORK = '[Unfold: your live work now, from your Items and '
-const WORKER_WARNING = '[Unfold: Worker status is unavailable. Earlier workers may still be running.]'
+const WORKER_WARNING =
+  '[Unfold: Worker status is unavailable. Earlier workers may still be running.]'
 const NO_LIVE_WORK = '[Unfold: you have no live work now'
 
 function isClippedHeader(text: string, header: string): boolean {

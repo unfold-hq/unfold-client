@@ -1,15 +1,13 @@
+import { transcriptDecorations } from './transcript-decorations'
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
-import { NativeChatNeedsYouIsland } from './bot-items/NativeChatNeedsYouIsland'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
 import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scroll/native-chat-transcript-scroll-context'
 import { NativeChatTranscriptColumn } from './NativeChatTranscriptColumn'
-import { NativeChatNewRowsAnnouncement } from './viewport/new-rows/NativeChatNewRowsMarker'
 import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-rows-marker'
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useNativeChatShownRows } from './conversation/slots/use-native-chat-shown-rows'
 import { useCallback, useMemo, useRef } from 'react'
 import { FoldBar } from '@/components/unfold/stripes/FoldBar'
-import { StripesOrRail } from '@/components/unfold/stripes/StripesRail'
 import {
   useFoldedTranscript,
   useGlidingFold,
@@ -63,10 +61,8 @@ import { useNativeChatOlderHistoryAutoload } from './viewport/history/use-native
 import { NativeChatOlderHistoryRow } from './viewport/history/NativeChatOlderHistoryRow'
 import { useNativeChatSelectionHoldsPlace } from './viewport/history/use-native-chat-selection-holds-place'
 import { useNativeChatEndStanding } from './viewport/history/use-native-chat-end-standing'
-import { NativeChatLatestLoadingLine } from './viewport/history/NativeChatLatestLoadingLine'
 import { useNativeChatLatestWait } from './viewport/history/use-native-chat-latest-wait'
 import { useNativeChatMessageRail } from './viewport/rail/use-native-chat-message-rail'
-import { NativeChatMessageRail } from './viewport/rail/NativeChatMessageRail'
 import {
   useNativeChatNavigation,
   useNativeChatNavigationRequest
@@ -435,42 +431,24 @@ export function NativeChatMessageList({
             // An older window's end isn't the latest, so the jump stays offered there.
             showJump={showJump || session.returnToLive !== undefined}
             onJump={navigation.jumpToLatest}
-            besideJump={
-              isVisible && (
-                <NativeChatNeedsYouIsland
-                  slots={slots}
-                  range={transcriptWindow.visibleRange}
-                  scrollRef={scrollRef}
-                />
-              )
-            }
+            {...transcriptDecorations({
+              isVisible,
+              slots,
+              range: transcriptWindow.visibleRange,
+              scrollRef,
+              stripes,
+              rail,
+              turnRows,
+              foldTo,
+              navigation,
+              identity: session.transcriptIdentity ?? session.sessionId,
+              transcriptKey,
+              waiting: catchUp === 'waiting',
+              latestWait,
+              marked: newRows.marker !== undefined
+            })}
             label={scope.regionLabel}
             memoryKey={transcriptKey}
-            overlays={
-              <>
-                <StripesOrRail
-                  stripes={stripes}
-                  rail={rail}
-                  turnRows={turnRows}
-                  foldTo={foldTo}
-                  jumpTo={navigation.selectRailItem}
-                >
-                  <NativeChatMessageRail
-                    key={session.transcriptIdentity ?? session.sessionId}
-                    rail={rail}
-                    onSelect={navigation.selectRailItem}
-                    pendingId={navigation.pendingRailId}
-                    listEnabled={isVisible}
-                  />
-                </StripesOrRail>
-                <NativeChatLatestLoadingLine
-                  key={transcriptKey}
-                  mounted={isVisible && catchUp === 'waiting' && slots.length > 0}
-                  shown={latestWait}
-                />
-                <NativeChatNewRowsAnnouncement marked={newRows.marker !== undefined} />
-              </>
-            }
           >
             {showOlderHistory && (
               <NativeChatOlderHistoryRow

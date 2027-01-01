@@ -16,7 +16,10 @@ function applyUpdaterStatus(status: UpdateStatus): void {
         }),
         {
           id: AUTOMATIC_UPDATE_TOAST_ID,
-          description: translate('updates.automatic.restarting', 'Unfold will restart automatically.')
+          description: translate(
+            'updates.automatic.restarting',
+            'Unfold will restart automatically.'
+          )
         }
       )
     }

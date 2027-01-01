@@ -71,9 +71,13 @@ export function sayNotOpened(
       return
     case 'update-needed':
       toast.info(
-        translate('bots.deepLink.updateNeeded', 'Update Unfold on {{hosts}} to open this bot here.', {
-          hosts: hostNames(resolution.hostIds)
-        })
+        translate(
+          'bots.deepLink.updateNeeded',
+          'Update Unfold on {{hosts}} to open this bot here.',
+          {
+            hosts: hostNames(resolution.hostIds)
+          }
+        )
       )
   }
 }

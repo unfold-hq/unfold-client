@@ -20,7 +20,10 @@ export function triggerStartupNotificationRegistration(
   store.updateUI({ notificationPermissionRequested: true })
 
   const notification = new Notification({
-    title: translateMain('notifications.startupRegistration.title', 'Unfold is ready to notify you'),
+    title: translateMain(
+      'notifications.startupRegistration.title',
+      'Unfold is ready to notify you'
+    ),
     body: translateMain(
       'notifications.startupRegistration.body',
       'Allow notifications so Unfold can alert you when agents finish or terminals need attention.'

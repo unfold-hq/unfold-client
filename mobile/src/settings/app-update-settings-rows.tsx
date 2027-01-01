@@ -86,9 +86,13 @@ export function AppUpdateSettingsRows(props: {
       {available ? (
         <ListRow
           key="update"
-          title={t('settings.appUpdateSettingsRows.updateToVersion', 'Update to Unfold {{version}}', {
-            version: available
-          })}
+          title={t(
+            'settings.appUpdateSettingsRows.updateToVersion',
+            'Update to Unfold {{version}}',
+            {
+              version: available
+            }
+          )}
           // Opens the store, so it ends in ↗ like Settings' other rows that leave the app.
           accessory={<ArrowUpRight size={15} color={colors.textMuted} strokeWidth={2.2} />}
           onPress={onUpdate}

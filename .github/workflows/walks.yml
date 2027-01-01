@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - src/**
+      - mobile/src/bots/look-around/look-around-every-label.ts
+      - tests/e2e/layout/workspace-oracle/workspace-layout-round-trip-check.ts
       - resources/plugins/**
       - tests/e2e/unfold/**
       - tests/e2e/desktop/electron-fixtures/**

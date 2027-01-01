@@ -36,7 +36,8 @@ export function botOfCaller(
 }
 
 /** A token that names no bot now: its bot was deleted, or Unfold restarted since its run started. */
-export const BOT_TOKEN_ENDED = 'This bot run’s Unfold token has ended. Start a new chat with the bot.'
+export const BOT_TOKEN_ENDED =
+  'This bot run’s Unfold token has ended. Start a new chat with the bot.'
 
 export type BotTokenCaller = { kind: 'owner' } | { kind: 'bot'; bot: Bot } | { kind: 'ended' }
 

@@ -41,8 +41,7 @@ export function isTeamUpdatesDisabled(
     (policy?.disableUpdates === true &&
       !policy.emergency &&
       !(
-        currentVersion !== undefined &&
-        requiredMinimumVersion(policy, currentVersion) !== undefined
+        currentVersion !== undefined && requiredMinimumVersion(policy, currentVersion) !== undefined
       ))
   )
 }

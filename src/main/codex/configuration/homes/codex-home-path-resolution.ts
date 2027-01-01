@@ -63,7 +63,10 @@ export function getOrcaUserDataPath(): string {
     return join(homedir(), 'Library', 'Application Support', 'unfold-desktop')
   }
   if (process.platform === 'win32') {
-    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'unfold-desktop')
+    return join(
+      process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'),
+      'unfold-desktop'
+    )
   }
   const xdgConfigHome = process.env.XDG_CONFIG_HOME
   return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'unfold-desktop')

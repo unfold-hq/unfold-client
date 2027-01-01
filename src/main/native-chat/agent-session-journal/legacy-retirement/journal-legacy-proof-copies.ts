@@ -117,7 +117,9 @@ export function readLegacyCopiesProofPage(
     for (let after: string | null = null; ;) {
       const page = readPendingCopies(source, store, after)
       if (page.copies.length > 0) {
-        throw new JournalLegacyRetentionError('a copy of an older Unfold chat has not converted yet')
+        throw new JournalLegacyRetentionError(
+          'a copy of an older Unfold chat has not converted yet'
+        )
       }
       if (page.last === null) {
         return { next: null, sessions: [] }

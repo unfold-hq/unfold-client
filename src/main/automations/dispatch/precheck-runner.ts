@@ -360,7 +360,9 @@ export async function runAutomationPrecheck(args: {
   const result = await runLocalPrecheck(args.precheck, args.target, args.env, args.signal)
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     // Leave the interrupted run for restart recovery instead of recording a precheck skip.
-    throw new AutomationDispatchCancelledError('Unfold stopped before this automation could launch.')
+    throw new AutomationDispatchCancelledError(
+      'Unfold stopped before this automation could launch.'
+    )
   }
   return result
 }

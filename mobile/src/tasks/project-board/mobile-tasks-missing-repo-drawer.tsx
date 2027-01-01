@@ -67,7 +67,10 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           ) : (
             <>
               <SheetHeader
-                title={t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in Unfold')}
+                title={t(
+                  'tasks.projectDetailDrawer.repositoryNotInOrca',
+                  'Repository not in Unfold'
+                )}
                 onClose={close}
               />
               <Text style={styles.sheetNote}>

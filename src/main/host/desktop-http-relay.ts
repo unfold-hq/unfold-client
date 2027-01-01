@@ -125,7 +125,9 @@ export async function relayDesktopHttpFetch(
     void applySavedProxySettings(savedProxySettingsForRun)
   }
   if (!(await savedProxyApplied)) {
-    throw new Error('Unfold could not apply the saved network proxy. Try again after it reconnects.')
+    throw new Error(
+      'Unfold could not apply the saved network proxy. Try again after it reconnects.'
+    )
   }
   const httpClient = getMainHttpClient()
   const proxySession = httpClient.proxySession()

@@ -6,7 +6,11 @@ export const PLUGIN_VIEW_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'open'],
     summary: "Show a plugin's panel in Unfold's right sidebar, or open a file in its editor",
-    rootHelp: { section: 'Plugins', order: 2, summary: "Show a plugin's panel or editor in Unfold" },
+    rootHelp: {
+      section: 'Plugins',
+      order: 2,
+      summary: "Show a plugin's panel or editor in Unfold"
+    },
     usage: 'orca plugin open <plugin-key> [--panel <id> | --editor <file>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'plugin', 'panel', 'editor'],
     positionalArgs: ['plugin'],

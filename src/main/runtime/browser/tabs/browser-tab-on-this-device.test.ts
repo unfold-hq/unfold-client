@@ -23,7 +23,8 @@ describe('a browser tab on this device', () => {
   )
   const create = (caller?: Parameters<typeof creation.browserTabCreate>[1]) =>
     creation.browserTabCreate({ worktree: 'id:w', placement: { kind: 'thisDevice' } }, caller)
-  const refused = '--on-this-device works only from the computer whose Unfold desktop shows the tab.'
+  const refused =
+    '--on-this-device works only from the computer whose Unfold desktop shows the tab.'
 
   it('is refused to a paired device', async () => {
     await expect(create({ pairedDeviceId: 'phone' })).rejects.toThrow(refused)

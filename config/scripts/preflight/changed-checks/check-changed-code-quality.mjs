@@ -1,3 +1,5 @@
+import { modelListDateFailures } from './model-list-date.mjs'
+export { isModelListDate } from './model-list-date.mjs'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -502,24 +504,6 @@ export function runAstGrepScan(root, files) {
 }
 
 /** Apps compare the list's dates as text and never with a clock, so a wrong one must not land. */
-export function isModelListDate(text) {
-  const time = Date.parse(text)
-  return time <= Date.now() + 3_600_000 && new Date(time).toISOString() === text
-}
-
-function modelListDateFailures(change) {
-  const [now, before] = [change?.source, change?.baseSource].map(
-    (text) => JSON.parse(text ?? '{}').updatedAt ?? ''
-  )
-  if (!change?.source || (isModelListDate(now) && now > before)) {
-    return 0
-  }
-  console.error(
-    `::error file=${MODEL_LIST}::Set "updatedAt" to the current time (${new Date().toISOString()}) in every change to this list.`
-  )
-  return 1
-}
-
 /** Prints growth findings and returns how many fail the run. */
 function reportGrowth(root, comparisonBase, growth, fileCount) {
   const enforced = isGrowthEnforced()

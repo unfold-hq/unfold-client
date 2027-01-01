@@ -119,7 +119,10 @@ export function SkillFreshnessNudge(): null {
         : translate(
             'auto.components.skills.SkillFreshnessNudge.title',
             '{{count}} installed Unfold skills are out of date',
-            { count: names.size, defaultValue_one: '{{count}} installed Unfold skill is out of date' }
+            {
+              count: names.size,
+              defaultValue_one: '{{count}} installed Unfold skill is out of date'
+            }
           ),
       {
         description: translate(

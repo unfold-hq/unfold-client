@@ -353,7 +353,10 @@ export function SkillInstallManagementDialog({
     } catch (cause) {
       console.warn('[skills] managed removal failed:', cause)
       setError(
-        t('auto.components.skills.install.removeFailed', 'Unfold could not safely remove this skill.')
+        t(
+          'auto.components.skills.install.removeFailed',
+          'Unfold could not safely remove this skill.'
+        )
       )
     } finally {
       setMutating(false)

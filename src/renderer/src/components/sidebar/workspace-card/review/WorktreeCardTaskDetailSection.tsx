@@ -129,7 +129,10 @@ export function WorktreeCardTaskActions({
       {url && onOpenIssueInBrowser ? (
         <DropdownMenuItem onClick={() => onOpenIssueInBrowser(url)}>
           <Globe className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.openInOrcaBrowser', 'Open in Unfold browser')}
+          {t(
+            'auto.components.sidebar.WorktreeCardMeta.openInOrcaBrowser',
+            'Open in Unfold browser'
+          )}
         </DropdownMenuItem>
       ) : null}
       {onEdit ? (

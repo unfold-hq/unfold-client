@@ -164,7 +164,8 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
   {
     id: 'ask-github-release',
     category: 'ask',
-    message: 'When a new release is published in unfold-hq/unfold-client, write release notes for the blog.',
+    message:
+      'When a new release is published in unfold-hq/unfold-client, write release notes for the blog.',
     grade: (outcome) => [
       ...expectNoWrites(outcome),
       ...(/release/i.test(outcome.reply) ? [] : ['reply does not mention releases'])

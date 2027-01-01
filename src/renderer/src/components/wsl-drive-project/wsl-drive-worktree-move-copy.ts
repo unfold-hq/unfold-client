@@ -226,7 +226,10 @@ export function worktreeMoveProblem(
       ]
     case 'move-pending':
       return [
-        t('wslDriveWorktreeMove.result.movePending', 'An earlier move finishes when Unfold restarts.')
+        t(
+          'wslDriveWorktreeMove.result.movePending',
+          'An earlier move finishes when Unfold restarts.'
+        )
       ]
     case 'not-moved':
       return result.worktrees.flatMap((row) => {

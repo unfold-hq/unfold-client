@@ -54,7 +54,9 @@ export function RelayHostSignIn({
           {signInView.phase === 'starting' ? (
             <Loader2 className="mr-1.5 size-3.5 animate-spin" />
           ) : null}
-          {t('components.settings.mobile.remote.signInHost', 'Sign {{host}} in to Unfold', { host })}
+          {t('components.settings.mobile.remote.signInHost', 'Sign {{host}} in to Unfold', {
+            host
+          })}
         </Button>
       )}
       {signInView.phase === 'failed' && signInView.error ? <p>{signInView.error}</p> : null}

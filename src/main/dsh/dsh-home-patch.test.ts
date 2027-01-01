@@ -35,7 +35,9 @@ describe('YAML document headers', () => {
     for (const original of ['--- # user header\n# note\n[]\n', '---\n[]\n']) {
       const installed = applyOrFail(original)
       expect(installed.startsWith(original.replace('[]\n', ''))).toBe(true)
-      expect(installed).toContain('# >>> orca-managed-dsh-hooks (managed by Unfold; do not edit) >>>')
+      expect(installed).toContain(
+        '# >>> orca-managed-dsh-hooks (managed by Unfold; do not edit) >>>'
+      )
       expect(installed).not.toContain('[]')
       expect(removeManagedDshPatch(installed)).toEqual({ changed: true, text: original })
     }

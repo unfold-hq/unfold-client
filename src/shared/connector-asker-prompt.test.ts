@@ -93,7 +93,9 @@ it('names the Teams channel it was asked in as orca teams post takes it, and not
     expect(header('channel', id)).toContain('[Unfold: Microsoft Teams · channel · ')
   }
   expect(header('group_message', channel)).toContain('[Unfold: Microsoft Teams · group message · ')
-  expect(header('direct_message', channel)).toContain('[Unfold: Microsoft Teams · direct message · ')
+  expect(header('direct_message', channel)).toContain(
+    '[Unfold: Microsoft Teams · direct message · '
+  )
 })
 
 it('says how to read the rest of a Teams thread, and only of a channel', () => {

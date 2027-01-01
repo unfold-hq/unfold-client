@@ -63,7 +63,11 @@ function hoverSetup(): void {
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c',
     pluginKey: installed.pluginKey,
-    source: { kind: 'git', url: 'https://github.com/unfold-hq/unfold-client-excalidraw.git', ref: 'v2.3.1' },
+    source: {
+      kind: 'git',
+      url: 'https://github.com/unfold-hq/unfold-client-excalidraw.git',
+      ref: 'v2.3.1'
+    },
     resolvedCommit: 'd'.repeat(40),
     contentHash: 'e'.repeat(64),
     consentFingerprint: 'next',
