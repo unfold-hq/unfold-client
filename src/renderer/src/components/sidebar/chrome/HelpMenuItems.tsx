@@ -8,7 +8,7 @@ import { showOnboardingFromRenderer } from '../../onboarding/show-onboarding-eve
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import { useTranslate } from '@/i18n/use-translate'
 import { openHelpLink } from './help-link-open'
-import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
+import type { HelpMenuScope, SetupMilestones } from './help-menu-controller'
 import { appStoreActions } from '@/store/actions'
 
 const GITHUB_URL = OWN_PUBLIC_REPOSITORY_URL
@@ -95,13 +95,13 @@ export function MilestonesMenuItemContent({
 
 export function HelpMenuItems({
   milestones,
-  dividers,
+  scope,
   isRestartingOrca,
   onRestartOrca,
   lastShowOnboardingAtRef
 }: {
   milestones: SetupMilestones | null
-  dividers: HelpMenuDividers
+  scope: HelpMenuScope
   isRestartingOrca: boolean
   onRestartOrca: () => void
   lastShowOnboardingAtRef: React.RefObject<number>
@@ -125,7 +125,7 @@ export function HelpMenuItems({
   }
 
   // Dividers that only the standalone Help menu shows.
-  const innerSeparator = dividers === 'default' ? <DropdownMenuSeparator /> : null
+  const innerSeparator = scope === 'all' ? <DropdownMenuSeparator /> : null
 
   return (
     <>
@@ -143,7 +143,7 @@ export function HelpMenuItems({
         <School className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.b7e4d2a19c', 'Onboarding')}
       </DropdownMenuItem>
-      <HelpExternalMenuItems showInnerSeparator={dividers === 'default'} />
+      <HelpExternalMenuItems showInnerSeparator={scope === 'all'} />
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
         <RotateCw className="size-3.5" />

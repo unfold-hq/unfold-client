@@ -10,7 +10,7 @@ Unfold Client is a soft fork of [Orca](https://github.com/stablyai/orca) by Love
 
 ## Staying in sync with Orca
 
-Our baseline is [Orca v1.4.327](https://github.com/stablyai/orca/releases/tag/v1.4.327). We aim to keep desktop and mobile workflows compatible with upstream, including local agents, plugins, and direct pairing. A weekly [release check](.github/workflows/orca-parity.yml) compares this baseline with Orca’s latest stable release. We review new releases, test both clients, and document intentional differences. [How we import a release](config/scripts/own-app/README.md#follow-a-new-version).
+Our baseline is [Orca v1.4.329](https://github.com/stablyai/orca/releases/tag/v1.4.329). We aim to keep desktop and mobile workflows compatible with upstream, including local agents, plugins, and direct pairing. A weekly [release check](.github/workflows/orca-parity.yml) compares this baseline with Orca’s latest stable release. We review new releases, test both clients, and document intentional differences. [How we import a release](config/scripts/own-app/README.md#follow-a-new-version).
 
 We keep the `orca` CLI, plugin identifiers, and configuration conventions for compatibility. Unfold uses its own app identifiers and data directories. It does not use Orca's hosted accounts, relay, telemetry, crash reporting, or automatic updates. Install new releases manually.
 
