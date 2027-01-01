@@ -2,7 +2,8 @@
 export const UPDATER_FAILURE_COPY = {
   automaticInstallTerminalBusy:
     'Restarting now would interrupt active work. Unfold will try again on a later update check.',
-  macStagingTimeout: 'macOS is still preparing the update. If this persists, quit and reopen Unfold.',
+  macStagingTimeout:
+    'macOS is still preparing the update. If this persists, quit and reopen Unfold.',
   automaticInstallCheckpointFailed:
     'Unfold could not save the current window before restarting. Try installing the update again.',
   restartToInstallFailedMac:

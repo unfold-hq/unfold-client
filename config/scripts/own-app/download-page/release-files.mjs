@@ -53,7 +53,10 @@ export function scoopManifest({ version, files }) {
     version,
     description: ABOUT,
     homepage: PAGE,
-    license: { identifier: 'MIT', url: 'https://github.com/unfold-hq/unfold-client/blob/main/LICENSE' },
+    license: {
+      identifier: 'MIT',
+      url: 'https://github.com/unfold-hq/unfold-client/blob/main/LICENSE'
+    },
     architecture: {
       '64bit': {
         url: `${addressOf({ name })}#/installer.7z`,

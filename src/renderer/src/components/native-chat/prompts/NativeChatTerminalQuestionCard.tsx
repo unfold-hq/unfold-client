@@ -1,6 +1,6 @@
 import { occurrenceEntries } from './question-occurrences'
-import type { AskPrompt } from '../../../../../shared/native-chat/input/questions/native-chat-ask-types'
-import { nativeChatQuestionOptionLabel } from '../../../../../shared/native-chat/input/questions/native-chat-question-option-label'
+import type { AskPrompt } from '#shared/native-chat/input/questions/native-chat-ask-types'
+import { nativeChatQuestionOptionLabel } from '#shared/native-chat/input/questions/native-chat-question-option-label'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'

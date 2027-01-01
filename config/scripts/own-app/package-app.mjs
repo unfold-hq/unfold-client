@@ -230,6 +230,10 @@ rmSync(app, { recursive: true, force: true })
 rmSync(staging, { recursive: true, force: true })
 cpSync(official, app, { recursive: true, verbatimSymlinks: true })
 
+if (platform === 'linux') {
+  rmSync(join(resources, 'linux', 'packaging'), { recursive: true, force: true })
+}
+
 const officialArchive = join(official, inside, 'app.asar')
 const officialFiles = officialArchiveFiles(officialArchive)
 assertSameUnpackRules(officialFiles)

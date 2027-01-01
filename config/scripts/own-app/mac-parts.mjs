@@ -1,4 +1,3 @@
-import { ownVersion } from './own-version.mjs'
 import { createHash } from 'node:crypto'
 import {
   closeSync,
@@ -25,6 +24,7 @@ import {
   replaceBundleIdInBinary,
   replaceUpstreamNames
 } from './app-names.mjs'
+import { ownVersion } from './own-version.mjs'
 
 const require = createRequire(import.meta.url)
 const { rewriteMachOUuids } = require('../desktop-distribution/macos/macos-executable-uuid.cjs')
@@ -106,6 +106,18 @@ export function isMachO(file) {
   return MACH_O_MAGICS.has(magic.toString('hex'))
 }
 
+function withAppVersion(plist) {
+  const version = ownVersion()
+  for (const key of ['CFBundleShortVersionString', 'CFBundleVersion']) {
+    const field = new RegExp(`(<key>${key}</key>\\s*<string>)[^<]*</string>`)
+    if (!field.test(plist)) {
+      throw new Error(`Missing ${key} in Contents/Info.plist`)
+    }
+    plist = plist.replace(field, (_, prefix) => `${prefix}${version}</string>`)
+  }
+  return plist
+}
+
 function rewritePlist(app, path) {
   const file = join(app, path)
   const renamed = replaceUpstreamNames(readFileSync(file, 'utf8'))
@@ -113,11 +125,7 @@ function rewritePlist(app, path) {
   writeFileSync(
     file,
     isApp
-      ? renamed
-          .replace(
-            /(<key>CFBundle(?:ShortVersionString|Version)<\/key>\s*<string>)[^<]*/g,
-            (_, prefix) => prefix + ownVersion()
-          )
+      ? withAppVersion(renamed)
           .replace(
             /(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*<\/string>/,
             `$1${APP_FILE_NAME}</string>\n    <key>LSHasLocalizedDisplayName</key>\n    <true/>`

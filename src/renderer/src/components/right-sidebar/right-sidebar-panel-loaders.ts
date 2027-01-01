@@ -1,5 +1,5 @@
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
-import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
+import type { ActiveRightSidebarTab } from '#shared/ui-chrome/ui-chrome-types'
 
 export const rightSidebarPanelLoaders = {
   unfoldProject: () => import('../unfold/project-panel/ProjectPanel'),

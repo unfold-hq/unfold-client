@@ -1,4 +1,4 @@
-import type { SSH_MANAGED_SERVER_PHASES } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SSH_MANAGED_SERVER_PHASES } from '#shared/remote-runtime/ssh/ssh-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -18,13 +18,21 @@ export function settingUpLabel(
 ): string {
   switch (phase) {
     case 'deploying':
-      return t('auto.components.settings.sshHostServer.deploying', 'Setting up Unfold on {{host}}…', {
-        host
-      })
+      return t(
+        'auto.components.settings.sshHostServer.deploying',
+        'Setting up Unfold on {{host}}…',
+        {
+          host
+        }
+      )
     case 'converting':
-      return t('auto.components.settings.sshHostServer.converting', 'Moving to Unfold on {{host}}…', {
-        host
-      })
+      return t(
+        'auto.components.settings.sshHostServer.converting',
+        'Moving to Unfold on {{host}}…',
+        {
+          host
+        }
+      )
     case 'connecting':
       return t(
         'auto.components.settings.sshHostServer.connecting',

@@ -32,6 +32,7 @@ mkdirSync(gradleHome, { recursive: true })
 const [jdk21, jdk17] = await Promise.all([linuxTool('jdk21'), linuxTool('jdk17')])
 const environment = {
   ANDROID_HOME: sdk,
+  ANDROID_SDK_ROOT: sdk,
   ANDROID_USER_HOME: join(out, 'user'),
   GRADLE_USER_HOME: gradleHome,
   JAVA_HOME: jdk21,

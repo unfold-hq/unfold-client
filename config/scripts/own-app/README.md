@@ -114,6 +114,8 @@ There is one for Windows, one for Linux and one for Macs with an Apple chip, and
 - Nothing is signed by Apple or Microsoft, so a person confirms the first start once.
 - The Mac app never uses the login keychain for its own secrets. macOS ties a keychain item to one signed build, so with our signature every release would ask for the login password. The app seals its secrets with a key of its own, `unfold-secret-key.json` in its data folder, readable by the person only (`src/main/host/own-key-storage.ts`), and Chromium gets `use-mock-keychain`. That is weaker than the keychain: a program that can read the person's files can open them, as with an SSH key without a passphrase. With a Developer ID certificate the keychain can come back. What a version up to 0.4.0 sealed is not read again, so the person signs in once more.
 
+The plugin host reports `host-key` for the local Mac key and `os-keyring` for a system key store. If it reports `unavailable`, the bundled Unfold plugin looks for a separate file and misses an existing encrypted login.
+
 ## Tell people about a new version
 
 On Apple silicon, the packaged client in `/Applications/Unfold.app` checks [published releases](https://github.com/unfold-hq/unfold-client/releases) at startup and hourly. It includes alpha, beta and RC builds. It downloads the ARM64 ZIP, checks GitHub’s SHA-256 digest, the bundle identity, version, code signature and terminal protocol. Ad hoc signatures check integrity without identifying a publisher. The app asks before reopening. Choosing Later defers the prompt for a day. Active local agents and work owned by the app delay the restart. A manual check can confirm the download while work is active. With background checks enabled, Unfold checks again in five minutes. It keeps the verified ZIP and removes the temporary app bundle. If cleanup fails, it logs a warning and tries again the next time it prepares an update. Normal quit preserves the terminal daemon. Canceling quit discards the pending installation. The previous bundle stays in the profile’s `mac-releases` directory until the next update is prepared. Disable background checks in Settings → General. Older clients need a one-time installation of a build with this feature.
@@ -165,9 +167,18 @@ The import is one commit, `chore: import Orca <version>`, without the makers' ow
 3. Look for new addresses: `check-no-maker-hosts.mjs` on the official app lists them. Add new ones to `maker-hosts.mjs`.
 4. Run the typecheck and the tests of the touched folders, build and check, the phone app too.
 5. Put the new downloads and their checksums in `official-app.json`.
-6. Start it in a closed network and compare what it asks for with the official app.
+6. Start it in a closed network and compare what it asks for with the official app. Use a fresh profile for each build, allow only loopback traffic, and record attempted destinations for the same interval after the window loads. Include child processes such as the GitLab CLI. Repeat with the previous Unfold release to identify changes introduced by the import.
+7. Test a Mac upgrade with a disposable profile and a local test server. Sign in once, change a setting and restart. Replace the app at the same path and start it twice more. Verify authenticated requests without another login, the saved setting, and the unchanged private key and its permissions. Both version fields in the main bundle must show the Unfold build version. Keep the upstream version in the packaged JavaScript manifest for compatibility.
 
 The makers' own updater stays off: `looksForUpdates()` in `src/main/updater/releases/looks-for-updates.ts` is its one switch.
+
+## Review retained upstream code
+
+[The fork inventory](upstream-exceptions.json) records files outside the application import graph and exports with no reader. Reserved features may support future Unfold work. Disabled features stay disconnected by design. Neither state grants runtime access or turns a feature on.
+
+Run `pnpm check:unused-export-ratchet` after an import. A file exemption uses its full path. An export exemption also requires its exact name. Remove entries when a file becomes reachable, an export acquires a reader or upstream removes it. Duplicate and stale entries fail the check. Review new findings individually and keep the upstream baselines separate. Check the actual data flow before connecting accounts, sharing or diagnostics.
+
+The Linux package omits the upstream package repository resources. Unfold ships its own installers and does not enroll the machine in Orca's update repositories.
 
 ## Optional desktop measurements
 

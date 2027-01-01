@@ -10,7 +10,7 @@ export const RESERVED_PLUGIN_PUBLISHERS: readonly string[] = [
   'openai',
   'github'
 ]
-export const RESERVED_PLUGIN_PUBLISHER_PREFIX = 'orca'
+const RESERVED_PLUGIN_PUBLISHER_PREFIX = 'orca'
 
 export function isReservedPluginPublisher(publisher: string): boolean {
   const name = publisher.toLowerCase()

@@ -1,3 +1,6 @@
+import * as z from 'zod'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { cleanPastedPairingCode } from '#shared/remote-runtime/pairing/pasted-pairing-code'
 import {
   PairingOfferSchema,
   type PairingOffer
@@ -74,9 +77,31 @@ export function parsePairingCode(input: string): PairingOffer | null {
   }
 }
 
+export function parsePastedPairingCode(input: string): PairingOffer | null {
+  return parsePairingCode(cleanPastedPairingCode(input))
+}
+
+const InviteExpirySchema = lazyZodSchema(() =>
+  z.object({ relay: z.object({ inviteExpiresAt: z.number() }) })
+)
+
+/** A real code whose Relay invite ran out, which `parsePairingCode` refuses like any other text. */
+export function isExpiredPairingCode(input: string): boolean {
+  try {
+    const cleaned = cleanPastedPairingCode(input).trim()
+    const code = extractPairingCodeFromUrl(cleaned) ?? cleaned
+    const { data } = InviteExpirySchema.safeParse(readPairingJson(code))
+    return data !== undefined && data.relay.inviteExpiresAt <= Date.now()
+  } catch {
+    return false
+  }
+}
+
 function decodePairingBase64(base64url: string): PairingOffer {
+  return PairingOfferSchema.parse(readPairingJson(base64url))
+}
+
+function readPairingJson(base64url: string): unknown {
   // Restore desktop-stripped QR padding for runtimes that reject unpadded atob input.
-  const json = atob(normalizePairingBase64(base64url))
-  const { relay: _makersRelay, ...localOffer } = PairingOfferSchema.parse(JSON.parse(json))
-  return localOffer
+  return JSON.parse(atob(normalizePairingBase64(base64url)))
 }

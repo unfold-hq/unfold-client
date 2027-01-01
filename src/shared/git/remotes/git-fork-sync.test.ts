@@ -142,12 +142,24 @@ describe('syncForkDefaultBranch', () => {
       { host: 'ghes.example.test' }
     ],
     ['https://github.com/me/orca', 'https://ghes.example.test/unfold-hq/unfold-client.git', {}],
-    ['git@gitlab.com:me/orca', 'git@gitlab.com:unfold-hq/unfold-client.git', { host: 'github.com' }],
+    [
+      'git@gitlab.com:me/orca',
+      'git@gitlab.com:unfold-hq/unfold-client.git',
+      { host: 'github.com' }
+    ],
     ['git@ghe-other:me/orca', 'git@ghe-work:unfold-hq/unfold-client.git', { host: 'github.com' }],
     // HTTPS never reads ~/.ssh/config, so its host is a real DNS name.
-    ['git@ghe-work:me/orca', 'https://ghe-work/unfold-hq/unfold-client.git', { host: 'ghes.example.test' }],
+    [
+      'git@ghe-work:me/orca',
+      'https://ghe-work/unfold-hq/unfold-client.git',
+      { host: 'ghes.example.test' }
+    ],
     // Hostless saves predate Enterprise tracking and still never match another server or forge.
-    ['https://ghes.example.test/me/orca', 'https://other.example.test/unfold-hq/unfold-client.git', {}],
+    [
+      'https://ghes.example.test/me/orca',
+      'https://other.example.test/unfold-hq/unfold-client.git',
+      {}
+    ],
     ['git@gitlab.com:me/orca', 'git@gitlab.com:unfold-hq/unfold-client.git', {}],
     ['https://bitbucket.org/me/orca', 'https://bitbucket.org/unfold-hq/unfold-client.git', {}]
   ])('blocks origin %s with upstream %s for saved %o', async (origin, upstream, saved) => {

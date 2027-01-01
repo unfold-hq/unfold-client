@@ -1,8 +1,8 @@
 // Restart only proven-stopped slots; unverifiable serving state never proves terminal exit.
 import { endOrcadLaunchBlockStreaksOn } from '../activation/orcad-launch-blocked'
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../shared/errors/error-message'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '#shared/errors/error-message'
 import { orcadBoundPort } from './orcad-managed-bound-port'
 import type { OrcadSlotOptions } from '../activation/orcad-recovery-slot'
 import { managedOrcadSlot } from './orcad-managed-runtime-context'
@@ -33,7 +33,8 @@ export type OrcadManagedServingInput = {
 export const MANAGED_ORCAD_FENCED_DETAIL =
   'An update, rollback or recovery holds this host; it was not started.'
 
-export const MANAGED_ORCAD_NOT_ACTIVATED_DETAIL = 'This host has no activated Unfold server to start.'
+export const MANAGED_ORCAD_NOT_ACTIVATED_DETAIL =
+  'This host has no activated Unfold server to start.'
 
 const PROBE_TIMEOUT_MS = 5_000
 // Share connect/tunnel verdicts only for the same transport and port; reboots/rebinds need fresh checks.

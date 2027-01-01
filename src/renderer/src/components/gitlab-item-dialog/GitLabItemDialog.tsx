@@ -1,6 +1,6 @@
 import { useReviewRefresh } from '@/components/review-context/use-review-refresh'
 import { useCallback, useMemo } from 'react'
-import { getTaskSourceCacheScope } from '../../../../shared/work-items/task-source-context'
+import { getTaskSourceCacheScope } from '#shared/work-items/task-source-context'
 import { GitLabItemDialogView } from './gitlab-item-dialog-view'
 import type { GitLabDialogRepoSelector, GitLabItemDialogProps } from './gitlab-item-dialog-types'
 import { useGitLabDetailsEditing } from './use-gitlab-details-editing'

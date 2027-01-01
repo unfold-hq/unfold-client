@@ -8,6 +8,7 @@ import type {
   GitLabJobTraceResult,
   GitLabMergeMRResult,
   GitLabMRReviewersUpdateResult,
+  GitLabMRUpdateResult,
   GitLabRetryJobResult,
   GitLabTodo,
   GitLabWorkItem,
@@ -37,7 +38,7 @@ export type GitLabRpcResults = {
   'gitlab.retryJob': GitLabRetryJobResult
   'gitlab.todos': GitLabTodo[]
   'gitlab.updateIssue': GitLabWriteResult
-  'gitlab.updateMR': GitLabWriteResult
+  'gitlab.updateMR': GitLabMRUpdateResult
   'gitlab.updateMRReviewers': GitLabMRReviewersUpdateResult
   'gitlab.updateMRState': GitLabWriteResult
   'gitlab.workItemByPath': GitLabWorkItem | null

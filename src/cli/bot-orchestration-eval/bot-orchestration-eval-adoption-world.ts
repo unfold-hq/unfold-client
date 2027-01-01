@@ -147,7 +147,9 @@ const PULLS: EvalGithubThread[] = [
 
 const ADOPTION_GITHUB = {
   repos: GITHUB.repos.map((repo) =>
-    repo.fullName === 'unfold-hq/unfold-client' ? { ...repo, threads: [...repo.threads, ...PULLS] } : repo
+    repo.fullName === 'unfold-hq/unfold-client'
+      ? { ...repo, threads: [...repo.threads, ...PULLS] }
+      : repo
   )
 }
 

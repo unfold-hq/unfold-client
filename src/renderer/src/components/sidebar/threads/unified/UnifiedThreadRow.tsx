@@ -17,6 +17,7 @@ import { ThreadRowControls } from './ThreadRowControls'
 import { ThreadRowFrame } from './ThreadRowFrame'
 import { ThreadRowLines } from './ThreadRowLines'
 import { ThreadHoverCard } from './ThreadHoverCard'
+import type { ThreadWslMark } from './ThreadWslMarks'
 import { ThreadRowMarks } from './ThreadRowMarks'
 import { ThreadMarkState } from './ThreadRowState'
 import { ThreadMarkSwap } from './ThreadMarkSwap'
@@ -71,6 +72,7 @@ export function UnifiedThreadRow({
   onSelectThread,
   selected,
   revealed,
+  wslMark = null,
   view,
   folderPath,
   about,
@@ -86,6 +88,7 @@ export function UnifiedThreadRow({
   onSelectThread?: () => void
   selected: boolean
   revealed: boolean
+  wslMark?: ThreadWslMark | null
   view: UnifiedSidebarView
   folderPath?: string
   /** What the session works on: it names one without a name yet, and its place stands in for the workspace. */
@@ -189,7 +192,7 @@ export function UnifiedThreadRow({
           marks={
             <>
               {about?.mark}
-              <ThreadRowMarks thread={shown} view={view} />
+              <ThreadRowMarks thread={shown} wslMark={wslMark} view={view} />
             </>
           }
           corner={
@@ -233,9 +236,7 @@ export function UnifiedThreadRow({
             onOpenChange={setContextOpen}
             moreItems={moreMenuItems}
             openThreadItems={
-              thread.saved
-                ? undefined
-                : (close) => <OpenThreadMenuItems thread={thread} onClose={close} />
+              thread.saved ? undefined : () => <OpenThreadMenuItems thread={thread} />
             }
           >
             {row}

@@ -18,7 +18,7 @@ function target({ thread }: ThreadLine) {
   }
   const state = useAppStore.getState()
   const worktree = thread.worktree.id
-  const id = resolveAgentRowMenuTab(state, worktree, thread)?.reference.unifiedTabId
+  const id = resolveAgentRowMenuTab(state, worktree, thread)?.unifiedTabId
   return state.unifiedTabsByWorktree[worktree]?.find(
     (tab) => tab.id === id && tab.contentType === 'agent-session'
   )
