@@ -37431,6 +37431,17 @@
     "activity": {
       "label": "Agent activity in {{name}}"
     },
+    "projectActivity": {
+      "title": "Live activity",
+      "open": "Open {{session}}",
+      "attention": "Awaiting input",
+      "working": "Working",
+      "monitoring": "Monitoring",
+      "unknown": "No recent update",
+      "updated": "Updated {{time}}",
+      "empty": "No active sessions in this project.",
+      "tool": "Using {{tool}}"
+    },
     "reviewFailed": "Could not open this pull request. Check the repository and GitHub account, then retry.",
     "running": {
       "here": "This computer",
