@@ -18,8 +18,7 @@ import { PrStateIcon } from '../../source-control/review/status/PrStateIcon'
 import { spacing, type, type MobilePalette } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
-import { agentListTitle } from '../../agents/agent-list-row-text'
-import { formatAgentTypeLabel } from '../../../../src/shared/agent-status/presentation/agent-type-label'
+import { distinctLabels, sessionSubject } from '../../agents/agent-list-row-text'
 import { emptyChatAgents } from '../../worktree/row-presentation/worktree-host-row-identity'
 import { areStructurallyEqual } from '../../worktree/catalog/structural-equality'
 import { WorktreeUnsavedName } from '../../worktree/row-presentation/WorktreeUnsavedName'
@@ -130,20 +129,22 @@ export const SimpleWorkspaceRow = memo(function SimpleWorkspaceRow(props: {
     ])
   ]
   const latest = agents[0]
-  const latestTitle = latest ? agentListTitle(latest) : null
-  const session =
-    props.showChat &&
-    latestTitle &&
-    latestTitle !== name &&
-    latestTitle !== formatAgentTypeLabel(latest?.agentType ?? null)
-      ? latestTitle
-      : null
+  const session = props.showChat && latest ? sessionSubject(latest, name, item.repo) : null
   const failed = status === 'failed'
   const at = workspaceActivityAt(item)
   // A row on another host names it, unless that is the computer already named.
   const host = view.hostContextLabel === props.computer ? null : view.hostContextLabel
   const project = props.hideProject ? null : item.repo
-  const where = [project, props.computer, host].filter(Boolean).join(' · ')
+  const where = distinctLabels(
+    name,
+    project,
+    item.branch.replace(/^refs\/heads\//, ''),
+    props.computer,
+    host
+  )
+    .slice(1)
+    .filter((value) => value !== session)
+    .join(' · ')
   const health = view.hostContextHealthLabel
   const depth = Math.min(Math.max(0, view.lineageDepth ?? 0), MAX_LINEAGE_STEPS)
   const childCount = view.lineageChildCount ?? 0

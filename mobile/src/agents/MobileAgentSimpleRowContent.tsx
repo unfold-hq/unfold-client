@@ -1,3 +1,4 @@
+import { distinctLabels, sessionSubject } from './agent-list-row-text'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { Pressable, Text, View } from 'react-native'
 import { isRestartContinuationMessage } from '../../../src/shared/agent-session/lifecycle/stopping/agent-session-restart-continuation'
@@ -203,11 +204,6 @@ export type SimpleSessionLines = {
   place: string | null
 }
 
-/** A Simple session row leads with the workspace, the name its owner gave the work, and puts the chat
- *  (its name, else the first message) under it; Feed (`feedLead`) puts its project there instead. A
- *  bot's Home leads with the bot's name, its other chats with their title, over the last request; a
- *  worker, and a row whose section already names its workspace, keep the chat's title. With neither
- *  detail nor place the row is one line, its name centred. */
 export function simpleSessionLines(
   row: AgentListRow,
   footer: AgentListSection['footer'],
@@ -236,18 +232,10 @@ export function simpleSessionLines(
   }
   const workspace = row.entry.workspaceName.trim()
   if (footer === 'workspace' && row.depth === 0 && workspace) {
-    const chat = row.title === workspace ? null : row.title
-    if (feedLead === 'chat' && chat) {
-      const detail = [workspace, row.entry.repo].filter(Boolean).join(' · ')
-      return { title: chat, chatTitle: true, detail, place: at }
-    }
-    const detail = (feedLead ? row.entry.repo : chat) || null
-    return {
-      title: workspace,
-      chatTitle: feedLead === 'chat',
-      detail: detail && markdownPreviewLine(detail),
-      place: placeBy(detail)
-    }
+    const subject = sessionSubject(row.entry.agent, workspace, row.entry.repo)
+    const title = subject || workspace
+    const detail = distinctLabels(title, workspace, row.entry.repo).slice(1).join(' · ') || null
+    return { title, chatTitle: title === row.title, detail, place: placeBy(detail) }
   }
   return { title: row.title, chatTitle: true, detail: null, place: at }
 }

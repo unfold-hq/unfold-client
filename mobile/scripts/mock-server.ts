@@ -17,7 +17,21 @@ const AUTH_TOKEN = 'mock-device-token'
 const serverKeyPair = loadOrCreateMockServerKeyPair(process.env.MOCK_SERVER_KEY_FILE)
 const serverPublicKeyB64 = Buffer.from(serverKeyPair.publicKey).toString('base64')
 
-const wss = new WebSocketServer({ port: PORT })
+const review = process.env.UNFOLD_ANDROID_REVIEW === '1' && !!process.send
+const wss = new WebSocketServer(review ? { host: '127.0.0.1', port: 0 } : { port: PORT })
+if (review) {
+  wss.once('listening', () => {
+    const address = wss.address()
+    if (address && typeof address !== 'string') {
+      process.send?.({
+        port: address.port,
+        publicKeyB64: serverPublicKeyB64,
+        deviceToken: AUTH_TOKEN
+      })
+    }
+  })
+  process.once('disconnect', () => process.exit(0))
+}
 
 // First frame is plaintext e2ee_hello; encrypt subsequent RPCs with derived shared key.
 const connectionState = new Map<WebSocket, E2EEState>()
@@ -126,10 +140,11 @@ wss.on('connection', (ws) => {
   })
 })
 
-console.log(`[mock] Unfold mock server listening on ws://localhost:${PORT}`)
-console.log(`[mock] Auth token: ${AUTH_TOKEN}`)
-console.log(`[mock] Server public key (base64): ${serverPublicKeyB64}`)
-console.log(
-  `[mock] Scenario: ${mockScenarioSummary.repoCount} repos, ${mockScenarioSummary.worktreeCount} worktrees, ${mockScenarioSummary.rpcDelayMs}ms default RPC delay`
-)
-console.log(`[mock] E2EE enabled — clients must send e2ee_hello before RPC`)
+if (!review) {
+  console.log(`[mock] Unfold mock server listening on ws://localhost:${PORT}`)
+  console.log(`[mock] Server public key (base64): ${serverPublicKeyB64}`)
+  console.log(
+    `[mock] Scenario: ${mockScenarioSummary.repoCount} repos, ${mockScenarioSummary.worktreeCount} worktrees, ${mockScenarioSummary.rpcDelayMs}ms default RPC delay`
+  )
+  console.log(`[mock] E2EE enabled — clients must send e2ee_hello before RPC`)
+}

@@ -1,3 +1,4 @@
+import { distinctLabels, sessionSubject } from '../agents/agent-list-row-text'
 import { expect, it } from 'vitest'
 import { instruction, personalSessions } from './project-session'
 import { checkTicket, projectApi, projectOrigin } from './unfold-projects'
@@ -64,4 +65,33 @@ it('binds an instruction to the displayed project and execution generation and r
     instruction('p', { ...session, delivery: 'claimed' }, 'operation', 'review')
   ).toThrow()
   expect(() => personalSessions.parse({ protocol: 1, sessions: [{ ...row, epoch: 0 }] })).toThrow()
+})
+
+it('names working sessions by their subject and shows each location once', () => {
+  const agent = {
+    paneKey: 'chat:1',
+    parentPaneKey: null,
+    state: 'working' as const,
+    agentType: 'codex',
+    conversationName: ' Unfold + Ploeg ',
+    displayName: 'Unfold + Ploeg',
+    prompt: 'Check the release',
+    taskTitle: 'Repair the Android navigation',
+    lastAssistantMessage: null,
+    toolName: null,
+    toolInput: null,
+    interrupted: false,
+    stateStartedAt: 1,
+    updatedAt: 2
+  }
+  const project = 'Unfold + Ploeg'
+  expect(sessionSubject(agent, project, project)).toBe(agent.taskTitle)
+  expect(sessionSubject({ ...agent, conversationName: 'Release notes' }, project, project)).toBe(
+    'Release notes'
+  )
+  expect(sessionSubject({ ...agent, taskTitle: null }, project, project)).toBe(agent.prompt)
+  expect(distinctLabels(project, ' unfold + ploeg ', null, 'main', 'Main')).toEqual([
+    project,
+    'main'
+  ])
 })

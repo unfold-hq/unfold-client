@@ -36,7 +36,7 @@ import {
   simpleSessionLines,
   type FeedRowLead
 } from './MobileAgentSimpleRowContent'
-import { agentListPreview } from './agent-list-row-text'
+import { agentListPreview, distinctLabels } from './agent-list-row-text'
 
 export const WORKER_INDENT = 22
 const TOGGLE_HIT_SLOP = { top: 10, bottom: 10, left: 12, right: 12 } as const
@@ -149,12 +149,13 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
       : needsYou
         ? needsYouWord
         : stateWord
-  const place = [
+  const place = distinctLabels(
+    row.title,
     props.footer === 'agent' ? formatAgentTypeLabel(agent.agentType) : row.entry.workspaceName,
     row.entry.executionHost?.label,
     props.nameDesktop ? desktop : null
-  ]
-    .filter(Boolean)
+  )
+    .slice(1)
     .join(' · ')
   const workerCount = row.workers.length
   const workersLabel =
