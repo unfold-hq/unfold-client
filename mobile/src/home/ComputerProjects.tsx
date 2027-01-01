@@ -2,13 +2,16 @@ import { ChevronDown, ChevronRight, FolderGit2, MessageSquare } from 'lucide-rea
 import { useMemo, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { distinctLabels, sessionSubject, agentListTitle } from '../agents/agent-list-row-text'
+import { MobileSegmentedControl } from '../components/controls/MobileSegmentedControl'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { agentDotState, agentStateLabel } from '../worktree/agent-lineage/agent-row-display'
 import { spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import type { Section, Worktree } from '../worktree/workspace-list/workspace-list-types'
 import { shortBranchName } from '../worktree/row-presentation/worktree-display-name'
 import type { MobileHomeData } from './use-mobile-home-data'
+import { ComputerProjectActivity } from './ComputerProjectActivity'
 import { DEFAULT_HOME_WORKSPACE_VIEW } from './workspaces/home-workspace-view'
 import {
   homeComputerTitle,
@@ -31,12 +34,17 @@ export function ComputerProjects({
   const colors = useMobileColors()
   const styles = useThemedStyles(sheet)
   const [expanded, expand] = useState<string>()
+  const [segment, setSegment] = useState<'activity' | 'workspaces'>('activity')
   const [all, showAll] = useState(false)
   const [query, search] = useState('')
   const open = useOpenHomeWorkspace(data.allClients)
   const hosts = useMemo(
     () => data.sortedHosts.filter((host) => data.hostStates[host.id] === 'connected'),
     [data.sortedHosts, data.hostStates]
+  )
+  const hostNames = useMemo(
+    () => new Map(hosts.map((host) => [host.id, homeComputerTitle(host)])),
+    [hosts]
   )
   const { rawSections, computerOf, loadingRepos } = useHomeWorkspaceSections({
     hosts,
@@ -110,7 +118,10 @@ export function ComputerProjects({
               accessibilityRole="button"
               accessibilityState={{ expanded: shown }}
               style={styles.row}
-              onPress={() => expand(shown ? undefined : section.key)}
+              onPress={() => {
+                expand(shown ? undefined : section.key)
+                setSegment('activity')
+              }}
             >
               <FolderGit2 size={18} color={colors.accentBlue} />
               <View style={styles.body}>
@@ -121,59 +132,44 @@ export function ComputerProjects({
                   </Text>
                 )}
               </View>
-              <Text style={styles.meta}>{section.data.length}</Text>
+              {!shown && <Text style={styles.meta}>{section.data.length}</Text>}
               <Arrow size={16} color={colors.textMuted} />
             </Pressable>
-            {shown &&
-              section.data.map(({ row }) => {
-                const hostId = computerOf.get(row)
-                if (!hostId) {
-                  return null
-                }
-                const name =
-                  distinctLabels(
-                    section.title,
-                    row.displayName,
-                    row.repo,
-                    shortBranchName(row.branch)
-                  )
-                    .slice(1)
-                    .join(' · ') || label('openWorkspace', 'Open workspace', 'Werkruimte openen')
-                return (
-                  <View
-                    key={JSON.stringify([hostId, row.hostId, row.worktreeId])}
-                    style={styles.child}
-                  >
-                    <Pressable
-                      accessibilityRole="button"
-                      style={styles.row}
-                      onPress={() => open(row, hostId)}
-                    >
-                      <Text style={[styles.title, styles.body]}>{name}</Text>
-                      <ChevronRight size={16} color={colors.textMuted} />
-                    </Pressable>
-                    {[...(row.agents ?? [])]
-                      .sort((a, b) => b.updatedAt - a.updatedAt)
-                      .map((agent) => (
-                        <Pressable
-                          accessibilityRole="button"
-                          key={agent.paneKey}
-                          style={styles.row}
-                          onPress={() => open(row, hostId, agent.paneKey)}
-                        >
-                          <MessageSquare size={15} color={colors.textMuted} />
-                          <Text style={[styles.body, styles.chat]} numberOfLines={2}>
-                            {sessionSubject(agent, row.displayName, row.repo) ||
-                              agentListTitle(agent)}
-                          </Text>
-                          <Text style={styles.meta}>
-                            {agentStateLabel(agentDotState(agent, data.agentList.now), t)}
-                          </Text>
-                        </Pressable>
-                      ))}
-                  </View>
-                )
-              })}
+            {shown && (
+              <MobileSegmentedControl
+                tabs
+                fill
+                largeTargets
+                selected={segment}
+                onSelect={setSegment}
+                segments={[
+                  {
+                    value: 'activity',
+                    label: label('liveActivity', 'Live activity', 'Liveactiviteit')
+                  },
+                  { value: 'workspaces', label: label('workspaces', 'Workspaces', 'Werkruimtes') }
+                ]}
+              />
+            )}
+            {shown && segment === 'activity' && (
+              <ComputerProjectActivity
+                section={section}
+                computerOf={computerOf}
+                hostNames={hostNames}
+                now={data.agentList.now}
+                label={label}
+                open={open}
+              />
+            )}
+            {shown && segment === 'workspaces' && (
+              <ProjectWorkspaces
+                section={section}
+                computerOf={computerOf}
+                open={open}
+                now={data.agentList.now}
+                fallbackLabel={label('openWorkspace', 'Open workspace', 'Werkruimte openen')}
+              />
+            )}
           </View>
         )
       })}
@@ -199,6 +195,58 @@ export function ComputerProjects({
       )}
     </View>
   )
+}
+
+function ProjectWorkspaces({
+  section,
+  computerOf,
+  open,
+  now,
+  fallbackLabel
+}: {
+  section: Section
+  computerOf: WeakMap<Worktree, string>
+  open: ReturnType<typeof useOpenHomeWorkspace>
+  now: number
+  fallbackLabel: string
+}) {
+  const t = useMobileTranslation()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(sheet)
+  return section.data.map(({ row }) => {
+    const hostId = computerOf.get(row)
+    if (!hostId) {
+      return null
+    }
+    const name =
+      distinctLabels(section.title, row.displayName, row.repo, shortBranchName(row.branch))
+        .slice(1)
+        .join(' · ') || fallbackLabel
+    return (
+      <View key={JSON.stringify([hostId, row.hostId, row.worktreeId])} style={styles.child}>
+        <Pressable accessibilityRole="button" style={styles.row} onPress={() => open(row, hostId)}>
+          <Text style={[styles.title, styles.body]}>{name}</Text>
+          <ChevronRight size={16} color={colors.textMuted} />
+        </Pressable>
+        {[...(row.agents ?? [])]
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+          .map((agent) => (
+            <Pressable
+              accessibilityRole="button"
+              key={agent.paneKey}
+              style={styles.row}
+              onPress={() => open(row, hostId, agent.paneKey)}
+            >
+              <MessageSquare size={15} color={colors.textMuted} />
+              <Text style={[styles.body, styles.chat]} numberOfLines={2}>
+                {sessionSubject(agent, row.displayName, row.repo) || agentListTitle(agent)}
+              </Text>
+              <Text style={styles.meta}>{agentStateLabel(agentDotState(agent, now), t)}</Text>
+            </Pressable>
+          ))}
+      </View>
+    )
+  })
 }
 
 const sheet = themedStyleSheet((colors) => ({

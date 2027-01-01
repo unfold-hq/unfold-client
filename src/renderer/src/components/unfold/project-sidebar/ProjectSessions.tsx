@@ -40,6 +40,7 @@ import { NoFolderYet } from './NoFolderYet'
 import { AgentActivity, ThreadGroupActivity } from './SidebarAgentActivity'
 import { threadAgentActivity } from './sidebar-agent-activity'
 import { ProjectFolderSection } from './ProjectFolderSection'
+import { ProjectActivity } from './ProjectActivity'
 import { startInFolder } from './start-in-folder'
 import {
   ancestry,
@@ -299,6 +300,9 @@ function ProjectSessions({
         )}
       </div>
       {project.key !== NO_PROJECT && <LeadRow project={project} />}
+      {project.key !== NO_PROJECT && (
+        <ProjectActivity name={label} repoIds={project.repoIds} onOpen={actions.open} />
+      )}
 
       <ProjectChatSources
         key={seed ? JSON.stringify([seed.question, seed.sources.map((row) => row.key)]) : 'closed'}
