@@ -112,6 +112,8 @@ There is one for Windows, one for Linux and one for Macs with an Apple chip, and
 - Nothing is signed by Apple or Microsoft, so a person confirms the first start once.
 - The Mac app never uses the login keychain for its own secrets. macOS ties a keychain item to one signed build, so with our signature every release would ask for the login password. The app seals its secrets with a key of its own, `unfold-secret-key.json` in its data folder, readable by the person only (`src/main/host/own-key-storage.ts`), and Chromium gets `use-mock-keychain`. That is weaker than the keychain: a program that can read the person's files can open them, as with an SSH key without a passphrase. With a Developer ID certificate the keychain can come back. What a version up to 0.4.0 sealed is not read again, so the person signs in once more.
 
+The plugin host reports `host-key` for the local Mac key and `os-keyring` for a system key store. If it reports `unavailable`, the bundled Unfold plugin looks for a separate file and misses an existing encrypted login.
+
 ## Tell people about a new version
 
 `OwnReleaseCheck` asks `https://unfoldhq.dev/desktop/download/release.json` when the app starts and once a day. It sends no cookies and nothing about the person or the computer beyond what every web request holds. The file holds a number `build` that grows with the version (`release-number.ts`: 0.1.0 is 1000). When it is higher than that of the app, the app shows a notice with a button that opens `https://unfoldhq.dev/desktop`. That address is fixed in the app, so the file can never send people elsewhere. The app downloads and installs nothing by itself. People turn the question off in Settings, General.
@@ -161,7 +163,8 @@ The import is one commit, `chore: import Orca <version>`, without the makers' ow
 3. Look for new addresses: `check-no-maker-hosts.mjs` on the official app lists them. Add new ones to `maker-hosts.mjs`.
 4. Run the typecheck and the tests of the touched folders, build and check, the phone app too.
 5. Put the new downloads and their checksums in `official-app.json`.
-6. Start it in a closed network and compare what it asks for with the official app.
+6. Start it in a closed network and compare what it asks for with the official app. Use a fresh profile for each build, allow only loopback traffic, and record attempted destinations for the same interval after the window loads. Include child processes such as the GitLab CLI. Repeat with the previous Unfold release to identify changes introduced by the import.
+7. Test a Mac upgrade with a disposable profile and a local test server. Sign in once, change a setting and restart. Replace the app at the same path and start it twice more. Verify authenticated requests without another login, the saved setting, and the unchanged private key and its permissions. Both version fields in the main bundle must show the Unfold build version. Keep the upstream version in the packaged JavaScript manifest for compatibility.
 
 The makers' own updater stays off: `looksForUpdates()` in `src/main/updater/releases/looks-for-updates.ts` is its one switch.
 
