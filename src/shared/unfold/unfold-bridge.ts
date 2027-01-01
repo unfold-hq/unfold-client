@@ -1,3 +1,4 @@
+import type { TransferRequest, TransferResult } from './transfer'
 import type { LeadRequest, LeadResult } from './project-consultation'
 import type { AgentSessionRewindPartlyRestored } from '../agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRewindReason } from '../agent-session/lifecycle/rewind/agent-session-rewind-reasons'
@@ -42,6 +43,7 @@ export type UnfoldBridgeApi = PointingApi & {
   request: (args: { name: string; input?: unknown }) => Promise<UnfoldAnswer>
   /** Hears what the plugin tells while at least one listener stands. */
   listen: (listener: (push: UnfoldPush) => void) => () => void
+  transfer: (input: TransferRequest) => Promise<TransferResult>
   /** False when the folder can't be kept, such as one that Git does not follow. */
   keepFiles: (files: KeptFiles) => Promise<boolean>
   bringFilesBack: (files: KeptFiles) => Promise<BroughtBack>

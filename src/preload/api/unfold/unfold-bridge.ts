@@ -25,6 +25,7 @@ export const unfoldApi = {
       }
     }
   },
+  transfer: (input) => ipcRenderer.invoke('unfold:transfer', input),
   keepFiles: (files) => ipcRenderer.invoke('unfold:keep-files', files),
   bringFilesBack: (files) => ipcRenderer.invoke('unfold:bring-files-back', files),
   consultProject: (args) => ipcRenderer.invoke('unfold:consult-project', args),
