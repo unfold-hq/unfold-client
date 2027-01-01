@@ -45,11 +45,11 @@ export function TransferReview({
       )}
       <details>
         <summary className="cursor-pointer break-words">
-          {t('unfold.pickup.files', 'Review changes to {{count}} files', {
-            count: data.paths.length
+          {t('unfold.pickup.files', 'Review changed files ({{total}})', {
+            total: data.paths.length
           })}
         </summary>
-        <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-all font-mono text-xs">
+        <pre className="max-h-56 overflow-auto scrollbar-sleek whitespace-pre-wrap break-all font-mono text-xs">
           {[data.staged, data.working, data.untracked].filter(Boolean).join('\n')}
         </pre>
       </details>

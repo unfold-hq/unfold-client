@@ -5,13 +5,15 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '#shared/execution-host/execution-host'
 import { transferRequest, type TransferResult } from '#shared/unfold/transfer'
-import type { IpcHandleRegistrar } from '../ipc/lazy-ipc-handle-group'
 import type { Store } from '../persistence/loading-store/store'
 import { receiver } from './transfer-receiver'
 
-export function registerTransfer(ipc: IpcHandleRegistrar, store: Store) {
+export function transferHandler(store: Store) {
   const windows = new WeakMap<Electron.WebContents, Map<string, ReturnType<typeof receiver>>>()
-  ipc.handle('unfold:transfer', async ({ sender }, args: unknown): Promise<TransferResult> => {
+  return async (
+    { sender }: Electron.IpcMainInvokeEvent,
+    args: unknown
+  ): Promise<TransferResult> => {
     try {
       const input = transferRequest.parse(args)
       const repo = store.getRepos().find((row) => row.id === input.repo)
@@ -36,5 +38,5 @@ export function registerTransfer(ipc: IpcHandleRegistrar, store: Store) {
     } catch {
       return { kind: 'unavailable' }
     }
-  })
+  }
 }

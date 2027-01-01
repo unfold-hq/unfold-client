@@ -83,9 +83,8 @@ export function IncomingTransfers({ link, repo }: { link: Binding; repo: string 
       }
     } catch {
       setFailed(true)
-    } finally {
-      setBusy(false)
     }
+    setBusy(false)
   }
   async function prepare() {
     const result = await window.api.unfold?.transfer({ action: 'prepare', repo, target })

@@ -38922,6 +38922,24 @@
       "recheck": "Unchanged conclusion needs new evidence",
       "old": "Old evidence",
       "new": "New passage"
+    },
+    "pickup": {
+      "done": "Restored here. Open this folder in Unfold to continue.",
+      "error": "Could not confirm the transfer. Check the original repository, receiving key and connection before retrying. Do not start a second agent.",
+      "prepare": "Prepare to receive a session",
+      "keep": "Give this public address to the sending computer. Keep this window open until the transfer finishes.",
+      "address": "Public receiving address",
+      "check": "Check for transfers",
+      "review": "Review transfer {{id}}",
+      "title": "Continue on this computer",
+      "until": "Available until {{time}}",
+      "summary": "Conversation",
+      "decisions": "Decisions",
+      "tasks": "Next steps",
+      "files": "Review changed files ({{total}})",
+      "exclusions": "Restoring moves control here and creates a separate Git worktree. Terminals and running agents stay behind. No agent starts automatically.",
+      "accept": "Restore and take over",
+      "later": "Not now"
     }
   }
 }

@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { createDecipheriv, createHash, generateKeyPair, privateDecrypt } from 'node:crypto'
 import { promisify } from 'node:util'
 import { z } from 'zod'
@@ -9,20 +10,24 @@ import {
 } from '#shared/unfold/transfer'
 import { restoreWorktree, verifyRepository, verifyWorktree } from './transfer-worktree'
 
-const snapshot = z
-  .object({
-    version: z.literal(1),
-    session: transferSession,
-    recipient: z.string(),
-    origin: z.string().regex(/^(https:\/\/|git@)[\w.-]+[/:][\w./-]+$/),
-    base: z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/),
-    paths: z.array(z.string()).max(128),
-    staged: z.string(),
-    working: z.string(),
-    untracked: z.string(),
-    notes: z.object({ conversation: z.string(), decisions: z.string(), tasks: z.string() }).strict()
-  })
-  .strict()
+const snapshot = lazyZodSchema(() =>
+  z
+    .object({
+      version: z.literal(1),
+      session: transferSession,
+      recipient: z.string(),
+      origin: z.string().regex(/^(https:\/\/|git@)[\w.-]+[/:][\w./-]+$/),
+      base: z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/),
+      paths: z.array(z.string()).max(128),
+      staged: z.string(),
+      working: z.string(),
+      untracked: z.string(),
+      notes: z
+        .object({ conversation: z.string(), decisions: z.string(), tasks: z.string() })
+        .strict()
+    })
+    .strict()
+)
 const hash = (text: string | Buffer) => createHash('sha256').update(text).digest('hex')
 
 export async function receiver(target: string) {
