@@ -10,7 +10,7 @@ import { translate as t } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { resolveRepoSlug } from '@/lib/workspace/catalog/repo-slug-index'
-import { openReviews } from '@/lib/workspace/tabs/review-tabs'
+import { openReviews } from '@/components/review-context/review-tabs'
 import { lookupGitHubWorkItemByOwnerRepoForSource } from '@/lib/work-items/github/github-work-item-source-lookup'
 import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-context'
 import {

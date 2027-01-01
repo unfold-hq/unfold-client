@@ -1,4 +1,4 @@
-import { useReviews } from '@/lib/workspace/tabs/review-tabs'
+import { useReviews } from '../review-context/review-tabs'
 import { lazy, Suspense } from 'react'
 import { GitPullRequest } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'

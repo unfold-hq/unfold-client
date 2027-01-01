@@ -6,7 +6,7 @@ import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { splitGitRemoteKey } from '#shared/git/remotes/git-remote-identity'
 import { getTaskEligibleRepos } from '#shared/work-items/task-repo-selection'
 import type { Repo } from '#shared/repository/repo-types'
-import type { Review } from '@/lib/workspace/tabs/review-tabs'
+import type { Review } from '../review-context/review-tabs'
 
 export function reviewSources(repos: readonly Repo[], providers: readonly string[]) {
   return getTaskEligibleRepos(repos).flatMap((repo) => {
