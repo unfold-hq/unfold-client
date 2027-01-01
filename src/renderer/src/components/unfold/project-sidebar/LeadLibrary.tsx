@@ -1,10 +1,9 @@
-import { useIntlLocale } from '@/i18n/use-translate'
 import { useState } from 'react'
 import { createNonSecureContextUuid as uid } from '#shared/identifiers/non-secure-context-uuid'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { changed, latest, type Evidence, type Note } from './lead-book'
 import { RoutingRules, ShareNote, type Exchange } from './LeadRouting'
 export type { Exchange, Transfer } from './LeadRouting'
@@ -154,6 +153,34 @@ export function LeadLibrary({ chat, exchange }: { chat: Chat; exchange: Exchange
   )
 }
 
+async function importExcerpt(
+  file: File,
+  t: ReturnType<typeof useTranslate>,
+  warn: (message: string) => void,
+  setEditor: Chat['setEditor']
+) {
+  warn('')
+  if (file.size > 3200 || !/\.(txt|md|csv)$/i.test(file.name)) {
+    warn(
+      t('unfold.library.size', 'Choose a text, Markdown or CSV excerpt of up to 800 characters.')
+    )
+    return
+  }
+  const text = await file.text().catch(() => null)
+  if (text === null) {
+    warn(
+      t('unfold.library.unreadable', 'Could not read the file. Check access and choose it again.')
+    )
+    return
+  }
+  if (text.length > 800 || text.includes('\0')) {
+    warn(
+      t('unfold.library.size', 'Choose a text, Markdown or CSV excerpt of up to 800 characters.')
+    )
+    return
+  }
+  setEditor((previous) => previous ?? { title: file.name.slice(0, 160), text, inputs: [] })
+}
 function NoteEditor({ chat }: { chat: Chat }) {
   const t = useTranslate()
   const { change } = chat.log
@@ -179,34 +206,11 @@ function NoteEditor({ chat }: { chat: Chat }) {
       setEditor(undefined)
     }
   }
-  async function file(file: File) {
-    warn('')
-    if (file.size > 3200 || !/\.(txt|md|csv)$/i.test(file.name)) {
-      warn(
-        t('unfold.library.size', 'Choose a text, Markdown or CSV excerpt of up to 800 characters.')
-      )
-      return
-    }
-    const text = await file.text().catch(() => null)
-    if (text === null) {
-      warn(
-        t('unfold.library.unreadable', 'Could not read the file. Check access and choose it again.')
-      )
-      return
-    }
-    if (text.length > 800 || text.includes('\0')) {
-      warn(
-        t('unfold.library.size', 'Choose a text, Markdown or CSV excerpt of up to 800 characters.')
-      )
-      return
-    }
-    setEditor({ title: file.name.slice(0, 160), text, inputs: [] })
-  }
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const first = e.currentTarget.files?.item(0)
     e.currentTarget.value = ''
     if (first) {
-      void file(first)
+      void importExcerpt(first, t, warn, setEditor)
     }
   }
   return (

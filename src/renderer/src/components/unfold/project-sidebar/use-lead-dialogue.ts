@@ -152,8 +152,15 @@ function useLeadState(chats: ThreadLine[], agent: LeadAgent, identity: string) {
     setSaving(false)
   }
   return {
-    serial,
-    locked,
+    begin: () => {
+      locked.current = true
+      return ++serial.current
+    },
+    finish: () => {
+      locked.current = false
+    },
+    active: (id: number) => serial.current === id,
+    busy: () => locked.current,
     setTurns,
     setPending,
     setError,
@@ -241,7 +248,7 @@ export function useLeadDialogue(
   identity: string
 ) {
   const t = useTranslate()
-  const { serial, locked, setTurns, setPending, setError, data } = useLeadState(
+  const { begin, finish, active, busy, setTurns, setPending, setError, data } = useLeadState(
     chats,
     agent,
     identity
@@ -265,7 +272,7 @@ export function useLeadDialogue(
     log
   } = data
   async function submit(prepared: Review) {
-    if (locked.current) {
+    if (busy()) {
       return
     }
     const { snapshot, question, read, notes } = prepared
@@ -286,16 +293,15 @@ export function useLeadDialogue(
       )
       return
     }
-    const id = ++serial.current
-    locked.current = true
+    const id = begin()
     setPending(question)
     setDraft('')
     setReview(undefined)
     const result = await askPrepared(prepared)
-    if (id !== serial.current) {
+    if (!active(id)) {
       return
     }
-    locked.current = false
+    finish()
     setPending('')
     if (result.kind !== 'guide') {
       setDraft((value) => value || question)
@@ -340,7 +346,7 @@ export function useLeadDialogue(
   }
   async function send() {
     const question = draft.trim()
-    if (!question || locked.current) {
+    if (!question || busy()) {
       return
     }
     if (question.length > 2000) {
@@ -384,20 +390,16 @@ export function useLeadDialogue(
       setTab('context')
       return
     }
-    const id = ++serial.current
-    locked.current = true
+    const id = begin()
     setPending(question)
     setDraft('')
-    const { matches, partial } = await searchProject(
-      input,
-      question,
-      t,
-      () => id === serial.current
-    ).catch(() => ({
-      matches: new Map<string, { text: string; score: number }>(),
-      partial: new Set(picked)
-    }))
-    if (id !== serial.current) {
+    const { matches, partial } = await searchProject(input, question, t, () => active(id)).catch(
+      () => ({
+        matches: new Map<string, { text: string; score: number }>(),
+        partial: new Set(picked)
+      })
+    )
+    if (!active(id)) {
       return
     }
     const snapshot = projectSnapshot(project, input, t, matches)
@@ -413,7 +415,7 @@ export function useLeadDialogue(
       .slice(-3)
       .flatMap((turn) => [turn.question.slice(0, 1200), turn.answer.slice(0, 1200)])
     const prepared = { question, snapshot, read, notes: references, earlier, agent }
-    locked.current = false
+    finish()
     setPending('')
     if (read.length || references.length || earlier.length) {
       setReview(prepared)

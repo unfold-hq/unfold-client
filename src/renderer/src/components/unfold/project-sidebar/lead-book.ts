@@ -22,7 +22,7 @@ export type Turn = {
   agent?: LeadAgent
   facts?: LeadFact[]
 }
-export type Revision = { text: string; at: number; inputs: Evidence[] }
+type Revision = { text: string; at: number; inputs: Evidence[] }
 export type Note = {
   id: string
   title: string
