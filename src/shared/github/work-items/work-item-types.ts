@@ -77,6 +77,7 @@ export type GitHubWorkItem = {
   mergeable?: PRMergeableState
   autoMergeEnabled?: boolean
   autoMergeAllowed?: boolean | null
+  mergeQueuePosition?: number
   mergeQueueRequired?: boolean | null
   /** False only when GitHub reports the viewer lacks write access to the PR's repository. */
   viewerCanMerge?: boolean | null

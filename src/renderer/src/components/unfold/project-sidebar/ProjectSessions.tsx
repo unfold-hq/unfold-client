@@ -1,4 +1,3 @@
-import { SessionPullRequests } from '../../native-chat/tools/pull-requests/SessionPullRequests'
 import { desktopAction } from '../desktop-measurements'
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { ProjectLead } from './ProjectLead'
@@ -195,7 +194,6 @@ export function ProjectSessions({
             )
           }
         />
-        <SessionPullRequests thread={line.thread} />
       </SessionRow>
     )
   }

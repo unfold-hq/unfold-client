@@ -37420,8 +37420,6 @@
   },
   "unfold": {
     "reviewFailed": "Could not open this pull request. Check the repository and GitHub account, then retry.",
-    "reviewMissing": "Add the checkout for {{slug}} to review this pull request here.",
-    "reviewAdd": "Add repository",
     "running": {
       "here": "This computer",
       "remote": "Remote computer",

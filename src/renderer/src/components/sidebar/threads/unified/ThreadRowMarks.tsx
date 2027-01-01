@@ -1,3 +1,4 @@
+import { SessionPullRequests } from '@/components/native-chat/tools/pull-requests/SessionPullRequests'
 import { Terminal } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import type { UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
@@ -23,9 +24,11 @@ export function ThreadRowMarks({
   const { repo, worktree } = thread
   return (
     <>
-      {view.reviews && repo && worktree.branch ? (
-        <ThreadReviewMark worktree={worktree} repo={repo} />
-      ) : null}
+      <SessionPullRequests thread={thread}>
+        {view.reviews && repo && worktree.branch ? (
+          <ThreadReviewMark worktree={worktree} repo={repo} />
+        ) : null}
+      </SessionPullRequests>
       {view.agentIcon ? (
         <span aria-hidden className="flex h-5 w-3.5 shrink-0 items-center justify-center">
           <ThreadAgentIcon thread={thread} />
