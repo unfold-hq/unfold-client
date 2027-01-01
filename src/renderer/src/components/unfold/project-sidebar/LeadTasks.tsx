@@ -67,6 +67,11 @@ function Task({ chat, visit, row, draft }: { row: Job } & Props) {
       ) : (
         <p className="whitespace-pre-wrap">{row.text}</p>
       )}
+      {editable && row.condition && row.original && !row.text.trimEnd().endsWith(row.condition) && (
+        <Button size="sm" variant="outline" onClick={() => edit({ text: row.original })}>
+          {t('unfold.routes.restoreMessage', 'Restore original message')}
+        </Button>
+      )}
       <Workspace chat={chat} row={row} edit={edit} />
       <Conditions chat={chat} row={row} edit={edit} />
       {editable && to !== 'here' && (

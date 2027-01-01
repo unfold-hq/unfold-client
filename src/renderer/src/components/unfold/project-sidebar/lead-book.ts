@@ -57,6 +57,7 @@ export type Job = {
   text: string
   reason?: string
   condition?: string
+  original?: string
   revision?: number
   folder?: string
   tools?: string
@@ -99,7 +100,17 @@ export function blankBook(): LeadBook {
   return { jobs: [], notes: [], seen: [], limit: 2, budget: '' }
 }
 export function job(text: string, to: Job['to'] = 'here', reason?: string): Job {
-  return { id: uid(), text, to, reason, condition: conditionOf(text), context: [], state: 'draft' }
+  const condition = conditionOf(text)
+  return {
+    id: uid(),
+    text,
+    to,
+    reason,
+    condition,
+    original: condition ? text : undefined,
+    context: [],
+    state: 'draft'
+  }
 }
 export function latest(note: Note): Evidence {
   const version = note.versions.at(-1)!

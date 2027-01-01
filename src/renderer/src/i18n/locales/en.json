@@ -38839,7 +38839,8 @@
       "ticket": "Same Work Item · {{place}}",
       "ties": "Several chats match this Work Item. Choose one.",
       "hold": "Keep this condition with the request",
-      "restore": "Restore the original condition at the end before continuing."
+      "restore": "Restore the original condition at the end before continuing.",
+      "restoreMessage": "Restore original message"
     },
     "events": {
       "scope": "Changes from retained session events since the last checkpoint. A history gap may hide transitions.",
