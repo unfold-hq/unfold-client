@@ -485,22 +485,30 @@ function runOxlintScan(root, scan, files, cwd = root, env = process.env) {
   return parseOxlintOutput(result.stdout, scan.label).diagnostics ?? []
 }
 
+function pathBatches(files) {
+  return groupByPathLength(files.map((file) => ({ paths: [file] }))).map((batch) =>
+    batch.flatMap((item) => item.paths)
+  )
+}
+
 /** ast-grep matches as Oxlint-shaped diagnostics. */
 export function runAstGrepScan(root, files) {
-  return scanAddedLineRules(root, files).map((match) => ({
-    filename: match.file,
-    code: `ast-grep(${match.ruleId})`,
-    message: match.message,
-    labels: [
-      {
-        span: {
-          line: match.range.start.line + 1,
-          offset: match.range.byteOffset.start,
-          length: match.range.byteOffset.end - match.range.byteOffset.start
+  return pathBatches(files)
+    .flatMap((batch) => scanAddedLineRules(root, batch))
+    .map((match) => ({
+      filename: match.file,
+      code: `ast-grep(${match.ruleId})`,
+      message: match.message,
+      labels: [
+        {
+          span: {
+            line: match.range.start.line + 1,
+            offset: match.range.byteOffset.start,
+            length: match.range.byteOffset.end - match.range.byteOffset.start
+          }
         }
-      }
-    ]
-  }))
+      ]
+    }))
 }
 
 /** Apps compare the list's dates as text and never with a clock, so a wrong one must not land. */
@@ -573,15 +581,7 @@ export function main(
       ? typeAwareScanGroups(root, scanFiles)
       : [{ files: scanFiles, env: process.env }]
     const found = groups.flatMap(({ files, env }) =>
-      groupByPathLength(files.map((file) => ({ file, paths: [file] }))).flatMap((batch) =>
-        runOxlintScan(
-          root,
-          scan,
-          batch.map((item) => item.file),
-          root,
-          env
-        )
-      )
+      pathBatches(files).flatMap((batch) => runOxlintScan(root, scan, batch, root, env))
     )
     const diagnostics = found.filter(
       (diagnostic) =>
