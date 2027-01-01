@@ -4,15 +4,43 @@ Kies links een project en open **Project lead** boven de chats. Bij meerdere ser
 
 ## Begin met één gesprek
 
-Open **Project lead** boven de chats. De sessie verschijnt in de werkruimte. Je kunt ondertussen naar een andere chat gaan en later terugkomen. Typ je vraag. Gebruik de microfoon om te dicteren. Staat dicteren uit, kies dan **Set up dictation** om de spraakinstellingen te openen. Druk op Enter om te versturen. Een voorbeeld aanklikken vult alleen het tekstvak. Je hoeft geen server te kiezen of gesprekken aan te vinken. Stel gerust een vervolgvraag zoals “Welke daarvan wacht op mij?” Klik op een bron om de oorspronkelijke chat te openen.
+Een gewone chat houdt zijn bestemming, ook als je Project lead open hebt. Open **Chat** in Project lead om over het project te praten. Met **…** wissel je tussen Codex en Claude. Zonder selectie gaat alleen je vraag naar de gekozen AI. Een modelaanvraag kan geld kosten. **Stop** houdt een laat antwoord uit beeld. De gestarte aanvraag kan nog kosten maken.
 
-De projectleider zoekt op woorden uit je vraag in de beschikbare geschiedenis van ingebouwde projectchats, ook bij uitgestelde en afgeronde gesprekken. Voor chats zonder bereikbare geschiedenis gebruikt hij de beschikbare fragmenten. De gekozen AI ontvangt je vraag, maximaal drie eerdere vragen en antwoorden, en mapnamen. Uit maximaal veertig chats ontvangt de AI de titel, status en een kort fragment. De beste overeenkomsten komen eerst. Bij gelijke scores krijgen recente chats voorrang. Dit kan geld kosten. Een fragment geeft geen volledig beeld. Controleer belangrijke conclusies in de bron. Via **…** kun je de AI wijzigen. De app bewaart vragen, antwoorden en je concept op dit apparaat per profiel, project en verbinding. Stoppen voorkomt dat een laat antwoord verschijnt. Een gestarte aanvraag kan nog kosten maken.
+**Needs you** toont eerst wie op je wacht. Klik nogmaals op het filter voor alle projectchats. Bij een open tekstvraag in een verbonden ingebouwde chat kun je hier antwoorden. Desktop koppelt het concept aan de machine, sessie, vraag en revisie. De host controleert de revisie. Is de vraag ondertussen ingetrokken of vervangen, kijk dan bij **Local answer drafts**. Meerkeuzevragen, samengestelde vragen en toestemmingen behandel je bij de bron. Een chat zonder bevestigde status blijft herkenbaar. Het projecttotaal staat los van de selectie voor een vraag. Met **Mark overview as seen** leg je de stand van het hele overzicht vast. **New or changed** toont nieuwe gebeurtenissen sinds die stand, ook wanneer een chat alweer dezelfde status heeft. Klap de rij uit voor de tijden. Het overzicht gebruikt de bewaarde statusgeschiedenis van de host. Bij een onderbreking of een lange afwezigheid kunnen stappen ontbreken. Een verdwenen chat staat apart tot het volgende ijkpunt.
 
-## Werk doorsturen
+## Kies de bronnen
 
-Typ bijvoorbeeld “Stuur naar Frontend: controleer de navigatie op mobiel”. Als precies één chat de titel Frontend heeft en die ingebouwde chat open is, gaat de opdracht rechtstreeks naar die chat. De gebruikelijke kosten en rechten gelden. Open de bron om het resultaat te bekijken. Een ontvangstbevestiging betekent dat de chat de opdracht heeft aangenomen.
+1. Kies **Sources**. Vink chats, notities of rapporten aan, samen maximaal veertig. Je kunt daarnaast eerdere vragen en antwoorden afzonderlijk meenemen uit de laatste drie uitwisselingen, maximaal 1.200 tekens per vraag of antwoord.
+2. Stel je vraag. Desktop zoekt via je verbonden machines in de gekozen chats. Bekijk per bron de titel, map, status en passage van maximaal 800 tekens. Een onvolledige geschiedenis kan tot een onvolledig antwoord leiden. Je kunt terug naar je concept zonder een modelaanvraag te doen.
+3. Bevestig de getoonde selectie. Alleen de gekozen gegevens gaan mee. Na een geslaagd antwoord wordt de selectie gewist. Open bij een bevinding het letterlijke fragment of de oorspronkelijke chat. Controleer zelf of het citaat de conclusie ondersteunt. **Continue from this finding** neemt alleen deze bevinding en de bijbehorende bron mee naar een nieuw concept.
 
-Bij een minder duidelijke opdracht kan de projectleider een bericht voorstellen. Lees de bestemming, pas de tekst aan en kies **Send message** of **Dismiss**. Voor meerdere ontvangers gebruik je **Ask chats**.
+De bronnenlijst onderscheidt meegestuurde invoer, opgevraagde chatgeschiedenis en aangehaalde bronnen. Een passend recent fragment kan een zoekactie in de geschiedenis overbodig maken. De app kan niet bepalen welke woorden het model heeft gelezen. Een bron houdt de versie of het tijdstip van de aanvraag. De lijst signaleert latere wijzigingen.
+
+Met **Compare two independent chats** start je A en B afzonderlijk. Controleer vooraf de gemeenschappelijke vraag en vastgelegde fragmenten. Kies voor de eerste vraag per kant de gewenste AI. Iedere kant begint zonder eerdere antwoorden en behoudt die keuze. Vervolgvragen nemen de laatste drie uitwisselingen van die kant mee. Klap de eerdere berichten open om de precieze invoer te zien. Elke aanvraag kan geld kosten. Beide analyses blijven bij het lokale gesprek tot je het wist.
+
+## Bewaar projectkennis
+
+Vragen, antwoorden, gebruikte fragmenten, concepten, notities, regels en opdrachtstatussen staan lokaal per profiel, project en verbinding. Andere apparaten lezen ze niet automatisch. **Add a note** bewaart afspraken en instructies. Importeer korte tekst-, Markdown- of CSV-bestanden. Teksten tot 800 tekens kun je als bron selecteren. Voor langere verslagen kun je een eigen uittreksel maken.
+
+**Save as report** opent een bewerkbare kopie. Bij dezelfde vraagtitel kan een nieuwe versie aan een eerder verslag worden toegevoegd. Markeer een versie als goedgekeurd om gewijzigde en ontbrekende bronnen te zien. De vergelijking toont oude en nieuwe alinea’s. Bij een ongewijzigde conclusie met een weggevallen bron kun je het vorige bewijs nog openen. Een herkenbare bevinding verwijst naar haar eigen bron. Bij vrije tekst vergelijkt Desktop alle invoer van het verslag. Je kunt de laatste versie als Markdown opslaan. Een wekelijkse herinnering verschijnt in Project lead zodra het verslag aan een controle toe is. **Prepare update** zet een vraag klaar. Kies de actuele bronnen en bevestig zelf de aanvraag.
+
+Met **Find a decision and its assignments** zoek je in de versies, vragen en bestemmingen van dit project. Bekijk een getroffen opdracht of vervang de bijlage van een concept door een nieuwe versie van maximaal 800 tekens. Al verstuurde opdrachten behouden hun oorspronkelijke kopie.
+
+**Prepare a decision for a colleague** maakt een los tekstbestand met de gekozen datum, besluittekst en eventueel een openbare HTTPS-verwijzing. Controleer de voorvertoning en de toegang tot de verwijzing zelf. Er worden geen brontitels, citaten of rechten toegevoegd. Je deelt het bestand zelf.
+
+Je kunt een besluit één keer beschikbaar maken voor een ander lokaal project binnen hetzelfde profiel en dezelfde verbinding. Schrijf alleen wat het andere project mag zien. Alleen die tekst komt mee. Het aanbod vervalt bij gebruik, na tien minuten of bij het sluiten van het venster. Een aanvaard concept is een eigen kopie. Wissen van een notitie of het lokale gesprek verwijdert geen eerdere kopieën uit opdrachten, andere gesprekken of exports.
+
+## Werk verdelen
+
+Typ **@** in een leeg veld of klik op de bestemming. Zoek op chat, werkmap of Work Item. Vergelijk bij gelijke namen de machine, agent en activiteit. Een expliciete bestemming krijgt voorrang. Ook “Stuur naar Frontend: controleer de navigatie op mobiel” maakt eerst een concept. Bij dubbele namen kies je zelf.
+
+**Preview routes locally** verdeelt je tekst in concepten zonder modelaanvraag. Je kunt bij **Sources → Local routing rules** eigen woordgroepen instellen en uitproberen. Ideeën en vragen blijven bij Project lead. Een letterlijke verwijzing naar een uniek Work Item krijgt voorrang boven een gelijkende titel. Bij meerdere overeenkomsten kies je zelf. Herkende Nederlandse en Engelse voorwaarden en ontkenningen blijven gemarkeerd bij de hele opdracht. Een bewerking die de gemarkeerde tekst weglaat blokkeert de overdracht. Met **Restore original message** haal je de oorspronkelijke tekst terug. Daarna kun je het gedeelte vóór de voorwaarde aanpassen. Controleer altijd de verdeling. Bij een gewone vraag aan Project lead kan ook de AI een verdeling voorstellen op basis van de gekozen bronnen.
+
+1. Bekijk onder **Work** per deel de bestemming en tekst. Kies met **@** een andere ontvanger of zet het stuk terug in je concept bij Project lead. Een nieuwe chat krijgt een concept. Beheerd werk gaat als concept naar het projectgesprek met Unfold.
+2. Voeg desgewenst geselecteerde notities toe. Controleer de exacte inhoud, eventuele benodigde hulpmiddelen en de werkmap. Bij een gewijzigde notitie moet je de oude versie losmaken of vervangen. Bij een bestaande bestemming controleert **Check destination** het sessiejournaal, het pad van de werkmap en eventueel de opgegeven MCP-hulpmiddelen. De browsercontrole vereist een gemelde navigatiefunctie. Bekijk de instellingen en bijlagen opnieuw na een wissel van bestemming. Een opdracht neemt geen bestanden uit de werkmap mee.
+3. Koppel vervolgwerk aan een eerder resultaat. Reserveer eventueel een gedeelde voorziening met dezelfde naam. Binnen deze lokale lijst blijven de chat, de plaats en die voorziening bezet tot je de uitkomst controleert of de plaats vrijgeeft. Andere vensters met dezelfde lokale gegevens zien de wijzigingen. Met **Join existing test** volg je de eigenaar. Je kunt het gecontroleerde resultaat voor jouw opdracht aanvaarden zonder nog een test te starten. Andere apparaten en projecten vallen buiten deze grens.
+4. Met **Personal chat limits** plan je het aantal beschikbare plaatsen en een eigen raming in dollars voor de lijst. Bij een ingevuld budget blokkeert ook een ontbrekende raming. Met **Plan a combination** zie je per geselecteerd concept wat er samen past. **Refresh tracker order** gebruikt de volgorde van de opgehaalde ticketlijsten van een gekoppeld project. Ongekoppelde opdrachten volgen in volgorde van aanmaken. De volgorde is een momentopname. Je kunt de teamlimieten van een gevonden ticket opvragen. De persoonlijke raming is geen live saldo. Werkelijke kosten kunnen afwijken. Ploeg blijft verantwoordelijk voor toestemming, budget en uitvoering van beheerd werk.
+5. Met **Send to this chat** kan betaald werk starten. De opdracht krijgt een unieke referentie. Bij een onderbreking blijft de ontvangst onzeker. Open de bestemming en kies **Check receipt and reply**. Desktop zoekt in het journaal van de ontvanger naar het kenmerk, de instructieversie, de volledige tekst en de gekozen bronnen. De controle vergelijkt ook de gemelde instelling voor rechten en de vereiste hulpmiddelen met de eerdere controle. Ontbrekende regels en gewijzigde instellingen houden het vervolg tegen. Onbekende rechten blijven onbekend. Een ontvangstbewijs bewijst geen uitvoering. Controleer of het antwoord de gewenste uitkomst bewijst. Alleen een door jou gecontroleerd resultaat geeft afhankelijk werk vrij. Een plaats vrijgeven zonder verificatie stopt geen werk.
 
 ## Laat je gesprekken ordenen
 
@@ -24,28 +52,27 @@ De projectleider gebruikt bestaande mappen of maakt een nieuwe hoofdmap in de zi
 
 Open **… → Project conversation** voor het gesprek met de gekoppelde server. Meld je zo nodig aan bij Unfold en kies het bijbehorende project. Je ziet je eigen gesprek met dat project. Vraag bijvoorbeeld “Wat houdt de oplevering tegen?” Druk op Enter om je vraag te stellen. Shift+Enter begint een nieuwe regel.
 
-Controleer bij een voorstel de volledige opdracht, de bestemming en de getoonde kosten voordat je beslist. Met **Decline** wijs je een voorstel af. **Stop response** stopt het antwoord dat nog wordt geschreven. Het stopt geen werk dat al is gestart.
+Controleer bij een voorstel de volledige opdracht, de bestemming en de getoonde kosten voordat je beslist. Vlak voor je keuze haalt de app het voorstel opnieuw op. Veranderde of gesloten voorstellen moet je opnieuw bekijken. Met **Decline** wijs je een voorstel af. **Stop response** stopt het antwoord dat nog wordt geschreven. Het stopt geen werk dat al is gestart.
 
 ## Eén vraag over meerdere chats
 
 Kies **… → Ask chats**. Een nog niet verstuurde projectvraag komt mee in het lege tekstvak. Typ bijvoorbeeld “Waarom verspringt het scherm als ik een vraag krijg?” Kies de AI die de vraag mag verwerken, Codex of Claude. Druk op Enter om de actie op de knop uit te voeren. Shift+Enter begint een nieuwe regel.
 
-| Keuze            | Wat er gebeurt                                                                                                                                                                                                    |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auto**         | De AI kiest maximaal drie relevante chats, stelt voor elke chat een deelvraag en vergelijkt de resultaten.                                                                                                        |
-| **Pick related** | **Find related chats** toont eerst de voorgestelde chats met de reden en de deelvraag. Haal chats weg of vink andere aan. De volgende knop raadpleegt je selectie. Als je de vraag wijzigt, vervalt het voorstel. |
-| **Manual**       | Je kiest zelf maximaal zes bronnen. Alleen de gekozen chats worden geraadpleegd.                                                                                                                                  |
+| Keuze            | Wat er gebeurt                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Pick related** | **Find related chats** toont eerst de voorgestelde chats met de gevonden woorden. Haal chats weg of vink andere aan. De volgende knop raadpleegt je selectie. Als je de vraag wijzigt, vervalt het voorstel. |
+| **Manual**       | Je kiest zelf maximaal zes bronnen. Alleen de gekozen chats worden geraadpleegd.                                                                                                                             |
 
-In Auto en Pick related ontvangt de gekozen AI voor de selectie titels en maximaal 500 tekens per chat uit maximaal 40 recente projectchats met tekst. Een chat hoeft geen ticket te hebben. De AI kan ook niets vinden. Kies dan zelf een chat of maak je vraag specifieker.
+Bij **Pick related** zoekt Desktop lokaal op woorden in titels en beschikbare fragmenten uit maximaal veertig recente chats. Kies zelf een chat als er geen overeenkomst is.
 
-Standaard leest de AI per gekozen chat maximaal 8.000 tekens uit de laatste 32 geladen berichten, of de laatste voorvertoning als het gesprek niet geladen is. Het antwoord vermeldt de bron en een letterlijk fragment. De app controleert of het citaat in de gebruikte tekst voorkomt. Controleer de interpretatie met **Open chat**. De AI kan context missen. Voor selectie, elke geraadpleegde bron en het combineren van meerdere antwoorden kunnen afzonderlijke kosten gelden.
+Standaard leest de AI per gekozen chat maximaal 8.000 tekens uit de laatste 32 geladen berichten, of de laatste voorvertoning als het gesprek niet geladen is. Het antwoord vermeldt de bron en een letterlijk fragment. De app controleert of het citaat in de gebruikte tekst voorkomt. Controleer de interpretatie met **Open chat**. De AI kan context missen. Voor elke geraadpleegde bron en het combineren van meerdere antwoorden kunnen afzonderlijke kosten gelden.
 
 ## Start een chat vanuit eerdere gesprekken
 
 Kies in de projectkop het pijltje naast **+** en vervolgens **New chat from…**. Met **Select chats** kun je ook eerst gesprekken aanvinken in de zijbalk. Je vindt die actie ook via een rechtsklik op een chat. De gewone plus blijft een lege sessie openen.
 
 1. Beschrijf wat je wilt meenemen. Zoek op chattitel of map en kies maximaal zes gesprekken. Je selectie blijft bovenaan staan tijdens het zoeken.
-2. Geef eventueel per gesprek een aparte instructie. Met **Suggest with Project lead** laat je de gekozen AI aanvullende gesprekken en deelvragen voorstellen. Dezelfde grenzen voor fragmenten en modelkosten als bij **Ask chats** gelden hier.
+2. Geef eventueel per gesprek een aparte instructie. Met **Suggest with Project lead** zoek je lokaal aanvullende gesprekken. Dezelfde grenzen voor fragmenten en modelkosten als bij **Ask chats** gelden hier.
 3. Kies **Prepare context**. Controleer het antwoord, de beschikbare citaten en eventuele ontbrekende bronnen. Pas de tekst aan. Klik op een bron om die te openen en kies daarna **Resume context review** in hetzelfde project.
 4. Met **Open new chat** zet je het onderwerp, de bewerkte context en de brontitels in het invoerveld van een nieuwe chat. Voeg je eerste opdracht toe. Pas als je het bericht verstuurt, ontvangt de nieuwe agent het concept.
 
@@ -55,7 +82,7 @@ Open bij de nieuwe chat **Chat sources** in de projectzijbalk. Je kunt een bron 
 
 ## Vraag het aan de agents zelf
 
-Vink in Auto of Pick related **Ask idle agents in their chats** aan. Alleen geopende, beschikbare ingebouwde chats van dit project komen in aanmerking. Bij **Ask live agents** krijgt iedere geselecteerde agent je vraag met zijn deelvraag en een unieke referentie. De agent krijgt het verzoek om alleen te antwoorden. De gebruikelijke rechten, gereedschappen en kosten van die chat blijven gelden.
+Vink in Pick related **Ask idle agents in their chats** aan. Alleen geopende, beschikbare ingebouwde chats van dit project komen in aanmerking. Bij **Ask live agents** krijgt iedere geselecteerde agent je vraag met zijn deelvraag en een unieke referentie. De agent krijgt het verzoek om alleen te antwoorden. De gebruikelijke rechten, gereedschappen en kosten van die chat blijven gelden.
 
 De projectleider wacht per chat maximaal 90 seconden na acceptatie en verwerkt twee chats tegelijk. Alleen een antwoord dat met de juiste referentie begint telt mee. Een antwoord kan in de voorvertoning zijn ingekort. De gekozen AI ontvangt de gevonden antwoorden voor de samenvatting. Bij een ontbrekend antwoord kun je het oorspronkelijke gesprek openen. Controleer dit voordat je opnieuw verstuurt.
 

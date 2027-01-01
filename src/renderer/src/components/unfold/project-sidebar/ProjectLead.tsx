@@ -1,3 +1,4 @@
+import type { Transfer } from './LeadLibrary'
 import { openVoiceSettings } from '../../dictation/dictation-toasts'
 import { LeadDialogue } from './LeadDialogue'
 import { sendToChat, useLeadDialogue } from './use-lead-dialogue'
@@ -28,6 +29,9 @@ import { ProjectLeadConversation, useLeadConnection } from './ProjectLeadConvers
 
 import type { ChatSeed } from './ChatFrom'
 type Props = {
+  peers: readonly SidebarProject[]
+  offer?: Transfer
+  setOffer: (value?: Transfer) => void
   from: (seed: ChatSeed) => void
   project: SidebarProject
   actions: UnifiedThreadActions
@@ -43,7 +47,18 @@ export function ProjectLead(props: Props): React.JSX.Element {
     connection?.server,
     connection?.phase === 'ready' ? connection.user : null
   ])
-  return <LeadPanel key={identity} identity={identity} {...props} />
+  return (
+    <LeadPanel
+      scope={JSON.stringify([
+        profile,
+        connection?.server,
+        connection?.phase === 'ready' ? connection.user : null
+      ])}
+      key={identity}
+      identity={identity}
+      {...props}
+    />
+  )
 }
 function useLead(project: SidebarProject, identity: string) {
   const t = useTranslate()
@@ -62,7 +77,7 @@ function useLead(project: SidebarProject, identity: string) {
   const chats = project.threads.filter(({ thread }) => !thread.plainTerminal)
   const [live, setLive] = useState(false)
   const route = useConsultation({ chats, question, selected, setSelected })
-  const chat = useLeadDialogue(project.key, chats, route.agent, identity)
+  const chat = useLeadDialogue(project.key, chats, route.agent, identity, project.unfold?.id)
   function setOpen(next: boolean) {
     if (next) {
       showInProject(project.key, leadPaneOf(project.key))
@@ -183,8 +198,12 @@ function LeadPanel({
   project,
   actions,
   from,
-  identity
-}: Props & { identity: string }): React.JSX.Element | null {
+  identity,
+  scope,
+  peers,
+  offer,
+  setOffer
+}: Props & { identity: string; scope: string }): React.JSX.Element | null {
   const lead = useLead(project, identity)
   const { t, route, open, setOpen, draft, setDraft, page, setPage, chat, sending, title } = lead
   const advanced = page === 'advanced'
@@ -233,6 +252,29 @@ function LeadPanel({
       ) : home ? (
         <LeadDialogue
           chat={chat}
+          exchange={{
+            scope,
+            project: project.key,
+            offer,
+            setOffer,
+            others: peers
+              .filter(
+                (p) =>
+                  p.key !== project.key &&
+                  p.unfold?.server === project.unfold?.server &&
+                  !!projectNameOf(p)
+              )
+              .map((p) => ({ key: p.key, name: projectNameOf(p)! }))
+          }}
+          draft={(text, managed) => {
+            if (managed) {
+              setDraft(draft.includes(text) ? draft : draft ? `${draft}\n\n${text}` : text)
+              setPage('work')
+            } else {
+              setOpen(false)
+              from({ sources: [], answer: text, assignment: true })
+            }
+          }}
           continueFrom={(turn) => {
             setOpen(false)
             from({
@@ -252,11 +294,18 @@ function LeadPanel({
               ? t('unfold.consult.codex', 'Codex')
               : t('unfold.consult.claude', 'Claude')
           }
-          visit={(key) => {
+          visit={(key: string, pane?: string) => {
             const line = lead.chats.find((row) => row.key === key)
             if (line) {
               setOpen(false)
-              actions.open(line.thread)
+              const target = pane
+                ? [line.thread, ...(line.thread.waitingWorkers ?? [])].find(
+                    (th) => th.paneKey === pane
+                  )
+                : (line.thread.waitingWorkers?.[0] ?? line.thread)
+              if (target) {
+                actions.open(target)
+              }
             }
           }}
         />

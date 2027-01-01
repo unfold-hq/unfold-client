@@ -216,10 +216,7 @@ function ChatList({
                 disabled={sending || done || route.busy || route.finished}
                 checked={selected.includes(key)}
                 onChange={() => {
-                  if (
-                    route.mode === 'auto' ||
-                    (route.mode === 'pick' && route.stage !== 'review')
-                  ) {
+                  if (route.mode === 'pick' && route.stage !== 'review') {
                     route.reset('manual')
                   }
                   setSelected((keys) =>

@@ -1,6 +1,3 @@
-import { toast } from 'sonner'
-import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
-import { routingProject, routeMessage } from '@/components/unfold/project-sidebar/project-routing'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
@@ -180,30 +177,6 @@ export function useNativeChatStructuredComposerSend({
       }
       const { reply } = quoted
       text = quoted.text
-      const routing = routePlainDraft({
-        structuredTransport,
-        draftScopeKey,
-        text,
-        submittedText,
-        submitted,
-        special: [
-          hostCommand,
-          interactionPrefix,
-          pickedModeSkill,
-          reply,
-          attachments.length,
-          intent?.alternate
-        ].some(Boolean),
-        isCurrent,
-        classifySend,
-        setDraft,
-        setCaret,
-        clearSkillOrigin
-      })
-      const outcome = routing && (await routing)
-      if (outcome !== undefined) {
-        return outcome
-      }
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined
@@ -364,65 +337,4 @@ export function useNativeChatStructuredComposerSend({
       structuredTransport
     ]
   )
-}
-
-function routePlainDraft({
-  structuredTransport,
-  draftScopeKey,
-  text,
-  submittedText,
-  submitted,
-  special,
-  isCurrent,
-  classifySend,
-  setDraft,
-  setCaret,
-  clearSkillOrigin
-}: Pick<
-  UseNativeChatStructuredComposerSendArgs,
-  'draftScopeKey' | 'classifySend' | 'setDraft' | 'setCaret' | 'clearSkillOrigin'
-> & {
-  structuredTransport: NativeChatStructuredComposerTransport
-  text: string
-  submittedText: string
-  submitted: ReturnType<typeof readNativeChatComposerDraft>
-  special: boolean
-  isCurrent: () => boolean
-}) {
-  const project = routingProject(structuredTransport.sessionId, structuredTransport.worktreeId)
-  if (
-    project &&
-    !special &&
-    !structuredTransport.sessionPending &&
-    !structuredTransport.addressReply &&
-    draftScopeKey === structuredAgentSessionDraftScopeKey(structuredTransport.sessionId) &&
-    text === submittedText &&
-    text.trim() === submitted.text.trim() &&
-    text.trim() &&
-    !text.trimStart().startsWith('/') &&
-    classifySend(text) !== 'command' &&
-    !promptSkillRefs(submitted.document).length &&
-    !hasNativeChatStagedFiles(draftScopeKey) &&
-    !hasRestoredNativeChatDraftPaths(draftScopeKey)
-  ) {
-    const unchanged = () =>
-      isCurrent() && readNativeChatComposerDraft(draftScopeKey).text === submitted.text
-    return routeMessage(project, text, unchanged, structuredTransport.sessionId).then((routed) => {
-      if (routed) {
-        if ('error' in routed) {
-          structuredTransport.onError(routed.error)
-          return false
-        }
-        toast.success(routed.answer)
-        if (unchanged()) {
-          setDraft(routed.remaining)
-          setCaret(routed.remaining.length)
-          clearSkillOrigin()
-        }
-        return !routed.remaining
-      }
-      return unchanged() ? undefined : false
-    })
-  }
-  return undefined
 }
