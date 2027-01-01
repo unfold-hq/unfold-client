@@ -37428,6 +37428,9 @@
     "macUpdates": "When installed in Applications, Unfold downloads published versions, including pre-releases, and asks before reopening. Updates wait while local work could be interrupted."
   },
   "unfold": {
+    "activity": {
+      "label": "Agent activity in {{name}}"
+    },
     "reviewFailed": "Could not open this pull request. Check the repository and GitHub account, then retry.",
     "running": {
       "here": "This computer",

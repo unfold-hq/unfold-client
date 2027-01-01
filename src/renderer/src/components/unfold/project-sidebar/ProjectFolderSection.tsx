@@ -35,6 +35,7 @@ import { ThreadMarkGlyph } from '../../sidebar/threads/unified/ThreadMarkGlyph'
 import type { ThreadRecords } from '../../sidebar/threads/unified/thread-sort'
 import { foldProjectFolder, removeProjectFolder, renameProjectFolder } from './project-folders'
 import { useSessionDrop } from './session-drag'
+import { ThreadGroupActivity } from './SidebarAgentActivity'
 
 export function ProjectFolderSection({
   server,
@@ -46,6 +47,7 @@ export function ProjectFolderSection({
   onNew,
   threads,
   records,
+  showActivity,
   naming,
   onNamingChange,
   onDropSession,
@@ -61,6 +63,7 @@ export function ProjectFolderSection({
   onNew: () => void
   threads: readonly SidebarThread[]
   records: ThreadRecords
+  showActivity: boolean
   naming: boolean
   onNamingChange: (naming: boolean) => void
   onDropSession: (sessionKeys: readonly string[]) => void
@@ -95,6 +98,8 @@ export function ProjectFolderSection({
   const open = folder.folded !== true
   const Icon = open ? FolderOpen : Folder
   const mark = open ? undefined : worstThreadMark(threads, records)
+  const showMark =
+    mark && (!showActivity || mark === 'unread' || mark === 'woke' || mark === 'limited')
   const finish = (name: string): void => {
     onNamingChange(false)
     const next = name.trim()
@@ -167,11 +172,12 @@ export function ProjectFolderSection({
                   />
                   <Icon className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate font-medium">{folder.name}</span>
-                  {mark ? <ThreadMarkGlyph mark={mark} quiet /> : null}
+                  {showMark ? <ThreadMarkGlyph mark={mark} quiet /> : null}
                   <span className="text-3xs tabular-nums text-muted-foreground">
                     {threads.length || null}
                   </span>
                 </button>
+                {showActivity && <ThreadGroupActivity name={folder.name} threads={threads} />}
                 <DropdownMenu
                   onOpenChange={(shown) => {
                     if (shown) {
