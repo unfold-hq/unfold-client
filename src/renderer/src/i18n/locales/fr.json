@@ -1,4 +1,10 @@
 {
+  "appRestart": {
+    "cancel": "Annuler",
+    "detail": "Le redémarrage peut interrompre les agents et les terminaux actifs dans toutes les fenêtres. Enregistrez d’abord votre travail.",
+    "message": "Redémarrer Unfold ?",
+    "restart": "Redémarrer Unfold"
+  },
   "agentLaunch": {
     "connectSsh": "Connectez-vous à l’hôte SSH de cet espace de travail, puis réessayez.",
     "sshUnavailable": "Le lancement dans un terminal est indisponible sur cet hôte SSH. Ouvrez un terminal dans l’espace de travail et démarrez-y l’agent.",
