@@ -80,9 +80,22 @@ async function capture(device, apk, version, link) {
     await device.screenshot({ path: path.join(output, version + '-' + name + '.png') })
   }
   await device.installApk(apk)
-  await device.shell(
-    'am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p ' + pkg
-  )
+  await device.shell('wm dismiss-keyguard')
+  await device.shell('logcat -c')
+  const launch = await device.shell('am start -W -n ' + pkg + '/.MainActivity')
+  console.log(launch.toString())
+  await delay(3500)
+  if (!(await device.shell('pidof ' + pkg)).toString().trim()) {
+    const crash = await device.shell('logcat -d -t 250 AndroidRuntime:E ReactNativeJS:E *:S')
+    console.error(
+      crash
+        .toString()
+        .split('\n')
+        .filter((line) => /Exception|Error|FATAL|Caused by/.test(line))
+        .slice(-12)
+        .join('\n')
+    )
+  }
   await visible(device, /.*Sign in to Unfold projects.*/)
   await shot('start')
   await device.shell("am start -W -a android.intent.action.VIEW -d '" + link + "' -p " + pkg)
@@ -183,7 +196,8 @@ async function main() {
     if (!device) {
       throw new Error('Playwright cannot see the check emulator.')
     }
-    device.setDefaultTimeout(30000)
+    device.setDefaultTimeout(60000)
+    await device.wait({ clazz: /.+/ })
     await withDesktop((link) => capture(device, before, 'before', link))
     if (adb('emu', 'avd', 'id').split(/\r?\n/)[0] !== process.env.UNFOLD_CHECK_AVD_ID) {
       throw new Error('Review emulator changed.')
