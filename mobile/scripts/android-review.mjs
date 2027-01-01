@@ -70,6 +70,7 @@ async function visible(device, pattern, timeout = 25000) {
       }
     }
   } while (Date.now() < end)
+  await device.screenshot({ path: path.join(output, 'last-screen.png') })
   throw new Error('Android did not show ' + pattern)
 }
 
