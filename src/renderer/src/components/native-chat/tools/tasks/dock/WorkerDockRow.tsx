@@ -1,3 +1,4 @@
+import { nativeChatLooksLikeCommand } from '#shared/native-chat/tools/native-chat-tidy-command'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentSessionCommandDetailTuple } from '../../../../../../../shared/agent-session/background-tasks/agent-session-command-details'
 import { memo, useId, useState } from 'react'
@@ -249,12 +250,14 @@ export const WorkerDockRow = memo(function WorkerDockRow({
             title={
               <WorkerDockRowLine
                 title={
-                  // A command reads as mono; a loading row is muted.
                   <span
                     className={cn(
                       // The shared row's 13px, following the chat's label size.
                       'text-[length:calc(var(--chat-ui-size,14px)*13/14)]',
-                      row?.kind === 'command' && 'font-mono text-xs font-normal',
+                      row?.kind === 'command' &&
+                        (nativeChatLooksLikeCommand(words.title)
+                          ? 'font-mono text-xs font-normal'
+                          : 'font-medium'),
                       !row && 'text-muted-foreground'
                     )}
                   >

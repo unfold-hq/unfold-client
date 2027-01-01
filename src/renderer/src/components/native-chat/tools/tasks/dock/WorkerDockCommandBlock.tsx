@@ -1,3 +1,4 @@
+import { NativeChatHighlightedCode } from '@/components/native-chat/markdown/code/NativeChatHighlightedCode'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { DialogDescription } from '@/components/ui/dialog'
@@ -98,7 +99,7 @@ export function WorkerDockCommandBlock({
             exact && 'pr-8'
           )}
         >
-          {text}
+          <NativeChatHighlightedCode code={text} language="bash" />
         </pre>
       </DialogDescription>
       {exact ? (
