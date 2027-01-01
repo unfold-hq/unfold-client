@@ -177,28 +177,17 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
       />
 
       {isLive && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2">
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() => {
-              setChoice(platform)
-              setChoosing(!choosing)
-            }}
-          >
-            {choosing
-              ? t('emulator.setup.back', 'Back to phone')
-              : t('emulator.setup.switch', 'Change phone')}
-          </Button>
-          {!choosing && deviceId && !loading && (
-            <EmulatorProjectRun
-              key={`${worktreeId}:${deviceId}`}
-              worktreeId={worktreeId}
-              platform={platform}
-              device={deviceId}
-            />
-          )}
-        </div>
+        <LiveActions
+          worktreeId={worktreeId}
+          deviceId={deviceId}
+          platform={platform}
+          choosing={choosing}
+          loading={loading}
+          onToggle={() => {
+            setChoice(platform)
+            setChoosing(!choosing)
+          }}
+        />
       )}
       <div
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-muted px-3 py-6"
@@ -209,6 +198,14 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
       >
         {showSetup && (
           <div className="absolute inset-0 z-20 flex flex-col overflow-auto scrollbar-sleek bg-muted p-3">
+            {!isLive && !devices.length && (
+              <span className="sr-only">
+                {t(
+                  'auto.components.emulator.pane.EmulatorPane.59b08fa031',
+                  'No emulator connected'
+                )}
+              </span>
+            )}
             {openingMessage && (
               <p role="status" className="mb-3 text-center text-xs text-muted-foreground">
                 {openingMessage}
@@ -254,6 +251,41 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
           </MobileEmulatorAgentSetupGuideLayer>
         </div>
       </div>
+    </div>
+  )
+}
+
+function LiveActions({
+  worktreeId,
+  deviceId,
+  platform,
+  choosing,
+  loading,
+  onToggle
+}: {
+  worktreeId: string
+  deviceId?: string | null
+  platform: 'ios' | 'android'
+  choosing: boolean
+  loading: boolean
+  onToggle: () => void
+}) {
+  const t = useTranslate()
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2">
+      <Button size="xs" variant="outline" onClick={onToggle}>
+        {choosing
+          ? t('emulator.setup.back', 'Back to phone')
+          : t('emulator.setup.switch', 'Change phone')}
+      </Button>
+      {!choosing && deviceId && !loading && (
+        <EmulatorProjectRun
+          key={`${worktreeId}:${deviceId}`}
+          worktreeId={worktreeId}
+          platform={platform}
+          device={deviceId}
+        />
+      )}
     </div>
   )
 }

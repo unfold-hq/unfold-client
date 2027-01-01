@@ -79,7 +79,9 @@ export function EmulatorSetup({
               onPlatform(key)
             }}
           >
-            {key === 'ios' ? 'iPhone' : 'Android'}
+            {key === 'ios'
+              ? t('emulator.setup.iphone', 'iPhone')
+              : t('emulator.setup.platformAndroid', 'Android')}
           </Button>
         ))}
       </div>
@@ -89,7 +91,7 @@ export function EmulatorSetup({
             <Button
               key={row.udid}
               variant="outline"
-              className="h-auto w-full justify-start whitespace-normal break-all text-foreground"
+              className="h-auto w-full justify-start whitespace-normal break-all"
               onClick={() => onSelect(row.udid)}
             >
               {row.name}{' '}
@@ -125,7 +127,7 @@ export function EmulatorSetup({
             </p>
             <Button
               variant="outline"
-              className="h-auto whitespace-normal text-foreground"
+              className="h-auto whitespace-normal"
               size="sm"
               onClick={(event) => openAppHttpLink(url, { event })}
             >

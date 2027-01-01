@@ -102,7 +102,7 @@ export function EmulatorProjectRun({
           {project && !failed && (
             <>
               <code className="wrap-anywhere rounded-md bg-muted p-3 text-xs">
-                {project.directory === 'mobile' ? 'mobile/ ' : ''}
+                {project.directory === 'mobile' && project.directory}
                 {project.directory === 'mobile' && <br />}
                 {project.command}
               </code>

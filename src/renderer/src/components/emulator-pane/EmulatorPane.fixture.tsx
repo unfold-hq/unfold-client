@@ -34,19 +34,20 @@ export const longError = defineFixture({
 export const firstRun = defineFixture({
   width: 380,
   setup: () => {
-    window.api.runtime.call = async ({ method }) =>
-      ({
-        ok: true,
-        result:
-          method === 'emulator.availability'
-            ? {
-                devices: [],
-                android: { sdkFound: false },
-                platform: 'darwin',
-                simctl: { ok: false }
-              }
-            : []
-      }) as never
+    window.api.runtime.call = async ({ method }) => ({
+      ok: true,
+      id: 'fixture',
+      _meta: { runtimeId: 'fixture' },
+      result:
+        method === 'emulator.availability'
+          ? {
+              devices: [],
+              android: { sdkFound: false },
+              platform: 'darwin',
+              simctl: { ok: false }
+            }
+          : []
+    })
   },
   render: () => (
     <ConfirmationDialogProvider>
@@ -67,11 +68,12 @@ export const iphone = defineFixture({
 export const buildPreview = defineFixture({
   width: 540,
   setup: () => {
-    window.api.runtime.call = async () =>
-      ({
-        ok: true,
-        result: { content: '{"dependencies":{"expo":"*"}}', truncated: false }
-      }) as never
+    window.api.runtime.call = async () => ({
+      ok: true,
+      id: 'fixture',
+      _meta: { runtimeId: 'fixture' },
+      result: { content: '{"dependencies":{"expo":"*"}}', truncated: false }
+    })
   },
   render: () => (
     <div className="flex h-[360px] items-center justify-center">
