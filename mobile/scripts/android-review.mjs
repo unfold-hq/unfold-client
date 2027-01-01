@@ -118,20 +118,13 @@ async function capture(device, apk, version, link) {
     await device.tap(selector)
     await delay(750)
   }
-  if (version === 'before') {
-    await visible(device, /^Computers.*/)
-    await delay(2500)
-  } else {
-    await visible(device, /^Projects · .*/)
-    await visible(device, /^orca.*$/i)
-  }
+  await visible(device, /^Projects · .*/)
+  const project = await visible(device, /^orca.*$/i)
   await delay(1000)
   await shot('feed')
-  if (version === 'after') {
-    await device.tap(await visible(device, /^orca.*$/i))
-    await visible(device, /.*manta-1.*main.*/)
-    await shot('expanded')
-  }
+  await device.tap(project)
+  await visible(device, /.*manta-1.*main.*/)
+  await shot('expanded')
 }
 
 async function report() {
@@ -145,23 +138,23 @@ async function report() {
   for (const [title, left, right] of [
     ['Before pairing', 'before-start', 'after-start'],
     ['Connected feed', 'before-feed', 'after-feed'],
-    ['Expand the project', 'after-feed', 'after-expanded']
+    ['Expanded project', 'before-expanded', 'after-expanded']
   ]) {
     sections.push(
       '<h2>' +
         title +
         '</h2><section><div>' +
-        (title === 'Expand the project' ? 'Collapsed' : 'Before') +
+        'Before' +
         (await picture(left)) +
         '</div><div>' +
-        (title === 'Expand the project' ? 'Expanded' : 'After') +
+        'After' +
         (await picture(right)) +
         '</div></section>'
     )
   }
   await writeFile(
     path.join(output, 'index.html'),
-    '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Android review</title><style>body{margin:auto;max-width:900px;padding:20px;font:16px system-ui}section{display:flex;gap:12px}div{flex:1;min-width:0}img{display:block;width:100%;margin-top:10px}</style><h1>Android review</h1>Native emulator screenshots with a synthetic desktop. ' +
+    '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Android review</title><style>body{margin:auto;max-width:900px;padding:20px;font:16px system-ui}section{display:flex;gap:12px}div{flex:1;min-width:0}img{display:block;width:100%;margin-top:10px}</style><h1>Android review</h1>Native emulator screenshots with a synthetic desktop. The test desktop cannot serve the computer screen. The test returns to Home when Android shows the update notice. ' +
       sections.join(''),
     { flag: 'wx' }
   )

@@ -104,7 +104,13 @@ CHECKS
 
 ## Compare Android Home with Playwright
 
-Use a fresh English AVD with an ABI matching both APKs. Install the Playwright Android driver
+The [Android Home review](../.github/workflows/android-review.yml) runs on pull requests changing
+mobile code, shared sources, the Android build tools, the mobile web builder or the workflow.
+Download **android-home** from the run summary and open the extracted `index.html`. The archive
+lasts seven days. The report compares Home before pairing, the connected feed and an expanded
+project on both revisions. Changes to other screens need their own scenarios.
+
+To run locally, use a fresh English AVD with an ABI matching both APKs. Install the Playwright Android driver
 once with `pnpm exec playwright install android` from the repository root. From `mobile/` run
 
 ```bash
@@ -115,9 +121,9 @@ pnpm android:check Pixel_API_36 -- node --import tsx --conditions=orca-source sc
 Open the output directory's `index.html`. The two builds run in the same disposable emulator.
 The check refuses an existing installation and uninstalls its first APK before installing the second.
 Playwright captures the native screen before pairing, follows a pairing link to the local mock
-desktop, checks Home and expands the new project row. The screenshots use synthetic projects.
-The scenario expects the original Home and the project-first Home respectively. It does not test
-account sign-in or a live server. The fixture check alone exercises only the local server connection.
+desktop, checks Home and expands the same project in each build. The screenshots use synthetic projects.
+The test desktop lacks the computer web bundle. The test saves a screenshot of the resulting
+update notice and taps **Back to hosts**. It does not test account sign-in or a live server. The fixture check alone exercises only the local server connection.
 
 ## Sign in to projects on Android
 
