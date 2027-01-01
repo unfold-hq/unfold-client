@@ -1,4 +1,10 @@
 {
+  "appRestart": {
+    "cancel": "取消",
+    "detail": "重启可能会中断所有窗口中正在运行的智能体和终端。请先保存工作。",
+    "message": "重启 Unfold？",
+    "restart": "重启 Unfold"
+  },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",

@@ -9,7 +9,11 @@ import {
 } from '../startup/quit/app-relaunch'
 import { resolveSenderWindow } from '../window/app-window-routing'
 import { isFullTrustUIRenderer } from './ui'
-import { routeAppRestartRequest } from './renderer-requests/app-restart-request'
+import {
+  confirmAppRestart,
+  consumeRestartApproval,
+  routeAppRestartRequest
+} from './renderer-requests/app-restart-request'
 import { quitProcess } from '../startup/quit/process-quit-request'
 import type { Store } from '../persistence/loading-store/store'
 import { destroySystemTray, inspectSystemTrayForQA } from '../tray/system-tray'
@@ -128,9 +132,15 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
     })
   })
 
-  ipcMain.handle('app:restart', async (event) => {
+  ipcMain.handle('app:confirmRestart', async (event) => {
     if (routeAppRestartRequest(event.sender) === 'handed-to-main-window') {
-      return
+      return false
+    }
+    return confirmAppRestart(event.sender)
+  })
+  ipcMain.handle('app:restart', async (event, approval: unknown) => {
+    if (!consumeRestartApproval(event.sender, approval)) {
+      throw new Error('Restart requires confirmation')
     }
     relaunchApp('admin-restart')
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)

@@ -1,4 +1,10 @@
 {
+  "appRestart": {
+    "cancel": "İptal",
+    "detail": "Yeniden başlatma tüm pencerelerde çalışan aracıları ve terminalleri kesintiye uğratabilir. Önce çalışmanızı kaydedin.",
+    "message": "Unfold yeniden başlatılsın mı?",
+    "restart": "Unfold uygulamasını yeniden başlat"
+  },
   "agentLaunch": {
     "connectSsh": "Bu çalışma alanının SSH ana bilgisayarına bağlanıp tekrar deneyin.",
     "sshUnavailable": "Bu SSH ana bilgisayarında ajanı terminalde başlatma seçeneği kullanılamıyor. Çalışma alanında bir terminal açıp ajanı orada başlatın.",

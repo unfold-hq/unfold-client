@@ -28,7 +28,11 @@ import {
   registerLazyKeybindingHandlers
 } from '../ipc/lazy-keybindings-handlers'
 import { registerNativeAppHandlers } from '../ipc/native-app-handlers'
-import { routeAppRestartRequest } from '../ipc/renderer-requests/app-restart-request'
+import {
+  confirmAppRestart,
+  consumeRestartApproval,
+  routeAppRestartRequest
+} from '../ipc/renderer-requests/app-restart-request'
 import { isFullTrustRendererSender } from '../ipc/renderer-requests/main-renderer-sender-trust'
 import {
   DEVELOPER_PERMISSION_CHANNELS,
@@ -75,6 +79,7 @@ const DIRECT_NATIVE_CHANNELS = [
   'agentAwake:getStatus',
   'agentAwake:needsScreenOn',
   'app:relaunch',
+  'app:confirmRestart',
   'app:restart',
   'orcaProfiles:list',
   'settings:listFonts',
@@ -258,12 +263,21 @@ export function registerBackendNativeIpc(options: RegisterBackendNativeIpcOption
   registerLazyFilesystemSecondaryHandlers(downloadContext)
   registerLazyNativeChatFrameCaptureHandler()
   const disposeDesktopActions = registerBackendDesktopActions(state.backend, nativeSettings)
-  ipcMain.handle('app:restart', async (event) => {
+  ipcMain.handle('app:confirmRestart', async (event) => {
     if (!isFullTrustRendererSender(event.sender)) {
       throw new Error('Unauthorized app:restart sender')
     }
     if (routeAppRestartRequest(event.sender) === 'handed-to-main-window') {
-      return
+      return false
+    }
+    return confirmAppRestart(event.sender)
+  })
+  ipcMain.handle('app:restart', async (event, approval: unknown) => {
+    if (!isFullTrustRendererSender(event.sender)) {
+      throw new Error('Unauthorized app:restart sender')
+    }
+    if (!consumeRestartApproval(event.sender, approval)) {
+      throw new Error('Restart requires confirmation')
     }
     await restartApp('renderer-request')
   })

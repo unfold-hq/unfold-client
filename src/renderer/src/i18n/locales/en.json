@@ -1,4 +1,10 @@
 {
+  "appRestart": {
+    "cancel": "Cancel",
+    "detail": "Restarting can interrupt running agents and terminals in all windows. Save your work first.",
+    "message": "Restart Unfold?",
+    "restart": "Restart Unfold"
+  },
   "backgroundTabs": {
     "idleTabs": "Hide idle and completed agent tabs",
     "allTabs": "Hide all unpinned agent tabs",

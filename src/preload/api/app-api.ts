@@ -39,7 +39,7 @@ export type AppApi = {
   /** Uses app.exit(0), bypassing normal quit handling. */
   relaunch: () => Promise<void>
   /** Uses normal quit handling so daemon terminals survive for reattachment. */
-  restart: () => Promise<void>
+  restart: () => Promise<void | false>
   /** Experimental desktop core process owner switch (desktop only; optional for web clients). */
   desktopCoreOwner?: {
     getStatus: () => Promise<DesktopCoreOwnerStatus>
