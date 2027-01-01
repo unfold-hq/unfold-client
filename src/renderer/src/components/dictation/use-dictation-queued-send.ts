@@ -161,6 +161,9 @@ export function useDictationQueuedSend(
         }
       }
       const target = kept?.target
+      if (target?.kind === 'text' && target.element === root) {
+        return queue('chat', send, cancel)
+      }
       if (target?.kind !== 'composer') {
         return false
       }
