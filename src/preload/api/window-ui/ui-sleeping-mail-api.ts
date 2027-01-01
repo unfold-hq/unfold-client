@@ -4,6 +4,7 @@ import type { SleepingAgentWakeRequest } from '#shared/workspace/lifecycle/works
 import type { SleepingMailChange } from '#shared/workspace/lifecycle/sleeping-mail-change'
 
 export type SleepingMailUiApi = {
+  onResolveOwnChat?: (callback: (sessionId: string) => void) => () => void
   onOpenMobilePairing?: (callback: (payload: { environmentId?: string }) => void) => () => void
   consumePendingOpenMobilePairing?: () => Promise<{ environmentId?: string } | null>
   onSleepingMailChanged: (callback: (change: SleepingMailChange) => void) => () => void

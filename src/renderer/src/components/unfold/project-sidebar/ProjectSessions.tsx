@@ -358,7 +358,7 @@ function ProjectSessions({
         />
         <AsideSection
           foldKey={ARCHIVED_GROUP_KEY}
-          title={t('threads.done', 'Done')}
+          title={t('threads.done', 'Resolved')}
           open={visible && folds.has(ARCHIVED_GROUP_KEY)}
           lines={aside.done}
           renderThread={renderThread}

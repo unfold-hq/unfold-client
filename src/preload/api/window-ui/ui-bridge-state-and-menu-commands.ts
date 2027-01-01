@@ -30,6 +30,10 @@ export const uiStateAndMenuCommandsApi = {
     const listener = (_event: Electron.IpcRendererEvent) => callback()
     return subscribeToIpc('ui:openSettings', listener)
   },
+  onResolveOwnChat: (callback: (sessionId: string) => void): (() => void) =>
+    subscribeToIpc('ui:resolveOwnChat', (_event: Electron.IpcRendererEvent, sessionId: string) =>
+      callback(sessionId)
+    ),
   onOpenMobilePairing: (callback: (payload: { environmentId?: string }) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, payload: { environmentId?: string }) =>
       callback(payload ?? {})

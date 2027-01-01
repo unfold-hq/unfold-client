@@ -30,4 +30,7 @@ export const BACKEND_LOCAL_TOOLS_IPC_INVOKE_CHANNELS = [
   WSL_CONFIRM_UNREGISTERED_DISTRO_CHANNEL
 ] as const
 
-export const BACKEND_LOCAL_TOOLS_HOST_SEND_CHANNELS = ['agentCliAutoUpdate:changed'] as const
+export const BACKEND_LOCAL_TOOLS_HOST_SEND_CHANNELS = [
+  'agentCliAutoUpdate:changed',
+  'ui:resolveOwnChat'
+] as const

@@ -24,7 +24,14 @@ function threadStatus(
   t: Translate
 ): string {
   if (archived) {
-    return t('threads.done', 'Done')
+    if (thread.saved?.resolvedBy === 'agent') {
+      return t('threads.resolvedByAgent', 'Resolved by {{agent}}', {
+        agent: formatAgentTypeLabel(thread.agentType)
+      })
+    }
+    return thread.saved?.resolvedBy === 'user'
+      ? t('threads.resolvedByYou', 'Resolved by you')
+      : t('threads.done', 'Resolved')
   }
   if (snooze === 'snoozed') {
     return t('threads.snooze.section', 'Snoozed')

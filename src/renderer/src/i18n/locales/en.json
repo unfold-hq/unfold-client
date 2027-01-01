@@ -475,7 +475,7 @@
       "showWorkspaces": "Workspaces",
       "view": "View",
       "filter": "Filter",
-      "doneThreads": "Threads marked done",
+      "doneThreads": "Resolved threads",
       "plainTerminals": "Plain terminals",
       "closedThreads": "Closed threads",
       "intro": {
@@ -37013,7 +37013,7 @@
     "expand": "Expand threads",
     "collapse": "Collapse threads",
     "reopen": "Reopen thread",
-    "moveToDone": "Move to Done",
+    "moveToDone": "Resolve",
     "finished": "Agent finished",
     "finishedUnread": "Agent finished · Unread",
     "delete": "Delete thread",
@@ -37035,7 +37035,7 @@
     "doneError": "Could not save the thread status.",
     "closed": "Closed",
     "open": "Open",
-    "done": "Done",
+    "done": "Resolved",
     "location": "New thread in…",
     "search": "Search workspaces…",
     "noMatch": "No matching workspaces",
@@ -37061,12 +37061,12 @@
     "agentIcon": "Agent icon",
     "timestamp": "Last activity time",
     "status": "Status indicator",
-    "markDone": "Mark as done",
-    "markedDoneToast": "Marked as done",
+    "markDone": "Resolve",
+    "markedDoneToast": "Resolved",
     "terminal": "Terminal",
     "earlier": "{{count}} earlier",
     "none": "No threads yet. Start an agent in a workspace to see it here.",
-    "markNotDone": "Mark as not done",
+    "markNotDone": "Reopen",
     "markRead": "Mark as read",
     "markUnread": "Mark as unread",
     "reopenInNewTab": "Open in a new tab",
@@ -37100,7 +37100,10 @@
       "quarterHour": "15 minutes"
     },
     "renameThread": "Rename thread",
-    "rename": "Rename"
+    "rename": "Rename",
+    "resolvedByAgent": "Resolved by {{agent}}",
+    "resolvedByYou": "Resolved by you",
+    "agentResolved": "Your agent resolved this chat"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
@@ -37980,7 +37983,7 @@
     "left": {
       "gone": "The project of this session was removed",
       "goneHint": "So the session can no longer open.",
-      "done": "Mark as done",
+      "done": "Resolve",
       "title": "Project removed"
     },
     "start": {
