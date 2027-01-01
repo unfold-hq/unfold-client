@@ -1,5 +1,6 @@
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
-import { useId, type RefObject } from 'react'
+import { useId, useRef, type RefObject } from 'react'
+import { useSendAfterDictation } from '../../dictation/use-dictation-queued-send'
 import { Pencil } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { isMacPlatform } from '@/lib/keyboard/native-chat-shortcut'
@@ -58,6 +59,9 @@ export function NativeChatQuestionAnswerField({
   attach?: NativeChatQuestionAttachments
 }): React.JSX.Element {
   const scopeKey = `${useId()}:${step}`
+  const localRef = useRef<HTMLTextAreaElement>(null)
+  const fieldRef = inputRef ?? localRef
+  const submitAnswer = useSendAfterDictation(fieldRef, onEnter, scopeKey)
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
   const notice = useNativeChatHiddenCharactersNotice(scopeKey, value)
   // Pasted or dropped text loses hidden characters as the composer's does; a declared
@@ -119,7 +123,7 @@ export function NativeChatQuestionAnswerField({
         {/* Deliver free text verbatim as a tool result; composer slash commands and autocomplete do not apply. */}
         {multiline ? (
           <ImeTextarea
-            ref={inputRef}
+            ref={fieldRef}
             dir="auto"
             data-native-chat-answer-field
             data-native-chat-dock-content
@@ -134,7 +138,7 @@ export function NativeChatQuestionAnswerField({
               if (e.key === 'Enter' && mod && !e.altKey && !e.shiftKey) {
                 e.preventDefault()
                 if (!e.repeat) {
-                  onEnter()
+                  submitAnswer()
                 }
               }
             }}
@@ -147,7 +151,7 @@ export function NativeChatQuestionAnswerField({
           />
         ) : (
           <ImeTextarea
-            ref={inputRef}
+            ref={fieldRef}
             dir="auto"
             rows={1}
             data-native-chat-answer-field
@@ -179,7 +183,7 @@ export function NativeChatQuestionAnswerField({
               }
               // A held Enter would answer each following no-option step in turn.
               if (!e.repeat) {
-                onEnter()
+                submitAnswer()
               }
             }}
             placeholder={placeholder}
