@@ -123,7 +123,8 @@ async function capture(device, apk, version, link) {
   await delay(1000)
   await shot('feed')
   await device.tap(project)
-  await visible(device, /.*Investigate mobile lag scenario 1.*/)
+  await visible(device, /^Live activity$/)
+  await visible(device, /[\s\S]*Investigate mobile lag scenario 1[\s\S]*/)
   await shot('activity')
   await device.tap(await visible(device, /^Workspaces$/))
   await visible(device, /.*manta-1.*main.*/)
@@ -142,7 +143,7 @@ async function report() {
     ['Before pairing', 'before-start', 'after-start'],
     ['Connected feed', 'before-feed', 'after-feed'],
     ['Live activity', 'before-activity', 'after-activity'],
-    ['Workspaces', 'before-expanded', 'after-expanded']
+    ['Project workspaces', 'before-expanded', 'after-expanded']
   ]) {
     sections.push(
       '<h2>' +
