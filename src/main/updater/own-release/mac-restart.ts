@@ -27,60 +27,100 @@ function blocked() {
   )
 }
 
-export async function offerMacUpdate(manual: boolean, wanted: () => boolean) {
+async function askToRestart(
+  window: BrowserWindow,
+  version: string,
+  busy: boolean,
+  enabled: boolean
+) {
+  if (busy && !enabled) {
+    await dialog.showMessageBox(window, {
+      message: t(
+        'ownRelease.checkLater',
+        'The update is downloaded. Finish local work and close other copies of Unfold, then check again.'
+      )
+    })
+    return false
+  }
+  const { response } = await dialog.showMessageBox(window, {
+    type: 'question',
+    message: busy
+      ? t('ownRelease.wait', 'Update Unfold to {{version}} when local work finishes?', { version })
+      : t('ownRelease.ready', 'Update Unfold to {{version}} now?', { version }),
+    detail: busy
+      ? t(
+          'ownRelease.waitDetail',
+          'Active work or another copy of Unfold is blocking the restart. Unfold will check every five minutes and reopen automatically when it is safe. Turn off update checks to cancel.'
+        )
+      : t(
+          'ownRelease.reopen',
+          'Unfold will close briefly and reopen automatically. Your background terminals will keep running.'
+        ),
+    buttons: [
+      t('ownRelease.later', 'Later'),
+      busy ? t('ownRelease.whenIdle', 'Update when idle') : t('ownRelease.now', 'Update and reopen')
+    ],
+    defaultId: 0,
+    cancelId: 0
+  })
+  return response === 1
+}
+
+async function restartBlocked() {
+  return (await getMacUpdateRunningInstances()).length > 0 || blocked()
+}
+
+export async function offerMacUpdate(
+  manual: () => boolean,
+  wanted: () => boolean,
+  plan: { approvedHash?: string }
+) {
   const asset = await publishedMacRelease(OWN_VERSION)
+  if (!asset || asset.hash !== plan.approvedHash || !wanted()) {
+    plan.approvedHash = undefined
+  }
   if (!asset) {
     return 'current'
   }
-  if (!manual && !wanted()) {
+  if (!manual() && !wanted()) {
     return 'later'
   }
+  const approved = () => plan.approvedHash === asset.hash && wanted()
   const stage = await stageMacRelease(
     asset,
-    () => manual || (!blocked() && Boolean(BrowserWindow.getFocusedWindow()))
+    () => manual() || (approved() ? !blocked() : Boolean(BrowserWindow.getFocusedWindow()))
   )
   if (!stage) {
     return 'busy'
   }
   let pending = false
   try {
-    const window = BrowserWindow.getFocusedWindow()
-    if (!window) {
-      return 'busy'
-    }
-    if (!manual && !wanted()) {
-      return 'later'
-    }
-    if (blocked()) {
-      if (manual) {
-        await dialog.showMessageBox(window, {
-          message: t(
-            'ownRelease.wait',
-            'The update is downloaded. Unfold will wait until local work can continue safely.'
-          )
-        })
+    let restartNow = false
+    if (manual() || !approved()) {
+      const busy = await restartBlocked()
+      const window = BrowserWindow.getFocusedWindow()
+      if (!window) {
+        return 'busy'
       }
+      if (!manual() && !wanted()) {
+        return 'later'
+      }
+      plan.approvedHash = undefined
+      if (!(await askToRestart(window, asset.version, busy, wanted()))) {
+        return 'later'
+      }
+      if (busy && wanted()) {
+        plan.approvedHash = asset.hash
+      }
+      restartNow = !busy
+    }
+    if (await restartBlocked()) {
       return 'busy'
     }
-    const { response } = await dialog.showMessageBox(window, {
-      type: 'question',
-      message: t('ownRelease.ready', 'Update Unfold to {{version}} now?', {
-        version: asset.version
-      }),
-      detail: t(
-        'ownRelease.reopen',
-        'Unfold will close briefly and reopen automatically. Your background terminals will keep running.'
-      ),
-      buttons: [t('ownRelease.later', 'Later'), t('ownRelease.now', 'Update and reopen')],
-      defaultId: 0,
-      cancelId: 0
-    })
-    if (response !== 1 || (!manual && !wanted())) {
+    if (!approved() && !(restartNow && (manual() || wanted()))) {
       return 'later'
     }
-    if ((await getMacUpdateRunningInstances()).length || blocked()) {
-      return 'busy'
-    }
+    plan.approvedHash = undefined
     pending = true
     requestMacRestart(
       async () => {

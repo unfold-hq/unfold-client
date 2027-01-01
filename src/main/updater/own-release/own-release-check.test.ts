@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OWN_VERSION } from '#shared/own-release/own-version'
 import { releaseNumber } from '#shared/own-release/release-number'
 import type { UpdateStatus } from '#shared/updater/update-status-types'
+import { verifyMacReleaseProtocol } from './mac-release-protocol'
 
 const electron = vi.hoisted(() => ({
   listeners: new Map<string, () => void>(),
@@ -154,4 +155,18 @@ describe('OwnReleaseCheck', () => {
     await check.checkForPerson()
     expect(sent.at(-1)).toMatchObject({ state: 'error', userInitiated: true })
   })
+})
+
+describe('Mac terminal protocol admission', () => {
+  it('lets the new daemon adopt earlier sessions and keeps same-protocol updates working', () => {
+    expect(() => verifyMacReleaseProtocol({ daemonProtocolVersion: 77 }, 75)).not.toThrow()
+    expect(() => verifyMacReleaseProtocol({ daemonProtocolVersion: 77 }, 77)).not.toThrow()
+  })
+
+  it.each([75, undefined, null, '78', 77.5, Number.MAX_SAFE_INTEGER + 1])(
+    'keeps live sessions on the installed build for an older or invalid protocol %s',
+    (daemonProtocolVersion) => {
+      expect(() => verifyMacReleaseProtocol({ daemonProtocolVersion }, 77)).toThrow()
+    }
+  )
 })

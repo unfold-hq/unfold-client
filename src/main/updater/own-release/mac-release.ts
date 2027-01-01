@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { app } from 'electron'
 import { gt, valid } from 'semver'
+import { verifyMacReleaseProtocol } from './mac-release-protocol'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { rm } from '../../filesystem/asar-transparent-fs'
 import { mainSessionFetch } from '../../network/main-session-fetch'
@@ -125,9 +126,7 @@ async function verify(bundle: string, version: string) {
   const metadata = JSON.parse(
     await readFile(join(contents, 'Resources/orca-local-build.json'), 'utf8')
   )
-  if (metadata.daemonProtocolVersion !== PROTOCOL_VERSION) {
-    throw new Error('Terminal protocol changed')
-  }
+  verifyMacReleaseProtocol(metadata, PROTOCOL_VERSION)
   for (const [key, expected] of Object.entries({
     CFBundleIdentifier: 'dev.unfoldhq.desk',
     CFBundleShortVersionString: version,
