@@ -43,6 +43,7 @@ export function ComputerProjects({
     clients: data.allClients,
     active: active && data.homeFocused,
     worktreeInfo: data.worktreeInfo,
+    projectDirectory: true,
     value: DEFAULT_HOME_WORKSPACE_VIEW,
     search: all ? query : ''
   })
