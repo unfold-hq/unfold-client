@@ -102,6 +102,23 @@ adb shell -n wm size
 CHECKS
 ```
 
+## Compare Android Home with Playwright
+
+Use a fresh English AVD with an ABI matching both APKs. Install the Playwright Android driver
+once with `pnpm exec playwright install android` from the repository root. From `mobile/` run
+
+```bash
+node --import tsx --conditions=orca-source scripts/android-review.mjs --check-fixture
+pnpm android:check Pixel_API_36 -- node --import tsx --conditions=orca-source scripts/android-review.mjs /path/before.apk /path/after.apk /path/new-review
+```
+
+Open the output directory's `index.html`. The two builds run in the same disposable emulator.
+The check refuses an existing installation and uninstalls its first APK before installing the second.
+Playwright captures the native screen before pairing, follows a pairing link to the local mock
+desktop, checks Home and expands the new project row. The screenshots use synthetic projects.
+The scenario expects the original Home and the project-first Home respectively. It does not test
+account sign-in or a live server. The fixture check alone exercises only the local server connection.
+
 ## Sign in to projects on Android
 
 Home groups connected computers’ workspaces by project. Expand a project to open a workspace or a specific chat. These entries require a live connection. Signing in adds the account’s own projects and shared sessions to Home.
