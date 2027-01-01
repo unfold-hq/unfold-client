@@ -103,10 +103,15 @@ async function capture(device, apk, version, link) {
   for (let i = 0; i < 3; i++) {
     const selector = await visible(
       device,
-      /^(Use chat|Skip notifications for now|Not now|Computers|Projects · .*|.*manta-1.*)$/
+      /^(Use chat|Skip notifications for now|Not now|Back to hosts|Computers|Projects · .*)$/
     )
     const info = await device.info(selector)
     const label = info.desc || info.text
+    if (label === 'Back to hosts') {
+      await shot('host-warning')
+      await device.tap(selector)
+      break
+    }
     if (!['Use chat', 'Skip notifications for now', 'Not now'].includes(label)) {
       break
     }
@@ -114,14 +119,16 @@ async function capture(device, apk, version, link) {
     await delay(750)
   }
   if (version === 'before') {
-    await visible(device, /.*manta-1.*/)
+    await visible(device, /^Computers.*/)
+    await delay(2500)
   } else {
     await visible(device, /^Projects · .*/)
-    await visible(device, /^orca(,.*)?$/i)
+    await visible(device, /^orca.*$/i)
   }
+  await delay(1000)
   await shot('feed')
   if (version === 'after') {
-    await device.tap(await visible(device, /^orca(,.*)?$/i))
+    await device.tap(await visible(device, /^orca.*$/i))
     await visible(device, /.*manta-1.*main.*/)
     await shot('expanded')
   }
