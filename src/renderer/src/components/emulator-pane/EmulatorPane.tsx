@@ -197,35 +197,22 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
         onPasteCapture={checkOnInteraction}
       >
         {showSetup && (
-          <div className="absolute inset-0 z-20 flex flex-col overflow-auto scrollbar-sleek bg-muted p-3">
-            {!isLive && !devices.length && (
-              <span className="sr-only">
-                {t(
-                  'auto.components.emulator.pane.EmulatorPane.59b08fa031',
-                  'No emulator connected'
-                )}
-              </span>
-            )}
-            {openingMessage && (
-              <p role="status" className="mb-3 text-center text-xs text-muted-foreground">
-                {openingMessage}
-              </p>
-            )}
-            <EmulatorSetup
-              key={worktreeId}
-              worktreeId={worktreeId}
-              devices={devices}
-              onSelect={selectDevice}
-              platform={
-                choice ??
-                (devices.some((row) => row.backend === 'android') || !devices.length
-                  ? 'android'
-                  : 'ios')
-              }
-              onPlatform={setChoice}
-              onRefresh={refreshInventory}
-            />
-          </div>
+          <EmulatorSetup
+            openingMessage={openingMessage}
+            isLive={isLive}
+            key={worktreeId}
+            worktreeId={worktreeId}
+            devices={devices}
+            onSelect={selectDevice}
+            platform={
+              choice ??
+              (devices.some((row) => row.backend === 'android') || !devices.length
+                ? 'android'
+                : 'ios')
+            }
+            onPlatform={setChoice}
+            onRefresh={refreshInventory}
+          />
         )}
         <div inert={showSetup} className="flex min-h-0 flex-1 flex-col">
           <MobileEmulatorAgentSetupGuideLayer isActive={isActive && !showSetup}>
