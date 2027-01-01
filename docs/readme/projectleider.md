@@ -4,9 +4,15 @@ Kies links een project en open **Project lead** boven de chats. Bij meerdere ser
 
 ## Begin met één gesprek
 
-Open **Project lead** en typ meteen je vraag. Gebruik de microfoon om te dicteren. Staat dicteren uit, kies dan **Set up dictation** om de spraakinstellingen te openen. Druk op Enter om te versturen. Een voorbeeld aanklikken vult alleen het tekstvak. Je hoeft geen server te kiezen of gesprekken aan te vinken. Stel gerust een vervolgvraag zoals “Welke daarvan wacht op mij?” Klik op een bron om de oorspronkelijke chat te openen.
+Open **Project lead** boven de chats. De sessie verschijnt in de werkruimte. Je kunt ondertussen naar een andere chat gaan en later terugkomen. Typ je vraag. Gebruik de microfoon om te dicteren. Staat dicteren uit, kies dan **Set up dictation** om de spraakinstellingen te openen. Druk op Enter om te versturen. Een voorbeeld aanklikken vult alleen het tekstvak. Je hoeft geen server te kiezen of gesprekken aan te vinken. Stel gerust een vervolgvraag zoals “Welke daarvan wacht op mij?” Klik op een bron om de oorspronkelijke chat te openen.
 
-De gekozen AI ontvangt je vraag, maximaal drie eerdere vragen en antwoorden, mapnamen en van maximaal veertig recente chats in dit project de titel, status en een kort fragment. Dit kan geld kosten. Een fragment geeft geen volledig beeld. Controleer belangrijke conclusies in de bron. Via **…** kun je de AI wijzigen. Het gesprek blijft in dit venster tot je van project of account wisselt. Stoppen voorkomt dat een laat antwoord verschijnt. Een gestarte aanvraag kan nog kosten maken.
+De projectleider zoekt op woorden uit je vraag in de beschikbare geschiedenis van ingebouwde projectchats, ook bij uitgestelde en afgeronde gesprekken. Voor chats zonder bereikbare geschiedenis gebruikt hij de beschikbare fragmenten. De gekozen AI ontvangt je vraag, maximaal drie eerdere vragen en antwoorden, en mapnamen. Uit maximaal veertig chats ontvangt de AI de titel, status en een kort fragment. De beste overeenkomsten komen eerst. Bij gelijke scores krijgen recente chats voorrang. Dit kan geld kosten. Een fragment geeft geen volledig beeld. Controleer belangrijke conclusies in de bron. Via **…** kun je de AI wijzigen. De app bewaart vragen, antwoorden en je concept op dit apparaat per profiel, project en verbinding. Stoppen voorkomt dat een laat antwoord verschijnt. Een gestarte aanvraag kan nog kosten maken.
+
+## Werk doorsturen
+
+Typ bijvoorbeeld “Stuur naar Frontend: controleer de navigatie op mobiel”. Als precies één chat de titel Frontend heeft en die ingebouwde chat open is, gaat de opdracht rechtstreeks naar die chat. De gebruikelijke kosten en rechten gelden. Open de bron om het resultaat te bekijken. Een ontvangstbevestiging betekent dat de chat de opdracht heeft aangenomen.
+
+Bij een minder duidelijke opdracht kan de projectleider een bericht voorstellen. Lees de bestemming, pas de tekst aan en kies **Send message** of **Dismiss**. Voor meerdere ontvangers gebruik je **Ask chats**.
 
 ## Laat je gesprekken ordenen
 
@@ -44,4 +50,4 @@ Wil je precies dezelfde tekst rechtstreeks naar geopende chats sturen, kies dan 
 
 ## Stoppen en opnieuw beginnen
 
-**Stop after current calls** of het sluiten van het venster stopt de volgende stappen. Al verstuurde vragen kunnen nog worden uitgevoerd en kosten veroorzaken. Er is geen automatische herhaling. Met **New question** wis je de selectie en het antwoord. De resultaten van **Ask chats** zijn tijdelijk en verdwijnen bij het wisselen van project. Het projectgesprek zelf blijft bij Unfold.
+**Stop after current calls** stopt de volgende stappen. Wisselen van chat laat de aanvraag doorlopen. Al verstuurde vragen kunnen nog worden uitgevoerd en kosten veroorzaken. Er is geen automatische herhaling. Met **New question** wis je de selectie en het antwoord. De resultaten van **Ask chats** zijn tijdelijk en verdwijnen bij het herstarten van de app. Het projectgesprek zelf blijft bij Unfold.

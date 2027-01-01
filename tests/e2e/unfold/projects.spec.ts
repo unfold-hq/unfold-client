@@ -290,6 +290,7 @@ test('the project lead keeps questions and drafts in the selected project', asyn
   electronApp,
   orcaPage: page
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   const shop = project('shop', 'Webshop')
   shop.view.goal = 'Make checkout accessible'
   shop.row.waiting = 1
@@ -298,53 +299,54 @@ test('the project lead keeps questions and drafts in the selected project', asyn
     secondServer: 'https://other.example.com'
   })
   const lead = page.getByRole('button', { name: 'Project lead', exact: true })
-  const dialog = page.getByRole('dialog').filter({
-    has: page.getByRole('heading', { name: /Project lead|Ask chats|Project conversation/ })
-  })
-  const composer = dialog.getByRole('textbox', { name: 'Ask the project lead' })
+  const session = page.getByRole('region', { name: 'Project lead', exact: true })
+  const composer = session.getByRole('textbox', { name: 'Ask the project lead' })
   const work = async () => {
-    await dialog.getByRole('button', { name: 'More', exact: true }).click()
+    await session.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Project conversation' }).click()
   }
   await page.getByRole('button', { name: /My attention/ }).click()
   await page.getByRole('button', { name: 'Waiting work (1)' }).click()
   await lead.click()
-  await expect(dialog.getByText('Webshop', { exact: true })).toBeVisible()
-  await expect(dialog.getByText('unfold.example.com', { exact: true })).toBeVisible()
+  await expect(session.getByText('Webshop', { exact: true })).toBeVisible()
+  await expect(session.getByText('unfold.example.com', { exact: true })).toBeVisible()
   await expect(composer).toBeFocused()
   await work()
   await composer.fill('Which checkout change goes first?')
   await composer.press('Enter')
-  await expect(dialog.getByText('Which checkout change goes first?')).toBeVisible()
-  await dialog.getByRole('button', { name: 'Back to project lead' }).click()
+  await expect(session.getByText('Which checkout change goes first?')).toBeVisible()
+  await session.getByRole('button', { name: 'Back to project lead' }).click()
   await composer.fill('Check the checkout draft')
-  await dialog.getByRole('button', { name: 'More', exact: true }).click()
+  await session.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Ask chats' }).click()
-  await expect(dialog.getByRole('textbox', { name: 'What do you need to know?' })).toHaveValue(
+  await expect(session.getByRole('textbox', { name: 'What do you need to know?' })).toHaveValue(
     'Check the checkout draft'
   )
-  await expect(dialog.getByRole('button', { name: 'Ask using chat history' })).toBeDisabled()
-  await dialog.getByRole('button', { name: 'Manual' }).click()
-  await dialog.getByRole('button', { name: 'Send directly to agents instead' }).click()
-  await expect(dialog.getByRole('button', { name: /Send to selected chats/ })).toBeDisabled()
-  await page.keyboard.press('Escape')
+  await expect(session.getByRole('button', { name: 'Ask using chat history' })).toBeDisabled()
+  await session.getByRole('button', { name: 'Manual' }).click()
+  await session.getByRole('button', { name: 'Send directly to agents instead' }).click()
+  await expect(session.getByRole('button', { name: /Send to selected chats/ })).toBeDisabled()
   await row(page, 'Price list').click()
   await lead.click()
-  await expect(dialog.getByText('Price list', { exact: true }).first()).toBeVisible()
-  await expect(dialog.getByText('other.example.com', { exact: true })).toBeVisible()
+  await expect(session.getByText('Price list', { exact: true }).first()).toBeVisible()
+  await expect(session.getByText('other.example.com', { exact: true })).toBeVisible()
   await expect(composer).toHaveValue('')
-  await expect(dialog.getByText('Which checkout change goes first?')).toHaveCount(0)
+  await expect(session.getByText('Which checkout change goes first?')).toHaveCount(0)
   await work()
   await composer.fill('Which price changed?')
   await composer.press('Enter')
-  await expect(dialog.getByText('Which price changed?')).toBeVisible()
+  await expect(session.getByText('Which price changed?')).toBeVisible()
   expect(await unfold.asked('project-say')).toEqual([
     { id: shop.row.id, text: 'Which checkout change goes first?' },
     { id: other.row.id, text: 'Which price changed?' }
   ])
-  await page.keyboard.press('Escape')
   await row(page, 'Webshop').click()
   await lead.click()
+  await session.getByRole('button', { name: 'Back to project lead' }).click()
+  await expect(composer).toHaveValue('Check the checkout draft')
+  await session.getByRole('button', { name: 'Back to workspace' }).click()
+  await lead.click()
+  await expect(composer).toHaveValue('Check the checkout draft')
   await work()
-  await expect(dialog.getByText('Which checkout change goes first?')).toBeVisible()
+  await expect(session.getByText('Which checkout change goes first?')).toBeVisible()
 })

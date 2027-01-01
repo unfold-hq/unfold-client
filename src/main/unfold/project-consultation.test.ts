@@ -30,7 +30,7 @@ test('fabricated evidence and references to missing replies stay out of an answe
 })
 
 test('organization plans cannot invent project targets or rename closed chats', () => {
-  const parse = (edits: unknown[]) =>
+  const parse = (edits: unknown[], handoff?: unknown) =>
     readLeadResult(
       {
         ...common,
@@ -39,8 +39,12 @@ test('organization plans cannot invent project targets or rename closed chats', 
         folders: ['Work / Design'],
         chats: [{ ...chat, state: 'idle', folder: '', canRename: false }]
       },
-      JSON.stringify({ answer: 'Review this', edits })
+      JSON.stringify({ answer: 'Review this', edits, handoff })
     )
+  const handoff = { index: 0, prompt: 'Please review' }
+  expect(parse([], handoff)).toMatchObject({ kind: 'guide', handoff })
+  expect(parse([], { ...handoff, index: 1 })).toEqual({ kind: 'unavailable' })
+  expect(parse([], { ...handoff, sessionId: 'outside' })).toEqual({ kind: 'unavailable' })
   const move = { index: 0, folder: 'Work / Design' }
   expect(parse([move]).kind).toBe('guide')
   for (const edits of [

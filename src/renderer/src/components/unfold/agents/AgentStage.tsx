@@ -19,6 +19,7 @@ import {
   goToStageOf,
   keepOwnSize,
   landingProjectOf,
+  leadProjectOf,
   moveStageWith,
   OWN_CHAT,
   talkedProjectOf,
@@ -38,12 +39,18 @@ const LandingPane = lazyWithRetry(() =>
   import('../landing/LandingPane').then(({ LandingPane: pane }) => ({ default: pane }))
 )
 
+const LeadPane = lazyWithRetry(() =>
+  import('../project-sidebar/LeadPane').then(({ LeadPane: pane }) => ({ default: pane }))
+)
 const TalkPane = lazyWithRetry(() =>
   import('../talk/TalkPane').then(({ TalkPane: pane }) => ({ default: pane }))
 )
 
 /** What stands on the stage without being a talk with an agent. */
 function paneFor(id: string): typeof LandingPane | null {
+  if (leadProjectOf(id)) {
+    return LeadPane
+  }
   if (landingProjectOf(id)) {
     return LandingPane
   }

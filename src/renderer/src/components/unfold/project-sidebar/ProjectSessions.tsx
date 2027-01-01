@@ -1,7 +1,7 @@
 import { SessionPullRequests } from '../../native-chat/tools/pull-requests/SessionPullRequests'
 import { desktopAction } from '../desktop-measurements'
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
-import { ProjectLead } from './ProjectLead'
+import { LeadRow } from './ProjectLead'
 import { ChevronRight, FolderPlus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CollapsePresence } from '@/components/ui/collapse'
@@ -49,7 +49,7 @@ import { startInProject } from './use-open-project'
 import { useRowGlide } from './use-row-glide'
 import { useSessionTicketKeys } from './use-session-ticket-keys'
 
-const belongsTo =
+export const belongsTo =
   (project: SidebarProject) =>
   ({ thread }: ThreadLine): boolean =>
     project.key === NO_PROJECT
@@ -251,7 +251,7 @@ export function ProjectSessions({
           </>
         )}
       </div>
-      {project.key !== NO_PROJECT && <ProjectLead project={project} actions={actions} />}
+      {project.key !== NO_PROJECT && <LeadRow project={project} />}
       <div
         ref={scrollerRef}
         data-unified-thread-list=""

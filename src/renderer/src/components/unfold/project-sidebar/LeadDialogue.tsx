@@ -43,7 +43,7 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
     { icon: MessagesSquare, label: t('unfold.guide.progress', 'What changed recently?') }
   ]
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek px-6 pt-5 text-sm">
         {!turns.length && !pending && (
           <div className="mx-auto my-auto w-full max-w-lg space-y-5 py-5">
@@ -55,7 +55,7 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
                 {count
                   ? t(
                       'unfold.guide.intro',
-                      'Type your own request or choose an example to edit. I’ll ask before changing anything.'
+                      'Ask about any project chat. To send work directly, type “Send to Chat title: your task”. Other handoffs are drafts.'
                     )
                   : t(
                       'unfold.guide.none',
@@ -129,9 +129,47 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
           )}
         </div>
         {proposal && !pending && <Suggestions chat={chat} proposal={proposal} />}
+        {chat.handoff && (
+          <div className="my-4 space-y-3 rounded-xl border p-4">
+            <label className="block text-sm">
+              {t('unfold.guide.reviewSend', 'Review message to {{title}}', {
+                title: chat.handoff.title
+              })}
+              <textarea
+                className="mt-2 block w-full rounded-md border bg-background p-3"
+                rows={4}
+                maxLength={2000}
+                value={chat.handoff.prompt}
+                onChange={(event) => {
+                  const prompt = event.target.value
+                  chat.setHandoff((old) => old && { ...old, prompt })
+                }}
+              />
+            </label>
+            <Button
+              size="sm"
+              disabled={busy || !chat.handoff.prompt.trim()}
+              onClick={() => void chat.confirm()}
+            >
+              {t('unfold.guide.send', 'Send message')}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => chat.setHandoff(undefined)}>
+              {t('unfold.guide.dismissSend', 'Dismiss')}
+            </Button>
+          </div>
+        )}
         <div ref={end} className="h-2 shrink-0" />
       </div>
       <div className="space-y-2 px-5 pb-4 pt-2">
+        {chat.partial > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {t(
+              'unfold.guide.partialHistory',
+              'Full history unavailable for {{count}} chats. I used available excerpts.',
+              { count: chat.partial }
+            )}
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm">
             {error}
@@ -162,14 +200,14 @@ export function LeadDialogue({ chat, visit, count, provider, setupVoice }: Props
           />
           {t(
             'unfold.guide.routing',
-            'Automatically route plain messages from this project lead and open chats while the project sidebar is active. {{provider}} checks up to 40 chat excerpts per message. Matching text can start work in another chat. Charges may apply.',
+            'Automatically route plain messages from other open chats while the project sidebar is active. {{provider}} checks up to 40 chat excerpts per message. Matching text can start work in another chat. Charges may apply.',
             { provider: chat.routing ?? provider }
           )}
         </label>
         <p className="text-xs text-muted-foreground">
           {t(
             'unfold.guide.notice',
-            'When you send, {{provider}} receives recent messages, folder names and up to 40 chat excerpts. Charges may apply.',
+            'Project history is searched locally through your connected hosts. {{provider}} receives recent turns, folder names and up to 40 excerpts. Sending work can incur charges.',
             { provider }
           )}
         </p>
