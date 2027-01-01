@@ -149,7 +149,7 @@ function AgentRowMenuItems({
       {onArchive ? (
         <DropdownMenuItem disabled={running} onSelect={select(() => onArchive(agent.paneKey))}>
           <Check className="size-3.5" />
-          {t('threads.markDone', 'Mark as done')}
+          {t('threads.markDone', 'Resolve')}
           {running ? (
             <span className="ml-auto pl-4 text-xs">{t('threads.running', 'Running')}</span>
           ) : null}

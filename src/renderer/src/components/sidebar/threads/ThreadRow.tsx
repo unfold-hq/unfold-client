@@ -32,9 +32,7 @@ export const ThreadRow = memo(function ThreadRow({
   onKeyboardMove: (button: HTMLButtonElement) => void
 }) {
   const t = useTranslate()
-  const action = done
-    ? t('threads.reopen', 'Reopen thread')
-    : t('threads.moveToDone', 'Move to Done')
+  const action = done ? t('threads.reopen', 'Reopen thread') : t('threads.moveToDone', 'Resolve')
   const toggleDone = async () => {
     try {
       await setDone(thread.paneKey, !done)

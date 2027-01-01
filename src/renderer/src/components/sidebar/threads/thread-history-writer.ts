@@ -39,6 +39,7 @@ export function restoreCompletion(latest: SavedThread, record: SavedThread): Sav
     ...snooze,
     completionAt: record.completionAt,
     done: record.done,
+    resolvedBy: record.resolvedBy,
     archived: record.archived,
     reopenedAt: record.reopenedAt
   }

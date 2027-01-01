@@ -31,7 +31,7 @@ export function LeftSessions({
         toast.message(t('unfold.left.gone', 'The project of this session was removed'), {
           description: t('unfold.left.goneHint', 'So the session can no longer open.'),
           action: {
-            label: t('unfold.left.done', 'Mark as done'),
+            label: t('unfold.left.done', 'Resolve'),
             onClick: () => actions.archive(paneKey)
           }
         })

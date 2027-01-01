@@ -126,8 +126,8 @@ export function useThreadListRows(
             pending,
             // The lanes have a Done of their own.
             archivedLabel: lanes
-              ? t('sidebar.unified.doneThreads', 'Threads marked done')
-              : t('threads.done', 'Done'),
+              ? t('sidebar.unified.doneThreads', 'Resolved threads')
+              : t('threads.done', 'Resolved'),
             snoozedLabel: t('threads.snooze.section', 'Snoozed'),
             groupBy: threadGroupBy,
             lanes,

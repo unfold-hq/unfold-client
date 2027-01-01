@@ -1,3 +1,4 @@
+import { chatResolution } from './chat-resolution'
 import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
@@ -98,6 +99,11 @@ export function useThreadCommands(owner: Owner) {
   useLayoutEffect(() => commands.attach(owner), [commands, owner])
   // Apply notifications after history writes from the same render, including provider-key changes.
   useEffect(() => commands.flush(), [commands, owner])
+  useEffect(() => {
+    const unsubscribe = commands.resolution.listen()
+    return () => unsubscribe()
+  }, [commands])
+  useEffect(() => commands.resolution.flush(), [commands, owner])
   return commands.actions
 }
 
@@ -118,9 +124,9 @@ function threadCommands(profile: Owner['profile']) {
     toast.error(t('threads.doneError', 'Could not save the thread status.'))
     return undefined
   }
-  async function save(owner: Owner, paneKey: string, done: boolean) {
+  async function save(owner: Owner, paneKey: string, done: boolean, actor?: 'agent') {
     try {
-      return (await owner.history.setDone(paneKey, done)) ?? failed()
+      return (await owner.history.setDone(paneKey, done, actor)) ?? failed()
     } catch {
       return failed()
     }
@@ -179,7 +185,7 @@ function threadCommands(profile: Owner['profile']) {
     void save(owner, paneKey, false)
     return undefined
   }
-  async function archive(paneKey: string, options?: { undoToast?: boolean }) {
+  async function archive(paneKey: string, options?: { undoToast?: boolean; actor?: 'agent' }) {
     const owner = current()
     if (!owner) {
       return
@@ -205,10 +211,13 @@ function threadCommands(profile: Owner['profile']) {
       thread && !record.tabOnly && !placeholderTabId(record.pane)
         ? prepareArchiveClose(thread, record)
         : undefined
+    if (options?.actor && !close) {
+      return
+    }
     const request: PendingArchive = { restore: false }
     pending.set(record.key, request)
     try {
-      const choice = await save(owner, paneKey, true)
+      const choice = await save(owner, paneKey, true, options?.actor)
       if (!choice) {
         return
       }
@@ -222,6 +231,7 @@ function threadCommands(profile: Owner['profile']) {
           row?.key === choice.key &&
           row.at === choice.at &&
           row.turn === choice.turn &&
+          !hasNewMessage(row, choice) &&
           !live.isRunning(paneKey) &&
           !!live.history.currentChoice(choice, record)
         )
@@ -239,26 +249,31 @@ function threadCommands(profile: Owner['profile']) {
         }
         closed = result === 'closed'
       }
-      if (request.restore) {
+      if (request.restore || (options?.actor && !closed)) {
         const reopen = closed && request.intent && !request.intent.moved()
         await undo(choice, record, reopen ? thread : undefined)
         return
       }
       if (options?.undoToast && active()) {
-        toast(t('threads.markedDoneToast', 'Marked as done'), {
-          description: thread ? shownThreadTitle(thread, t) : record.title.trim() || undefined,
-          action: {
-            label: t('common.undo', 'Undo'),
-            onClick: () => {
-              // Settings may have unmounted the host that showed this toast.
-              if (useAppStore.getState().activeOrcaProfileId === profile) {
-                useUnifiedThreads
-                  .getState()
-                  .actions?.undo?.(choice, record, closed ? thread : undefined)
+        toast(
+          options?.actor === 'agent'
+            ? t('threads.agentResolved', 'Your agent resolved this chat')
+            : t('threads.markedDoneToast', 'Resolved'),
+          {
+            description: thread ? shownThreadTitle(thread, t) : record.title.trim() || undefined,
+            action: {
+              label: t('common.undo', 'Undo'),
+              onClick: () => {
+                // Settings may have unmounted the host that showed this toast.
+                if (useAppStore.getState().activeOrcaProfileId === profile) {
+                  useUnifiedThreads
+                    .getState()
+                    .actions?.undo?.(choice, record, closed ? thread : undefined)
+                }
               }
             }
           }
-        })
+        )
       }
     } finally {
       request.intent?.stop()
@@ -295,5 +310,13 @@ function threadCommands(profile: Owner['profile']) {
     archive: (paneKey, options) => void archive(paneKey, options),
     undo: (choice, before, reopen) => void undo(choice, before, reopen)
   }
-  return { actions, attach, flush: notifications.flush }
+  const resolution = chatResolution(
+    (pane) => current()?.history.records.get(pane),
+    (pane, agent) => {
+      if (!agent || current()?.isRunning(pane) === false) {
+        void archive(pane, { undoToast: true, actor: agent ? 'agent' : undefined })
+      }
+    }
+  )
+  return { actions, attach, flush: notifications.flush, resolution }
 }

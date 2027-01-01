@@ -8,6 +8,21 @@ import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-ses
 import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
 export const CHAT_HANDLERS: Record<string, CommandHandler> = {
+  'chat resolve': async ({ client, json }) => {
+    if (client.isRemote || !readInjectedAgentSessionId()) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Run chat resolve inside your local desktop chat.'
+      )
+    }
+    const result = await client.call('desktop.resolveOwnChat')
+    printResult(
+      result,
+      json,
+      () =>
+        'Requested Resolve after this turn succeeds. The desktop checks the chat again before closing it.'
+    )
+  },
   'chat rename': async ({ flags, client, json }) => {
     const name = getRequiredStringFlag(flags, 'name')
     // An empty --session must not fall back to this chat; the injected id is local-only.

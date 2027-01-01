@@ -3,6 +3,16 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
+    path: ['chat', 'resolve'],
+    summary: 'Request Resolve for this local desktop chat after this turn succeeds',
+    rootHelp: { section: 'Chats' },
+    usage: 'orca chat resolve [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'Use only on explicit request. Requires an open local desktop chat. A new message, pending question, interruption or failure leaves it open.'
+    ]
+  },
+  {
     path: ['chat', 'rename'],
     summary: 'Rename a chat tab',
     rootHelp: { section: 'Chats' },

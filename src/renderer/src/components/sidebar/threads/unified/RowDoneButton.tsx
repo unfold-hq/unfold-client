@@ -60,11 +60,7 @@ export function DoneButton({
   const Icon = archived ? Undo2 : Check
   return (
     <RowActionButton
-      label={
-        archived
-          ? t('threads.markNotDone', 'Mark as not done')
-          : t('threads.markDone', 'Mark as done')
-      }
+      label={archived ? t('threads.markNotDone', 'Reopen') : t('threads.markDone', 'Resolve')}
       disabledReason={
         running
           ? t('threads.archiveRunning', 'This thread is running. Stop it or answer it first.')

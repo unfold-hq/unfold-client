@@ -678,6 +678,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'connector.wakeReplyPlace': CALLERS_0,
   'desktop.openMobilePairing': CALLERS_0,
   'desktop.openWindowInBackground': CALLERS_0,
+  'desktop.resolveOwnChat': CALLERS_0,
   'desktopBrowserBridge.attach': CALLERS_0,
   'desktopBrowserBridge.downloadAbort': CALLERS_0,
   'desktopBrowserBridge.downloadWrite': CALLERS_0,

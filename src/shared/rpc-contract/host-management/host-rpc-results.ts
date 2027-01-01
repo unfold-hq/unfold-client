@@ -4,6 +4,7 @@ import type { MayLack } from '../older-host-reply'
 
 /** What the machine that runs Unfold, and its own window, answer about themselves. */
 export type HostRpcResults = {
+  'desktop.resolveOwnChat': { requested: true }
   'desktop.openMobilePairing': { opened: boolean; host: string }
   'desktop.openWindowInBackground': { requested: boolean }
   'diagnostics.memory': MayLack<MemorySnapshot, 'processMemoryMetric'>

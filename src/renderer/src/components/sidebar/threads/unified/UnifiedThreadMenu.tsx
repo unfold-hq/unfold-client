@@ -1,3 +1,5 @@
+import { isMacPlatform } from '@/lib/keyboard/native-chat-shortcut'
+import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
 import { useState, type ReactNode, type TouchEvent } from 'react'
 import {
   Bell,
@@ -13,6 +15,7 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuShortcut,
   ContextMenuSeparator,
   ContextMenuSub,
   ContextMenuSubContent,
@@ -173,15 +176,18 @@ export function UnifiedThreadMenu({
             onSelect={select(() => actions.restore(thread.paneKey))}
           >
             <Undo2 />
-            {t('threads.markNotDone', 'Mark as not done')}
+            {t('threads.markNotDone', 'Reopen')}
           </ContextMenuItem>
         ) : (
           <ContextMenuItem
             disabled={!!doneDisabled}
-            onSelect={select(() => actions.archive(thread.paneKey))}
+            onSelect={select(() => actions.archive(thread.paneKey, { undoToast: true }))}
           >
             <Check />
-            {t('threads.markDone', 'Mark as done')}
+            {t('threads.markDone', 'Resolve')}
+            {isMacPlatform() && !doneDisabled && chatPaneKeySessionId(thread.paneKey) ? (
+              <ContextMenuShortcut>⌥⌘↵</ContextMenuShortcut>
+            ) : null}
             {doneDisabled === 'running' ? (
               <span className="ml-auto pl-4 text-xs">{t('threads.running', 'Running')}</span>
             ) : null}

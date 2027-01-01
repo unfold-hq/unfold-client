@@ -221,15 +221,20 @@ export function useThreadHistory(
     const completionAt = nextSnoozeRevision(record)
     return {
       archived: undefined,
+      resolvedBy: undefined,
       done,
       completionAt,
       reopenedAt: done ? undefined : completionAt
     }
   }
-  async function setDone(paneKey: string, done: boolean) {
+  async function setDone(paneKey: string, done: boolean, actor: 'user' | 'agent' = 'user') {
     const record = records.get(paneKey)
     if (record && canEdit(record.key)) {
-      return choose(record, { ...completion(record, done), ...(done && snoozeOf()) })
+      return choose(record, {
+        ...completion(record, done),
+        resolvedBy: done ? actor : undefined,
+        ...(done && snoozeOf())
+      })
     }
     return undefined
   }

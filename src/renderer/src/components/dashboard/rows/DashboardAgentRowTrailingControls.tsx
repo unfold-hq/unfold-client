@@ -77,7 +77,7 @@ export function DashboardAgentRowTrailingControls({
 
   const DismissIcon = archives ? Check : X
   const dismissLabel = archives
-    ? t('threads.markDone', 'Mark as done')
+    ? t('threads.markDone', 'Resolve')
     : t('components.dashboard.agentRow.closeAgent', 'Close agent')
   const dismissTitle = running
     ? t('threads.archiveRunning', 'This thread is running. Stop it or answer it first.')
