@@ -45,7 +45,8 @@ async function startApp() {
   const { OWN_KEY_FILE } = await import('./own-key-storage')
   const { keepChromiumOffMacosKeychain } =
     await import('../startup/chromium-policy/no-macos-keychain')
-  const { PluginSecretsStore } = await import('../plugins/storage/plugin-secrets-store')
+  const { PluginSecretsStore, pluginSecretsProtection } =
+    await import('../plugins/storage/plugin-secrets-store')
   const { UNSCOPED_PLUGIN_HOST_CALL } =
     await import('../plugins/workers/host-api/plugin-host-call-scope')
   const { setSecretStore } = await import('#shared/secure-storage/secret-store')
@@ -54,6 +55,7 @@ async function startApp() {
   return {
     store: new ElectronSecretStore(),
     host: createDesktopSecretsHost(),
+    pluginSecretsProtection,
     plugin: new PluginSecretsStore(
       join(folder.path, 'plugins'),
       'acme.demo',
@@ -84,6 +86,7 @@ it('keeps secrets across starts on a Mac without touching the keychain', async (
   const second = await startApp()
   expect(second.store.decryptString(sealed)).toBe('token')
   expect(await second.store.asyncProtection?.unsealAsync(sealed)).toBe('token')
+  expect(second.pluginSecretsProtection()).toBe('host-key')
   expect(await second.plugin.get('credential')).toEqual({ ok: true, value: 'signed in' })
 })
 

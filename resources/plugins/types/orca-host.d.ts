@@ -94,10 +94,10 @@ declare module 'orca/host' {
       result: { ok: true }
       surfaces: "worker" | "panel" | "editor"
     }
-    /** How secrets are protected at rest: `os-keyring`, or `unavailable` (no OS key store, or Linux `basic_text`), where `secrets.set` fails. Since host API 1.1 (panels and editors: 1.2). */
+    /** Reports `os-keyring` for the system key store, `host-key` for a local Unfold key on macOS, or `unavailable` when `secrets.set` refuses writes. Since host API 1.1 (panels and editors: 1.2). */
     "secrets.protection": {
       params: Record<string, never> | undefined
-      result: { status: "os-keyring" | "unavailable" }
+      result: { status: "os-keyring" | "host-key" | "unavailable" }
       surfaces: "worker" | "panel" | "editor"
     }
     /** Reads every setting the plugin owns. Since host API 1.0 (panels and editors: 1.2). */

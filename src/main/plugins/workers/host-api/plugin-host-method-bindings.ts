@@ -118,7 +118,7 @@ export type PluginHostServices = {
       scope: PluginHostCallScope
     ): MaybePromise<{ ok: true } | { ok: false; error: string }>
     delete(pluginId: string, key: string, scope: PluginHostCallScope): MaybePromise<void>
-    protection(): 'os-keyring' | 'unavailable'
+    protection(): 'os-keyring' | 'host-key' | 'unavailable'
   }
   desktop?: PluginDesktopFrameServices | null
   /** The plugin's open panels and its worker; absent where no panel host runs. */

@@ -40,8 +40,17 @@ function isNewerSecretsFile(parsed: unknown): boolean {
 }
 
 /** At-rest protection plugin secrets get; backs the `secrets.protection` host method. */
-export function pluginSecretsProtection(store = getSecretStore()): 'os-keyring' | 'unavailable' {
-  return store.describeSealing?.().kind === 'os-keychain' ? 'os-keyring' : 'unavailable'
+export function pluginSecretsProtection(
+  store = getSecretStore()
+): 'os-keyring' | 'host-key' | 'unavailable' {
+  if (!isElectronSyncEncryptionAvailable(store)) {
+    return 'unavailable'
+  }
+  const sealing = store.describeSealing?.().kind
+  if (sealing === 'os-keychain') {
+    return 'os-keyring'
+  }
+  return sealing === 'host-key' && keepsOwnKey() ? 'host-key' : 'unavailable'
 }
 
 export class PluginSecretsStore {
@@ -89,7 +98,7 @@ export class PluginSecretsStore {
       }
       try {
         const bytes = Buffer.from(ciphertext, 'base64')
-        if (leftInKeychain(bytes)) {
+        if (store.describeSealing?.().kind === 'host-key' && leftInKeychain(bytes)) {
           return { ok: true, value: null }
         }
         const value = store.decryptStringAsync
@@ -104,12 +113,10 @@ export class PluginSecretsStore {
 
   set(key: string, value: string): Promise<PluginSecretsResult<true>> {
     return this.inOrder<PluginSecretsResult<true>>(async (store) => {
-      if (!isElectronSyncEncryptionAvailable(store)) {
-        return { ok: false, error: 'OS-backed encryption is unavailable; secret not stored' }
-      }
-      // Why: Linux basic_text seals with a built-in key, which is plaintext to anyone reading the file.
-      const sealing = store.describeSealing?.().kind
-      if (sealing !== 'os-keychain' && !(keepsOwnKey() && sealing === 'host-key')) {
+      if (pluginSecretsProtection(store) === 'unavailable') {
+        if (!isElectronSyncEncryptionAvailable(store)) {
+          return { ok: false, error: 'OS-backed encryption is unavailable; secret not stored' }
+        }
         return {
           ok: false,
           error:

@@ -93,8 +93,8 @@ HTML panels and custom editors get these CSS variables from Unfold's active them
   `(params: { key: string; value: string }) => { ok: true }`
 - `secrets.delete` (capability `secrets:own`; worker, panel, editor; since 1.0): Removes a secret from the plugin's encrypted secrets file.
   `(params: { key: string }) => { ok: true }`
-- `secrets.protection` (capability `secrets:own`; worker, panel, editor; since 1.1): How secrets are protected at rest: `os-keyring`, or `unavailable` (no OS key store, or Linux `basic_text`), where `secrets.set` fails.
-  `(params?: {}) => { status: "os-keyring" | "unavailable" }`
+- `secrets.protection` (capability `secrets:own`; worker, panel, editor; since 1.1): Reports `os-keyring` for the system key store, `host-key` for a local Unfold key on macOS, or `unavailable` when `secrets.set` refuses writes.
+  `(params?: {}) => { status: "os-keyring" | "host-key" | "unavailable" }`
 - `settings.get` (capability `settings:own`; worker, panel, editor; since 1.0): Reads every setting the plugin owns.
   `(params?: {}) => { settings: Record<string, JSON> }`
 - `settings.set` (capability `settings:own`; worker, panel, editor; since 1.0): Writes one setting the plugin owns.

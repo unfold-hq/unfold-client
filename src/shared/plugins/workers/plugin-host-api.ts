@@ -230,7 +230,7 @@ export const PLUGIN_HOST_API = {
   }),
   'secrets.protection': spec({
     summary:
-      'How secrets are protected at rest: `os-keyring`, or `unavailable` (no OS key store, or Linux `basic_text`), where `secrets.set` fails.',
+      'Reports `os-keyring` for the system key store, `host-key` for a local Unfold key on macOS, or `unavailable` when `secrets.set` refuses writes.',
     since: 1,
     scope: 'plugin-private',
     capability: 'secrets:own',
