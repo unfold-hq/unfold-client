@@ -1,3 +1,4 @@
+import { UnfoldProjects } from '../UnfoldProjects'
 import { Settings } from 'lucide-react-native'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Animated as ScrollAnimated, RefreshControl } from 'react-native'
@@ -161,6 +162,7 @@ export function MobileHomeFeedTab(
           }
         >
           <FeedMotionContext value={animate}>
+            <UnfoldProjects data={data} active={props.active} />
             <FeedSection hold={!botsDone} bleed>
               <MobileHomeBotStrip
                 active={props.active}

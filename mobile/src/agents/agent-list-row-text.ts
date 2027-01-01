@@ -1,3 +1,4 @@
+import { isRestartContinuationMessage } from '../../../src/shared/agent-session/lifecycle/stopping/agent-session-restart-continuation'
 import { agentShownMessage } from '../../../src/shared/agent-status/presentation/agent-shown-message'
 import { getAgentRowPrimaryText } from '../../../src/shared/agent-status/presentation/agent-row-primary-text'
 import { formatAgentToolPreviewLine } from '../../../src/shared/agent-status/presentation/agent-tool-preview'
@@ -23,6 +24,34 @@ export function agentListTitle(agent: RuntimeWorktreeAgentRow): string {
     getAgentRowPrimaryText({ prompt: agent.prompt }) ||
     formatAgentTypeLabel(agent.agentType)
   )
+}
+
+export function distinctLabels(...values: (string | null | undefined)[]) {
+  const seen = new Set<string>()
+  return values.flatMap((value) => {
+    const label = oneLine(value)
+    const key = label.toLowerCase()
+    if (!label || seen.has(key)) {
+      return []
+    }
+    seen.add(key)
+    return [label]
+  })
+}
+
+export function sessionSubject(agent: RuntimeWorktreeAgentRow, workspace: string, repo: string) {
+  const context = distinctLabels(workspace, repo, formatAgentTypeLabel(agent.agentType))
+  const prompt = isRestartContinuationMessage(agent.prompt.trim())
+    ? ''
+    : getAgentRowPrimaryText({ prompt: agent.prompt })
+  return distinctLabels(
+    ...context,
+    agent.conversationName,
+    agent.taskTitle,
+    agent.displayName,
+    markdownPreviewLine(prompt || ''),
+    lastMessage(agent)
+  )[context.length]
 }
 
 function oneLine(text: string | null | undefined): string {

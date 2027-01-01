@@ -1,3 +1,4 @@
+import { useOpenHomeWorkspace } from './use-open-home-workspace'
 import { FolderGit2, Plus, ListFilter } from 'lucide-react-native'
 import { useCallback, useMemo, useState, type ReactElement } from 'react'
 import { View, type RefreshControlProps, type StyleProp, type ViewStyle } from 'react-native'
@@ -8,8 +9,6 @@ import { WorkspaceOptionsDrawer } from '../../host-screen/workspace-options/work
 import type { WorkspaceOptionsModel } from '../../host-screen/workspace-options/workspace-options-model'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { worktreeReadStateWrite } from '../../host-screen/workspace-actions/workspace-row-menu-operations'
-import { useOpenMobileSession } from '../../session/use-open-mobile-session'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
@@ -70,7 +69,6 @@ export function MobileHomeWorkspaces(props: {
     value,
     search
   })
-  const openMobileSession = useOpenMobileSession()
   const { computerOf } = listed
   const computerOfRow = useCallback((row: Worktree) => computerOf.get(row), [computerOf])
   const computerTitles = useMemo(
@@ -89,26 +87,7 @@ export function MobileHomeWorkspaces(props: {
     },
     [mixesComputers, computerOf, computerTitles]
   )
-  const open = useCallback(
-    (row: Worktree, hostId?: string, paneKey?: string) => {
-      if (!hostId) {
-        return
-      }
-      if (row.unread) {
-        readOnArrival(data.allClients, hostId, row)
-      }
-      openMobileSession({
-        hostId,
-        worktreeId: row.worktreeId,
-        name: row.displayName.trim() || row.repo,
-        ...(row.hostId?.startsWith('runtime:') ? { executionHost: row.hostId } : {}),
-        // This list spans computers, so Back returns here rather than to one computer's list.
-        standalone: true,
-        ...(paneKey ? { paneKey } : {})
-      })
-    },
-    [openMobileSession, data.allClients]
-  )
+  const open = useOpenHomeWorkspace(data.allClients)
   const press = useCallback(
     (row: Worktree, hostId: string | undefined, swiped: boolean) => {
       if (hostId) {
@@ -304,12 +283,3 @@ const stylesSheet = themedStyleSheet(() => ({
 
 // Opening a workspace reads its flag, as arriving at it on the desktop does; the next list read shows it.
 // A row relayed from another server needs that server's route, which Home doesn't hold, so it keeps its flag.
-function readOnArrival(clients: MobileHomeData['allClients'], hostId: string, row: Worktree): void {
-  const entry = clients.find((candidate) => candidate.hostId === hostId)
-  if (!entry || entry.state !== 'connected' || row.hostId?.startsWith('runtime:')) {
-    return
-  }
-  void worktreeReadStateWrite
-    .request(entry.client, { worktree: `id:${row.worktreeId}`, isUnread: false })
-    .catch((error: unknown) => console.warn('[home] could not read the workspace on open', error))
-}

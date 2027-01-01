@@ -1,7 +1,11 @@
+import type { MobileHomeData } from './use-mobile-home-data'
+import { ComputerProjects } from './ComputerProjects'
+import { ChevronRight, ChevronDown, FolderGit2 } from 'lucide-react-native'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import * as SecureStore from 'expo-secure-store'
 import { getLocales } from 'expo-localization'
 import { useEffect, useRef, useState } from 'react'
-import { AppState, Linking, Platform, Pressable, Text, View } from 'react-native'
+import { AppState, Linking, Platform, Pressable, Text, TextInput, View } from 'react-native'
 import { TextInputModal } from '../components/sheets/TextInputModal'
 import { SheetSecondaryButton } from '../components/sheets/SheetSecondaryButton'
 import { type, spacing } from '../theme/mobile-theme'
@@ -30,8 +34,8 @@ import { ProjectSessions } from './ProjectSessions'
 const key = 'unfold.personal.android.v1'
 type Ticket = Awaited<ReturnType<typeof begin>>
 
-export function UnfoldProjects() {
-  return Platform.OS === 'android' ? <ProjectList /> : null
+export function UnfoldProjects(props: { data?: MobileHomeData; active?: boolean }) {
+  return Platform.OS === 'android' ? <ProjectList {...props} /> : null
 }
 
 function hostSummary(
@@ -53,7 +57,7 @@ function hostSummary(
     .join('\n')
 }
 
-function ProjectList() {
+function ProjectList(props: { data?: MobileHomeData; active?: boolean }) {
   const styles = useThemedStyles(sheet)
   const translate = useMobileTranslation()
   const dutch = getLocales()[0]?.languageCode === 'nl'
@@ -139,7 +143,18 @@ function ProjectList() {
   const signIn = (input: string) => {
     show(false)
     void run(async (signal) => {
-      const request = await begin(input, signal)
+      const request = await begin(input, signal).catch((error) => {
+        if (!signal.aborted) {
+          setNotice(
+            label(
+              'serverUnavailable',
+              'Could not reach Android sign-in. Check the server address and whether it allows app access.',
+              'Inloggen op Android is niet bereikbaar. Controleer het serveradres en of de server toegang via de app toestaat.'
+            )
+          )
+        }
+        throw error
+      })
       if (!signal.aborted) {
         setTicket(request)
       }
@@ -163,6 +178,9 @@ function ProjectList() {
 
   return (
     <View style={styles.group}>
+      {!account && props.data && (
+        <ComputerProjects data={props.data} active={!!props.active} label={label} />
+      )}
       {notice && (
         <Text accessibilityRole="alert" style={styles.detail}>
           {notice}
@@ -176,20 +194,6 @@ function ProjectList() {
             'Controleer je Unfold-adres en toegang en probeer opnieuw.'
           )}
         </Text>
-      )}
-      {projectsOrigin && !account && !ticket && (
-        <>
-          <Text style={styles.detail}>{projectsOrigin}</Text>
-          <SheetSecondaryButton
-            label={label('webProjects', 'Open projects in browser', 'Projecten openen in browser')}
-            busy={busy}
-            onPress={() =>
-              void run(async () => {
-                await Linking.openURL(projectsOrigin + '/#projects')
-              })
-            }
-          />
-        </>
       )}
       {account ? (
         <>
@@ -210,7 +214,6 @@ function ProjectList() {
               busy={busy}
               run={run}
               setNotice={setNotice}
-              fail={fail}
             />
           )}
           <SheetSecondaryButton
@@ -257,11 +260,23 @@ function ProjectList() {
           />
         </>
       ) : (
-        <SheetSecondaryButton
-          label={label('signIn', 'Sign in to Unfold projects', 'Inloggen bij Unfold-projecten')}
-          busy={busy}
-          onPress={() => show(true)}
-        />
+        <>
+          <SheetSecondaryButton
+            label={label('signIn', 'Sign in to Unfold projects', 'Inloggen bij Unfold-projecten')}
+            busy={busy}
+            onPress={() => (projectsOrigin ? signIn(projectsOrigin) : show(true))}
+          />
+          {projectsOrigin && (
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => show(true)}>
+              <Text style={styles.link}>
+                {label('changeServer', 'Use another server', 'Andere server gebruiken')}
+              </Text>
+            </Pressable>
+          )}
+        </>
+      )}
+      {account && props.data && (
+        <ComputerProjects data={props.data} active={!!props.active} label={label} />
       )}
       <TextInputModal
         visible={dialog}
@@ -283,8 +298,7 @@ function ProjectRows({
   label,
   busy,
   run,
-  setNotice,
-  fail
+  setNotice
 }: {
   items: Awaited<ReturnType<typeof listProjects>>
   account: Credential
@@ -292,9 +306,16 @@ function ProjectRows({
   busy: boolean
   run: (work: (signal: AbortSignal) => Promise<void>) => Promise<void>
   setNotice: (value: string | undefined) => void
-  fail: (value: boolean) => void
 }) {
   const styles = useThemedStyles(sheet)
+  const colors = useMobileColors()
+  const [query, search] = useState('')
+  const term = query.trim().toLowerCase()
+  const matches = items.filter((item) =>
+    [item.name, item.tenant].some((value) => value.toLowerCase().includes(term))
+  )
+  const searchLabel = label('findAccount', 'Find an Unfold project', 'Zoek een Unfold-project')
+  const multipleTenants = new Set(items.map((item) => item.tenant)).size > 1
   const [history, setHistory] = useState<{
     chat: string
     data: Awaited<ReturnType<typeof readSession>>
@@ -302,124 +323,152 @@ function ProjectRows({
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof inspectProject>>>()
   return (
     <>
-      {items.map((project) => (
-        <View key={project.tenant + '/' + project.id} style={styles.project}>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            accessibilityState={{ expanded: detail?.project.id === project.id }}
-            onPress={() => {
-              setNotice(undefined)
-              setHistory(undefined)
-              if (detail?.project.id === project.id) {
-                setDetail(undefined)
-                return
-              }
-              setDetail(undefined)
-              void run(async (signal) => {
-                const value = await inspectProject(account, project, signal)
-                if (!signal.aborted) {
-                  setDetail(value)
+      {(items.length > 4 || query) && (
+        <TextInput
+          value={query}
+          onChangeText={search}
+          style={styles.input}
+          placeholder={searchLabel}
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel={searchLabel}
+          autoCorrect={false}
+        />
+      )}
+      {term && !matches.length && (
+        <Text style={styles.detail}>{label('noMatch', 'No matches', 'Geen resultaten')}</Text>
+      )}
+      {matches.map((project) => {
+        const expanded =
+          detail?.project.id === project.id && detail.project.tenant === project.tenant
+        const Arrow = expanded ? ChevronDown : ChevronRight
+        return (
+          <View key={project.tenant + '/' + project.id} style={styles.project}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              style={styles.row}
+              accessibilityState={{ expanded }}
+              onPress={() => {
+                setNotice(undefined)
+                setHistory(undefined)
+                if (expanded) {
+                  setDetail(undefined)
+                  return
                 }
-              })
-            }}
-          >
-            <Text style={styles.link}>{project.name}</Text>
-            <Text style={styles.detail}>{project.tenant}</Text>
-            {project.hosts.length > 0 && (
-              <Text style={styles.detail}>{hostSummary(project.hosts, label)}</Text>
-            )}
-          </Pressable>
-          {detail?.project.id === project.id && detail.project.tenant === project.tenant && (
-            <>
-              <ProjectSessions
-                detail={detail}
-                history={history}
-                onRead={(row) => {
-                  if (history?.chat === row.chat) {
-                    setHistory(undefined)
-                    return
+                setDetail(undefined)
+                void run(async (signal) => {
+                  const value = await inspectProject(account, project, signal)
+                  if (!signal.aborted) {
+                    setDetail(value)
                   }
-                  void run(async (signal) => {
-                    const data = await readSession(account, project.id, row, signal)
-                    if (!signal.aborted) {
-                      setHistory({ chat: row.chat, data })
-                    }
-                  })
-                }}
-                label={label}
-                busy={busy}
-                onSend={(row, operation, text) => {
-                  setHistory(undefined)
-                  void run(async (signal) => {
-                    const result = await sendInstruction(
-                      account,
-                      instruction(project.id, row, operation, text),
-                      signal
-                    )
-                    if (signal.aborted) {
+                })
+              }}
+            >
+              <FolderGit2 size={18} color={colors.accentBlue} />
+              <View style={styles.body}>
+                <Text style={styles.name}>{project.name}</Text>
+                {multipleTenants && <Text style={styles.detail}>{project.tenant}</Text>}
+              </View>
+              <Arrow size={16} color={colors.textMuted} />
+            </Pressable>
+            {expanded && (
+              <>
+                {project.hosts.length > 0 && (
+                  <Text style={styles.detail}>{hostSummary(project.hosts, label)}</Text>
+                )}
+                <ProjectSessions
+                  detail={detail}
+                  history={history}
+                  onRead={(row) => {
+                    if (history?.chat === row.chat) {
+                      setHistory(undefined)
                       return
                     }
-                    setNotice(
-                      result === 'received'
-                        ? label(
-                            'received',
-                            'Received by Unfold. Refresh to check pickup.',
-                            'Ontvangen door Unfold. Vernieuw om te zien of de opdracht is opgehaald.'
-                          )
-                        : result === 'conflict'
-                          ? label(
-                              'conflict',
-                              'Session changed. Instruction refused.',
-                              'Sessie gewijzigd. Opdracht geweigerd.'
-                            )
-                          : label(
-                              'unknown',
-                              'Delivery unknown. Check the session before sending again.',
-                              'Ontvangst onbekend. Controleer de sessie voordat je opnieuw verstuurt.'
-                            )
-                    )
-                    const updated = await inspectProject(account, project, signal)
-                    if (!signal.aborted) {
-                      setDetail(updated)
-                    }
-                  })
-                }}
-              />
-              <SheetSecondaryButton
-                disabled={busy}
-                label={label('reload', 'Refresh session status', 'Sessiestatus vernieuwen')}
-                onPress={() =>
-                  void run(async (signal) => {
+                    void run(async (signal) => {
+                      const data = await readSession(account, project.id, row, signal)
+                      if (!signal.aborted) {
+                        setHistory({ chat: row.chat, data })
+                      }
+                    })
+                  }}
+                  label={label}
+                  busy={busy}
+                  onSend={(row, operation, text) => {
                     setHistory(undefined)
-                    const updated = await inspectProject(account, project, signal)
-                    if (!signal.aborted) {
-                      setDetail(updated)
-                    }
-                  })
-                }
-              />
-            </>
-          )}
-          <Pressable
-            accessibilityRole="link"
-            onPress={() =>
-              void Linking.openURL(
-                account.origin + '/#projects/' + encodeURIComponent(project.id)
-              ).catch(() => fail(true))
-            }
-          >
-            <Text style={styles.link}>
-              {label('openWeb', 'Open in browser', 'Openen in browser')}
-            </Text>
-          </Pressable>
-        </View>
-      ))}
+                    void run(async (signal) => {
+                      const result = await sendInstruction(
+                        account,
+                        instruction(project.id, row, operation, text),
+                        signal
+                      )
+                      if (signal.aborted) {
+                        return
+                      }
+                      setNotice(
+                        result === 'received'
+                          ? label(
+                              'received',
+                              'Received by Unfold. Refresh to check pickup.',
+                              'Ontvangen door Unfold. Vernieuw om te zien of de opdracht is opgehaald.'
+                            )
+                          : result === 'conflict'
+                            ? label(
+                                'conflict',
+                                'Session changed. Instruction refused.',
+                                'Sessie gewijzigd. Opdracht geweigerd.'
+                              )
+                            : label(
+                                'unknown',
+                                'Delivery unknown. Check the session before sending again.',
+                                'Ontvangst onbekend. Controleer de sessie voordat je opnieuw verstuurt.'
+                              )
+                      )
+                      const updated = await inspectProject(account, project, signal)
+                      if (!signal.aborted) {
+                        setDetail(updated)
+                      }
+                    })
+                  }}
+                />
+                <SheetSecondaryButton
+                  disabled={busy}
+                  label={label('reload', 'Refresh session status', 'Sessiestatus vernieuwen')}
+                  onPress={() =>
+                    void run(async (signal) => {
+                      setHistory(undefined)
+                      const updated = await inspectProject(account, project, signal)
+                      if (!signal.aborted) {
+                        setDetail(updated)
+                      }
+                    })
+                  }
+                />
+              </>
+            )}
+          </View>
+        )
+      })}
     </>
   )
 }
 
 const sheet = themedStyleSheet((colors) => ({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+    paddingVertical: spacing.sm
+  },
+  body: { flex: 1 },
+  name: { ...type.rowTitle, color: colors.textPrimary },
+  input: {
+    ...type.rowSubtitle,
+    color: colors.textPrimary,
+    backgroundColor: colors.translucentFill,
+    padding: spacing.sm,
+    minHeight: 44
+  },
   project: { gap: spacing.sm },
   group: { gap: spacing.sm, padding: spacing.lg },
   title: { ...type.rowTitle, color: colors.textSecondary },
