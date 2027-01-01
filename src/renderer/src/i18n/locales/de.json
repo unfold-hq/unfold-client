@@ -1,4 +1,10 @@
 {
+  "appRestart": {
+    "cancel": "Abbrechen",
+    "detail": "Ein Neustart kann laufende Agenten und Terminals in allen Fenstern unterbrechen. Speichere zuerst deine Arbeit.",
+    "message": "Unfold neu starten?",
+    "restart": "Unfold neu starten"
+  },
   "agentLaunch": {
     "connectSsh": "Verbinde dich mit dem SSH-Host dieses Arbeitsbereichs und versuche es erneut.",
     "sshUnavailable": "Der Terminalstart ist auf diesem SSH-Host nicht verfügbar. Öffne ein Terminal im Arbeitsbereich und starte den Agenten dort.",

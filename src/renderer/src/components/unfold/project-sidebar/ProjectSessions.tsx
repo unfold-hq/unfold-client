@@ -1,13 +1,20 @@
 import { useSessionScroll, useSessionSwitch } from './use-session-list'
-import { SessionPullRequests } from '../../native-chat/tools/pull-requests/SessionPullRequests'
 import { desktopAction } from '../desktop-measurements'
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref
+} from 'react'
 import { useChatSources } from './chat-sources'
 import type { ChatSeed } from './ChatFrom'
 import { ProjectChatSources, ChatFromMenu, SelectChat } from './ProjectChatSources'
 import { useLeadConnection } from './ProjectLeadConversation'
 import { ContextMenuItem } from '@/components/ui/context-menu'
-import { ProjectLead } from './ProjectLead'
+import { LeadRow } from './ProjectLead'
 import { ListChecks, ChevronRight, FolderPlus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CollapsePresence } from '@/components/ui/collapse'
@@ -55,7 +62,7 @@ import { startInProject } from './use-open-project'
 import { useRowGlide } from './use-row-glide'
 import { useSessionTicketKeys } from './use-session-ticket-keys'
 
-const belongsTo =
+export const belongsTo =
   (project: SidebarProject) =>
   ({ thread }: ThreadLine): boolean =>
     project.key === NO_PROJECT
@@ -79,6 +86,7 @@ function ScopedProjectSessions(props: Omit<Parameters<typeof ProjectSessions>[0]
 }
 
 function ProjectSessions({
+  continueRef,
   scope,
   project,
   snoozed,
@@ -94,6 +102,7 @@ function ProjectSessions({
   scrollPositions,
   scrollerRef
 }: {
+  continueRef: Ref<(seed: ChatSeed) => void>
   scope: string
   project: SidebarProject
   /** Of every project; only this one's are drawn. */
@@ -112,7 +121,6 @@ function ProjectSessions({
   scrollerRef: Ref<HTMLDivElement>
 }): React.JSX.Element {
   const t = useTranslate()
-  const links = useChatSources(scope, project.threads, records, frontKey)
   const [seed, from] = useState<ChatSeed | null>(null)
   const [selection, select] = useState<string[] | null>(null)
   const [naming, setNaming] = useState<string | null>(null)
@@ -133,6 +141,12 @@ function ProjectSessions({
     }),
     [snoozed, done, project]
   )
+  useImperativeHandle(continueRef, () => from, [from])
+  const contextProject = {
+    ...project,
+    threads: [...project.threads, ...aside.snoozed, ...aside.done]
+  }
+  const links = useChatSources(scope, contextProject.threads, records, frontKey)
   const tree = useMemo(
     () => projectSessionTree(own.folders, { byFolder, loose }),
     [own.folders, byFolder, loose]
@@ -216,7 +230,6 @@ function ProjectSessions({
             )
           }
         />
-        <SessionPullRequests thread={line.thread} />
       </SessionRow>
     )
   }
@@ -273,14 +286,12 @@ function ProjectSessions({
           </>
         )}
       </div>
-      {project.key !== NO_PROJECT && (
-        <ProjectLead project={project} actions={actions} from={from} />
-      )}
+      {project.key !== NO_PROJECT && <LeadRow project={project} />}
 
       <ProjectChatSources
         key={seed ? JSON.stringify([seed.question, seed.sources.map((row) => row.key)]) : 'closed'}
         links={links}
-        project={project}
+        project={contextProject}
         frontKey={frontKey}
         actions={actions}
         seed={seed}

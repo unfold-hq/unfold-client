@@ -44,7 +44,11 @@ import { NoProjectYet } from './NoProjectYet'
 import { RunningSessions } from './RunningSessions'
 import { ProjectList } from './ProjectList'
 import { MyAttention } from './MyAttention'
-import { ProjectSessions } from './ProjectSessions'
+import type { ChatSeed } from './ChatFrom'
+import { ProjectLead } from './ProjectLead'
+import { leadProjectOf, useStage, putAway } from '../agents/stage'
+import { useLeadSession } from './lead-session'
+import { ProjectSessions, belongsTo } from './ProjectSessions'
 import {
   keepListed,
   rememberSession,
@@ -164,6 +168,7 @@ function Projects({
   const profile = useAppStoreKey('activeOrcaProfileId')
   useDesktopChatSync(profile)
   useLayoutEffect(() => () => finishCustomSnooze(null), [profile])
+  const continueRef = useRef<((seed: ChatSeed) => void) | null>(null)
   const [scrollPositions] = useState(() => new Map<string, number>())
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const list = useListedThreads('repo', false)
@@ -223,9 +228,22 @@ function Projects({
     selectedKey: frontKey,
     open: actions.open
   })
+  const visited = useLeadSession((state) => state.visited)
+  const active = useStage((state) => leadProjectOf(state.order[0] ?? ''))
+  const openThread: UnifiedThreadActions['open'] = (thread) => {
+    const id = useStage.getState().order[0]
+    if (id && leadProjectOf(id)) {
+      putAway(id)
+    }
+    return actions.open(thread)
+  }
   const rowActions = useThreadFocus(
     rows,
-    useAdvanceAfterSnooze(actions, steppable, marksCurrent ? frontKey : undefined)
+    useAdvanceAfterSnooze(
+      { ...actions, open: openThread },
+      steppable,
+      marksCurrent ? frontKey : undefined
+    )
   )
   const openProject = useOpenProject(actions)
   useEffect(
@@ -257,7 +275,28 @@ function Projects({
         onConfirmSuppressExternalWorktreeInbox={nothing}
         onOpenWorktreeVisibility={handleOpenWorktreeVisibility}
       />
-      <RunningSessions projects={projects} onOpen={actions.open} />
+      {projects
+        .filter((item) => visited.includes(item.key))
+        .map((item) => (
+          <ProjectLead
+            from={(seed) => {
+              if (project?.key === item.key) {
+                continueRef.current?.(seed)
+              }
+            }}
+            key={JSON.stringify([profile, item.key])}
+            project={{
+              ...item,
+              threads: [
+                ...item.threads,
+                ...snoozed.filter(belongsTo(item)),
+                ...done.filter(belongsTo(item))
+              ]
+            }}
+            actions={rowActions}
+          />
+        ))}
+      <RunningSessions projects={projects} onOpen={openThread} />
       <MyAttention
         projects={projects}
         actions={rowActions}
@@ -290,6 +329,7 @@ function Projects({
       >
         {project ? (
           <ProjectSessions
+            continueRef={continueRef}
             key={project.key}
             project={project}
             snoozed={snoozed}
@@ -300,7 +340,7 @@ function Projects({
             folds={folded}
             namesHomeHosts={namesHomeHosts}
             actions={rowActions}
-            frontKey={marksCurrent ? frontKey : undefined}
+            frontKey={!active && marksCurrent ? frontKey : undefined}
             revealedKey={revealedKey}
             scrollerRef={setScroller}
             scrollPositions={scrollPositions}

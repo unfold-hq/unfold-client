@@ -67,11 +67,12 @@ export function useHomeWorkspaceSections(args: {
   clients: readonly { hostId: string; client: RpcClient }[]
   active: boolean
   worktreeInfo: Readonly<Record<string, HostWorktreeInfo>>
+  projectDirectory?: boolean
   value: HomeWorkspaceView
   search: string
 }) {
   const t = useMobileTranslation()
-  const { hosts, worktreeInfo, value, search } = args
+  const { hosts, worktreeInfo, value, search, projectDirectory = false } = args
   const { view, groupByComputer } = value
   const visibleComputerIds = useMemo(() => {
     const ids = hosts
@@ -221,6 +222,7 @@ export function useHomeWorkspaceSections(args: {
         search,
         groupMode,
         pinnedIds: NO_PINS,
+        showPinnedInGroups: projectDirectory,
         projectCatalog,
         workspaceStatuses: view.workspaceStatuses,
         repoHostIdByRepoId,
@@ -235,7 +237,9 @@ export function useHomeWorkspaceSections(args: {
           }))
         }))
     if (!groupByComputer) {
-      return plan(rows, view.groupBy).filter((section) => section.data.length > 0)
+      return plan(rows, view.groupBy).filter(
+        (section) => section.data.length > 0 && (!projectDirectory || section.icon !== 'pin')
+      )
     }
     return shown.flatMap((host): Section[] => {
       // A computer that hasn't answered has no rows to count, so it gets no header.
@@ -267,6 +271,7 @@ export function useHomeWorkspaceSections(args: {
     lineageScopeOf,
     collapsedGroups,
     hostContextOf,
+    projectDirectory,
     groupByComputer
   ])
   const searching = search.trim().length > 0

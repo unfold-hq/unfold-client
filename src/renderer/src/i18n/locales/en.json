@@ -1,4 +1,10 @@
 {
+  "appRestart": {
+    "cancel": "Cancel",
+    "detail": "Restarting can interrupt running agents and terminals in all windows. Save your work first.",
+    "message": "Restart Unfold?",
+    "restart": "Restart Unfold"
+  },
   "backgroundTabs": {
     "idleTabs": "Hide idle and completed agent tabs",
     "allTabs": "Hide all unpinned agent tabs",
@@ -37420,8 +37426,6 @@
   },
   "unfold": {
     "reviewFailed": "Could not open this pull request. Check the repository and GitHub account, then retry.",
-    "reviewMissing": "Add the checkout for {{slug}} to review this pull request here.",
-    "reviewAdd": "Add repository",
     "running": {
       "here": "This computer",
       "remote": "Remote computer",
@@ -38118,11 +38122,16 @@
       "unsent": "Opens an editable draft with the topic, context and source titles. Nothing is sent."
     },
     "guide": {
+      "dismissSend": "Dismiss",
+      "noStorage": "This conversation could not be saved on this device.",
+      "partialHistory": "Full history unavailable for {{count}} chats. I used available excerpts.",
+      "return": "Back to workspace",
+      "reviewSend": "Review message to {{title}}",
       "organize": "Suggest folders and titles for my chats",
       "todo": "What needs my attention?",
       "progress": "What changed recently?",
       "hello": "How can I help with this project?",
-      "intro": "Type your own request or choose an example to edit. I’ll ask before changing anything.",
+      "intro": "Ask about any project chat. To send work directly, type “Send to Chat title: your task”. Other handoffs are drafts.",
       "none": "There are no chats here yet. Tell me what you’re working on and I’ll help you get started.",
       "start": "Help me plan the first steps.",
       "reading": "Thinking about your question…",
@@ -38130,11 +38139,11 @@
       "voice": "Set up dictation",
       "placeholder": "Ask a question or tell me what to organize…",
       "send": "Send message",
-      "routing": "Automatically route plain messages from this project lead and open chats while the project sidebar is active. {{provider}} checks up to 40 chat excerpts per message. Matching text can start work in another chat. Charges may apply.",
+      "routing": "Automatically route plain messages from other open chats while the project sidebar is active. {{provider}} checks up to 40 chat excerpts per message. Matching text can start work in another chat. Charges may apply.",
       "routingFailed": "Could not verify the destination. Check the draft or turn off routing.",
       "ambiguous": "Which chat should handle this? Name one chat or split the request.",
       "forwarded": "Sent to {{title}}",
-      "notice": "When you send, {{provider}} receives recent messages, folder names and up to 40 chat excerpts. Charges may apply.",
+      "notice": "Project history is searched locally through your connected hosts. {{provider}} receives recent turns, folder names and up to 40 excerpts. Sending work can incur charges.",
       "loose": "No folder",
       "undone": "Undo requested. Original titles may take a moment to return.",
       "partial": "Some titles changed in the meantime. Check your chats.",

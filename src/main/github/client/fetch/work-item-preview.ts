@@ -37,6 +37,7 @@ const numberPreviewQuery = (
       ... on Issue { ${COMMON_FIELDS} issueState: state stateReason comments { totalCount } }
       ... on PullRequest {
         ${COMMON_FIELDS}
+        mergeQueueEntry { position }
         pullState: state isDraft headRefName baseRefName headRefOid headRepositoryOwner { login }
         additions deletions changedFiles mergeable mergeStateStatus autoMergeRequest { enabledAt }
         statusCheckRollup {
@@ -95,6 +96,7 @@ const previewSchema = lazyZodSchema(() =>
       __typename: z.literal('PullRequest'),
       pullState: z.enum(['OPEN', 'CLOSED', 'MERGED']),
       isDraft: z.boolean(),
+      mergeQueueEntry: z.object({ position: z.number() }).nullish(),
       headRefName: z.string(),
       baseRefName: z.string(),
       headRefOid: z.string(),
@@ -222,6 +224,7 @@ async function readNumberPreview(
         },
         repository
       ),
+      ...(item.mergeQueueEntry ? { mergeQueuePosition: item.mergeQueueEntry.position } : {}),
       ...(checksStatus ? { checksStatus } : {})
     }
   } catch (error) {

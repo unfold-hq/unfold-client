@@ -30,7 +30,12 @@ function folderName(own: ProjectFolders, id?: string) {
     .join(' / ')
 }
 
-export function projectSnapshot(project: string, chats: ThreadLine[], t: Translate) {
+export function projectSnapshot(
+  project: string,
+  chats: ThreadLine[],
+  t: Translate,
+  matches?: ReadonlyMap<string, { score: number; text: string }>
+) {
   const { settings, activeOrcaProfileId } = useAppStore.getState()
   const own = settings?.projectFolders?.[project] ?? NO_PROJECT_FOLDERS
   const folders = own.folders
@@ -38,7 +43,11 @@ export function projectSnapshot(project: string, chats: ThreadLine[], t: Transla
     .filter((name) => name.trim() && name.length <= 180)
     .slice(0, 80)
   const rows = chats
-    .toSorted((a, b) => b.thread.latestTimestamp - a.thread.latestTimestamp)
+    .toSorted(
+      (a, b) =>
+        (matches?.get(b.key)?.score ?? 0) - (matches?.get(a.key)?.score ?? 0) ||
+        b.thread.latestTimestamp - a.thread.latestTimestamp
+    )
     .slice(0, 40)
     .map((line) => {
       const { thread } = line
@@ -50,7 +59,7 @@ export function projectSnapshot(project: string, chats: ThreadLine[], t: Transla
       const folder = folderName(own, from)
       const data = {
         title: source.title,
-        text: source.text.slice(-800),
+        text: matches?.get(line.key)?.text || source.text.slice(-800),
         folder: folder.slice(0, 180),
         state: thread.currentAgentState || 'idle',
         canRename: !!tab && title.length <= 200

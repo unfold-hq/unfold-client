@@ -22,11 +22,13 @@ import {
  *  well, then its time. A command opens to what it ran and reported. */
 export function NativeChatBackgroundTaskRun({
   block,
+  displayedTitle,
   showsCommand = true,
   countsTime = true
 }: {
   block: NativeChatBackgroundTaskBlock
   /** False where the command is already shown above the row: output then reads open, without a disclosure. */
+  displayedTitle?: string
   showsCommand?: boolean
   /** False where the block is read once: a running time would count on past the task's end. */
   countsTime?: boolean
@@ -93,19 +95,28 @@ export function NativeChatBackgroundTaskRun({
           ) : null
         }
       >
-        <span
-          // An opening row's button carries the whole name instead.
-          title={opens ? undefined : row.label}
-          className={cn(
-            'truncate',
-            working ? 'relative text-muted-foreground' : 'text-chat-foreground'
-          )}
-        >
-          {name}
-          {working ? <NativeChatLiveSweep words={name} /> : null}
-        </span>
+        {displayedTitle &&
+        (displayedTitle === name || nativeChatLooksLikeCommand(row.label)) ? null : (
+          <span
+            // An opening row's button carries the whole name instead.
+            title={opens ? undefined : row.label}
+            className={cn(
+              'truncate',
+              working ? 'relative text-muted-foreground' : 'text-chat-foreground'
+            )}
+          >
+            {name}
+            {working ? <NativeChatLiveSweep words={name} /> : null}
+          </span>
+        )}
         {stateWords === null ? null : (
-          <span className={cn('ml-1 shrink-0', (failed || badExit) && 'text-destructive')}>
+          <span
+            className={cn(
+              'ml-1 shrink-0',
+              working && !showsCommand && 'font-medium text-status-warning-text',
+              (failed || badExit) && 'text-destructive'
+            )}
+          >
             {stateWords}
           </span>
         )}

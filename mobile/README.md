@@ -102,13 +102,30 @@ adb shell -n wm size
 CHECKS
 ```
 
+## Compare Android Home with Playwright
+
+Use a fresh English AVD with an ABI matching both APKs. Install the Playwright Android driver
+once with `pnpm exec playwright install android` from the repository root. From `mobile/` run
+
+```bash
+node --import tsx --conditions=orca-source scripts/android-review.mjs --check-fixture
+pnpm android:check Pixel_API_36 -- node --import tsx --conditions=orca-source scripts/android-review.mjs /path/before.apk /path/after.apk /path/new-review
+```
+
+Open the output directory's `index.html`. The two builds run in the same disposable emulator.
+The check refuses an existing installation and uninstalls its first APK before installing the second.
+Playwright captures the native screen before pairing, follows a pairing link to the local mock
+desktop, checks Home and expands the new project row. The screenshots use synthetic projects.
+The scenario expects the original Home and the project-first Home respectively. It does not test
+account sign-in or a live server. The fixture check alone exercises only the local server connection.
+
 ## Sign in to projects on Android
 
-An Android build can set `EXPO_PUBLIC_UNFOLD_PROJECTS_ORIGIN` to an HTTPS origin without credentials or a path. Home then offers **Open projects in browser** before sign-in and suggests the address for native sign-in. The browser handles interactive access gates and keeps its own session. This shortcut sends no app credentials and does not pair a computer or move a session.
+Home groups connected computers’ workspaces by project. Expand a project to open a workspace or a specific chat. These entries require a live connection. Signing in adds the account’s own projects and shared sessions to Home.
 
 Only after the installation serves the Android gateway, set `EXPO_PUBLIC_UNFOLD_ANDROID_GATEWAY=1` alongside that origin to prefix native API requests there with `/android/v1`. The browser approval address stays at the original HTTPS origin. Other servers retain their regular API paths. A failed gateway request never retries through another route.
 
-Choose **Sign in to Unfold projects** on Home. Enter the HTTPS origin of your Unfold installation. Check the address and compare the short code before approving in the browser. The server needs browser sign-in enabled. The phone stores its own credential in Android secure storage. It never needs a Mac credential. Project names come from the server at sign-in, on refresh and after returning to Home. A project opens in the browser with the browser's own session.
+Choose **Sign in to Unfold projects** on Home. Set `EXPO_PUBLIC_UNFOLD_PROJECTS_ORIGIN` to an HTTPS origin without credentials or a path at build time or enter it on the phone. Choose **Use another server** to override it. Check the address and compare the short code before approving in the browser. The server needs browser sign-in enabled. The phone stores its own credential in Android secure storage. It never needs a Mac credential. Project names come from the server at sign-in, on refresh and after returning to Home. Tap a project to see its shared sessions in the app.
 
 Use **Sign out of Unfold** to remove the credential and request revocation. If the server cannot be reached, also revoke the Android sign-in from the web app. Access expires under the installation's editor sign-in policy. Pairing a runtime separately still controls access to its terminals and files.
 

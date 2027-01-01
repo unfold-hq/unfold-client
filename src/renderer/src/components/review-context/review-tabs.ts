@@ -1,24 +1,8 @@
-import { create } from 'zustand'
 import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
-import type { Repo } from '#shared/repository/repo-types'
-import type { GitHubWorkItem } from '#shared/github/work-items/work-item-types'
-import type { GitLabWorkItem } from '#shared/gitlab/gitlab-types'
+import { useReviews, type Review } from '@/lib/workspace/tabs/review-tabs'
 
-export type Review = { repo: Repo; item: GitHubWorkItem | GitLabWorkItem }
-type State = {
-  revision: number
-  visible: boolean
-  tabs: Review[]
-  active: string | null
-  query: string
-}
-export const useReviews = create<State>(() => ({
-  revision: 0,
-  visible: false,
-  tabs: [],
-  active: null,
-  query: ''
-}))
+export { useReviews, type Review }
+
 export function keyOf({ repo, item }: Review) {
   return JSON.stringify([
     getRepoExecutionHostId(repo),

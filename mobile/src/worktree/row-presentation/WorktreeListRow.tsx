@@ -114,7 +114,11 @@ function WorktreeListRowComponent({
   const count = view.lineageChildCount ?? 0
   const shouldHideRepo = hideRepo && !view.showProjectName
   const showRepoChip = cardDetails.repoInTitle && !shouldHideRepo && !isFolderWorkspace
-  const showRepoInMetaRow = !cardDetails.repoInTitle && !shouldHideRepo
+  const showRepoInMetaRow =
+    !cardDetails.repoInTitle &&
+    !shouldHideRepo &&
+    !!item.displayName.trim() &&
+    item.displayName.trim().toLowerCase() !== item.repo.trim().toLowerCase()
   const hostId = view.hostContextHostId ?? item.hostId
   const prState = item.linkedPR?.state ?? ''
   const prColor = prStateColor(prState, colors)

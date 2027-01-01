@@ -1,3 +1,12 @@
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { splitGitRemoteKey } from '#shared/git/remotes/git-remote-identity'
+import { lookupGitLabWorkItemByPathForSource } from '@/lib/work-items/gitlab/gitlab-work-item-source-lookup'
+import { gitLabTaskRepoSelector } from '@/components/task-page/gitlab/gitlab-task-repo-selector'
+import {
+  parseChangeRequestUrl,
+  nativeChatOpenedPullRequestKey,
+  type NativeChatOpenedPullRequest
+} from '#shared/native-chat/tools/native-chat-opened-pull-requests'
 import { toast } from 'sonner'
 import type { HostAuthorityKey } from '#shared/execution-host/host-authority'
 import { parseGitHubIssueOrPRLink } from '#shared/github/repositories/links'
@@ -8,7 +17,6 @@ import {
 import type { Repo } from '#shared/repository/repo-types'
 import { translate as t } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
-import { appStoreActions } from '@/store/actions'
 import { resolveRepoSlug } from '@/lib/workspace/catalog/repo-slug-index'
 import { openReviews } from '@/components/review-context/review-tabs'
 import { lookupGitHubWorkItemByOwnerRepoForSource } from '@/lib/work-items/github/github-work-item-source-lookup'
@@ -19,6 +27,39 @@ import {
   githubPreviewRepoIdentity
 } from '../../links/previews/native-chat-github-route-repo'
 
+export async function gitLabReview(
+  request: Extract<NativeChatOpenedPullRequest, { provider: 'gitlab' }>,
+  authority: HostAuthorityKey
+) {
+  const { path, host } = request.slug
+  const repo = useAppStore.getState().repos.find((candidate) => {
+    const key = splitGitRemoteKey(candidate.gitRemoteIdentity?.canonicalKey, (h) => h)
+    return (
+      key?.host === host.toLowerCase() &&
+      key.tail === path.toLowerCase() &&
+      githubPreviewRepoAuthorityKey(candidate) === authority
+    )
+  })
+  if (!repo) {
+    return null
+  }
+  const item = await lookupGitLabWorkItemByPathForSource({
+    ...gitLabTaskRepoSelector(repo),
+    repoId: repo.id,
+    path,
+    host,
+    iid: request.number,
+    type: 'mr'
+  })
+  const actual = item && parseChangeRequestUrl(item.url)
+  return item?.type === 'mr' &&
+    item.number === request.number &&
+    actual &&
+    nativeChatOpenedPullRequestKey(actual) === nativeChatOpenedPullRequestKey(request) &&
+    useAppStore.getState().repos.includes(repo)
+    ? { repo, item }
+    : null
+}
 export async function openChatReview(
   url: string,
   authority: HostAuthorityKey | null,
@@ -34,12 +75,36 @@ export async function openChatReview(
         'Could not open this pull request. Check the repository and GitHub account, then retry.'
       )
     )
-  if (!authority || link?.type !== 'pr') {
+  const request = parseChangeRequestUrl(url)
+  if (!request || !/^https?:\/\//i.test(url)) {
     failed()
     return
   }
-  const slug = githubRepoIdentityKey(link.slug)
+  const external = () => {
+    if (current()) {
+      openAppHttpLink(url, { destination: 'system' })
+    }
+  }
   try {
+    if (!authority) {
+      return external()
+    }
+    if (request.provider === 'gitlab') {
+      const review = await gitLabReview(request, authority)
+      if (!current()) {
+        return
+      }
+      if (review) {
+        openReviews(review)
+      } else {
+        external()
+      }
+      return
+    }
+    if (link?.type !== 'pr') {
+      return external()
+    }
+    const slug = githubRepoIdentityKey(link.slug)
     const repo =
       preferred ?? (await findGitHubPreviewRouteRepo(useAppStore.getState().repos, authority, link))
     const origin = repo && (await resolveRepoSlug(repo))
@@ -51,31 +116,7 @@ export async function openChatReview(
       githubPreviewRepoAuthorityKey(repo) !== authority ||
       (origin !== slug && repoUpstreamIdentityKey(repo, origin) !== slug)
     ) {
-      toast.error(
-        t(
-          'unfold.reviewMissing',
-          'Add the checkout for {{slug}} to review this pull request here.',
-          { slug }
-        ),
-        {
-          action: {
-            label: t('unfold.reviewAdd', 'Add repository'),
-            onClick: () => {
-              if (current()) {
-                void appStoreActions
-                  .addRepo()
-                  .then((added) => {
-                    if (added && current()) {
-                      void openChatReview(url, authority, added)
-                    }
-                  })
-                  .catch(failed)
-              }
-            }
-          }
-        }
-      )
-      return
+      return external()
     }
     const matches = () =>
       current() &&
@@ -107,13 +148,10 @@ export async function openChatReview(
       githubRepoIdentityKey(actual.slug) !== slug ||
       !matches()
     ) {
-      failed()
-      return
+      return external()
     }
     openReviews({ repo, item })
   } catch {
-    if (current()) {
-      failed()
-    }
+    external()
   }
 }
