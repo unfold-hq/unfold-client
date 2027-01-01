@@ -1,4 +1,4 @@
-# Privacy: Unfold Desktop Remote
+# Privacy: Unfold Remote
 
 Concept van 1 januari 2027.
 

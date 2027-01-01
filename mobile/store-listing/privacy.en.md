@@ -1,4 +1,4 @@
-# Privacy: Unfold Desktop Remote
+# Privacy: Unfold Remote
 
 Draft of 1 January 2027.
 

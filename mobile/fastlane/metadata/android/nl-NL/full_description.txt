@@ -20,4 +20,4 @@ Goed om te weten
 • Meldingen komen binnen zolang de app verbinding heeft met je computer. Sluit Android de app op de achtergrond, dan krijg je ze pas weer als je hem opent.
 • We verzamelen geen gebruiksgegevens. Een crashrapport blijft op je telefoon tot je het zelf deelt.
 
-Unfold Desktop Remote is van Webgrip.
+Unfold Remote is van WebGrip.

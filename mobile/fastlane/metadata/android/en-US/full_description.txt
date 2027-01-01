@@ -20,4 +20,4 @@ Good to know
 • Notifications arrive while the app is connected to your computer. When Android closes the app in the background, they stop until you open it again.
 • We collect no usage data. A crash report stays on your phone until you share it yourself.
 
-Unfold Desktop Remote is made by Webgrip.
+Unfold Remote is made by WebGrip.

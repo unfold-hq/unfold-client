@@ -6,9 +6,11 @@ Draft listing. Review data handling for the deployed project service and publish
 - Pictures: `images/` in the same folders. They show the app's own pages against a real Unfold Desktop with a made-up project; the frame and the line above it are added.
 - Privacy: `privacy.en.md` and `privacy.nl.md`, intended for https://unfoldhq.dev/desktop/privacy.
 
-The store name is "Unfold Desktop Remote". On the home screen the app is "Unfold Remote". "Unfold" alone is taken in both stores by another company, which also owns it as a trademark for software in the United States.
+The Google Play and home screen name is "Unfold Remote". The iOS listing draft uses "Unfold Desktop Remote". "Unfold" alone is taken in both stores by another company, which also owns it as a trademark for software in the United States.
 
 ## Google Play
+
+Use the localized icon and feature graphic in each Android listing. After the first app is published, use [the developer icon](google-play/developer-icon.png) and [header](google-play/developer-header.png) for the [Unfold HQ developer profile](https://support.google.com/googleplay/android-developer/answer/9873827).
 
 | Question                    | Answer                                                                                           |
 | --------------------------- | ------------------------------------------------------------------------------------------------ |
