@@ -329,7 +329,9 @@ jobs:
       ${{ github.repository == 'unfold-hq/unfold-client' && github.event_name == 'push' &&
           contains(fromJSON('["bootstrap","validate","publish"]'), vars.PLAY_MODE) &&
           ((github.ref_name == 'development' && contains(needs.version.outputs.version, '-alpha.')) ||
-           (github.ref_name == 'rc' && contains(needs.version.outputs.version, '-rc.') && vars.PLAY_CLOSED == 'true')) }}
+           (github.ref_name == 'rc' && contains(needs.version.outputs.version, '-rc.') && vars.PLAY_CLOSED == 'true') ||
+           (github.ref_name == 'main' && !contains(needs.version.outputs.version, '-') &&
+            vars.PLAY_MODE != 'bootstrap' && vars.PLAY_STABLE_DRAFTS == 'true')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -368,9 +370,9 @@ jobs:
           retention-days: 1
 
   play:
-    name: Sign and deliver to Play testing
+    name: Sign the test release or prepare a stable draft
     needs: [version, play_bundle]
-    environment: google-play-testing
+    environment: ${{ github.ref_name == 'main' && 'google-play-production' || 'google-play-testing' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
