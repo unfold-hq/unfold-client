@@ -214,8 +214,19 @@ async function main() {
     }
     await withDesktop((link) => capture(device, after, 'after', link))
     await report()
+    console.log('Android comparison written.')
   } finally {
-    await Promise.all(devices.map((device) => device.close()))
+    try {
+      if (adb('emu', 'avd', 'id').split(/\r?\n/)[0] === process.env.UNFOLD_CHECK_AVD_ID) {
+        adb('shell', 'am', 'force-stop', 'com.microsoft.playwright.androiddriver')
+      }
+    } finally {
+      await Promise.all(devices.map((device) => device.close()))
+    }
   }
 }
 await main()
+
+if (before !== '--check-fixture') {
+  process.exit(0)
+}
