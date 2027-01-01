@@ -1,3 +1,6 @@
+import { EmulatorSetup } from './EmulatorSetup'
+import { EmulatorProjectRun } from './EmulatorProjectRun'
+import { Button } from '@/components/ui/button'
 import { emulatorOpeningMessage } from './session/emulator-opening-message'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { EmulatorPaneToolbar } from './devices/emulator-pane-toolbar'
@@ -15,7 +18,7 @@ import type { EmulatorKeyboardCapture } from './input/emulator-keyboard-submenu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { EmulatorStreamOrientation, StreamSize } from './frame/emulator-device-frame-layout'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { emulatorServerLabel } from '@/lib/simulator/runtime/emulator-runtime-target'
 import { EMULATOR_STREAM_LOST_EVENT } from '@/lib/simulator/runtime/emulator-runtime-attach'
 
@@ -30,6 +33,7 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
   const t = useTranslate()
   useUiLanguageRevision()
   const {
+    refreshInventory,
     devices,
     listingDevices,
     selectedUdid,
@@ -106,22 +110,19 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
   }, [markStreamLost, worktreeId])
 
   const noticeError = [repairError, error ?? inputError].filter(Boolean).join('\n') || null
+  const [choosing, setChoosing] = useState(false)
+  const [choice, setChoice] = useState<'android' | 'ios'>()
+  const showSetup = choosing || (!isLive && !loading && !listingDevices && !repairing)
+  function selectDevice(udid: string) {
+    setChoosing(false)
+    dismissRepairError()
+    setSelectedUdid(udid)
+    void attach(udid)
+  }
   const openingMessage =
-    !isLive && !listingDevices && devices.length === 0 && !noticeError
-      ? t(
-          'emulator.pane.noDevices',
-          'No emulator devices found. Add an iOS Simulator in Xcode, or an Android Virtual Device in Android Studio.'
-        )
-      : selectionRequired
-        ? emulatorOpeningMessage(selectionRequired, t, serverLabel)
-        : null
-  const paneMessage =
-    loading || repairing || listingDevices
-      ? null
-      : (openingMessage ??
-        (!isLive
-          ? t('auto.components.emulator.pane.EmulatorPane.59b08fa031', 'No emulator connected')
-          : null))
+    selectionRequired && devices.length > 0
+      ? emulatorOpeningMessage(selectionRequired, t, serverLabel)
+      : null
 
   return (
     <div
@@ -129,47 +130,45 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
       {...dropRootProps}
       className="flex h-full min-h-0 flex-col bg-background text-sm text-foreground"
     >
-      <EmulatorPaneToolbar
-        isLive={isLive}
-        loading={loading || repairing}
-        listingDevices={listingDevices}
-        devices={devices}
-        selectedUdid={selectedUdid}
-        serverLabel={serverLabel}
-        openPickerOnMount={asksForDevice}
-        isActive={isActive}
-        onSelectDevice={(udid) => {
-          dismissRepairError()
-          setSelectedUdid(udid)
-          void attach(udid)
-        }}
-        onAttach={() => {
-          dismissRepairError()
-          void attach(selectedUdid ?? undefined)
-        }}
-        onShutdown={() => {
-          dismissRepairError()
-          void shutdown(selectedUdid ?? undefined)
-        }}
-        frame={frame}
-        onFrameChange={setFrame}
-        platform={platform}
-        actions={{
-          busy,
-          onButton: pressButton,
-          onRotate: rotate,
-          onShake: canShake ? shake : undefined,
-          onScreenshot: takeScreenshot,
-          onOpenUrl: openUrl,
-          onRepairInput: isAndroid ? undefined : () => void repairInput()
-        }}
-        keyboard={{
-          worktreeId,
-          deviceId,
-          captureRef: keyboardCaptureRef,
-          onSendEscape: () => pressButton('escape')
-        }}
-      />
+      {(!showSetup || devices.length > 0) && (
+        <EmulatorPaneToolbar
+          isLive={isLive}
+          loading={loading || repairing}
+          listingDevices={listingDevices}
+          devices={devices}
+          selectedUdid={selectedUdid}
+          serverLabel={serverLabel}
+          openPickerOnMount={asksForDevice}
+          isActive={isActive}
+          onSelectDevice={selectDevice}
+          onAttach={() => {
+            dismissRepairError()
+            void attach(selectedUdid ?? undefined)
+          }}
+          onShutdown={() => {
+            dismissRepairError()
+            void shutdown(selectedUdid ?? undefined)
+          }}
+          frame={frame}
+          onFrameChange={setFrame}
+          platform={platform}
+          actions={{
+            busy,
+            onButton: pressButton,
+            onRotate: rotate,
+            onShake: canShake ? shake : undefined,
+            onScreenshot: takeScreenshot,
+            onOpenUrl: openUrl,
+            onRepairInput: isAndroid ? undefined : () => void repairInput()
+          }}
+          keyboard={{
+            worktreeId,
+            deviceId,
+            captureRef: keyboardCaptureRef,
+            onSendEscape: () => pressButton('escape')
+          }}
+        />
+      )}
 
       <EmulatorPaneNotice
         error={noticeError}
@@ -177,6 +176,30 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
         onRepairInput={!error && inputError && !loading ? () => void repairInput() : undefined}
       />
 
+      {isLive && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2">
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              setChoice(platform)
+              setChoosing(!choosing)
+            }}
+          >
+            {choosing
+              ? t('emulator.setup.back', 'Back to phone')
+              : t('emulator.setup.switch', 'Change phone')}
+          </Button>
+          {!choosing && deviceId && !loading && (
+            <EmulatorProjectRun
+              key={`${worktreeId}:${deviceId}`}
+              worktreeId={worktreeId}
+              platform={platform}
+              device={deviceId}
+            />
+          )}
+        </div>
+      )}
       <div
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-muted px-3 py-6"
         onPointerDownCapture={checkOnInteraction}
@@ -184,35 +207,52 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
         onKeyDownCapture={checkOnInteraction}
         onPasteCapture={checkOnInteraction}
       >
-        <MobileEmulatorAgentSetupGuideLayer isActive={isActive}>
-          {paneMessage ? (
-            <p
-              role={openingMessage ? 'status' : undefined}
-              className="mb-4 text-center text-xs text-balance text-muted-foreground"
-            >
-              {paneMessage}
-            </p>
-          ) : null}
-          <EmulatorDeviceFrame
-            worktreeId={worktreeId}
-            deviceId={deviceId}
-            previewUrl={previewUrl}
-            wsUrl={wsUrl}
-            streamKey={streamKey}
-            deviceName={displayName}
-            loading={loading && !listingDevices}
-            isLive={isLive}
-            visualOrientation={visualOrientation}
-            reportedOrientationRef={reportedOrientationRef}
-            uprightStreamSizeRef={uprightStreamSizeRef}
-            keyboardCaptureRef={keyboardCaptureRef}
-            frameStyle={frame === 'match' ? platform : frame}
-            isActive={isActive}
-            onTap={(x, y) => void sendTap(x, y)}
-            onGesture={(points) => void sendGesture(points)}
-            onStreamLost={streamsFromAndroid ? markStreamLost : undefined}
-          />
-        </MobileEmulatorAgentSetupGuideLayer>
+        {showSetup && (
+          <div className="absolute inset-0 z-20 flex flex-col overflow-auto scrollbar-sleek bg-muted p-3">
+            {openingMessage && (
+              <p role="status" className="mb-3 text-center text-xs text-muted-foreground">
+                {openingMessage}
+              </p>
+            )}
+            <EmulatorSetup
+              key={worktreeId}
+              worktreeId={worktreeId}
+              devices={devices}
+              onSelect={selectDevice}
+              platform={
+                choice ??
+                (devices.some((row) => row.backend === 'android') || !devices.length
+                  ? 'android'
+                  : 'ios')
+              }
+              onPlatform={setChoice}
+              onRefresh={refreshInventory}
+            />
+          </div>
+        )}
+        <div inert={showSetup} className="flex min-h-0 flex-1 flex-col">
+          <MobileEmulatorAgentSetupGuideLayer isActive={isActive && !showSetup}>
+            <EmulatorDeviceFrame
+              worktreeId={worktreeId}
+              deviceId={deviceId}
+              previewUrl={previewUrl}
+              wsUrl={wsUrl}
+              streamKey={streamKey}
+              deviceName={displayName}
+              loading={loading && !listingDevices}
+              isLive={isLive}
+              visualOrientation={visualOrientation}
+              reportedOrientationRef={reportedOrientationRef}
+              uprightStreamSizeRef={uprightStreamSizeRef}
+              keyboardCaptureRef={keyboardCaptureRef}
+              frameStyle={frame === 'match' ? platform : frame}
+              isActive={isActive && !showSetup}
+              onTap={(x, y) => void sendTap(x, y)}
+              onGesture={(points) => void sendGesture(points)}
+              onStreamLost={streamsFromAndroid ? markStreamLost : undefined}
+            />
+          </MobileEmulatorAgentSetupGuideLayer>
+        </div>
       </div>
     </div>
   )

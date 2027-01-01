@@ -90,6 +90,15 @@ Run these from the repository root. Scripts for the phone app are in [`mobile/RE
 | `pnpm build:cli`                             | Build the CLI of this checkout                                                                                             |
 | `pnpm build:mobile-web`                      | Build the workspace pages the desktop serves to phones                                                                     |
 
+## Test a phone app beside your work
+
+Choose **+ → New Mobile Emulator** in the desktop workspace. If a device opens automatically, use **Change phone** to see setup for the other platform. Install the tools on the computer running the workspace. On a remote workspace, a download link opens on your desktop.
+
+- For Android, install [Android Studio](https://developer.android.com/studio), then create a phone and install a system image in Device Manager.
+- For iPhone, use a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835) and an iOS Simulator runtime.
+
+Choose **Check again**, then select a phone. **Build and run** looks for Expo or Flutter in the workspace root and then in `mobile/`. Install project dependencies first. Review the command before confirming. The terminal shows build progress and any errors. Other projects can use their own build command or drop a compatible app onto the device.
+
 ## Troubleshooting
 
 - Main-process source maps are off in local builds and `pnpm dev` to save disk space and build time; set `ORCA_DEV_MAIN_SOURCEMAPS=1` (or `ORCA_MAIN_SOURCEMAPS=1` for `pnpm build`) when you need them.

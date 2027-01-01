@@ -1,3 +1,4 @@
+import { EmulatorProjectRun } from './EmulatorProjectRun'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import EmulatorPane from './EmulatorPane'
@@ -28,4 +29,56 @@ export const longError = defineFixture({
       <EmulatorPane worktreeId="fixture-worktree" isActive={false} />
     </ConfirmationDialogProvider>
   )
+})
+
+export const firstRun = defineFixture({
+  width: 380,
+  setup: () => {
+    window.api.runtime.call = async ({ method }) =>
+      ({
+        ok: true,
+        result:
+          method === 'emulator.availability'
+            ? {
+                devices: [],
+                android: { sdkFound: false },
+                platform: 'darwin',
+                simctl: { ok: false }
+              }
+            : []
+      }) as never
+  },
+  render: () => (
+    <ConfirmationDialogProvider>
+      <div className="h-[620px]">
+        <EmulatorPane worktreeId="fixture-worktree" isActive={false} />
+      </div>
+    </ConfirmationDialogProvider>
+  )
+})
+
+export const iphone = defineFixture({
+  ...firstRun,
+  interact: (frame) => {
+    frame.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')[1]?.click()
+  }
+})
+
+export const buildPreview = defineFixture({
+  width: 540,
+  setup: () => {
+    window.api.runtime.call = async () =>
+      ({
+        ok: true,
+        result: { content: '{"dependencies":{"expo":"*"}}', truncated: false }
+      }) as never
+  },
+  render: () => (
+    <div className="flex h-[360px] items-center justify-center">
+      <EmulatorProjectRun worktreeId="fixture-worktree" platform="android" device="emulator-5554" />
+    </div>
+  ),
+  interact: (frame) => {
+    frame.querySelector('button')?.click()
+  }
 })
