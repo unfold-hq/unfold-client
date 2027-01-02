@@ -160,7 +160,7 @@ function ProjectSessions({
       )
     : null
   useRowGlide(listRef, tree.order)
-  const switching = useSessionSwitch(frontKey)
+  const beginSwitch = useSessionSwitch(frontKey, project.unfold?.server)
   useSessionTicketKeys(project.key, project.threads, records)
   const label = projectNameOf(project) ?? t('startPage.noProject', 'No project')
   const place = (keys: readonly string[], folderId: string | null): void =>
@@ -189,14 +189,7 @@ function ProjectSessions({
       return <SelectChat key={line.key} selection={selection} select={select} line={line} />
     }
     const open = (target: ThreadLine['thread']) => {
-      switching.current?.finish('cancelled')
-      const finish = desktopAction('session', project.unfold?.server)
-      if (line.key === frontKey) {
-        finish()
-        switching.current = null
-      } else {
-        switching.current = { key: line.key, finish }
-      }
+      beginSwitch(line.key)
       setSearch(null)
       actions.open(target)
     }

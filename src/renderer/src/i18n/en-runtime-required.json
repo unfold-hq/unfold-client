@@ -4461,6 +4461,8 @@
   },
   "unfold": {
     "activity": {
+      "agents_one": "{{count}} agent",
+      "agents_other": "{{count}} agents",
       "needsInput_one": "{{count}} needs input",
       "needsInput_other": "{{count}} need input"
     },

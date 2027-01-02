@@ -47,6 +47,13 @@ function rowMark(
   return mark === 'woke' ? mark : threadCornerMark(thread, mark)
 }
 
+function useActivityDisclosure(selected: boolean) {
+  const id = useId()
+  const [choice, setChoice] = useState<boolean>()
+  const expanded = choice ?? selected
+  return { id, expanded, toggle: () => setChoice(!expanded) }
+}
+
 function markWithActivity(
   mark: ThreadMark | undefined,
   activity: ReactNode
@@ -104,9 +111,7 @@ export function UnifiedThreadRow({
   const [contextOpen, setContextOpen] = useState(false)
   const [snoozeOpen, setSnoozeOpen] = useState(false)
   const menuOpen = contextOpen || snoozeOpen
-  const activityId = useId()
-  const [activityChoice, setActivityChoice] = useState<boolean>()
-  const activityExpanded = activityChoice ?? selected
+  const disclosure = useActivityDisclosure(selected)
   const selectRow = useShallow((state: UnifiedThreads) => {
     const record = state.records.get(listed.paneKey)
     return {
@@ -156,14 +161,9 @@ export function UnifiedThreadRow({
   const namesProject = archived || snoozed || view.threadGroupBy !== 'repo'
   const mark = archived || snoozed ? undefined : rowMark(thread, facts.mark, view.status)
   const activity =
-    view.status && !archived
-      ? renderActivity?.(thread, facts.title, {
-          id: activityId,
-          expanded: activityExpanded,
-          toggle: () => setActivityChoice(!activityExpanded)
-        })
-      : undefined
-  const visibleMark = markWithActivity(mark, activity?.indicator)
+    view.status && !archived ? renderActivity?.(thread, facts.title, disclosure) : undefined
+  const { indicator, details } = activity ?? {}
+  const visibleMark = markWithActivity(mark, indicator)
   // Without statuses, unread is the only mark, and it does not stand in for the time.
   const state = (
     <ThreadMarkSwap mark={mark}>
@@ -229,12 +229,12 @@ export function UnifiedThreadRow({
               ) : (
                 state
               )}
-              {activity?.indicator}
+              {indicator}
             </span>
           }
         />
       </ThreadRowFrame>
-      {activity?.details}
+      {details}
     </div>
   )
   return (
