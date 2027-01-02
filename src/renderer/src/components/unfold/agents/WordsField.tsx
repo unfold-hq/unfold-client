@@ -19,6 +19,7 @@ export function WordsField({
   busy,
   sendLabel,
   fieldRef,
+  leading,
   below
 }: {
   label: string
@@ -29,6 +30,7 @@ export function WordsField({
   busy: boolean
   sendLabel: string
   fieldRef: RefObject<HTMLTextAreaElement | null>
+  leading?: ReactNode
   below?: ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
@@ -55,6 +57,7 @@ export function WordsField({
           }
         }}
       >
+        {leading}
         <ImeTextarea
           ref={fieldRef}
           rows={1}

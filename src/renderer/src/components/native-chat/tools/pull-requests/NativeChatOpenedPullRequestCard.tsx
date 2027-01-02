@@ -368,6 +368,11 @@ function OpenedPullRequestRow({
           {item.title}
         </div>
       )}
+      {!target && (
+        <div className="mt-1 text-xs text-muted-foreground">
+          {t('unfold.reviews.statusUnavailable', 'Status unavailable')}
+        </div>
+      )}
       {target && (
         <div className="mt-1 flex flex-wrap items-center gap-2">
           {item && (

@@ -64,7 +64,10 @@ export class UpdaterSetup {
     isUpdaterReady: () => this.isInitialized
   })
   private readonly ownReleases = new OwnReleaseCheck({
-    isWanted: () => this.updater.settings.looksForOwnReleases(),
+    isWanted: () =>
+      this.updater.settings.looksForOwnReleases() && !this.updater.settings.isTeamUpdatesDisabled(),
+    automatic: () => this.updater.settings.isAutomaticDownloadAndInstallEnabled(),
+    delayDays: () => this.updater.settings.updateDelayDays?.() ?? 0,
     currentStatus: () => this.updater.status.current,
     sendStatus: (status) => this.updater.status.send(status)
   })
@@ -303,7 +306,9 @@ export class UpdaterSetup {
 
     registerAutoUpdaterHandlers(createUpdaterHandlerContext(autoUpdater, this.updater))
 
-    this.ownReleases.start()
+    if (!looksForUpdates()) {
+      this.ownReleases.start(installDirectory)
+    }
     monitors.start({
       lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
       forceImmediate: Boolean(

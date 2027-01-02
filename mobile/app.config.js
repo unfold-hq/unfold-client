@@ -10,7 +10,14 @@ const releaseOf = (config) => phoneAppVersion(process.env.PHONE_APP_VERSION || c
 module.exports = ({ config }) => ({
   ...config,
   version: releaseOf(config).version,
-  android: { ...config.android, versionCode: releaseOf(config).androidVersionCode },
+  android: {
+    ...config.android,
+    permissions:
+      process.env.UNFOLD_PHONE_KIND === 'apk'
+        ? [...(config.android.permissions ?? []), 'android.permission.REQUEST_INSTALL_PACKAGES']
+        : config.android.permissions,
+    versionCode: releaseOf(config).androidVersionCode
+  },
   // `expo run` installs a dev-client build cached for the current native fingerprint instead of
   // rebuilding; scripts/native-client.mjs populates the cache.
   buildCacheProvider: { plugin: './scripts/native-build-cache.cjs' },

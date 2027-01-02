@@ -1,4 +1,5 @@
-import { createContext, use, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, use, useContext, useMemo, useState, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react-native'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
@@ -92,34 +93,15 @@ export function MobileNativeChatRunningSheet(props: Props): React.JSX.Element {
 }
 
 function RunningSheetContent(): React.JSX.Element {
-  const {
-    onClose,
-    work,
-    stoppingTasks,
-    stoppingAll,
-    onStopTask,
-    offersStopAll,
-    supportsTaskStop,
-    onOpenWorker
-  } = useRunningSheet()
+  const { onClose, work, stoppingTasks, stoppingAll, onStopTask, offersStopAll, onOpenWorker } =
+    useRunningSheet()
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const say = mobileBackgroundTaskSay(t)
   const failed = work.workers.filter(liveRailWorkerFailed)
   const workers = work.workers.filter((worker) => !liveRailWorkerFailed(worker))
-  const taskRow = (task: LiveRailTask, depth: number): ReactNode[] => [
-    <TaskRow
-      key={task.row.id}
-      task={task}
-      depth={depth}
-      stopping={task.stopId !== null && stoppingTasks.has(task.stopId)}
-      onStopTask={onStopTask}
-    />,
-    ...task.row.owned.flatMap((owned) =>
-      taskRow({ row: owned, stopId: backgroundTaskRowStopId(owned, supportsTaskStop) }, depth + 1)
-    )
-  ]
+  const taskRow = (task: LiveRailTask) => <TaskBranch key={task.row.id} task={task} depth={0} />
   const workerRow = (worker: LiveRailWorker, settled: boolean) => (
     <WorkerRow key={worker.id} worker={worker} settled={settled} onOpenWorker={onOpenWorker} />
   )
@@ -189,7 +171,7 @@ function RunningSheetContent(): React.JSX.Element {
             />
             {work.tasks.length ? (
               <ListGroup separatorInset={ROW_PAD + SLOT + spacing.md}>
-                {work.tasks.flatMap((task) => taskRow(task, 0))}
+                {work.tasks.map(taskRow)}
               </ListGroup>
             ) : null}
             {work.unlisted ? <Text style={styles.note}>{say('detailsUnavailable')}</Text> : null}
@@ -209,7 +191,7 @@ function RunningSheetContent(): React.JSX.Element {
               <SectionHeader title={t('chat.liveRail.endedTitle', 'Finished')} />
             )}
             <ListGroup separatorInset={ROW_PAD + SLOT + spacing.md}>
-              {work.finished.flatMap((task) => taskRow(task, 0))}
+              {work.finished.map(taskRow)}
             </ListGroup>
           </>
         ) : null}
@@ -228,16 +210,50 @@ function RunningSheetContent(): React.JSX.Element {
   )
 }
 
+function TaskBranch({ task, depth }: { task: LiveRailTask; depth: number }) {
+  const { stoppingTasks, onStopTask, supportsTaskStop } = useRunningSheet()
+  const [expanded, setExpanded] = useState(false)
+  const { row, stopId } = task
+  return (
+    <>
+      <TaskRow
+        task={task}
+        depth={depth}
+        stopping={stopId !== null && stoppingTasks.has(stopId)}
+        onStopTask={onStopTask}
+        expanded={expanded}
+        onToggle={
+          row.owned.length || (row.kind === 'agent' && row.detail)
+            ? () => setExpanded(!expanded)
+            : undefined
+        }
+      />
+      {expanded &&
+        row.owned.map((owned) => (
+          <TaskBranch
+            key={owned.id}
+            task={{ row: owned, stopId: backgroundTaskRowStopId(owned, supportsTaskStop) }}
+            depth={depth + 1}
+          />
+        ))}
+    </>
+  )
+}
+
 function TaskRow({
   task,
   depth,
   stopping,
-  onStopTask
+  onStopTask,
+  expanded,
+  onToggle
 }: {
   task: LiveRailTask
   depth: number
   stopping: boolean
   onStopTask: SheetContent['onStopTask']
+  expanded: boolean
+  onToggle?: () => void
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -246,11 +262,15 @@ function TaskRow({
   const detailTime = row.detail?.kind === 'no-update' ? use(SheetClock).hostNow : row.recencyAt
   const { trail } = mobileAgentChildRowText(row, detailTime, t)
   const name = liveRailTaskName(t, task)
+  const waiting = row.owned.some(hasWaitingTask)
   return (
     <Row
       glyph={<BackgroundTaskKindIcon kind={row.kind} size={18} color={colors.textMuted} />}
       title={name}
-      detail={trail || null}
+      detail={waiting && !expanded ? mobileBackgroundTaskSay(t)('stateWaiting') : trail || null}
+      detailTone={waiting && !expanded ? 'amber' : null}
+      expanded={onToggle ? expanded : undefined}
+      onPress={onToggle}
       time={taskClock(row.firstObservedAt, row.settled, row.settledAt)}
       indent={depth}
       button={
@@ -263,6 +283,14 @@ function TaskRow({
         )
       }
     />
+  )
+}
+
+function hasWaitingTask(row: LiveRailTask['row']): boolean {
+  return (
+    row.displayState === 'waiting' ||
+    row.displayState === 'blocked' ||
+    row.owned.some(hasWaitingTask)
   )
 }
 
@@ -314,7 +342,8 @@ function Row({
   time,
   button,
   indent = 0,
-  onPress
+  onPress,
+  expanded
 }: {
   glyph: ReactNode
   title: string
@@ -324,8 +353,10 @@ function Row({
   button: ReactNode
   indent?: number
   onPress?: () => void
+  expanded?: boolean
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const words = (
     <View style={styles.words}>
       <Text style={styles.title} numberOfLines={2}>
@@ -338,7 +369,7 @@ function Row({
             detailTone === 'amber' && styles.amber,
             detailTone === 'red' && styles.red
           ]}
-          numberOfLines={1}
+          numberOfLines={expanded ? undefined : 1}
         >
           {detail}
         </Text>
@@ -346,15 +377,28 @@ function Row({
     </View>
   )
   return (
-    <View style={[styles.row, indent > 0 && { paddingLeft: ROW_PAD + indent * spacing.lg }]}>
+    <View
+      style={[
+        styles.row,
+        indent > 0 && { paddingLeft: ROW_PAD + Math.min(indent, 3) * spacing.lg }
+      ]}
+    >
       <View style={styles.slot}>{glyph}</View>
       {onPress ? (
         <Pressable
           accessibilityRole="button"
-          style={({ pressed }) => [styles.words, pressed && styles.pressed]}
+          accessibilityState={expanded === undefined ? undefined : { expanded }}
+          style={({ pressed }) => [styles.words, styles.rowAction, pressed && styles.pressed]}
           onPress={onPress}
         >
           {words}
+          {expanded !== undefined && (
+            <ChevronRight
+              size={14}
+              color={colors.textMuted}
+              style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}
+            />
+          )}
         </Pressable>
       ) : (
         words
@@ -387,6 +431,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   slot: { width: SLOT, alignItems: 'center' },
   words: { flex: 1, minWidth: 0 },
+  rowAction: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
   pressed: { opacity: feedback.pressedOpacity },
   title: { color: colors.textPrimary, fontSize: 16, lineHeight: 21, fontWeight: '500' },
   detail: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },

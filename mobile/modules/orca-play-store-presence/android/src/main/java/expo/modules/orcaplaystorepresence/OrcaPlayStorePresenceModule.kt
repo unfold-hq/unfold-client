@@ -8,6 +8,8 @@ import expo.modules.kotlin.modules.ModuleDefinition
 private const val PLAY_STORE_PACKAGE = "com.android.vending"
 
 class OrcaPlayStorePresenceModule : Module() {
+  private var updates: IdleUpdates? = null
+
   override fun definition() = ModuleDefinition {
     Name("OrcaPlayStorePresence")
 
@@ -24,20 +26,36 @@ class OrcaPlayStorePresenceModule : Module() {
 
     // Play updates the installs it made; anything else was sideloaded from GitHub Releases.
     Function("isInstalledByPlayStore") {
-      val context = appContext.reactContext ?: return@Function false
-      val packageManager = context.packageManager
-      try {
-        val installer =
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            packageManager.getInstallSourceInfo(context.packageName).installingPackageName
-          } else {
-            @Suppress("DEPRECATION")
-            packageManager.getInstallerPackageName(context.packageName)
-          }
-        installer == PLAY_STORE_PACKAGE
-      } catch (_: PackageManager.NameNotFoundException) {
-        false
-      }
+      installedByPlay()
+    }
+
+    OnActivityEntersForeground {
+      val activity = appContext.currentActivity ?: return@OnActivityEntersForeground
+      if (activity.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) return@OnActivityEntersForeground
+      if (updates == null) updates = IdleUpdates(activity.applicationContext, installedByPlay())
+      updates?.resume(activity)
+    }
+    OnActivityEntersBackground { updates?.pause() }
+    OnDestroy {
+      updates?.close()
+      updates = null
+    }
+  }
+
+  private fun installedByPlay(): Boolean {
+    val context = appContext.reactContext ?: return false
+    val packageManager = context.packageManager
+    return try {
+      val installer =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        } else {
+          @Suppress("DEPRECATION")
+          packageManager.getInstallerPackageName(context.packageName)
+        }
+      installer == PLAY_STORE_PACKAGE
+    } catch (_: PackageManager.NameNotFoundException) {
+      false
     }
   }
 }

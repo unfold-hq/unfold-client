@@ -8,7 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem
 } from '@/components/ui/dropdown-menu'
-import { ChevronDown, MessagesSquare, ListChecks } from 'lucide-react'
+import { ChevronDown, MessagesSquare, ListChecks, FolderPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -17,7 +17,7 @@ import type { ProjectFolders } from '#shared/unfold/project-view-settings'
 import type { ThreadRecords } from '../../sidebar/threads/unified/thread-sort'
 import { sessionKeysOf, type SidebarProject, type ThreadLine } from './project-rows'
 import type { UnifiedThreadActions } from '../../sidebar/threads/unified/unified-threads-store'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 type Selection = { selection: string[] | null; select: (keys: string[] | null) => void }
 export function SelectChat({
@@ -44,22 +44,41 @@ export function SelectChat({
   )
 }
 export function ChatFromMenu({
+  newFolder,
   select,
   from
-}: Pick<Selection, 'select'> & { from: (seed: ChatSeed) => void }) {
+}: Pick<Selection, 'select'> & { newFolder: () => void; from: (seed: ChatSeed) => void }) {
   const t = useTranslate()
+  const creatingFolder = useRef(false)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           size="icon-xs"
           variant="ghost-muted"
-          aria-label={t('unfold.from.title', 'New chat from…')}
+          aria-label={t('unfold.sessions.moreActions', 'More chat actions')}
         >
           <ChevronDown />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent
+        align="end"
+        onCloseAutoFocus={(event) => {
+          if (creatingFolder.current) {
+            event.preventDefault()
+            creatingFolder.current = false
+          }
+        }}
+      >
+        <DropdownMenuItem
+          onSelect={() => {
+            creatingFolder.current = true
+            newFolder()
+          }}
+        >
+          <FolderPlus />
+          {t('unfold.folders.new', 'New folder')}
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => from({ sources: [] })}>
           <MessagesSquare />
           {t('unfold.from.title', 'New chat from…')}
