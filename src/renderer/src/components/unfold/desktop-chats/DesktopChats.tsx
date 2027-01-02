@@ -23,6 +23,7 @@ import {
   type Conversation,
   type Status
 } from './connection'
+import { IncomingTransfers } from './IncomingTransfers'
 import { ShareChat } from './ShareChat'
 import { mask } from './sync'
 
@@ -45,6 +46,7 @@ export function DesktopChats({ id, repo }: { id: string; repo: string | null }) 
       id={id}
       profile={profile}
       worktree={folder.id}
+      repo={project.id}
       name={folder.path}
     />
   )
@@ -78,6 +80,7 @@ function useWorkspaceChats({
   worktree: string
   instance: string
   host: string
+  repo: string
   name: string
 }) {
   const [link, setLink] = useState<Binding | null>(
@@ -284,6 +287,9 @@ function WorkspaceChats(props: Parameters<typeof useWorkspaceChats>[0]) {
                     })
                   }
                 />
+              )}
+              {info.personal?.registered && props.host === LOCAL_EXECUTION_HOST_ID && (
+                <IncomingTransfers key={link.generation} link={link} repo={props.repo} />
               )}
               <p>{t('unfold.chat.choose', 'Start a new chat through LiteLLM')}</p>
               {!info.offers.length && (

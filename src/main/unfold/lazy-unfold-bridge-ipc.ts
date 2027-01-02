@@ -41,6 +41,10 @@ export function registerLazyUnfoldBridgeHandlers(
   smallModel: SmallModelDeps,
   store: Store
 ): void {
+  registerLazyIpcHandleGroup(['unfold:transfer'], async (ipc) => {
+    const { transferHandler } = await import('./transfer-ipc')
+    ipc.handle('unfold:transfer', transferHandler(store))
+  })
   registerLazyIpcHandleGroup(UNFOLD_BRIDGE_CHANNELS, async (ipc) => {
     const { registerUnfoldBridgeHandlers } = await import('./unfold-bridge-ipc')
     registerUnfoldBridgeHandlers(plugins, ipc)
