@@ -307,6 +307,10 @@ export function useEmulatorPaneSession({
 
   return {
     ...view,
+    refreshInventory: () => {
+      setError(null)
+      void refreshDevices()
+    },
     devices,
     listingDevices,
     selectedUdid,

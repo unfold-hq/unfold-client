@@ -31973,6 +31973,32 @@
       "failed": "Couldn't repair the simulator's input.",
       "working": "Repairing input and reconnecting…",
       "open": "Repair input…"
+    },
+    "setup": {
+      "back": "Back to phone",
+      "switch": "Change phone",
+      "title": "Choose a phone",
+      "iphone": "iPhone",
+      "platformAndroid": "Android",
+      "check": "Checking this workspace for devices…",
+      "mac": "To simulate an iPhone, open this workspace on a Mac with Xcode.",
+      "failed": "Could not check the tools on this computer.",
+      "sdk": "Android SDK detected",
+      "android": "Set up Android Studio",
+      "ios": "Set up iPhone Simulator",
+      "avd": "In Android Studio, open Device Manager, create a virtual phone and download its system image. Then check again here.",
+      "xcode": "Open Xcode, install an iOS runtime in Settings → Components and add an iPhone in Devices and Simulators. Then check again here.",
+      "studio": "Download Android Studio",
+      "guide": "Open device setup guide",
+      "store": "Get Xcode in the App Store",
+      "refresh": "Check again"
+    },
+    "run": {
+      "title": "Build and run",
+      "failed": "Could not open this workspace. Check the connection and try again.",
+      "check": "Checking the project…",
+      "confirm": "This runs project code in a new terminal and installs the app on the selected emulator. Only continue if you trust this project.",
+      "manual": "No Expo or Flutter app was found in the project root or mobile folder. Use your project’s build command in a terminal, or drop a built app on the emulator."
     }
   },
   "ephemeralVm": {
