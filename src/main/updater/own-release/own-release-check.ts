@@ -8,7 +8,7 @@ import {
 } from '#shared/own-release/own-release'
 import type { UpdateStatus } from '#shared/updater/update-status-types'
 import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
-import { MacReleaseProtocolError } from './mac-release-protocol'
+import { ReleaseProtocolError } from './release-protocol'
 import { translateMain } from '../../i18n/main-i18n'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 
@@ -31,7 +31,6 @@ async function fetchOwnRelease(): Promise<OwnRelease> {
 }
 
 export class OwnReleaseCheck {
-  private readonly macRestart: { approvedHash?: string } = {}
   private timer: ReturnType<typeof setTimeout> | null = null
   private nextCheckAt = 0
   private isStarted = false
@@ -41,12 +40,17 @@ export class OwnReleaseCheck {
   constructor(
     private readonly updater: {
       isWanted: () => boolean
+      automatic?: () => boolean
+      delayDays?: () => number
       currentStatus: () => UpdateStatus
       sendStatus: (status: UpdateStatus) => void
     }
   ) {}
 
-  start(): void {
+  private windowsDirectory?: string
+
+  start(windowsDirectory?: string): void {
+    this.windowsDirectory = windowsDirectory
     if (this.isStarted) {
       return
     }
@@ -57,9 +61,6 @@ export class OwnReleaseCheck {
   }
 
   applySetting(): void {
-    if (!this.updater.isWanted()) {
-      this.macRestart.approvedHash = undefined
-    }
     if (this.isStarted) {
       this.nextCheckAt = 0
       this.checkWhenDue()
@@ -103,18 +104,19 @@ export class OwnReleaseCheck {
     this.isRunning = true
     this.nextCheckAt = Date.now() + DAY_MS
     try {
-      if (
-        process.platform === 'darwin' &&
-        process.arch === 'arm64' &&
-        app.isPackaged &&
-        process.execPath === '/Applications/Unfold.app/Contents/MacOS/Unfold'
-      ) {
-        const { offerMacUpdate } = await import('./mac-restart')
-        const result = await offerMacUpdate(
-          () => this.isPersonWaiting,
+      if (app.isPackaged) {
+        const { offerDesktopUpdate } = await import('./desktop-restart')
+        const result = await offerDesktopUpdate(
+          this.isPersonWaiting,
           this.updater.isWanted,
-          this.macRestart
+          this.updater.automatic ?? (() => false),
+          this.updater.delayDays?.() ?? 0,
+          this.windowsDirectory
         )
+        if (result === 'unsupported') {
+          this.publish(await fetchOwnRelease())
+          return
+        }
         this.nextCheckAt =
           Date.now() + (result === 'busy' ? 5 * 60_000 : result === 'later' ? DAY_MS : RETRY_MS)
         if (this.isPersonWaiting) {
@@ -130,8 +132,7 @@ export class OwnReleaseCheck {
     } catch (error) {
       this.nextCheckAt = Date.now() + RETRY_MS
       console.warn('[own-release] could not look for a new version:', error)
-      if (error instanceof MacReleaseProtocolError) {
-        this.macRestart.approvedHash = undefined
+      if (error instanceof ReleaseProtocolError) {
         this.updater.sendStatus({
           state: 'error',
           ...updaterCodedMessage('daemonProtocolDowngrade'),

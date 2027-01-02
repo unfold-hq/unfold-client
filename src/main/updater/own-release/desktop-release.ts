@@ -5,8 +5,8 @@ import { constants } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { app } from 'electron'
-import { gt, valid } from 'semver'
-import { verifyMacReleaseProtocol } from './mac-release-protocol'
+import { gt, valid, prerelease } from 'semver'
+import { verifyReleaseProtocol } from './release-protocol'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { rm } from '../../filesystem/asar-transparent-fs'
 import { mainSessionFetch } from '../../network/main-session-fetch'
@@ -27,24 +27,41 @@ async function run(program: string, args: string[], options = { timeout: 15000 }
 const repo = 'unfold-hq/unfold-client'
 export const installedMacApp = '/Applications/Unfold.app'
 type Release = {
+  published_at?: string | null
   draft: boolean
   tag_name: string
   assets: { name: string; digest: string; state: string; size: number }[]
 }
-type Asset = { version: string; url: string; hash: string; size: number }
+export type Target = 'mac-arm64.zip' | 'windows.exe' | 'linux.AppImage' | 'linux.deb' | 'linux.rpm'
+export type Asset = { version: string; url: string; hash: string; size: number }
 
-export function latestMacRelease(releases: Release[], current: string): Asset | undefined {
+export function latestRelease(
+  releases: Release[],
+  current: string,
+  target: Target = 'mac-arm64.zip',
+  delayDays = 0
+): Asset | undefined {
   let best: Asset | undefined
   for (const release of releases) {
     const tag = release.tag_name
     if (release.draft !== false || !/^v\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/.test(tag)) {
       continue
     }
-    const version = tag.slice(1)
-    if (!valid(version) || !gt(version, best?.version ?? current)) {
+    if (
+      delayDays > 0 &&
+      !(Date.parse(release.published_at ?? '') <= Date.now() - delayDays * 86400000)
+    ) {
       continue
     }
-    const name = `Unfold-Desktop-${version}-mac-arm64.zip`
+    const version = tag.slice(1)
+    if (
+      !valid(version) ||
+      prerelease(current)?.[0] !== prerelease(version)?.[0] ||
+      !gt(version, best?.version ?? current)
+    ) {
+      continue
+    }
+    const name = `Unfold-Desktop-${version}-${target}`
     const asset = release.assets.find((item) => item.name === name && item.state === 'uploaded')
     if (
       !asset ||
@@ -63,15 +80,19 @@ export function latestMacRelease(releases: Release[], current: string): Asset | 
   return best
 }
 
-export async function publishedMacRelease(current: string) {
-  const response = await mainSessionFetch(`https://api.github.com/repos/${repo}/releases`, {
-    signal: AbortSignal.timeout(15000)
-  })
+export async function publishedRelease(current: string, target: Target, delayDays: number) {
+  const response = await mainSessionFetch(
+    `https://api.github.com/repos/${repo}/releases?per_page=100`,
+    {
+      signal: AbortSignal.timeout(15000)
+    }
+  )
   if (!response.ok) {
     throw new Error(`Release check failed: ${response.status}`)
   }
   const releases = z.array(
     z.object({
+      published_at: z.string().nullish(),
       draft: z.boolean(),
       tag_name: z.string(),
       assets: z.array(
@@ -87,7 +108,7 @@ export async function publishedMacRelease(current: string) {
       )
     })
   )
-  return latestMacRelease(releases.parse(await response.json()), current)
+  return latestRelease(releases.parse(await response.json()), current, target, delayDays)
 }
 
 async function download(asset: Asset, archive: string) {
@@ -126,7 +147,7 @@ async function verify(bundle: string, version: string) {
   const metadata = JSON.parse(
     await readFile(join(contents, 'Resources/orca-local-build.json'), 'utf8')
   )
-  verifyMacReleaseProtocol(metadata, PROTOCOL_VERSION)
+  verifyReleaseProtocol(metadata, PROTOCOL_VERSION)
   for (const [key, expected] of Object.entries({
     CFBundleIdentifier: 'dev.unfoldhq.desk',
     CFBundleShortVersionString: version,
@@ -145,7 +166,7 @@ async function verify(bundle: string, version: string) {
   await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle], { timeout: 180000 })
 }
 
-export async function discardMacUpdateFiles(path: string): Promise<void> {
+export async function discardUpdateFiles(path: string): Promise<void> {
   try {
     await rm(path, { recursive: true, force: true })
   } catch (error) {
@@ -162,22 +183,7 @@ export async function stageMacRelease(asset: Asset, mayPrepare: () => boolean) {
     throw new Error('Update requires the same volume')
   }
   const archive = join(cache, `${asset.hash}.zip`)
-  if (await stat(archive).catch(() => null)) {
-    const file = await open(archive, 'r')
-    const hash = createHash('sha256')
-    for await (const chunk of file.createReadStream()) {
-      hash.update(chunk)
-    }
-    if (hash.digest('hex') !== asset.hash) {
-      await rm(archive)
-    }
-  }
-  if (!(await stat(archive).catch(() => null))) {
-    await download(asset, archive).catch(async (error) => {
-      await rm(archive, { force: true })
-      throw error
-    })
-  }
+  await cacheDownload(asset, archive)
   if (!mayPrepare()) {
     return null
   }
@@ -193,12 +199,31 @@ export async function stageMacRelease(asset: Asset, mayPrepare: () => boolean) {
         path !== archive &&
         /^(?:stage-[A-Za-z0-9]{6}|[a-f0-9]{64}\.zip)$/.test(name)
       ) {
-        await discardMacUpdateFiles(path)
+        await discardUpdateFiles(path)
       }
     }
     return { folder, bundle, archive, inode: original.ino }
   } catch (error) {
-    await discardMacUpdateFiles(folder)
+    await discardUpdateFiles(folder)
     throw error
+  }
+}
+
+export async function cacheDownload(asset: Asset, archive: string) {
+  if (await stat(archive).catch(() => null)) {
+    const file = await open(archive, 'r')
+    const hash = createHash('sha256')
+    for await (const chunk of file.createReadStream()) {
+      hash.update(chunk)
+    }
+    if (hash.digest('hex') !== asset.hash) {
+      await rm(archive)
+    }
+  }
+  if (!(await stat(archive).catch(() => null))) {
+    await download(asset, archive).catch(async (error) => {
+      await rm(archive, { force: true })
+      throw error
+    })
   }
 }

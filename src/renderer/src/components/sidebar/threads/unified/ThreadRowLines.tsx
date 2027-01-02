@@ -48,18 +48,29 @@ export function ThreadRowLines({
           {corner}
         </div>
       ) : null}
-      <div className="@container/thread-title flex items-start gap-1.5">
+      <div
+        className={cn(
+          '@container/thread-title flex items-start gap-1.5',
+          dense && 'flex-wrap gap-y-0'
+        )}
+      >
         <div
           aria-hidden={editor ? undefined : true}
           className={cn(
-            'line-clamp-2 min-w-0 flex-1 text-[13px] leading-5 font-medium break-words text-foreground transition-colors duration-150 ease-out motion-reduce:transition-none',
+            'min-w-0 flex-1 text-[13px] leading-5 font-medium break-words text-foreground transition-colors duration-150 ease-out motion-reduce:transition-none',
+            !dense && 'line-clamp-2',
+            dense && 'flex-[1_1_min-content]',
             titleClassName,
             editor && 'pointer-events-auto relative z-10'
           )}
         >
           {editor ?? title}
         </div>
-        {above ? null : <div className="flex max-w-1/2 shrink-0 text-xs">{corner}</div>}
+        {above ? null : (
+          <div className={cn('flex shrink-0 text-xs', dense ? 'ml-auto max-w-full' : 'max-w-1/2')}>
+            {corner}
+          </div>
+        )}
         {marksBesideTitle ? (
           <div
             className={cn(

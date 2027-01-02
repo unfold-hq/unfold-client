@@ -48,14 +48,12 @@ export function ConsultChats({
     (!direct ||
       (chats.some(idleChat) &&
         selected.every((key) => chats.some((line) => line.key === key && idleChat(line))))) &&
-    (!invalid || picking || mode === 'auto')
+    (!invalid || picking)
   const action = picking
     ? t('unfold.consult.find', 'Find related chats')
     : direct
       ? t('unfold.consult.dispatch', 'Ask live agents')
-      : mode === 'auto'
-        ? t('unfold.consult.ask', 'Ask using chat history')
-        : t('unfold.consult.read', 'Read selected chats ({{count}})', { count: selected.length })
+      : t('unfold.consult.read', 'Read selected chats ({{count}})', { count: selected.length })
   const title =
     stage === 'planning'
       ? t('unfold.consult.planning', 'Finding related chats…')
@@ -166,7 +164,7 @@ export function ConsultChats({
                 </Button>
                 <span className="text-xs text-muted-foreground">
                   {picking
-                    ? t('unfold.consult.selection', 'Suggestions only · One AI call')
+                    ? t('unfold.consult.localSelection', 'Local suggestions · No model call')
                     : direct
                       ? t('unfold.consult.bill', 'Live agents · Normal tools and costs')
                       : t('unfold.consult.rate', 'Read-only · AI charges may apply')}
@@ -191,7 +189,6 @@ function ConsultOptions({
   const { mode, busy, finished, agent } = route
   const reviewing = route.stage === 'review'
   const modes = [
-    ['auto', t('unfold.consult.auto', 'Auto')],
     ['pick', t('unfold.consult.pick', 'Pick related')],
     ['manual', t('unfold.consult.manual', 'Manual')]
   ] as const
@@ -261,17 +258,12 @@ function ConsultInfo({ route, chats, selected }: Pick<Props, 'route' | 'chats' |
   return (
     <>
       <p className="mt-4 mb-2">
-        {mode === 'auto'
+        {mode === 'pick'
           ? t(
-              'unfold.consult.autoHelp',
-              'I’ll choose up to three related chats, ask a focused question about each and combine the answers.'
+              'unfold.consult.pickHelp',
+              'Check the suggested chats and questions before continuing.'
             )
-          : mode === 'pick'
-            ? t(
-                'unfold.consult.pickHelp',
-                'Check the suggested chats and questions before continuing.'
-              )
-            : t('unfold.consult.manualHelp', 'Select up to six chats to compare their answers.')}
+          : t('unfold.consult.manualHelp', 'Select up to six chats to compare their answers.')}
       </p>
       {mode !== 'manual' && (
         <label className="my-3 flex items-center gap-2 text-sm">
@@ -293,14 +285,14 @@ function ConsultInfo({ route, chats, selected }: Pick<Props, 'route' | 'chats' |
           <>
             {t(
               'unfold.consult.scope',
-              'The selected AI receives titles and short excerpts from up to 40 project chats for matching.'
+              'Suggestions are local. Only the chats you confirm are consulted.'
             )}{' '}
           </>
         )}
         {direct
           ? t(
               'unfold.consult.cost',
-              '{{agent}} matches chats and combines replies. Selected agents receive your question and a focused follow-up. Their normal tools, permissions and costs apply.',
+              '{{agent}} combines replies. Selected agents receive your question and a focused follow-up. Their normal tools, permissions and costs apply.',
               { agent: agent === 'codex' ? 'Codex' : 'Claude' }
             )
           : t(

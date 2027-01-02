@@ -8,7 +8,7 @@ import { readOpenChat } from '../ticket-sheet/open-chats'
 import { numberedChat } from '../ticket-sheet/sheet'
 import type { ThreadLine } from './project-rows'
 
-type Mode = 'auto' | 'pick' | 'manual'
+type Mode = 'pick' | 'manual'
 type Source = {
   key: string
   pane: string
@@ -93,6 +93,25 @@ function reviewSources(
   })
 }
 
+export function localMatches(question: string, candidates: Source[]) {
+  const words = [...new Set(question.toLocaleLowerCase().match(/[\p{L}\p{N}_-]{3,}/gu))].filter(
+    (w) => !['the', 'and', 'het', 'een', 'van', 'voor', 'met', 'what', 'wat', 'welke'].includes(w)
+  )
+  return candidates
+    .map((c) => {
+      const title = c.title.toLocaleLowerCase()
+      const content = c.text.toLocaleLowerCase()
+      const hits = words.filter((w) => title.includes(w) || content.includes(w))
+      return {
+        source: { ...c, reason: hits.join(' · ') },
+        score: hits.length + 2 * hits.filter((w) => title.includes(w)).length
+      }
+    })
+    .filter((c) => c.score)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((c) => c.source)
+}
 export function useConsultation({ chats, question, selected, setSelected }: Input) {
   const t = useTranslate()
   const [direct, setDirect] = useState(false)
@@ -105,7 +124,7 @@ export function useConsultation({ chats, question, selected, setSelected }: Inpu
     }
   }, [chats])
   const [agent, setAgent] = useState<LeadAgent>('codex')
-  const [mode, setMode] = useState<Mode>('auto')
+  const [mode, setMode] = useState<Mode>('pick')
   const [stage, setStage] = useState<Stage>('idle')
   const [plan, setPlan] = useState<Source[]>([])
   const [results, setResults] = useState<Finding[]>([])
@@ -159,41 +178,18 @@ export function useConsultation({ chats, question, selected, setSelected }: Inpu
           setStage('failed')
           return
         }
-      } else if (mode === 'auto' || (mode === 'pick' && stage !== 'review')) {
+      } else if (mode === 'pick' && stage !== 'review') {
         setStage('planning')
         const candidates = rankedCandidates(chats, direct, t)
         if (!candidates.length) {
           setStage('empty')
           return
         }
-        const proposal = await ask({
-          kind: 'plan',
-          agent,
-          question: q,
-          chats: candidates.map(({ title, text }) => ({ title, text: text.slice(-500) }))
-        })
-        if (signal.aborted) {
-          return
-        }
-        if (proposal.kind !== 'plan') {
-          setStage('failed')
-          return
-        }
-        chosen = proposal.picks.map(({ index, reason, focus }) => ({
-          ...candidates[index],
-          reason,
-          focus
-        }))
+        chosen = localMatches(q, candidates)
         setPlan(chosen)
         setSelected(chosen.map((row) => row.key))
-        if (mode === 'pick') {
-          setStage('review')
-          return
-        }
-        if (!chosen.length) {
-          setStage('empty')
-          return
-        }
+        setStage(chosen.length ? 'review' : 'empty')
+        return
       } else {
         chosen = reviewSources(selected, chats, plan, t)
       }

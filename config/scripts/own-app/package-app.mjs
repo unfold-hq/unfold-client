@@ -251,6 +251,7 @@ writeFileSync(
   `provider: generic\nurl: https://updates.invalid\nupdaterCacheDirName: ${DATA_FOLDER}-updater\n`
 )
 if (isMac) {
+  writeFileSync(join(resources, 'idle-release-updates'), '1')
   renameMacParts(app, join(ROOT, 'resources', 'build', 'icon.icns'))
   replaceNativeApps(app, ROOT)
   replaceDaemonCode(app)

@@ -1,10 +1,10 @@
 import { readManifestDaemonProtocolVersion } from '#shared/updater/daemon-protocol-downgrade'
 
-export class MacReleaseProtocolError extends Error {}
+export class ReleaseProtocolError extends Error {}
 
-export function verifyMacReleaseProtocol(metadata: unknown, runningProtocol: number) {
+export function verifyReleaseProtocol(metadata: unknown, runningProtocol: number) {
   const target = readManifestDaemonProtocolVersion({ vendor: metadata })
   if (target === null || target < runningProtocol) {
-    throw new MacReleaseProtocolError('Missing, invalid or older terminal protocol')
+    throw new ReleaseProtocolError('Missing, invalid or older terminal protocol')
   }
 }

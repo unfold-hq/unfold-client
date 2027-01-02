@@ -1,4 +1,7 @@
-import { cancelMacRestart, finishMacRestart } from '../../updater/own-release/pending-mac-restart'
+import {
+  cancelReleaseRestart,
+  finishReleaseRestart
+} from '../../updater/own-release/pending-release-restart'
 import { app, type Event } from 'electron'
 import {
   closeBrowserHubLoader,
@@ -55,7 +58,7 @@ let daemonDisconnectDone = false
 
 export function abortMainProcessQuit(): void {
   clearHostQuitPending()
-  cancelMacRestart()
+  cancelReleaseRestart()
   state.isQuitting = false
   quitAttemptCoordinator.abortAttempt()
   clearExpectedRendererReload()
@@ -326,7 +329,7 @@ function installWillQuitHandler(): void {
         console.error('[quit] Desktop core shutdown failed:', error)
       } finally {
         daemonDisconnectDone = true
-        await finishMacRestart()
+        await finishReleaseRestart()
         app.quit()
       }
     })()

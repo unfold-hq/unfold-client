@@ -992,9 +992,7 @@
           "linkedWorkspaceWarning_one": "{{count}} workspace in this project will also be removed from Unfold.",
           "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Unfold.",
           "openTerminalWarning_one": "{{count}} open terminal in this project will be closed.",
-          "openTerminalWarning_other": "{{count}} open terminals in this project will be closed.",
-          "removeDescriptionLocal": "This only removes {{name}} from this app. It is still on your disk.",
-          "removeDescriptionSsh": "This only removes {{name}} from this app. Its files stay on {{host}} — re-add that SSH host to recover it."
+          "openTerminalWarning_other": "{{count}} open terminals in this project will be closed."
         },
         "SetupScriptCodeBlock": {
           "showMore_one": "Show {{count}} more line",
@@ -4462,6 +4460,12 @@
     }
   },
   "unfold": {
+    "activity": {
+      "agents_one": "{{count}} agent",
+      "agents_other": "{{count}} agents",
+      "needsInput_one": "{{count}} needs input",
+      "needsInput_other": "{{count}} need input"
+    },
     "agents": {
       "files_one": "{{count}} file changed",
       "files_other": "{{count}} files changed",

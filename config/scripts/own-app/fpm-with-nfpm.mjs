@@ -77,6 +77,18 @@ const contents = sources.flatMap((argument) => {
 
 const work = mkdtempSync(join(tmpdir(), 'nfpm-'))
 const config = join(work, 'nfpm.yaml')
+const archive = contents.find((entry) => entry.dst.endsWith('/resources/app.asar'))
+if (archive && (asked.target === 'deb' || asked.target === 'rpm')) {
+  const marker = join(work, 'package-type')
+  writeFileSync(marker, asked.target)
+  const dst = join(archive.dst, '..', 'package-type')
+  const existing = contents.find((entry) => entry.dst === dst)
+  if (existing) {
+    existing.src = marker
+  } else {
+    contents.push(installed(marker, dst))
+  }
+}
 writeFileSync(
   config,
   JSON.stringify({

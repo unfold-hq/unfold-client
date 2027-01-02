@@ -7,7 +7,7 @@ export function directRequest<T>(question: string, targets: { line: T; title: st
   const name = command[1].trim().toLowerCase()
   const found = targets.filter(({ title }) => title.trim().toLowerCase() === name)
   if (found.length === 1) {
-    return { line: found[0].line, prompt: command[2].trim() }
+    return { line: found[0].line, prompt: command[2].trim(), name }
   }
-  return undefined
+  return { line: undefined, prompt: command[2].trim(), name }
 }
