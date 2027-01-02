@@ -132,6 +132,8 @@ In automatic mode the app waits for five minutes without input, no modal windows
 
 Alpha builds in that last row read `https://unfoldhq.dev/updates/desktop/alpha.json`, built from the reviewed website manifest. Its channel must be `alpha`, and the alpha sequence is compared numerically, so alpha.10 follows alpha.9. Other builds read `/desktop/download/release.json` and compare the build number. Both only offer `https://unfoldhq.dev/desktop`, an address fixed in the app.
 
+The Mac check accepts the same or a newer terminal protocol, because the new app [adopts older daemons](../../../src/main/daemon/providers/lifecycle/daemon-provider-init.ts). A missing, invalid or older protocol blocks the installation and shows why.
+
 ### Android Remote
 
 Google Play installs use Play flexible updates. Play can ask for consent to download. The app requests completion while in the background. The standalone ARM64 APK checks the same GitHub release channel and streams the matching asset into Android's package installer. It verifies size and SHA-256 before committing. Android enforces package signing and can require permission and confirmation. Enable notifications to receive the confirmation request. Only the standalone APK build requests the install permission. A Play bundle cannot switch to this route.

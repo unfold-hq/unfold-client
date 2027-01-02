@@ -1,6 +1,7 @@
 import { mkdtemp, writeFile, readFile, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { verifyReleaseProtocol } from './release-protocol'
 import { prepareAppImage, isQuiet } from './idle-install'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OWN_VERSION } from '#shared/own-release/own-version'
@@ -218,3 +219,17 @@ it.skipIf(process.platform === 'win32')(
     }
   }
 )
+
+describe('terminal protocol admission', () => {
+  it('lets the new daemon adopt earlier sessions and keeps same-protocol updates working', () => {
+    expect(() => verifyReleaseProtocol({ daemonProtocolVersion: 77 }, 75)).not.toThrow()
+    expect(() => verifyReleaseProtocol({ daemonProtocolVersion: 77 }, 77)).not.toThrow()
+  })
+
+  it.each([75, undefined, null, '78', 77.5, Number.MAX_SAFE_INTEGER + 1])(
+    'keeps live sessions on the installed build for an older or invalid protocol %s',
+    (daemonProtocolVersion) => {
+      expect(() => verifyReleaseProtocol({ daemonProtocolVersion }, 77)).toThrow()
+    }
+  )
+})
