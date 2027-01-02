@@ -92,7 +92,7 @@ describe('linux-repo-detection', () => {
       [`deb [arch-=] ${APT} stable main`, false, 'x64'],
       [`deb [arch=,] ${APT} stable main`, false, 'x64'],
       [`deb ${APT}/ stable contrib main`, true, 'arm64'],
-      ['deb HTTPS://DOWNLOADS.ORCA.DEV/apt stable main', true],
+      ['deb HTTPS://DOWNLOADS.OFF.TEST/apt stable main', true],
       ['deb https://downloads.off.test/APT stable main', false],
       [`deb ${APT} testing main`, false],
       [`deb ${APT} stable contrib`, false],
@@ -107,7 +107,7 @@ describe('linux-repo-detection', () => {
     const rpmCases: [string, boolean][] = [
       [rpm(`name=Unfold\nbaseurl=${RPM}\nenabled=1\ngpgcheck=1`), true],
       [rpm(`baseurl=${RPM}/`), true],
-      [rpm('baseurl=HTTPS://DOWNLOADS.ORCA.DEV/rpm/stable'), true],
+      [rpm('baseurl=HTTPS://DOWNLOADS.OFF.TEST/rpm/stable'), true],
       [rpm('baseurl=https://downloads.off.test/rpm/STABLE'), false],
       [rpm('baseurl=https://downloads.off.test/rpm/testing\nenabled=1'), false],
       [rpm(`baseurl=${RPM}`), true],
