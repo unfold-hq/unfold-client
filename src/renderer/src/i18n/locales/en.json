@@ -38912,8 +38912,6 @@
     "leadChats": {
       "missing": "Unavailable",
       "fromOne": "From 1 chat",
-      "from_other": "From {{count}} chats",
-      "from_one": "From {{count}} chats",
       "review": "Review draft",
       "which": "Which chat should I use?",
       "held": "I saved this for later.",
@@ -38949,8 +38947,6 @@
       "saved": "Saved work",
       "activity": "Activity",
       "noneWaiting": "No chats are marked as waiting for you.",
-      "first_other": "Showing the first {{count}} active chats.",
-      "first_one": "Showing the first {{count}} active chats.",
       "unavailable": "This chat is busy or unavailable.",
       "workspace": "Choose a workspace for this project first.",
       "check": "Check saved work before trying again.",
@@ -38959,7 +38955,9 @@
       "create": "Start a new chat",
       "attach": "Attach context",
       "find": "Find notes and chats",
-      "noSources": "No matching notes or chats."
+      "noSources": "No matching notes or chats.",
+      "from": "From {{total}} chats",
+      "first": "Showing the first {{total}} active chats."
     }
   }
 }

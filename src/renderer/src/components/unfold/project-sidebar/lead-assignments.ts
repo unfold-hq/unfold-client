@@ -57,8 +57,8 @@ export function projectUpdate(
       : !sources.length
         ? t('unfold.leadChats.empty', 'No chats in this project yet.')
         : visible.length > sources.length
-          ? t('unfold.leadChats.first', 'Showing the first {{count}} active chats.', {
-              count: sources.length
+          ? t('unfold.leadChats.first', 'Showing the first {{total}} active chats.', {
+              total: sources.length
             })
           : '',
     facts: sources.map(({ text }, index) => ({ index, statement: text, quote: text }))

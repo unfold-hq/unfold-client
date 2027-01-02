@@ -309,7 +309,7 @@ function Sources({
           <MessagesSquare />
           {sources.length === 1
             ? t('unfold.leadChats.fromOne', 'From 1 chat')
-            : t('unfold.leadChats.from', 'From {{count}} chats', { count: sources.length })}
+            : t('unfold.leadChats.from', 'From {{total}} chats', { total: sources.length })}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -322,20 +322,21 @@ function Sources({
         }}
         onMouseEnter={keep}
         onMouseLeave={leave}
-        className="max-h-72 overflow-y-auto scrollbar-sleek"
       >
-        {sources.map((c) => (
-          <div key={c.key} className="p-1.5 wrap-anywhere">
-            <ChatLink
-              chat={chat}
-              source={c}
-              visit={(key) => {
-                toggle(false)
-                visit(key)
-              }}
-            />
-          </div>
-        ))}
+        <div className="max-h-72 overflow-y-auto scrollbar-sleek">
+          {sources.map((c) => (
+            <div key={c.key} className="p-1.5 wrap-anywhere">
+              <ChatLink
+                chat={chat}
+                source={c}
+                visit={(key) => {
+                  toggle(false)
+                  visit(key)
+                }}
+              />
+            </div>
+          ))}
+        </div>
       </PopoverContent>
     </Popover>
   )

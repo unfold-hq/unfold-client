@@ -4472,12 +4472,6 @@
       "ready_one": "{{count}} piece of work is ready",
       "ready_other": "{{count}} pieces of work are ready"
     },
-    "leadChats": {
-      "first_one": "Showing the first {{count}} active chats.",
-      "first_other": "Showing the first {{count}} active chats.",
-      "from_one": "From {{count}} chats",
-      "from_other": "From {{count}} chats"
-    },
     "plane": {
       "ready": "Ready, look?",
       "ready_one": "Ready, look?",

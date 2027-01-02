@@ -23,7 +23,7 @@ import {
   type LeadBook
 } from './lead-book'
 
-export function useLeadBook(
+function useLocalBook(
   identity: string,
   chats: ThreadLine[],
   activity: Activity[],
@@ -106,6 +106,26 @@ export function useLeadBook(
           (l) => l.key === target.key && sameDestination(destination(l, t), target)
         )
   }
+  return {
+    key,
+    book,
+    error,
+    warn,
+    locked,
+    setLocked,
+    current,
+    mounted,
+    change,
+    update,
+    find,
+    project
+  }
+}
+
+type LocalBook = ReturnType<typeof useLocalBook>
+function useDelivery(local: LocalBook) {
+  const { key, locked, setLocked, current, mounted, warn, find, update } = local
+  const t = useTranslate()
   async function check(row: Job, verify = false) {
     const line = find(row)
     if (!line) {
@@ -231,6 +251,12 @@ export function useLeadBook(
     }
   }
 
+  return { probe, check, deliver }
+}
+
+function useDispatch(local: LocalBook, deliver: ReturnType<typeof useDelivery>['deliver']) {
+  const { key, locked, setLocked, current, mounted, project, change, warn, find, update } = local
+  const t = useTranslate()
   async function launch(
     row: Job,
     agent: LeadAgent,
@@ -387,5 +413,18 @@ export function useLeadBook(
     }
     return { assignments: batch.ids, reused: batch.reused }
   }
-  return { book, change, update, probe, check, deliver, dispatch, assign, error, locked }
+  return { dispatch, assign }
+}
+
+export function useLeadBook(
+  identity: string,
+  chats: ThreadLine[],
+  activity: Activity[],
+  project?: SidebarProject
+) {
+  const local = useLocalBook(identity, chats, activity, project)
+  const delivery = useDelivery(local)
+  const dispatch = useDispatch(local, delivery.deliver)
+  const { book, change, update, error, locked } = local
+  return { book, change, update, ...delivery, ...dispatch, error, locked }
 }

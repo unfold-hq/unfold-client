@@ -236,35 +236,11 @@ function askPrepared({ notes, question, agent, snapshot, earlier }: Review) {
     history: earlier
   })
 }
-export function useLeadDialogue(
-  project: string,
-  chats: ThreadLine[],
-  agent: LeadAgent,
-  identity: string,
-  projectId?: string,
-  workspace?: SidebarProject
-) {
+function useLeadSubmit(state: ReturnType<typeof useLeadState>) {
   const t = useTranslate()
-  const { begin, finish, active, busy, currentChats, setTurns, setPending, setError, data } =
-    useLeadState(chats, agent, identity, workspace)
-  const {
-    draft,
-    setDraft,
-    target,
-    selectTarget,
-    stage,
-    picked,
-    pick,
-    references,
-    selectNotes,
-    history,
-    includeHistory,
-    turns,
-    setReview,
-    setTab,
-    setProposal,
-    log
-  } = data
+  const { busy, begin, active, finish, setTurns, setPending, setError, data } = state
+  const { chats, agent, log, setReview, setDraft, setProposal, includeHistory, pick, selectNotes } =
+    data
   async function submit(prepared: Review) {
     if (busy()) {
       return
@@ -370,6 +346,35 @@ export function useLeadDialogue(
     pick([])
     selectNotes([])
   }
+  return submit
+}
+
+export function useLeadDialogue(
+  project: string,
+  chats: ThreadLine[],
+  agent: LeadAgent,
+  identity: string,
+  projectId?: string,
+  workspace?: SidebarProject
+) {
+  const t = useTranslate()
+  const state = useLeadState(chats, agent, identity, workspace)
+  const submit = useLeadSubmit(state)
+  const { begin, finish, active, busy, currentChats, setTurns, setPending, setError, data } = state
+  const {
+    draft,
+    setDraft,
+    target,
+    selectTarget,
+    stage,
+    picked,
+    references,
+    history,
+    turns,
+    setReview,
+    setTab,
+    log
+  } = data
   async function send() {
     const question = draft.trim()
     if (!question || busy() || log.locked) {
