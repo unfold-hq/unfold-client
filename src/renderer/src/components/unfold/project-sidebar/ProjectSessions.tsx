@@ -20,7 +20,7 @@ import { ProjectChatToolbar } from './ProjectChatToolbar'
 import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
 import { ListChecks, ChevronRight } from 'lucide-react'
 import { CollapsePresence } from '@/components/ui/collapse'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -85,6 +85,15 @@ function ScopedProjectSessions(props: Omit<Parameters<typeof ProjectSessions>[0]
     connection?.phase === 'ready' ? connection.user : null
   ])
   return <ProjectSessions key={scope} {...props} scope={scope} />
+}
+
+function matchingChats(search: string | null, threads: readonly ThreadLine[], t: Translate) {
+  const query = search?.trim().toLocaleLowerCase()
+  return query
+    ? threads.filter(({ thread }) =>
+        threadRowTitle(thread, thread.worktree.displayName, t).toLocaleLowerCase().includes(query)
+      )
+    : null
 }
 
 function ProjectSessions({
@@ -154,12 +163,7 @@ function ProjectSessions({
     () => projectSessionTree(own.folders, { byFolder, loose }),
     [own.folders, byFolder, loose]
   )
-  const query = search?.trim().toLocaleLowerCase()
-  const matches = query
-    ? contextProject.threads.filter(({ thread }) =>
-        threadRowTitle(thread, thread.worktree.displayName, t).toLocaleLowerCase().includes(query)
-      )
-    : null
+  const matches = matchingChats(search, contextProject.threads, t)
   useRowGlide(listRef, tree.order)
   const beginSwitch = useSessionSwitch(frontKey, project.unfold?.server)
   useSessionTicketKeys(project.key, project.threads, records)

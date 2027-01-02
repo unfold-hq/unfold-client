@@ -7,7 +7,7 @@ import {
   type NativeChatOpenedPullRequest
 } from '#shared/native-chat/tools/native-chat-opened-pull-requests'
 import { getReviewStateIcon } from '@/components/github/review-state-presentation'
-import { reviewSignals } from '@/components/reviews/review-signals'
+import { reviewSignals } from '@/components/review-context/review-signals'
 import type { Review } from '@/lib/workspace/tabs/review-tabs'
 import {
   DropdownMenu,

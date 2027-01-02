@@ -25,15 +25,11 @@ export function ReviewsButton({ compact = false }: { compact?: boolean }) {
   return (
     <Button
       type="button"
-      variant="ghost-inset"
+      variant="ghost-muted-disclosure"
       size="menu-row"
       aria-expanded={visible}
       onClick={() => useReviews.setState({ visible: !visible })}
-      className={
-        compact
-          ? 'min-w-0 gap-1.5 px-1.5 aria-expanded:bg-worktree-sidebar-accent'
-          : 'mx-2 my-1 h-8 shrink-0 text-sm text-muted-foreground aria-expanded:bg-worktree-sidebar-accent aria-expanded:text-foreground'
-      }
+      className={compact ? 'min-w-0' : 'mx-2 my-1 shrink-0'}
     >
       <GitPullRequest aria-hidden className="size-4 text-muted-foreground" />
       {t('workspace.links.reviews', 'Reviews')}

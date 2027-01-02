@@ -1,7 +1,7 @@
 import { createElement, useMemo, useState, useLayoutEffect, useRef } from 'react'
 import { AlertCircle, ArrowRight, GitPullRequest, RefreshCw, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { reviewSignals } from './review-signals'
+import { reviewSignals } from '../review-context/review-signals'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -228,7 +228,7 @@ export function ReviewInbox({
             <Button
               key={tab.id}
               size="sm"
-              className="h-auto min-h-7 justify-between gap-1.5 px-2 whitespace-normal wrap-anywhere"
+              className="h-auto min-h-7 justify-between whitespace-normal wrap-anywhere"
               variant={status === tab.id ? 'secondary' : 'ghost'}
               aria-pressed={status === tab.id}
               onClick={() => setStatus(tab.id)}

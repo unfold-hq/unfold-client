@@ -134,9 +134,9 @@ export function ProjectActivity({ name, repoIds, onOpen, folderPath }: Props) {
         <SheetTrigger asChild>
           <Button
             type="button"
-            variant="ghost-inset"
+            variant="ghost-muted-disclosure"
             size="menu-row"
-            className="min-w-0 gap-1.5 px-1.5"
+            className="min-w-0"
           >
             <Activity aria-hidden className="size-4 text-muted-foreground" />
             {title}

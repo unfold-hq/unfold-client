@@ -19,7 +19,11 @@ export function agentStatusTone(status: AgentListStatus): string {
       return workStatusTone.attention
     case 'failed':
       return workStatusTone.failure
-    default:
+    case 'done':
+    case 'idle':
+    case 'interrupted':
+    case 'monitoring':
+    case 'unverifiable':
       return workStatusTone.quiet
   }
 }
