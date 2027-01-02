@@ -1,3 +1,4 @@
+import { leadStatus } from './lead-session-info'
 import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import type { GuideEdit } from '#shared/unfold/project-consultation'
 import type { ProjectFolders } from '#shared/unfold/project-view-settings'
@@ -18,7 +19,7 @@ function target({ thread }: ThreadLine) {
   }
   const state = useAppStore.getState()
   const worktree = thread.worktree.id
-  const id = resolveAgentRowMenuTab(state, worktree, thread)?.reference.unifiedTabId
+  const id = resolveAgentRowMenuTab(state, worktree, thread)?.unifiedTabId
   return state.unifiedTabsByWorktree[worktree]?.find(
     (tab) => tab.id === id && tab.contentType === 'agent-session'
   )
@@ -61,12 +62,18 @@ export function projectSnapshot(
         title: source.title,
         text: matches?.get(line.key)?.text || source.text.slice(-800),
         folder: folder.slice(0, 180),
-        state: thread.currentAgentState || 'idle',
+        state: leadStatus(line),
         canRename: !!tab && title.length <= 200
       }
       return { line, keys, from, tab, title, folder, data }
     })
-  return { project, profile: activeOrcaProfileId, rows, folders, own }
+  return {
+    project,
+    profile: activeOrcaProfileId,
+    rows,
+    folders: folders.filter((folder) => rows.some((row) => row.folder === folder)),
+    own
+  }
 }
 type Snapshot = ReturnType<typeof projectSnapshot>
 export function proposedChanges(snapshot: Snapshot, edits: GuideEdit[]) {

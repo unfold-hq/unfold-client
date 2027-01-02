@@ -38,7 +38,10 @@ const DEFAULT_UNIFIED_SIDEBAR_VIEW: UnifiedSidebarView = {
   status: true
 }
 
-type ViewSettings = Pick<GlobalSettings, 'experimentalUnifiedSidebar' | 'unifiedSidebarView'> | null
+type ViewSettings = Pick<
+  GlobalSettings,
+  'experimentalUnifiedSidebar' | 'unifiedSidebarView' | 'projectView'
+> | null
 
 /** Null while the Unified sidebar is off, so a saved choice never reaches today's sidebar. */
 export function unifiedSidebarView(settings: ViewSettings): UnifiedSidebarView | null {
@@ -49,6 +52,7 @@ export function unifiedSidebarView(settings: ViewSettings): UnifiedSidebarView |
   const workspaces = saved?.workspaces ?? DEFAULT_UNIFIED_SIDEBAR_VIEW.workspaces
   const view: UnifiedSidebarView = {
     ...DEFAULT_UNIFIED_SIDEBAR_VIEW,
+    ...(settings.projectView && !workspaces ? { agentIcon: false, timestamp: false } : {}),
     ...saved,
     workspaces,
     // Unset follows the list the user chose: new workspace in Workspaces mode, last workspace in Threads mode.

@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import type { Repo } from '#shared/repository/repo-types'
 import { checkCloneTarget } from './clone-target-check'
-import { getSavedProjectPathKeys } from './repo-clone-path'
+import { cloneUrlFromPaste, getSavedProjectPathKeys } from './repo-clone-path'
 import { reuseSavedCloneTarget } from './saved-clone-target'
 
 const url = 'https://github.com/unfold-hq/unfold-client.git'
@@ -60,10 +60,54 @@ afterEach(() => {
   }
 })
 
+it('checks the repository folder for a GitLab README anchor', async () => {
+  // Why: the #fragment used to become part of the folder name, so an existing clone was missed.
+  const root = mkdtempSync(join(tmpdir(), 'orca-saved-clone-target-'))
+  roots.push(root)
+  const path = join(root, 'cli')
+  mkdirSync(path)
+  writeFileSync(join(path, 'README.md'), '# CLI\n')
+
+  await expect(
+    checkCloneTarget(
+      { url: 'https://gitlab.com/gitlab-org/cli#installation', destination: root },
+      () => undefined,
+      LOCAL_EXECUTION_HOST_ID
+    )
+  ).resolves.toMatchObject({ status: 'taken', folderName: 'cli', reason: 'not-empty' })
+})
+
+it('reads a pasted clone command and a forge address without https, but never replaces a local folder', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'orca-saved-clone-target-'))
+  roots.push(root)
+  mkdirSync(join(root, 'github.com/me/local'), { recursive: true })
+  mkdirSync(join(root, 'github.com/me/bare.git'))
+  const expected = {
+    'git clone https://github.com/unfold-hq/unfold-client.git':
+      'https://github.com/unfold-hq/unfold-client.git',
+    'git clone git@github.com:unfold-hq/unfold-client.git':
+      'git@github.com:unfold-hq/unfold-client.git',
+    'github.com/unfold-hq/unfold-client': 'https://github.com/unfold-hq/unfold-client',
+    'gitlab.com/group/sub/cli': 'https://gitlab.com/group/sub/cli',
+    'github.com/me/local': 'github.com/me/local',
+    'github.com/me/bare': 'github.com/me/bare',
+    'git clone --depth 1 https://github.com/unfold-hq/unfold-client':
+      'git clone --depth 1 https://github.com/unfold-hq/unfold-client',
+    'github.com.example.org/unfold-hq/unfold-client':
+      'github.com.example.org/unfold-hq/unfold-client'
+  }
+  const read = await Promise.all(
+    Object.keys(expected).map(async (pasted) => [pasted, await cloneUrlFromPaste(pasted, root)])
+  )
+  expect(Object.fromEntries(read)).toEqual(expected)
+})
+
 describe('reuseSavedCloneTarget', () => {
   it('reuses a finished clone of the same repo spelled differently', async () => {
     const project = saved(checkout('git@github.com:unfold-hq/unfold-client.git'))
-    await expect(decide(project, 'https://github.com/unfold-hq/unfold-client')).resolves.toBe(project)
+    await expect(decide(project, 'https://github.com/unfold-hq/unfold-client')).resolves.toBe(
+      project
+    )
   })
 
   it('refuses an unborn clone without tracking metadata, as Git 2.25 leaves during fetch', async () => {
@@ -144,9 +188,9 @@ describe('reuseSavedCloneTarget', () => {
       }
     })
     await expect(decide(project, url)).resolves.toBeNull()
-    await expect(decide(project, 'https://github.com:8443/unfold-hq/unfold-client.git')).rejects.toThrow(
-      'recorded as a different repository'
-    )
+    await expect(
+      decide(project, 'https://github.com:8443/unfold-hq/unfold-client.git')
+    ).rejects.toThrow('recorded as a different repository')
   })
 
   it('keeps missing IPv6 clone settings when the saved key predates bracketed host parsing', async () => {

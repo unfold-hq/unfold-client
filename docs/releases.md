@@ -6,11 +6,11 @@
 
 ## From the first alpha to stable
 
-| Branch | Desktop | Remote | Who gets it |
-| --- | --- | --- | --- |
-| `development` | `0.1.0-alpha.1` | `0.1.0-alpha.1` | Early testers on GitHub |
-| `rc` | `0.1.0-rc.1` | `0.1.0-rc.1` | Testers checking a candidate for stable |
-| `main` | `0.1.0` | `0.1.0` | GitHub Latest, then verified stable distribution |
+| Branch        | Desktop         | Remote          | Who gets it                                      |
+| ------------- | --------------- | --------------- | ------------------------------------------------ |
+| `development` | `0.1.0-alpha.1` | `0.1.0-alpha.1` | Early testers on GitHub                          |
+| `rc`          | `0.1.0-rc.1`    | `0.1.0-rc.1`    | Testers checking a candidate for stable          |
+| `main`        | `0.1.0`         | `0.1.0`         | GitHub Latest, then verified stable distribution |
 
 These are the first intended versions. Check the release page for availability. A tag can exist while one build has failed and the release is still a draft.
 
@@ -54,15 +54,15 @@ If Gradle reports conflicting SDK paths, check that the build uses the pinned `A
 
 Selective releases are a design proposal. Today a release builds both apps. The proposed split keeps the same alpha, RC and stable progression for both products. An unaffected app keeps its last published version. Show the actual channel and version in download listings and omit any empty channel.
 
-| Change | Desktop targets | Remote targets |
-| --- | --- | --- |
-| Shared Electron UI | All three | None |
-| Windows launcher or Mac menu bar | Affected platform | None |
-| Workspace page served by Desktop to a phone | All three | Only if the native client also changes |
-| Native pairing, home or settings | None | Android and eventually iOS |
-| Android build or native Android code | None | Android |
-| Shared protocol | Test both ends and ship changed implementations | Check pairing with the prior supported Desktop |
-| Documentation only | None | None |
+| Change                                      | Desktop targets                                 | Remote targets                                 |
+| ------------------------------------------- | ----------------------------------------------- | ---------------------------------------------- |
+| Shared Electron UI                          | All three                                       | None                                           |
+| Windows launcher or Mac menu bar            | Affected platform                               | None                                           |
+| Workspace page served by Desktop to a phone | All three                                       | Only if the native client also changes         |
+| Native pairing, home or settings            | None                                            | Android and eventually iOS                     |
+| Android build or native Android code        | None                                            | Android                                        |
+| Shared protocol                             | Test both ends and ship changed implementations | Check pairing with the prior supported Desktop |
+| Documentation only                          | None                                            | None                                           |
 
 Use the shipped dependencies to decide impact. The desktop bundle includes mobile web pages, so a mobile path alone cannot decide which app ships. Before enabling independent versions, track the last tested installer, digest and source commit per platform and channel. Keep the existing download for an unchanged platform and test compatibility across versions.
 

@@ -1,7 +1,7 @@
 import { registerBrowserExtensionNamespace } from '../api-runtime/browser-extension-namespace-registry'
 
-/** Events Unfold forwards from its own session handlers (browser-extension-web-request.ts). */
-export const FORWARDED_WEB_REQUEST_EVENTS = [
+/** Events Unfold forwards from its own session handlers (browser-extension-web-request-observer.ts). */
+const FORWARDED_WEB_REQUEST_EVENTS = [
   'onBeforeRequest',
   'onBeforeSendHeaders',
   'onSendHeaders',

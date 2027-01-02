@@ -10,6 +10,11 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** A chat that stands open, for what stands beside it. */
 export type OpenChat = {
+  status?: ReturnType<typeof useStructuredAgentSession>['status']
+  questions?: () => Pick<
+    ReturnType<typeof useStructuredAgentSession>,
+    'prompts' | 'respond' | 'awaitingPromptAuthority'
+  >
   tabId: string
   sessionId: string
   agent: AgentType
@@ -74,7 +79,10 @@ export function useTellOpenChat(
     target: { kind: string }
     worktreeId: string | null
   },
-  controller: Pick<ReturnType<typeof useStructuredAgentSession>, 'messages' | 'isWorking'>,
+  controller: Pick<
+    ReturnType<typeof useStructuredAgentSession>,
+    'messages' | 'isWorking' | 'prompts' | 'respond' | 'awaitingPromptAuthority' | 'status'
+  >,
   rootRef: RefObject<HTMLElement | null>,
   access: NativeChatStructuredComposerTransport
 ): void {
@@ -84,8 +92,12 @@ export function useTellOpenChat(
   const here = pane.target.kind === 'local'
   const { messages, isWorking } = controller
   const upTo = messages.at(-1)?.id ?? ''
+  const session = useRef(controller)
+  const version = JSON.stringify(controller.prompts.map((p) => [p.itemId, p.revision]))
+  const { status, awaitingPromptAuthority } = controller
   const latest = useRef(messages)
   useLayoutEffect(() => {
+    session.current = controller
     latest.current = messages
   })
   useEffect(() => {
@@ -99,6 +111,8 @@ export function useTellOpenChat(
       worktreeId,
       here,
       working: isWorking,
+      status,
+      questions: () => session.current,
       access: { optionSnapshot, mcpPanel },
       upTo,
       messages: () => latest.current,
@@ -114,6 +128,9 @@ export function useTellOpenChat(
     here,
     isWorking,
     upTo,
+    version,
+    awaitingPromptAuthority,
+    status,
     rootRef,
     optionSnapshot,
     mcpPanel

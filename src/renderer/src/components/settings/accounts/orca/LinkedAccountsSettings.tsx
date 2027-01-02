@@ -16,20 +16,20 @@ import {
   cancelConnectorConnect,
   startConnectorConnect,
   useConnectorConnect
-} from '@/lib/connector-connect-state'
+} from '@/lib/bots/connectors/connector-connect-state'
 import { refreshConnectorLinks, useConnectorLinks } from '@/lib/connector-links-state'
-import { BOT_DISCORD_OFF } from '../../../../../../shared/connector-bot-discord-contract'
-import { BOT_SLACK_SIGN_IN_OFF } from '../../../../../../shared/connector-bot-slack-contract'
+import { BOT_DISCORD_OFF } from '#shared/connector-bot-discord-contract'
+import { BOT_SLACK_SIGN_IN_OFF } from '#shared/connector-bot-slack-contract'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import type { ConnectorConnectSource } from '../../../../../../shared/connectors/connector-cloud-contract'
+} from '#shared/execution-host/execution-host'
+import type { ConnectorConnectSource } from '#shared/connectors/connector-cloud-contract'
 import {
   CONNECTOR_LINK_SOURCES,
   type ConnectorLink,
   type ConnectorLinkSource
-} from '../../../../../../shared/connectors/connector-links-contract'
+} from '#shared/connectors/connector-links-contract'
 import { LinkedAccountsList, type LinkedAccountsTrip } from './LinkedAccountsList'
 import { withTeamsPlaces } from './teams-link-places'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -39,9 +39,13 @@ function linksErrorMessage(code: string, hostName: string | null): string {
   switch (code) {
     case 'signed_out':
       return hostName
-        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to Unfold again.', {
-            host: hostName
-          })
+        ? translate(
+            'settings.linkedAccounts.signedOutOnHost',
+            'Sign {{host}} in to Unfold again.',
+            {
+              host: hostName
+            }
+          )
         : translate('settings.linkedAccounts.signedOut', 'Sign in to Unfold again.')
     case 'cloud_unreachable':
       return translate(
@@ -128,7 +132,7 @@ function LinkedAccountsSection({
       rawDiscordTrip && !discordLinkAllowed
         ? { ...rawDiscordTrip, canLink: false }
         : rawDiscordTrip,
-    // Linked by pressing "It's me" in Teams, never from here.
+    // Linked by pressing "Link Unfold account" in Teams, never from here.
     teams: null
   } satisfies Record<ConnectorLinkSource, LinkedAccountsTrip>
 

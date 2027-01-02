@@ -97,8 +97,8 @@ declare module 'orca' {
     "secrets.set": { params: { key: string; value: string }; result: { ok: true } }
     /** Removes a secret from the plugin's encrypted secrets file. */
     "secrets.delete": { params: { key: string }; result: { ok: true } }
-    /** How secrets are protected at rest: `os-keyring`, or `unavailable` (no OS key store, or Linux `basic_text`), where `secrets.set` fails. */
-    "secrets.protection": { params: Record<string, never> | undefined; result: { status: "os-keyring" | "unavailable" } }
+    /** Reports `os-keyring` for the system key store, `host-key` for a local Unfold key on macOS, or `unavailable` when `secrets.set` refuses writes. */
+    "secrets.protection": { params: Record<string, never> | undefined; result: { status: "os-keyring" | "host-key" | "unavailable" } }
     /** Reads every setting the plugin owns. */
     "settings.get": { params: Record<string, never> | undefined; result: { settings: Record<string, JsonValue> } }
     /** Writes one setting the plugin owns. */

@@ -58,6 +58,16 @@ const test = base.extend<{ folders: { code: (name: string) => string; plain: str
   }
 })
 
+const projectSwitcher = (page: Page): Locator => page.locator('[data-project-switcher]')
+
+async function openProjects(page: Page): Promise<void> {
+  const switcher = projectSwitcher(page)
+  if ((await switcher.getAttribute('aria-expanded')) === 'false') {
+    await switcher.click()
+  }
+  await expect(page.locator('[data-project-list]')).toBeVisible()
+}
+
 const row = (page: Page, name: string): Locator =>
   page.locator('[data-project-row]').filter({ hasText: name })
 
@@ -83,6 +93,7 @@ async function choosesFolderOf(
   folder: string
 ): Promise<void> {
   await picksInFolderWindow(app, folder)
+  await openProjects(page)
   await row(page, name).click()
   await page.getByRole('button', { name: 'Choose its folder' }).first().click()
   await expect(inProject(page, name)).toBeVisible()
@@ -101,6 +112,7 @@ test('a first start says what to do, and signing in puts the projects on the lef
   await openRight(page, 'Tickets')
   await page.getByRole('button', { name: 'Sign in to Unfold' }).first().click()
   await unfold.signsIn()
+  await openProjects(page)
   await expect(row(page, 'Webshop')).toBeVisible()
   await expect(row(page, 'Price list')).toBeVisible()
 })
@@ -110,6 +122,7 @@ test('a project can be read before its code is on this computer', async ({
   orcaPage: page
 }) => {
   await standInForUnfold(electronApp, page, PROJECTS)
+  await openProjects(page)
   await row(page, 'Webshop').click()
   await expect(page.locator('[data-project-sessions]').getByText('example/webshop')).toBeVisible()
   await openRight(page, 'Work')
@@ -119,6 +132,7 @@ test('a project can be read before its code is on this computer', async ({
   await expect(page.getByText('Reset a password by mail')).toBeVisible()
   await openRight(page, 'Context')
   await expect(page.getByText('A shop that sells to businesses.')).toBeVisible()
+  await openProjects(page)
   await row(page, 'Price list').click()
   await openRight(page, 'Tickets')
   await expect(page.getByText('Round prices up')).toBeVisible()
@@ -133,7 +147,8 @@ test('choosing a folder makes it the code of that project, without another quest
   await standInForUnfold(electronApp, page, PROJECTS)
   await choosesFolderOf(electronApp, page, 'Webshop', folders.code('shop-code'))
   await expect(page.getByRole('button', { name: 'Choose its folder' })).toHaveCount(0)
-  await expect(row(page, 'Webshop')).toHaveAttribute('aria-current', 'true')
+  await expect(projectSwitcher(page)).toContainText('Webshop')
+  await openProjects(page)
   await expect(page.locator('[data-project-row]')).toHaveCount(2)
   await openRight(page, 'Tickets')
   await expect(page.getByText('Totals are a cent off')).toBeVisible()
@@ -152,7 +167,7 @@ test('a folder that is in no project says so and asks nothing', async ({
     .first()
     .click()
   await page.getByRole('button', { name: 'Open as Folder' }).click()
-  await expect(row(page, 'holiday-photos')).toHaveAttribute('aria-current', 'true')
+  await expect(projectSwitcher(page)).toContainText('holiday-photos')
   await openRight(page, 'Tickets')
   await expect(page.getByText('holiday-photos is not in Unfold')).toBeVisible()
 })
@@ -164,13 +179,13 @@ test('the cross takes a terminal away on the left too', async ({
 }) => {
   await standInForUnfold(electronApp, page, PROJECTS)
   await choosesFolderOf(electronApp, page, 'Webshop', folders.code('shop-code'))
-  await page.getByRole('button', { name: 'Open terminal' }).click()
+  await page.locator('[data-start-page-open="terminal"]').click()
   await expect(terminalsOnLeft(page)).toHaveCount(1)
-  await expect(row(page, 'Webshop')).toHaveAttribute('aria-current', 'true')
+  await expect(projectSwitcher(page)).toContainText('Webshop')
   await closeTerminal(page).click()
   await expect(terminalsOnLeft(page)).toHaveCount(0)
   await expect(page.getByText('No sessions in this project yet.')).toBeVisible()
-  await expect(row(page, 'Webshop')).toHaveAttribute('aria-current', 'true')
+  await expect(projectSwitcher(page)).toContainText('Webshop')
 })
 
 test('every project keeps what was open in it', async ({
@@ -181,12 +196,28 @@ test('every project keeps what was open in it', async ({
   await standInForUnfold(electronApp, page, PROJECTS)
   await choosesFolderOf(electronApp, page, 'Price list', folders.code('prices-code'))
   await choosesFolderOf(electronApp, page, 'Webshop', folders.code('shop-code'))
-  await page.getByRole('button', { name: 'Open terminal' }).click()
+  await page.locator('[data-start-page-open="terminal"]').click()
   const terminal = closeTerminal(page)
   await expect(terminal).toBeVisible()
+  const sessions = page.locator('[data-project-sessions]')
+  const search = sessions.getByRole('button', { name: 'Search chats' })
+  await search.click()
+  const field = sessions.getByRole('searchbox')
+  await field.fill('no-matching-session')
+  await expect(sessions.getByText('No matching chats')).toBeVisible()
+  await field.press('Escape')
+  await expect(search).toBeFocused()
+  await sessions.getByRole('button', { name: 'Activity' }).click()
+  const activity = page.getByRole('dialog').filter({ hasText: 'Activity' })
+  await expect(activity).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(activity).toBeHidden()
+  await expect(terminal).toBeVisible()
+  await openProjects(page)
   await row(page, 'Price list').click()
   await expect(terminal).toBeHidden()
   await expect(inProject(page, 'Price list')).toBeVisible()
+  await openProjects(page)
   await row(page, 'Webshop').click()
   await expect(terminal).toBeVisible()
   await expect(inProject(page, 'Webshop')).toBeHidden()
@@ -198,6 +229,7 @@ test('a project goes off the list and comes back', async ({
   folders
 }) => {
   await standInForUnfold(electronApp, page, PROJECTS)
+  await openProjects(page)
   await row(page, 'Price list').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Take off this list' }).click()
   await expect(row(page, 'Price list')).toHaveCount(0)
@@ -205,6 +237,7 @@ test('a project goes off the list and comes back', async ({
   await expect(row(page, 'Price list')).toBeVisible()
 
   await choosesFolderOf(electronApp, page, 'Webshop', folders.code('shop-code'))
+  await openProjects(page)
   await row(page, 'Webshop').click({ button: 'right' })
   await page.getByRole('menuitem', { name: /Remove/ }).click()
   await page
@@ -215,6 +248,7 @@ test('a project goes off the list and comes back', async ({
   await expect(page.getByRole('button', { name: 'Without a project', pressed: true })).toBeVisible()
   await page.getByRole('button', { name: '1 more in Unfold' }).click()
   await page.locator('[data-more-in-unfold]').getByRole('button', { name: 'Webshop' }).click()
+  await openProjects(page)
   await expect(row(page, 'Webshop')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Choose its folder' }).first()).toBeVisible()
 })
@@ -234,7 +268,7 @@ test('Tasks has the tickets of every project, and opens the project of a ticket'
   await expect(tasks.getByText('Reset a password by mail')).toBeVisible()
   await tasks.getByRole('textbox').fill('')
   await tasks.getByRole('button', { name: 'Open project' }).last().click()
-  await expect(row(page, 'Price list')).toHaveAttribute('aria-current', 'true')
+  await expect(projectSwitcher(page)).toContainText('Price list')
   await openRight(page, 'Tickets')
   await expect(page.getByText('Round prices up')).toBeVisible()
 })
@@ -257,6 +291,7 @@ test('talking about a project works from its start page', async ({
   orcaPage: page
 }) => {
   await standInForUnfold(electronApp, page, PROJECTS)
+  await openProjects(page)
   await row(page, 'Webshop').click()
   await openRight(page, 'Tickets')
   await page.getByRole('button', { name: 'Talk it out' }).click()
@@ -274,12 +309,14 @@ test('switching servers keeps each project with its own tickets', async ({
   await standInForUnfold(electronApp, page, [WEBSHOP, other], {
     secondServer: 'https://other.example.com'
   })
+  await openProjects(page)
   const list = page.locator('[data-project-list]')
   await expect(list.getByText('unfold.example.com', { exact: true })).toBeVisible()
   await expect(list.getByText('other.example.com', { exact: true })).toBeVisible()
   await row(page, 'Other shop').click()
   await openRight(page, 'Tickets')
   await expect(page.getByText('A different request')).toBeVisible()
+  await openProjects(page)
   await row(page, 'Webshop').click()
   await openRight(page, 'Tickets')
   await expect(page.getByText('Totals are a cent off')).toBeVisible()
@@ -305,6 +342,7 @@ test('the project lead keeps questions and drafts in the selected project', asyn
     await session.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Project conversation' }).click()
   }
+  await openProjects(page)
   await page.getByRole('button', { name: /My attention/ }).click()
   await page.getByRole('button', { name: 'Waiting work (1)' }).click()
   await lead.click()
@@ -316,16 +354,29 @@ test('the project lead keeps questions and drafts in the selected project', asyn
   await composer.press('Enter')
   await expect(session.getByText('Which checkout change goes first?')).toBeVisible()
   await session.getByRole('button', { name: 'Back to project lead' }).click()
-  await composer.fill('Check the checkout draft')
+  await composer.fill('Check the checkout draft. Wacht tot mijn akkoord.')
+  await session.getByRole('button', { name: 'Preview routes locally' }).click()
+  const draft = session.getByRole('textbox', { name: 'Proposed message' })
+  await expect(draft).toHaveValue('Check the checkout draft. Wacht tot mijn akkoord.')
+  await expect(session.getByRole('button', { name: 'Send to this chat' })).toHaveCount(0)
+  await draft.fill('Check the checkout draft')
+  const returnDraft = session.getByRole('button', { name: 'Return to Project lead draft' })
+  await expect(returnDraft).toBeDisabled()
+  await session.getByRole('button', { name: 'Restore original message' }).click()
+  await expect(draft).toHaveValue('Check the checkout draft. Wacht tot mijn akkoord.')
+  await draft.fill('Review checkout. Wacht tot mijn akkoord.')
+  await returnDraft.click()
+  await expect(composer).toHaveValue('Review checkout. Wacht tot mijn akkoord.')
   await session.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Ask chats' }).click()
   await expect(session.getByRole('textbox', { name: 'What do you need to know?' })).toHaveValue(
-    'Check the checkout draft'
+    'Review checkout. Wacht tot mijn akkoord.'
   )
-  await expect(session.getByRole('button', { name: 'Ask using chat history' })).toBeDisabled()
+  await expect(session.getByRole('button', { name: 'Find related chats' })).toBeDisabled()
   await session.getByRole('button', { name: 'Manual' }).click()
   await session.getByRole('button', { name: 'Send directly to agents instead' }).click()
   await expect(session.getByRole('button', { name: /Send to selected chats/ })).toBeDisabled()
+  await openProjects(page)
   await row(page, 'Price list').click()
   await lead.click()
   await expect(session.getByText('Price list', { exact: true }).first()).toBeVisible()
@@ -340,13 +391,14 @@ test('the project lead keeps questions and drafts in the selected project', asyn
     { id: shop.row.id, text: 'Which checkout change goes first?' },
     { id: other.row.id, text: 'Which price changed?' }
   ])
+  await openProjects(page)
   await row(page, 'Webshop').click()
   await lead.click()
   await session.getByRole('button', { name: 'Back to project lead' }).click()
-  await expect(composer).toHaveValue('Check the checkout draft')
+  await expect(composer).toHaveValue('Review checkout. Wacht tot mijn akkoord.')
   await session.getByRole('button', { name: 'Back to workspace' }).click()
   await lead.click()
-  await expect(composer).toHaveValue('Check the checkout draft')
+  await expect(composer).toHaveValue('Review checkout. Wacht tot mijn akkoord.')
   await work()
   await expect(session.getByText('Which checkout change goes first?')).toBeVisible()
 })

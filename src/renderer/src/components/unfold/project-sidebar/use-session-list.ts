@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { desktopAction } from '../desktop-measurements'
+import { desktopAction } from '../desktop-measurements'
 export function useSessionScroll(projectKey: string, scrollPositions: Map<string, number>) {
   const listRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -15,7 +15,7 @@ export function useSessionScroll(projectKey: string, scrollPositions: Map<string
 
   return listRef
 }
-export function useSessionSwitch(frontKey: string | undefined) {
+export function useSessionSwitch(frontKey: string | undefined, server?: string) {
   const switching = useRef<{ key: string; finish: ReturnType<typeof desktopAction> } | null>(null)
   useLayoutEffect(() => {
     if (switching.current?.key === frontKey && switching.current) {
@@ -25,5 +25,14 @@ export function useSessionSwitch(frontKey: string | undefined) {
   }, [frontKey])
   useLayoutEffect(() => () => switching.current?.finish('cancelled'), [])
 
-  return switching
+  return (key: string) => {
+    switching.current?.finish('cancelled')
+    const finish = desktopAction('session', server)
+    if (key === frontKey) {
+      finish()
+      switching.current = null
+    } else {
+      switching.current = { key, finish }
+    }
+  }
 }

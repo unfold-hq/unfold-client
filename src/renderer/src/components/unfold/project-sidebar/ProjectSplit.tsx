@@ -37,16 +37,18 @@ export function ProjectSplit({
   }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div
-        ref={pane}
-        className="flex min-h-0 shrink-0 flex-col"
-        style={{
-          maxHeight: enabled && percent !== null ? '70%' : '33%',
-          height: enabled && percent !== null ? `${percent}%` : undefined
-        }}
-      >
-        {projects}
-      </div>
+      {projects && (
+        <div
+          ref={pane}
+          className="flex min-h-0 shrink-0 flex-col"
+          style={{
+            maxHeight: enabled && percent !== null ? '70%' : '33%',
+            height: enabled && percent !== null ? `${percent}%` : undefined
+          }}
+        >
+          {projects}
+        </div>
+      )}
       {enabled && (
         <div
           role="separator"

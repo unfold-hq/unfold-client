@@ -20,6 +20,7 @@ export type ChatSeed = {
   question?: string
   answer?: string
   target?: string
+  assignment?: boolean
   snippet?: boolean
 }
 export type Props = {
@@ -359,7 +360,7 @@ function ChatFooter({ state, seed, close }: { state: State; seed: ChatSeed; clos
               )
           : t(
               'unfold.from.cost',
-              'Suggestions use short excerpts from up to 40 chats. Preparing context reads only selected chats. Both can incur model costs.'
+              'Suggestions are local. Only selected chats are sent for analysis. Model charges may apply.'
             )}
       </p>
       <div className="flex flex-wrap items-center gap-2">

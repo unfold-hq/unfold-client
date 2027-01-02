@@ -364,6 +364,17 @@ describe('Bun AOT bundled resolution and failure circuit breaker', () => {
         { stdio: 'ignore' }
       )
       await once(child, 'spawn')
+      if (process.platform === 'linux') {
+        // Linux can report spawn before the helper's command line is populated.
+        try {
+          await expect
+            .poll(() => readFile(`/proc/${child.pid}/cmdline`, 'utf8'))
+            .toContain('daemon-entry')
+        } catch (error) {
+          child.kill('SIGKILL')
+          throw error
+        }
+      }
       const run = startBunDaemonRun(runtimeDir, {
         launchNonce,
         pid: child.pid!,

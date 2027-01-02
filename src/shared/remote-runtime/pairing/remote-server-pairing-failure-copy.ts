@@ -9,9 +9,9 @@ export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   wslHostDeployment:
     'Unfold runs this server in a WSL distro for you; its pairing cannot be replaced or removed here. Remove the WSL host in Unfold, or run `orca environment forget --environment <name> --yes` to remove it without contacting its distro.',
   sshAccessChangePending:
-    "This server's SSH access change didn't finish. Retry or cancel it under Settings > Remote Unfold Servers > SSH access for paired servers before replacing its pairing or removing it.",
+    "This server's SSH access change didn't finish. Retry or cancel it under Settings > Remote Unfold Servers before replacing its pairing or removing it.",
   sshAccessLinked:
-    "Unlink this server's SSH access under Settings > Remote Unfold Servers > SSH access for paired servers before replacing its pairing or removing it.",
+    'Open this server\'s menu in Settings > Remote Unfold Servers, choose "SSH route…", then "Stop using SSH" before replacing its pairing or removing it.',
   alreadyPairedCloudWorkspace:
     'This server is already paired as "{{name}}". It belongs to a cloud workspace, which pairs it again when it resumes.',
   alreadyPairedCloudIdentity:
@@ -21,9 +21,9 @@ export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   alreadyPairedManagedDeployment:
     'This server is already paired as "{{name}}". Unfold runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `orca environment stop --environment <name> --yes` or use Settings > Unfold on your SSH hosts; for a host that is gone, run `orca environment forget --environment <name> --yes`.',
   alreadyPairedSshAccessChangePending:
-    'This server is already paired as "{{name}}". This server\'s SSH access change didn\'t finish. Retry or cancel it under Settings > Remote Unfold Servers > SSH access for paired servers before replacing its pairing or removing it.',
+    'This server is already paired as "{{name}}". This server\'s SSH access change didn\'t finish. Retry or cancel it under Settings > Remote Unfold Servers before replacing its pairing or removing it.',
   alreadyPairedSshAccessLinked:
-    'This server is already paired as "{{name}}". Unlink this server\'s SSH access under Settings > Remote Unfold Servers > SSH access for paired servers before replacing its pairing or removing it.',
+    'This server is already paired as "{{name}}". Open this server\'s menu in Settings > Remote Unfold Servers, choose "SSH route…", then "Stop using SSH" before replacing its pairing or removing it.',
   alreadyPairedAddAgain:
     'This server is already paired as "{{name}}". To update its connection, add it again under Settings > Remote Unfold Servers.',
   alreadyPairedUnreadable:

@@ -2,20 +2,20 @@
 
 Unfold Desktop contains the software below. Each part keeps its own license.
 
-| Part | License | Text |
-| --- | --- | --- |
-| Orca, the app Unfold Desktop is built on (<https://github.com/stablyai/orca>), Copyright (c) 2026 Lovecast Inc. | MIT | [resources/licenses/orca/LICENSE](resources/licenses/orca/LICENSE) |
-| xterm.js, changed, in `src/packages/xterm` | MIT | `src/packages/xterm/LICENSE` |
-| expo-two-way-audio, in `mobile/packages/expo-two-way-audio` | MIT | [LICENSE](mobile/packages/expo-two-way-audio/LICENSE) |
-| ripgrep and the libraries inside it | MIT, Unlicense and others | [resources/licenses/ripgrep](resources/licenses/ripgrep) |
-| heic-to, libheif and libde265 | LGPL-3.0 | [resources/licenses/heic-to](resources/licenses/heic-to) |
-| opencc-js and its dictionaries | MIT and Apache-2.0 | [resources/licenses/opencc-js](resources/licenses/opencc-js) |
-| shadcn components | MIT | [resources/licenses/shadcn](resources/licenses/shadcn) |
-| emojibase, GitHub and GitLab emoji names | MIT | [resources/licenses](resources/licenses) |
-| SCOWL word list | its own free license | [resources/licenses/scowl](resources/licenses/scowl) |
-| The themes in `resources/plugins/launch` | the license file in each folder | `resources/plugins/launch/*/LICENSE` |
-| Electron and Chromium | MIT, BSD and others | shipped with Electron |
-| npm packages | the license in each package | `node_modules/*/LICENSE` |
+| Part                                                                                                            | License                         | Text                                                               |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------ |
+| Orca, the app Unfold Desktop is built on (<https://github.com/stablyai/orca>), Copyright (c) 2026 Lovecast Inc. | MIT                             | [resources/licenses/orca/LICENSE](resources/licenses/orca/LICENSE) |
+| xterm.js, changed, in `src/packages/xterm`                                                                      | MIT                             | `src/packages/xterm/LICENSE`                                       |
+| expo-two-way-audio, in `mobile/packages/expo-two-way-audio`                                                     | MIT                             | [LICENSE](mobile/packages/expo-two-way-audio/LICENSE)              |
+| ripgrep and the libraries inside it                                                                             | MIT, Unlicense and others       | [resources/licenses/ripgrep](resources/licenses/ripgrep)           |
+| heic-to, libheif and libde265                                                                                   | LGPL-3.0                        | [resources/licenses/heic-to](resources/licenses/heic-to)           |
+| opencc-js and its dictionaries                                                                                  | MIT and Apache-2.0              | [resources/licenses/opencc-js](resources/licenses/opencc-js)       |
+| shadcn components                                                                                               | MIT                             | [resources/licenses/shadcn](resources/licenses/shadcn)             |
+| emojibase, GitHub and GitLab emoji names                                                                        | MIT                             | [resources/licenses](resources/licenses)                           |
+| SCOWL word list                                                                                                 | its own free license            | [resources/licenses/scowl](resources/licenses/scowl)               |
+| The themes in `resources/plugins/launch`                                                                        | the license file in each folder | `resources/plugins/launch/*/LICENSE`                               |
+| Electron and Chromium                                                                                           | MIT, BSD and others             | shipped with Electron                                              |
+| npm packages                                                                                                    | the license in each package     | `node_modules/*/LICENSE`                                           |
 
 ## Orca
 

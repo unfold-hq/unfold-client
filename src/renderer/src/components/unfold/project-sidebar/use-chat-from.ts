@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
 import type { ThreadLine } from './project-rows'
 import type { Props, ChatSeed } from './ChatFrom'
-import { ask, extract, rankedCandidates, useConsultation } from './use-consultation'
+import { localMatches, extract, rankedCandidates, useConsultation } from './use-consultation'
 export function useChatFrom(props: Props) {
   const { project, seed, folder, close } = props
   const t = useTranslate()
@@ -80,31 +80,17 @@ export function useChatFrom(props: Props) {
     setPlanning(true)
     setError('')
     const candidates = rankedCandidates(chats, false, t)
-    const result = candidates.length
-      ? await ask({
-          kind: 'plan',
-          agent: route.agent,
-          question: question.trim(),
-          chats: candidates.map(({ title, text }) => ({ title, text: text.slice(-500) }))
-        })
-      : null
-    if (!mounted.current) {
-      return
-    }
-    setPlanning(false)
-    if (result?.kind !== 'plan' || !result.picks.length) {
-      setError(
-        result?.kind === 'plan'
-          ? t('unfold.from.noMatch', 'No related chats found. Select chats below.')
-          : fail
-      )
+    const picks = localMatches(question, candidates)
+    if (!picks.length) {
+      setError(t('unfold.from.noMatch', 'No related chats found. Select chats below.'))
+      setPlanning(false)
       return
     }
     const next = new Set(selected)
     const focus = new Map(notes)
     const why = new Map(reasons)
-    for (const pick of result.picks) {
-      const key = candidates[pick.index].key
+    for (const pick of picks) {
+      const key = pick.key
       if (next.size >= 6 && !next.has(key)) {
         continue
       }
@@ -117,6 +103,7 @@ export function useChatFrom(props: Props) {
     setReasons(why)
     setSelected([...next])
     setNotes(focus)
+    setPlanning(false)
   }
 
   function submit() {

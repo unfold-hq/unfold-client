@@ -14,7 +14,7 @@ import { useDeviceSignInLabel } from './slack-hand-off-parts'
 import type { SlackHandOffOffer } from './use-slack-hand-off-offer'
 
 /** This desktop's own Unfold account, offered for the one workspace whose token lapsed on the host. */
-export type SlackReconnectOffer = { email: string; teamId: string }
+type SlackReconnectOffer = { email: string; teamId: string }
 
 /** Offered only for the one workspace whose token lapsed, on a named computer. */
 export function slackReconnectOffer(
@@ -96,7 +96,10 @@ export function SlackReconnectStep({
           { email: ownEmail }
         )
       : unsure
-        ? t('bots.slack.reconnect.whyNeeded', 'Unfold has no working Slack token for this workspace.')
+        ? t(
+            'bots.slack.reconnect.whyNeeded',
+            'Unfold has no working Slack token for this workspace.'
+          )
         : hostName
           ? t(
               'bots.slack.reconnect.whyHost',

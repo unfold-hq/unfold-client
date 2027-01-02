@@ -230,6 +230,10 @@ rmSync(app, { recursive: true, force: true })
 rmSync(staging, { recursive: true, force: true })
 cpSync(official, app, { recursive: true, verbatimSymlinks: true })
 
+if (platform === 'linux') {
+  rmSync(join(resources, 'linux', 'packaging'), { recursive: true, force: true })
+}
+
 const officialArchive = join(official, inside, 'app.asar')
 const officialFiles = officialArchiveFiles(officialArchive)
 assertSameUnpackRules(officialFiles)
@@ -247,6 +251,7 @@ writeFileSync(
   `provider: generic\nurl: https://updates.invalid\nupdaterCacheDirName: ${DATA_FOLDER}-updater\n`
 )
 if (isMac) {
+  writeFileSync(join(resources, 'idle-release-updates'), '1')
   renameMacParts(app, join(ROOT, 'resources', 'build', 'icon.icns'))
   replaceNativeApps(app, ROOT)
   replaceDaemonCode(app)

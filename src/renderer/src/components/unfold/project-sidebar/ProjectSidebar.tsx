@@ -1,4 +1,5 @@
-import { listRoutingProjects, resetRouting } from './project-routing'
+import { ReviewsButton } from '../../reviews/ReviewsHost'
+import type { Transfer } from './LeadLibrary'
 import { useVisibleThreadReviews } from '../../sidebar/threads/unified/use-visible-thread-reviews'
 import { useDesktopChatSync } from '../desktop-chats/sync'
 import {
@@ -12,6 +13,10 @@ import { useShallow } from '@/store/shallow'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { unifiedSidebarView, type UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
+import { ChevronDown } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useTranslate } from '@/i18n/use-translate'
+import { ProjectMark } from './ProjectMark'
 import { ProjectSplit } from './ProjectSplit'
 import HiddenProjectsSection from '../../sidebar/hidden-projects/HiddenProjectsSection'
 import { SidebarLoadingStatus } from '../../sidebar/SidebarLoadingStatus'
@@ -45,7 +50,7 @@ import { RunningSessions } from './RunningSessions'
 import { ProjectList } from './ProjectList'
 import { MyAttention } from './MyAttention'
 import type { ChatSeed } from './ChatFrom'
-import { ProjectLead } from './ProjectLead'
+import { LeadButton, ProjectLead } from './ProjectLead'
 import { leadProjectOf, useStage, putAway } from '../agents/stage'
 import { useLeadSession } from './lead-session'
 import { ProjectSessions, belongsTo } from './ProjectSessions'
@@ -58,6 +63,7 @@ import {
   type ListedProject
 } from './project-selection'
 import {
+  NO_PROJECT,
   projectNameOf,
   sidebarProjects,
   type SidebarProject,
@@ -71,7 +77,6 @@ const noInboxActions = new Map<string, never>()
 const nothing = (): void => {}
 const isThreadLine = (row: { kind: string }): row is ThreadLine => row.kind === 'thread'
 
-/** Projects on top, and the sessions of the selected one below them in the user's own folders. */
 export default function ProjectSidebar({
   visible,
   onRevealReady
@@ -163,11 +168,13 @@ function Projects({
   visible: boolean
   onRevealReady?: () => void
 }): React.JSX.Element {
+  const [choosing, setChoosing] = useState(false)
   useDesktopMeasurements()
   useDesktopFrameSamples()
   const profile = useAppStoreKey('activeOrcaProfileId')
   useDesktopChatSync(profile)
   useLayoutEffect(() => () => finishCustomSnooze(null), [profile])
+  const [offer, setOffer] = useState<Transfer>()
   const continueRef = useRef<((seed: ChatSeed) => void) | null>(null)
   const [scrollPositions] = useState(() => new Map<string, number>())
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
@@ -190,8 +197,6 @@ function Projects({
   }, [rows])
   const { projects, more } = useProjectsOfUnfold(inApp)
   useVisibleThreadReviews(scroller, null, null, visible && view.reviews ? projects : null)
-  useLayoutEffect(() => listRoutingProjects(projects), [projects])
-  useLayoutEffect(() => resetRouting, [profile])
   const addedFolder = useAddedFolder()
   useEffect(() => takeAddedFolder(addedFolder, projects), [projects, addedFolder])
   useEffect(() => {
@@ -256,7 +261,6 @@ function Projects({
       }),
     [projects, openProject]
   )
-  // The number keys follow the projects, which stand on top; sessions keep the step keys.
   useLayoutEffect(() => {
     setVisibleWorktreeShortcutTargets(
       projects.map((target) => ({ id: target.key, open: () => openProject(target) }))
@@ -279,6 +283,9 @@ function Projects({
         .filter((item) => visited.includes(item.key))
         .map((item) => (
           <ProjectLead
+            offer={offer}
+            setOffer={setOffer}
+            peers={projects}
             from={(seed) => {
               if (project?.key === item.key) {
                 continueRef.current?.(seed)
@@ -296,37 +303,55 @@ function Projects({
             actions={rowActions}
           />
         ))}
-      <RunningSessions projects={projects} onOpen={openThread} />
-      <MyAttention
-        projects={projects}
-        actions={rowActions}
-        onOpen={(target) => {
-          selectProject(target.key)
-          appStoreActions.setRightSidebarOpen(true)
-          appStoreActions.setRightSidebarTab('unfold-work')
-        }}
-      />
+      {project && (
+        <ProjectHeader
+          project={project}
+          choosing={choosing}
+          onToggle={() => setChoosing(!choosing)}
+        />
+      )}
       <ProjectSplit
-        enabled={!!project}
+        enabled={!!project && choosing}
         projects={
-          <>
-            <ProjectList
-              projects={projects}
-              more={more}
-              selectedKey={project?.key}
-              snoozed={snoozed}
-              showActivity={view.status}
-              records={records}
-              projectGroups={projectGroups}
-              groupDialogs={groupDialogs}
-              onOpen={(target) => {
-                const done = desktopAction('project', target.unfold?.server)
-                openProject(target)
-                done()
-              }}
-            />
-            <HiddenProjectsSection />
-          </>
+          (!project || choosing) && (
+            <>
+              <ProjectList
+                projects={projects}
+                more={more}
+                selectedKey={project?.key}
+                snoozed={snoozed}
+                showActivity={view.status}
+                records={records}
+                projectGroups={projectGroups}
+                groupDialogs={groupDialogs}
+                onOpen={(target) => {
+                  const done = desktopAction('project', target.unfold?.server)
+                  setChoosing(false)
+                  openProject(target)
+                  done()
+                }}
+              >
+                <RunningSessions
+                  projects={projects}
+                  onOpen={(thread) => {
+                    setChoosing(false)
+                    openThread(thread)
+                  }}
+                />
+                <MyAttention
+                  projects={projects}
+                  actions={rowActions}
+                  onOpen={(target) => {
+                    setChoosing(false)
+                    selectProject(target.key)
+                    appStoreActions.setRightSidebarOpen(true)
+                    appStoreActions.setRightSidebarTab('unfold-work')
+                  }}
+                />
+              </ProjectList>
+              <HiddenProjectsSection />
+            </>
+          )
         }
       >
         {project ? (
@@ -348,7 +373,10 @@ function Projects({
             scrollPositions={scrollPositions}
           />
         ) : (
-          <NoProjectYet />
+          <>
+            <NoProjectYet />
+            <ReviewsButton />
+          </>
         )}
       </ProjectSplit>
       <LeftSessions
@@ -359,5 +387,36 @@ function Projects({
         actions={rowActions}
       />
     </>
+  )
+}
+
+function ProjectHeader({
+  project,
+  choosing,
+  onToggle
+}: {
+  project: SidebarProject
+  choosing: boolean
+  onToggle: () => void
+}) {
+  const t = useTranslate()
+  return (
+    <div className="@container/project-header flex shrink-0 items-center gap-1 px-2 py-1.5">
+      <Button
+        variant="ghost-inset"
+        size="sm"
+        className="h-auto min-h-8 min-w-0 flex-1 justify-start text-left whitespace-normal"
+        aria-expanded={choosing}
+        data-project-switcher=""
+        onClick={onToggle}
+      >
+        <ProjectMark project={project} />
+        <span className="min-w-0 text-sm font-semibold wrap-anywhere">
+          {projectNameOf(project) ?? t('startPage.noProject', 'No project')}
+        </span>
+        <ChevronDown className={choosing ? 'rotate-180' : ''} />
+      </Button>
+      {project.key !== NO_PROJECT && <LeadButton project={project} />}
+    </div>
   )
 }

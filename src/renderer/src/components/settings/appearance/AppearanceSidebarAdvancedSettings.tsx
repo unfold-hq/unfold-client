@@ -1,4 +1,4 @@
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import {
@@ -110,7 +110,7 @@ export function AppearanceSidebarAdvancedSettings({
           // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
           description={t(
             'auto.components.settings.AppearancePane.61d842eca0',
-            'Unfold Remote stays in Toolbox when hidden from the sidebar.'
+            'Unfold Remote stays in Settings > Mobile when hidden from the sidebar.'
           )}
           checked={settings.showMobileButton === true}
           onChange={() => updateSettings({ showMobileButton: settings.showMobileButton !== true })}

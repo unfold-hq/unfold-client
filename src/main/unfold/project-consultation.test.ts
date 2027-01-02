@@ -82,3 +82,42 @@ test('routing cannot manufacture instructions, repeat a fragment or target the o
     expect(result.kind).toBe('unavailable')
   }
 })
+
+test('proposed routes cannot drop conditions, inject text, or retarget unknown chats', () => {
+  const guide = {
+    ...common,
+    kind: 'guide' as const,
+    folders: [],
+    history: [],
+    chats: [{ ...chat, state: 'unverifiable', folder: '', canRename: false }]
+  }
+  const parse = (question: string, parts: unknown[], facts: unknown[] = []) =>
+    readLeadResult({ ...guide, question }, JSON.stringify({ answer: 'Review', parts, facts }))
+  const work = { text: 'Test export.', to: 0, reason: 'Previous test' }
+  const here = { text: 'An idea.', to: 'here' }
+  const prompt = 'An idea. Test export.'
+  expect(parse(prompt, [here, work])).toMatchObject({ kind: 'guide', parts: [here, work] })
+  for (const invalid of [
+    [work],
+    [work, here],
+    [here, { ...work, to: 5 }],
+    [here, { ...work, text: 'Deploy.' }],
+    [here, work, work]
+  ]) {
+    expect(parse(prompt, invalid)).toMatchObject({ kind: 'guide', parts: [] })
+  }
+  expect(
+    parse('Test export. Wacht tot mijn akkoord.', [
+      work,
+      { text: 'Wacht tot mijn akkoord.', to: 'here' }
+    ])
+  ).toMatchObject({ kind: 'guide', parts: [] })
+  expect(parse('Do not test export.', [{ text: 'Do not test export.', to: 0 }])).toMatchObject({
+    kind: 'guide',
+    parts: []
+  })
+  const fact = { index: 0, statement: 'Review needed', quote: 'Review pending.' }
+  expect(
+    parse(prompt, [], [fact, { ...fact, quote: 'Fabricated' }, { ...fact, index: 9 }])
+  ).toMatchObject({ kind: 'guide', facts: [fact] })
+})

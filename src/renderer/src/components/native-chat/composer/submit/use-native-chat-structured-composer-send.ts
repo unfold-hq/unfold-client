@@ -1,6 +1,3 @@
-import { toast } from 'sonner'
-import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
-import { routingProject, routeMessage } from '@/components/unfold/project-sidebar/project-routing'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
@@ -21,7 +18,8 @@ import {
   promptHasInteractionModeSkill,
   promptSkillRefs
 } from '../editor/native-chat-prompt-document'
-import { useCallback, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
+import type { ImeDeferredSubmission } from '../editor/use-deferred-ime-clear'
 import { completeNativeChatStructuredUserAction } from './native-chat-structured-user-action'
 import { parseAgentSessionInteractionCommand } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import {
@@ -39,6 +37,7 @@ import type { NativeChatStructuredComposerTransport } from './native-chat-struct
 import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
 import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
 import { translate } from '@/i18n/i18n'
+import { showOrcaAwayNow } from '@/runtime/orca-away/orca-away-status'
 import {
   captureNativeChatComposerSubmission,
   subscribeToNativeChatComposerDraftAppend
@@ -61,6 +60,7 @@ export type UseNativeChatStructuredComposerSendArgs = {
   imageAttachments: readonly NativeChatComposerImageAttachment[]
   structuredTransport?: NativeChatStructuredComposerTransport
   isComposing: () => boolean
+  composingSubmissionRef?: RefObject<ImeDeferredSubmission | null>
   /** The picker's reading of the text: a command, the chat's or the agent's, never carries a reply. */
   classifySend: NativeChatPickerState['classifySend']
   clearSkillOrigin: () => void
@@ -81,13 +81,19 @@ export function useNativeChatStructuredComposerSend({
   imageAttachments,
   structuredTransport,
   isComposing,
+  composingSubmissionRef,
   classifySend,
   clearSkillOrigin,
   setDraft,
   setCaret
 }: UseNativeChatStructuredComposerSendArgs): NativeChatStructuredComposerSend {
   const pendingModeScopeRef = useRef<string | null>(null)
+  const shownScopeRef = useRef(draftScopeKey)
+  useLayoutEffect(() => {
+    shownScopeRef.current = draftScopeKey
+  }, [draftScopeKey])
   return useCallback<NativeChatStructuredComposerSend>(
+    // oxlint-disable-next-line complexity -- unchanged size; one send, read top to bottom
     async (text, attachments = imageAttachments, intent): Promise<boolean> => {
       // Picked commands must also wait for pending attachments to acquire paths.
       if (!structuredTransport || attachments.some((attachment) => attachment.pending)) {
@@ -114,6 +120,7 @@ export function useNativeChatStructuredComposerSend({
         structuredTransport.sendBlockedReason !== undefined &&
         (!hostCommand || structuredAgentSessionCommandChangesConversation(text, agent))
       ) {
+        showOrcaAwayNow()
         structuredTransport.onError(structuredTransport.sendBlockedReason)
         return false
       }
@@ -170,30 +177,6 @@ export function useNativeChatStructuredComposerSend({
       }
       const { reply } = quoted
       text = quoted.text
-      const routing = routePlainDraft({
-        structuredTransport,
-        draftScopeKey,
-        text,
-        submittedText,
-        submitted,
-        special: [
-          hostCommand,
-          interactionPrefix,
-          pickedModeSkill,
-          reply,
-          attachments.length,
-          intent?.alternate
-        ].some(Boolean),
-        isCurrent,
-        classifySend,
-        setDraft,
-        setCaret,
-        clearSkillOrigin
-      })
-      const outcome = routing && (await routing)
-      if (outcome !== undefined) {
-        return outcome
-      }
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined
@@ -252,8 +235,12 @@ export function useNativeChatStructuredComposerSend({
           return
         }
         updateNativeChatComposerDraft(draftScopeKey, { images: left.images }, 'immediate')
-        // A live composition owns the field, which keeps only what it composed once cleared.
-        const composing = isComposing()
+        // A live composition owns the field, which drops the sent text once it settles.
+        // Only for the shown draft: a send that finishes after a switch must not touch that record.
+        const composing = shownScopeRef.current === draftScopeKey && isComposing()
+        if (composing && composingSubmissionRef) {
+          composingSubmissionRef.current = { scopeKey: draftScopeKey, text: submitted.text }
+        }
         setDraft(composing ? '' : left.text)
         setCaret(composing ? 0 : left.text.length)
         clearSkillOrigin()
@@ -344,70 +331,10 @@ export function useNativeChatStructuredComposerSend({
       draftScopeKey,
       imageAttachments,
       isComposing,
+      composingSubmissionRef,
       setCaret,
       setDraft,
       structuredTransport
     ]
   )
-}
-
-function routePlainDraft({
-  structuredTransport,
-  draftScopeKey,
-  text,
-  submittedText,
-  submitted,
-  special,
-  isCurrent,
-  classifySend,
-  setDraft,
-  setCaret,
-  clearSkillOrigin
-}: Pick<
-  UseNativeChatStructuredComposerSendArgs,
-  'draftScopeKey' | 'classifySend' | 'setDraft' | 'setCaret' | 'clearSkillOrigin'
-> & {
-  structuredTransport: NativeChatStructuredComposerTransport
-  text: string
-  submittedText: string
-  submitted: ReturnType<typeof readNativeChatComposerDraft>
-  special: boolean
-  isCurrent: () => boolean
-}) {
-  const project = routingProject(structuredTransport.sessionId, structuredTransport.worktreeId)
-  if (
-    project &&
-    !special &&
-    !structuredTransport.sessionPending &&
-    !structuredTransport.addressReply &&
-    draftScopeKey === structuredAgentSessionDraftScopeKey(structuredTransport.sessionId) &&
-    text === submittedText &&
-    text.trim() === submitted.text.trim() &&
-    text.trim() &&
-    !text.trimStart().startsWith('/') &&
-    classifySend(text) !== 'command' &&
-    !promptSkillRefs(submitted.document).length &&
-    !hasNativeChatStagedFiles(draftScopeKey) &&
-    !hasRestoredNativeChatDraftPaths(draftScopeKey)
-  ) {
-    const unchanged = () =>
-      isCurrent() && readNativeChatComposerDraft(draftScopeKey).text === submitted.text
-    return routeMessage(project, text, unchanged, structuredTransport.sessionId).then((routed) => {
-      if (routed) {
-        if ('error' in routed) {
-          structuredTransport.onError(routed.error)
-          return false
-        }
-        toast.success(routed.answer)
-        if (unchanged()) {
-          setDraft(routed.remaining)
-          setCaret(routed.remaining.length)
-          clearSkillOrigin()
-        }
-        return !routed.remaining
-      }
-      return unchanged() ? undefined : false
-    })
-  }
-  return undefined
 }

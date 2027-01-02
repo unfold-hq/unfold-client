@@ -1,3 +1,4 @@
+import { isStringArray } from '#shared/validation/string-array'
 import { useEffect, useSyncExternalStore, useMemo } from 'react'
 import { sessionKeysOf, type ThreadLine } from './project-rows'
 import type { ThreadRecords } from '../../sidebar/threads/unified/thread-sort'
@@ -31,11 +32,12 @@ function save(scope: string, rows: Links[]) {
 function readLinks(raw: string | null): Links[] {
   try {
     const rows: unknown = JSON.parse(raw ?? '[]')
-    const keys = (value: unknown): value is string[] =>
-      Array.isArray(value) && value.every((key) => typeof key === 'string')
     return Array.isArray(rows)
       ? rows.filter(
-          (row) => keys(row?.target) && Array.isArray(row.sources) && row.sources.every(keys)
+          (row) =>
+            isStringArray(row?.target) &&
+            Array.isArray(row.sources) &&
+            row.sources.every(isStringArray)
         )
       : []
   } catch {

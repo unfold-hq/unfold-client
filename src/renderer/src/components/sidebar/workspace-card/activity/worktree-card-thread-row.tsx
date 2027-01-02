@@ -3,6 +3,7 @@ import { Activity, Moon } from 'lucide-react'
 import { ThreadRenameEditorContext } from '../../threads/unified/ThreadRenameInput'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
+import { agentRowTimeAt } from '@/components/dashboard/rows/agent-finished-timestamp'
 import { useAgentRowConversationNaming } from '@/components/dashboard/rows/use-agent-row-conversation-name'
 import { useAgentSendTargetRow } from '@/components/dashboard/rows/use-agent-send-target-row'
 import { DashboardAgentChildDisclosure } from '@/components/dashboard/rows/DashboardAgentChildDisclosure'
@@ -34,7 +35,7 @@ import {
 } from '../surface/worktree-card-frame-geometry'
 import { AgentMarkIcon } from './AgentMarkIcon'
 import CacheTimer, { usePromptCacheCountdownForPane } from './CacheTimer'
-import { getCompactAgentStatus, getCompactAgentTimestamp } from './worktree-card-compact-agent-row'
+import { getCompactAgentStatus } from './worktree-card-compact-agent-row'
 
 /** What every thread row takes from the workspace they share. */
 export type ThreadRowLook = {
@@ -237,9 +238,7 @@ function AgentRowStatus({
   const sleepingLabel = t('auto.components.sidebar.WorktreeCardStatusSlot.sleeping', 'Sleeping')
   const time = (
     <WorktreeCardSlot
-      signal={
-        look.offline ? { kind: 'offline' } : { kind: 'time', at: getCompactAgentTimestamp(agent) }
-      }
+      signal={look.offline ? { kind: 'offline' } : { kind: 'time', at: agentRowTimeAt(agent) }}
       now={now}
       timeTone={unread ? 'unread' : undefined}
     />

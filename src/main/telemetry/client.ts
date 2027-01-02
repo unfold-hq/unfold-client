@@ -5,7 +5,11 @@ import type { GlobalSettings } from '../../shared/settings/global-settings-types
 
 let storeRef: Store | null = null
 
-export function initTelemetry(store: Store): void {
+export function initTelemetry(
+  store: Store,
+  _schedule?: (start: () => void) => void,
+  _options?: unknown
+): void {
   storeRef = store
 }
 
@@ -36,4 +40,24 @@ export async function shutdownTelemetry(): Promise<void> {}
 
 export function _setStoreForTests(store: Store | null): void {
   storeRef = store
+}
+
+export function setMainTelemetryForwarder(
+  _forwarder:
+    | ((name: events.EventName, props: Readonly<Record<string, unknown>>) => Promise<boolean>)
+    | null
+): void {}
+export function startOwnedSidebarChoices(): void {}
+export function recordDailyFeatureInteraction(_id: string): void {}
+export function trackAgentStarted(
+  _props: events.EventProps<'agent_started'>,
+  _observe = false
+): 'tracked' | 'daily_suppressed' | 'dropped' {
+  return 'dropped'
+}
+export function trackAndConfirm<N extends events.EventName>(
+  _name: N,
+  _props: events.EventProps<N>
+): boolean | Promise<boolean> {
+  return false
 }

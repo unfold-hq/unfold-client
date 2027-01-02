@@ -4,14 +4,14 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { readStructuredAgentSessionItem } from '@/runtime/native-chat/journal/structured-agent-session-journal-reads'
 import { structuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
-import { AGENT_SESSION_ITEM_DETAIL_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import type { NativeChatSubagentRow } from '../../../../../../shared/native-chat/transcript/native-chat-transcript-projection'
+import { AGENT_SESSION_ITEM_DETAIL_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import type { NativeChatSubagentRow } from '#shared/native-chat/transcript/native-chat-transcript-projection'
 import {
   nativeChatTurnOpenedPullRequests,
   type NativeChatOpenedPullRequestsCache,
   type NativeChatTurnOpenedPullRequests
-} from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
-import { nativeChatToolFullPayload } from '../../../../../../shared/native-chat/tools/native-chat-tool-output'
+} from '#shared/native-chat/tools/native-chat-opened-pull-requests'
+import { nativeChatToolFullPayload } from '#shared/native-chat/tools/native-chat-tool-output'
 import { nativeChatRowsInTranscriptOrder } from '../../subagents/native-chat-subagent-scope'
 import { NativeChatMarkdownImageOwnerContext } from '../../media/images/native-chat-markdown-image-owner'
 import { useNativeChatVisualOwner } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
@@ -69,7 +69,7 @@ export function useNativeChatTurnOpenedPullRequests(
   const partialTurnKey = turns?.partialTurnKey
   const opened = useMemo(() => {
     if (!enabled || !messages || !turnKeys) {
-      return NONE
+      return { ...NONE, sessionReviews: NONE.byTurn }
     }
     const merged = nativeChatRowsInTranscriptOrder(messages, turnKeys, subagentRows)
     const found = nativeChatTurnOpenedPullRequests(merged.messages, merged.turnKeys, {
@@ -83,19 +83,19 @@ export function useNativeChatTurnOpenedPullRequests(
         .map(([turnKey, list]) => [turnKey, list.filter((pr) => pr.provider === 'github')] as const)
         .filter(([, list]) => list.length > 0)
     )
-    return { ...found, byTurn }
+    return { ...found, byTurn, sessionReviews: found.byTurn }
   }, [enabled, messages, ownedOutputs, partialTurnKey, subagentRows, turnKeys])
 
   const profile = useAppStoreKey('activeOrcaProfileId')
   const { githubRoutingAuthorityKey } = useContext(NativeChatLinkPeekContext)
   useEffect(() => {
-    if (owner && githubRoutingAuthorityKey && opened.byTurn.size) {
+    if (owner && githubRoutingAuthorityKey && opened.sessionReviews.size) {
       recordSessionReviews(
         sessionReviewKey(profile, githubRoutingAuthorityKey, owner.worktreeId, owner.sessionId),
-        opened.byTurn
+        opened.sessionReviews
       )
     }
-  }, [owner, githubRoutingAuthorityKey, profile, opened.byTurn])
+  }, [owner, githubRoutingAuthorityKey, profile, opened.sessionReviews])
   const clippedKey = opened.clippedCreateOutputs.join('\n')
   // A hidden chat reads nothing; what is still pending is asked again when it is shown.
   const chatVisible = useContext(NativeChatMarkdownImageOwnerContext)?.isVisible ?? true

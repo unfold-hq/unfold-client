@@ -21,6 +21,6 @@ export async function readWorkerStartWakeNote(client: RuntimeClient): Promise<st
   return found?.place && found.laterTurn === true ? formatWorkerStartWakeNote(found.place) : null
 }
 
-export function formatWorkerStartWakeNote(place: string, cli = orchestrationCliName()): string {
+function formatWorkerStartWakeNote(place: string, cli = orchestrationCliName()): string {
   return `[Unfold: this start came from ${place}. If this command finishes after this turn, Unfold starts a later turn for it. That turn stays in Unfold; ${cli} bot reply --text '...' posts to ${place}.]`
 }
