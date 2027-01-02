@@ -1,12 +1,14 @@
-# Privacy: Unfold Desktop Remote
+# Privacy: Unfold Remote
 
-Versie van 30 december 2026.
+Concept van 1 januari 2027.
 
-Unfold Desktop Remote is de telefoon-app bij Unfold Desktop. Wij krijgen je gegevens niet: de app heeft geen account, houdt geen gebruik bij en praat niet met een server van ons.
+## Inloggen bij Unfold op Android
 
-## Wat tussen je telefoon en je computer blijft
+Als je inlogt voor projecten, maakt de app via HTTPS verbinding met de gekozen Unfold-server. Die verwerkt je aanmelding en verzoeken om projecten, computers en sessies te bekijken. Je telefoon bewaart het serveradres en een toegangstoken in beveiligde opslag. Bij uitloggen verwijdert de app die gegevens en vraagt de server om de toegang in te trekken. Vraag de beheerder van de server hoe lang die gegevens bewaart.
 
-Alles wat je in de app ziet en typt, komt van je eigen computer of gaat ernaartoe: projectnamen, gesprekken met agents, terminaluitvoer, code, foto's die je meestuurt en tekst die je inspreekt. Dat gaat over je eigen netwerk, versleuteld van telefoon tot computer.
+## Rechtstreeks koppelen
+
+Voor een rechtstreekse koppeling met Unfold Desktop heb je geen account nodig. De app wisselt projectnamen, gesprekken, terminaluitvoer en bijlagen versleuteld uit met je computer via je netwerk.
 
 Je telefoon bewaart de koppeling met elke computer en je instellingen. Haal je een computer uit de app weg, of verwijder je de app, dan staat het niet meer op je telefoon. Op je computer verwijder je een gekoppelde telefoon bij Settings, Mobile.
 
