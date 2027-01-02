@@ -96,9 +96,7 @@ export function PRSubmitReviewPopover({
               ) : (
                 <MessageSquareText className="size-3.5" />
               )}
-              <span className="@max-lg:hidden">
-                {t('auto.components.PullRequestPage.review', 'Review')}
-              </span>
+              {t('auto.components.PullRequestPage.review', 'Review')}
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>

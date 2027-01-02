@@ -69,7 +69,7 @@ export function useNativeChatTurnOpenedPullRequests(
   const partialTurnKey = turns?.partialTurnKey
   const opened = useMemo(() => {
     if (!enabled || !messages || !turnKeys) {
-      return NONE
+      return { ...NONE, sessionReviews: NONE.byTurn }
     }
     const merged = nativeChatRowsInTranscriptOrder(messages, turnKeys, subagentRows)
     const found = nativeChatTurnOpenedPullRequests(merged.messages, merged.turnKeys, {
@@ -83,19 +83,19 @@ export function useNativeChatTurnOpenedPullRequests(
         .map(([turnKey, list]) => [turnKey, list.filter((pr) => pr.provider === 'github')] as const)
         .filter(([, list]) => list.length > 0)
     )
-    return { ...found, byTurn }
+    return { ...found, byTurn, sessionReviews: found.byTurn }
   }, [enabled, messages, ownedOutputs, partialTurnKey, subagentRows, turnKeys])
 
   const profile = useAppStoreKey('activeOrcaProfileId')
   const { githubRoutingAuthorityKey } = useContext(NativeChatLinkPeekContext)
   useEffect(() => {
-    if (owner && githubRoutingAuthorityKey && opened.byTurn.size) {
+    if (owner && githubRoutingAuthorityKey && opened.sessionReviews.size) {
       recordSessionReviews(
         sessionReviewKey(profile, githubRoutingAuthorityKey, owner.worktreeId, owner.sessionId),
-        opened.byTurn
+        opened.sessionReviews
       )
     }
-  }, [owner, githubRoutingAuthorityKey, profile, opened.byTurn])
+  }, [owner, githubRoutingAuthorityKey, profile, opened.sessionReviews])
   const clippedKey = opened.clippedCreateOutputs.join('\n')
   // A hidden chat reads nothing; what is still pending is asked again when it is shown.
   const chatVisible = useContext(NativeChatMarkdownImageOwnerContext)?.isVisible ?? true
