@@ -33,6 +33,7 @@ export type PullRequestPageProps = {
     reviewRequests: GitHubAssignableUser[]
   ) => void
   onClose: () => void
+  onItemChanged?: () => void
   /** Project-origin slug routing overrides repoPath for writes to the row’s repo. */
   projectOrigin?: PullRequestPageProjectOrigin
 }

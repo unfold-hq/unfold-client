@@ -56,7 +56,8 @@ function PullRequestPageItem({
   projectOrigin,
   onUse,
   onReviewRequestsChange,
-  onClose
+  onClose,
+  onItemChanged
 }: PullRequestPageProps & { workItem: GitHubWorkItem }): React.JSX.Element {
   const t = useTranslate()
   const backLabel =
@@ -245,6 +246,10 @@ function PullRequestPageItem({
   }, [workItem])
 
   useReviewRefresh(invalidateCurrentDetailsCache, detailsPending)
+  const onMutated = () => {
+    invalidateCurrentDetailsCache()
+    onItemChanged?.()
+  }
   const statusItem = displayWorkItem ?? workItem
   const { announce, statusRegion } = useIsolatedStatusAnnouncement()
   const stateActions = usePullRequestStateActions({
@@ -258,7 +263,7 @@ function PullRequestPageItem({
     localState,
     onStateChange: setLocalState,
     announce,
-    onMutated: invalidateCurrentDetailsCache
+    onMutated
   })
   // Why: Fix checks opens the Checks tab's own dialog, so the bar leaves a request for that tab to take on mount.
   const [fixChecksRequested, setFixChecksRequested] = useState(false)

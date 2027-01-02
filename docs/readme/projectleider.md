@@ -1,6 +1,16 @@
 # De projectleider in Unfold Desktop
 
-Kies links een project en open **Project lead** boven de chats. Bij meerdere servers zie je ook de servernaam naast het project. Met **My attention** boven de projectlijst vind je projecten waar werk of een chat op je wacht. Het getal naast die knop telt projecten. Zonder serververbinding zie je er alleen lokale chats.
+Klik linksboven op de projectnaam om van project te wisselen. Bij meerdere servers staan de projecten per server bij elkaar. Boven de lijst vind je de actieve agents en **My attention**. Het getal bij **My attention** telt projecten waar werk of een chat op je wacht. Zonder serververbinding zie je er alleen lokale chats.
+
+Naast de projectnaam staat **Project lead**. In een smalle zijbalk herken je die knop aan het kompas. Onder **Chats** staan eerst je mappen en daarna de losse gesprekken. Via het pijltje naast **+** maak je met **New folder** een map aan. Met het vergrootglas zoek je op titel, ook in ingeklapte mappen en afgeronde gesprekken. Druk op Enter om het eerste resultaat te openen of op Escape om terug te gaan.
+
+Met het pijltje naast de status van een chat zie je welke agents eraan werken. Klap een agent uit om zijn subtaken te zien. Klik op een agent met een eigen gesprek om dat te openen. Klik op de oorspronkelijke chat om terug te gaan. Afgeronde agents staan onder **Finished agents**.
+
+**Reply** vraagt om een antwoord en **Review** om een beoordeling. Als één chat in een ingeklapte map op je wacht, open je die chat direct via **Reply** of **Review** rechts van de map. In een brede zijbalk staat daar de chattitel. **No update** betekent dat de actuele status onbekend is. Onder **Activity** onderaan zie je per project welke chats op je wachten, welke bezig zijn en van welke een recente update ontbreekt.
+
+Via **Reviews** naast **Activity** open je de pull requests en merge requests uit je chats en de open wijzigingen uit geregistreerde repositories. Zoek op titel, nummer of auteur. Kies **Completed** voor afgeronde wijzigingen uit chats en **Unavailable** voor links waarvan de status ontbreekt. Klik op een rij om de wijziging te bekijken. In een chat met meerdere wijzigingen opent het getal naast de titel een menu met alle links.
+
+Blauw geeft werk in uitvoering aan. Oranje vraagt je aandacht, bijvoorbeeld voor een antwoord of goedkeuring. Rood wijst op een fout of conflict. Groen bevestigt dat een controle is geslaagd of een wijziging is goedgekeurd. Controleer ook of de benodigde goedkeuring binnen is.
 
 ## Begin met één gesprek
 
@@ -77,7 +87,7 @@ Standaard leest de AI per gekozen chat maximaal 8.000 tekens uit de laatste 32 g
 
 ## Start een chat vanuit eerdere gesprekken
 
-Kies in de projectkop het pijltje naast **+** en vervolgens **New chat from…**. Met **Select chats** kun je ook eerst gesprekken aanvinken in de zijbalk. Je vindt die actie ook via een rechtsklik op een chat. De gewone plus blijft een lege sessie openen.
+Kies bij **Chats** het pijltje naast **+** en vervolgens **New chat from…**. Met **Select chats** kun je ook eerst gesprekken aanvinken in de zijbalk. Je vindt die actie ook via een rechtsklik op een chat. De gewone plus blijft een lege sessie openen.
 
 1. Beschrijf wat je wilt meenemen. Zoek op chattitel of map en kies maximaal zes gesprekken. Je selectie blijft bovenaan staan tijdens het zoeken.
 2. Geef eventueel per gesprek een aparte instructie. Met **Suggest with Project lead** zoek je lokaal aanvullende gesprekken. Dezelfde grenzen voor fragmenten en modelkosten als bij **Ask chats** gelden hier.

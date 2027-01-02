@@ -20,6 +20,7 @@ import { showInProject } from './show-in-project'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useLeadSession } from './lead-session'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
 import type { UnifiedThreadActions } from '../../sidebar/threads/unified/unified-threads-store'
@@ -172,33 +173,27 @@ function useLead(project: SidebarProject, identity: string) {
   }
 }
 export type LeadState = ReturnType<typeof useLead>
-export function LeadRow({ project }: { project: SidebarProject }) {
+export function LeadButton({ project }: { project: SidebarProject }) {
   const t = useTranslate()
   const open = useStage((state) => state.order[0] === leadPaneOf(project.key))
-  const waiting = project.threads.filter(
-    ({ thread }) =>
-      thread.currentAgentState === 'waiting' ||
-      thread.currentAgentState === 'blocked' ||
-      thread.waitingWorkers?.length
-  )
+  const label = t('unfold.lead.title', 'Project lead')
   return (
-    <div className="px-2 pb-2">
-      <Button
-        variant={open ? 'secondary' : 'ghost'}
-        size="sm"
-        aria-pressed={open}
-        className="w-full justify-start"
-        onClick={() => {
-          showInProject(project.key, leadPaneOf(project.key))
-        }}
-      >
-        <Compass className="size-4" />
-        {t('unfold.lead.title', 'Project lead')}
-        {waiting.length > 0 && (
-          <span className="ml-auto text-agent-question-text">{waiting.length}</span>
-        )}
-      </Button>
-    </div>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant={open ? 'secondary' : 'outline'}
+          size="toolbar"
+          aria-pressed={open}
+          aria-label={label}
+          className="shrink-0"
+          onClick={() => showInProject(project.key, leadPaneOf(project.key))}
+        >
+          <Compass className="size-4" />
+          <span className="hidden @min-[17rem]/project-header:inline">{label}</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 function LeadPanel({

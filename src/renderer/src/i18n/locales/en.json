@@ -37888,10 +37888,24 @@
   },
   "unfold": {
     "activity": {
-      "label": "Agent activity in {{name}}"
+      "reply": "Reply",
+      "review": "Review",
+      "stale": "No update",
+      "reading": "Reading",
+      "editing": "Editing",
+      "searching": "Searching",
+      "needsInput_one": "{{count}} needs input",
+      "needsInput_other": "{{count}} need input",
+      "running": "{{total}} running",
+      "agents_one": "{{count}} agent",
+      "agents_other": "{{count}} agents",
+      "label": "Agent activity in {{name}}",
+      "openAgent": "Open {{name}}",
+      "openUnnamedAgent": "Open agent",
+      "finishedAgents": "Finished agents ({{value0}})"
     },
     "projectActivity": {
-      "title": "Live activity",
+      "title": "Activity",
       "open": "Open {{session}}",
       "attention": "Awaiting input",
       "working": "Working",
@@ -37902,6 +37916,21 @@
       "tool": "Using {{tool}}"
     },
     "reviewFailed": "Could not open this pull request. Check the repository and GitHub account, then retry.",
+    "reviews": {
+      "heading": "Pull requests and merge requests",
+      "search": "Search reviews",
+      "provider": "Provider",
+      "allProviders": "All providers",
+      "open": "Open",
+      "completed": "Completed",
+      "unavailable": "Unavailable",
+      "statusUnavailable": "Status unavailable",
+      "showOverview": "Open review overview",
+      "sourceErrors": "Some repositories could not be refreshed",
+      "loading": "Loading pull requests and merge requests…",
+      "empty": "No matching pull requests or merge requests",
+      "emptyHelp": "Open changes from registered repositories and links from your chats appear here."
+    },
     "running": {
       "here": "This computer",
       "remote": "Remote computer",
@@ -37948,6 +37977,12 @@
       "untitled": "New folder"
     },
     "sessions": {
+      "chats": "Chats",
+      "search": "Search chats",
+      "closeSearch": "Close search",
+      "noMatches": "No matching chats",
+      "moreActions": "More chat actions",
+      "other": "Other chats",
       "new": "New session in {{project}}",
       "none": "No sessions in this project yet."
     },
