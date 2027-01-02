@@ -1,6 +1,13 @@
 import { create } from 'zustand'
-import type { HostAuthorityKey } from '#shared/execution-host/host-authority'
-import { parseChangeRequestUrl } from '#shared/native-chat/tools/native-chat-opened-pull-requests'
+import {
+  authorityKey,
+  parseHostAuthorityKey,
+  type HostAuthorityKey
+} from '#shared/execution-host/host-authority'
+import {
+  nativeChatOpenedPullRequestKey,
+  parseChangeRequestUrl
+} from '#shared/native-chat/tools/native-chat-opened-pull-requests'
 import type { NativeChatTurnOpenedPullRequests } from '#shared/native-chat/tools/native-chat-opened-pull-requests'
 
 export function sessionReviewKey(
@@ -67,4 +74,47 @@ function saveLinks(saved: Record<string, string[]>) {
   } catch {
     return false
   }
+}
+
+export function sessionReviewLinks(links: Record<string, string[]>, profile: string | null) {
+  const requests = new Map<
+    string,
+    {
+      key: string
+      authority: HostAuthorityKey
+      request: NonNullable<ReturnType<typeof parseChangeRequestUrl>>
+    }
+  >()
+  for (const [session, urls] of Object.entries(links)) {
+    let address: unknown
+    try {
+      address = JSON.parse(session)
+    } catch {
+      continue
+    }
+    if (!Array.isArray(address)) {
+      continue
+    }
+    const [owner, host] = address
+    const parsed = typeof host === 'string' ? parseHostAuthorityKey(host) : null
+    if (owner !== profile || !parsed) {
+      continue
+    }
+    const authority = authorityKey(parsed)
+    for (const url of urls) {
+      const request = parseChangeRequestUrl(url)
+      if (request) {
+        const key = sessionReviewLinkKey(authority, request)
+        requests.set(key, { key, authority, request })
+      }
+    }
+  }
+  return [...requests.values()].toReversed()
+}
+
+export function sessionReviewLinkKey(
+  authority: HostAuthorityKey,
+  request: NonNullable<ReturnType<typeof parseChangeRequestUrl>>
+) {
+  return JSON.stringify([authority, nativeChatOpenedPullRequestKey(request)])
 }

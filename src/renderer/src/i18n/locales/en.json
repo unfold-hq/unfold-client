@@ -37916,6 +37916,21 @@
       "tool": "Using {{tool}}"
     },
     "reviewFailed": "Could not open this pull request. Check the repository and GitHub account, then retry.",
+    "reviews": {
+      "heading": "Pull requests and merge requests",
+      "search": "Search reviews",
+      "provider": "Provider",
+      "allProviders": "All providers",
+      "open": "Open",
+      "completed": "Completed",
+      "unavailable": "Unavailable",
+      "statusUnavailable": "Status unavailable",
+      "showOverview": "Open review overview",
+      "sourceErrors": "Some repositories could not be refreshed",
+      "loading": "Loading pull requests and merge requests…",
+      "empty": "No matching pull requests or merge requests",
+      "emptyHelp": "Open changes from registered repositories and links from your chats appear here."
+    },
     "running": {
       "here": "This computer",
       "remote": "Remote computer",

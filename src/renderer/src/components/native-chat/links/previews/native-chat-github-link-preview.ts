@@ -36,7 +36,7 @@ export function githubLinkPreviewKey(repo: Repo, link: GitHubIssueOrPRLink): str
   return `${githubPreviewRepoIdentity(repo)}:${githubRepoIdentityKey(link.slug)}#${link.number}:${link.type}`
 }
 
-type PreviewReadOptions = { background?: boolean }
+type PreviewReadOptions = { background?: boolean; refresh?: boolean }
 
 async function lookup(
   repo: Repo,
@@ -138,7 +138,8 @@ export function routedGitHubLinkPreviewKey(
 export async function loadRoutedGitHubLinkPreview(
   routeAuthority: HostAuthorityKey,
   link: PreviewRequest,
-  route?: GitHubPreviewRouteStore
+  route?: GitHubPreviewRouteStore,
+  options: PreviewReadOptions = {}
 ): Promise<GitHubWorkItem | null> {
   const snapshot = route?.repos === useAppStore.getState().repos ? route : undefined
   // Keep routing current until a pending request settles, including after its card unmounts.
@@ -157,7 +158,8 @@ export async function loadRoutedGitHubLinkPreview(
         snapshot?.repos === repos
           ? snapshot.read()
           : readGitHubPreviewRouteRepo(repos, routeAuthority, link),
-      snapshot?.identities
+      snapshot?.identities,
+      options
     )
   } finally {
     stop?.()
@@ -235,12 +237,12 @@ async function loadPreviewFromCatalog(
       )
     }
     if (accepts()) {
+      const key = githubLinkPreviewKey(repo, link)
+      if (options.refresh) {
+        previews.expire(key)
+      }
       const load = () =>
-        previews.load(
-          githubLinkPreviewKey(repo, link),
-          () => fetchPreview(repo, link, options, accepts),
-          accepts
-        )
+        previews.load(key, () => fetchPreview(repo, link, options, accepts), accepts)
       const request = load().catch((error: unknown) => {
         if (error !== GITHUB_PREFETCH_NOT_STARTED) {
           throw error

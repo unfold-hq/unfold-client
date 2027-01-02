@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useReviews } from '../review-context/review-tabs'
 import { lazy, Suspense } from 'react'
 import { GitPullRequest } from 'lucide-react'
@@ -18,20 +19,24 @@ export function ReviewsHost() {
     </Suspense>
   ) : null
 }
-export function ReviewsButton() {
+export function ReviewsButton({ compact = false }: { compact?: boolean }) {
   const t = useTranslate()
   const visible = useReviews((s) => s.visible)
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost-inset"
+      size="menu-row"
       aria-expanded={visible}
-      onClick={() =>
-        visible ? useReviews.setState({ visible: false }) : useReviews.setState({ visible: true })
+      onClick={() => useReviews.setState({ visible: !visible })}
+      className={
+        compact
+          ? 'min-w-0 gap-1.5 px-1.5 aria-expanded:bg-worktree-sidebar-accent'
+          : 'mx-2 my-1 h-8 shrink-0 text-sm text-muted-foreground aria-expanded:bg-worktree-sidebar-accent aria-expanded:text-foreground'
       }
-      className="mx-2 my-1 flex h-8 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground hover:bg-worktree-sidebar-accent hover:text-foreground aria-expanded:bg-worktree-sidebar-accent aria-expanded:text-foreground"
     >
-      <GitPullRequest className="size-4" />
+      <GitPullRequest aria-hidden className="size-4 text-muted-foreground" />
       {t('workspace.links.reviews', 'Reviews')}
-    </button>
+    </Button>
   )
 }

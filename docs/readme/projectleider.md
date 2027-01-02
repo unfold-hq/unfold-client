@@ -8,6 +8,10 @@ Met het pijltje naast de status van een chat zie je welke agents eraan werken. K
 
 **Reply** vraagt om een antwoord en **Review** om een beoordeling. Als één chat in een ingeklapte map op je wacht, open je die chat direct via **Reply** of **Review** rechts van de map. In een brede zijbalk staat daar de chattitel. **No update** betekent dat de actuele status onbekend is. Onder **Activity** onderaan zie je per project welke chats op je wachten, welke bezig zijn en van welke een recente update ontbreekt.
 
+Via **Reviews** naast **Activity** open je de pull requests en merge requests uit je chats en de open wijzigingen uit geregistreerde repositories. Zoek op titel, nummer of auteur. Kies **Completed** voor afgeronde wijzigingen uit chats en **Unavailable** voor links waarvan de status ontbreekt. Klik op een rij om de wijziging te bekijken. In een chat met meerdere wijzigingen opent het getal naast de titel een menu met alle links.
+
+Blauw geeft werk in uitvoering aan. Oranje vraagt je aandacht, bijvoorbeeld voor een antwoord of goedkeuring. Rood wijst op een fout of conflict. Groen bevestigt dat een controle is geslaagd of een wijziging is goedgekeurd. Controleer ook of de benodigde goedkeuring binnen is.
+
 ## Begin met één gesprek
 
 Een gewone chat houdt zijn bestemming, ook als je Project lead open hebt. Open **Chat** in Project lead om over het project te praten. Met **…** wissel je tussen Codex en Claude. Zonder selectie gaat alleen je vraag naar de gekozen AI. Een modelaanvraag kan geld kosten. **Stop** houdt een laat antwoord uit beeld. De gestarte aanvraag kan nog kosten maken.

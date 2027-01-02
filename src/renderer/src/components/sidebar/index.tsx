@@ -191,10 +191,11 @@ function Sidebar({
     />
   )
   const projectsVisible = sidebarOpen && !showingAgents && !sections.projects.collapsed
+  const projectSidebar = threadListOnly && showsProjectView(settings)
   const projectsSection = (
     <ThreadRowsVisible.Provider key="projects" value={projectsVisible}>
       {!sections.projects.hidden && header}
-      {!secondarySidebar && <ReviewsButton />}
+      {!secondarySidebar && (!projectSidebar || sections.projects.collapsed) && <ReviewsButton />}
       {!isPairedWebClientWindow() && (
         <>
           <SeveredTerminalDaemonBanner />
@@ -239,7 +240,7 @@ function Sidebar({
                 onShownChange={setExampleShown}
               />
             ) : null}
-            {threadListOnly && showsProjectView(settings) ? (
+            {projectSidebar ? (
               <ProjectSidebarSection visible={projectsVisible} />
             ) : threadListOnly ? (
               <ThreadListSection visible={projectsVisible} collapseTarget={collapseTarget} />

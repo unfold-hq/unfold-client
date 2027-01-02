@@ -1,3 +1,4 @@
+import { agentStatusTone } from '../../activity/work-status-tone'
 import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 import { ArrowUpRight, ChevronRight, CornerUpLeft } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -81,8 +82,8 @@ function AgentDetails({
       {agent.name && (
         <span
           className={cn(
-            'ml-auto text-muted-foreground',
-            agentListStatusNeedsYou(status) && 'text-agent-question-text',
+            'ml-auto',
+            agentStatusTone(status),
             status !== agent.state && '[[open]>summary>&]:hidden'
           )}
         >
@@ -90,7 +91,9 @@ function AgentDetails({
         </span>
       )}
       {agent.name && status !== agent.state && (
-        <span className="ml-auto hidden text-muted-foreground [[open]>summary>&]:inline">
+        <span
+          className={cn('ml-auto hidden [[open]>summary>&]:inline', agentStatusTone(agent.state))}
+        >
           {activityLabel(agent.state, t)}
         </span>
       )}
@@ -228,9 +231,7 @@ function ActivityLabel({
       }
       className={cn(
         'pointer-events-auto relative ml-auto inline-flex min-h-5 min-w-0 cursor-pointer items-center gap-1 rounded-sm text-xs text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring',
-        attention && 'text-agent-question-text',
-        status === 'failed' && 'text-destructive',
-        status === 'unconfirmed' && 'text-status-warning-text',
+        agentStatusTone(status),
         onOpen && 'max-w-1/2 text-left wrap-anywhere'
       )}
     >

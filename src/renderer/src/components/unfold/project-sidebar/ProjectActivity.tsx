@@ -1,3 +1,5 @@
+import { agentStatusTone, workStatusTone } from '../../activity/work-status-tone'
+import { ReviewsButton } from '../../reviews/ReviewsHost'
 import { ChevronRight, Activity } from 'lucide-react'
 import { Trigger as SheetTrigger } from 'radix-ui/dialog'
 import { useId, useState, useMemo } from 'react'
@@ -46,7 +48,6 @@ function SessionRow({
     projectAgentMessagePreview(
       entry?.lastAssistantMessageIsToolOutput ? null : entry?.lastAssistantMessage
     ) || projectAgentMessagePreview(entry?.lastCompletedAssistantMessage)
-  const attention = agentListStatusNeedsYou(status)
   const updatedAt = entry?.updatedAt || thread.latestTimestamp
   const place = [folderPath(thread), agent, workspace, host].filter(Boolean).join(' · ')
 
@@ -75,12 +76,7 @@ function SessionRow({
           )}
         </span>
       </span>
-      <span
-        className={cn(
-          'max-w-1/3 text-xs text-muted-foreground',
-          attention && 'text-agent-question-text'
-        )}
-      >
+      <span className={cn('max-w-1/3 text-xs', agentStatusTone(status))}>
         {activityStatusLabel(status, t)}
       </span>
       <ChevronRight className="size-4 text-muted-foreground" />
@@ -134,18 +130,29 @@ export function ProjectActivity({ name, repoIds, onOpen, folderPath }: Props) {
   const title = t('unfold.projectActivity.title', 'Activity')
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <div className="shrink-0 border-t border-worktree-sidebar-section-divider p-1.5">
+      <div className="@container/tools flex shrink-0 flex-wrap items-center justify-between border-t border-worktree-sidebar-section-divider p-1.5">
         <SheetTrigger asChild>
-          <Button type="button" variant="ghost-inset" size="menu-row" className="w-full">
+          <Button
+            type="button"
+            variant="ghost-inset"
+            size="menu-row"
+            className="min-w-0 gap-1.5 px-1.5"
+          >
             <Activity aria-hidden className="size-4 text-muted-foreground" />
             {title}
             {waiting.length > 0 && (
-              <span className="ml-auto text-xs text-agent-question-text">
-                {inputCount(waiting.length, t)}
+              <span className={cn('text-xs tabular-nums', workStatusTone.attention)}>
+                <span aria-hidden className="@min-[17rem]/tools:hidden">
+                  {waiting.length}
+                </span>
+                <span className="sr-only @min-[17rem]/tools:not-sr-only">
+                  {inputCount(waiting.length, t)}
+                </span>
               </span>
             )}
           </Button>
         </SheetTrigger>
+        <ReviewsButton compact />
       </div>
       <SheetContent aria-describedby={undefined} className="w-full sm:max-w-xl">
         <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto p-5">

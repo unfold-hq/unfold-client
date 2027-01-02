@@ -1,3 +1,4 @@
+import { ReviewsButton } from '../../reviews/ReviewsHost'
 import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 import { useSessionScroll, useSessionSwitch } from './use-session-list'
 import { desktopAction } from '../desktop-measurements'
@@ -387,7 +388,9 @@ function ProjectSessions({
           </>
         )}
       </div>
-      {project.key !== NO_PROJECT && (
+      {project.key === NO_PROJECT ? (
+        <ReviewsButton />
+      ) : (
         <ProjectActivity
           name={label}
           repoIds={project.repoIds}

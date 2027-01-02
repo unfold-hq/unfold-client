@@ -1,3 +1,4 @@
+import { ReviewsButton } from '../../reviews/ReviewsHost'
 import type { Transfer } from './LeadLibrary'
 import { useVisibleThreadReviews } from '../../sidebar/threads/unified/use-visible-thread-reviews'
 import { useDesktopChatSync } from '../desktop-chats/sync'
@@ -372,7 +373,10 @@ function Projects({
             scrollPositions={scrollPositions}
           />
         ) : (
-          <NoProjectYet />
+          <>
+            <NoProjectYet />
+            <ReviewsButton />
+          </>
         )}
       </ProjectSplit>
       <LeftSessions
