@@ -2,6 +2,7 @@ import { accessChanges, missingLines, missingTools, schedule } from './lead-admi
 import { test, expect } from 'vitest'
 import {
   blankBook,
+  prepareAssignments,
   changed,
   job,
   packet,
@@ -11,6 +12,7 @@ import {
   type Job,
   type Destination
 } from './lead-book'
+import { assignmentTexts, matchingTitles, statusQuestion } from './lead-intent'
 import { directRequest } from './lead-request'
 const target: Destination = {
   key: 'a',
@@ -139,4 +141,54 @@ test('an omitted rule, different authority or disconnected tool cannot pass the 
     'mode=ask',
     'mode=auto'
   ])
+})
+
+test('only independent, unconditional commands can start chats', () => {
+  const first =
+    "Let's completely go over and make the best possible implementation of renovate. Look at the different profiles / configs on it."
+  expect(assignmentTexts(`${first} Same for semantic releases.`)).toEqual([
+    first,
+    "Let's completely go over and make the best possible implementation of semantic releases. Look at the different profiles / configs on it."
+  ])
+  expect(
+    assignmentTexts(
+      'Review our Renovate setup against the shared profiles and improve it. Do the same for semantic-release.'
+    )
+  ).toEqual([
+    'Review our Renovate setup against the shared profiles and improve it.',
+    'Review our semantic-release setup against the shared profiles and improve it.'
+  ])
+  for (const constraint of [
+    ' Wait for my approval.',
+    ' Wacht tot mijn akkoord.',
+    ' Do not start.',
+    ' What would it cost?',
+    ' Only brainstorm.',
+    ' Maybe.'
+  ]) {
+    expect(assignmentTexts(`Update Renovate.${constraint}`)).toEqual([])
+  }
+  expect(assignmentTexts('Should we update Renovate?')).toEqual([])
+  expect(statusQuestion('What’s waiting on me?')).toBe(true)
+  expect(
+    matchingTitles('Update semantic releases.', [
+      'Renovate',
+      'semantic-release',
+      'Release workflow'
+    ])
+  ).toEqual({ exact: [1], related: [2] })
+})
+
+test('repeating a split request cannot send the accepted or uncertain parts twice', () => {
+  const jobs: Job[] = [
+    { ...job('Update rules.', target), state: 'accepted' },
+    { ...job('Review config.', 'new'), state: 'uncertain' }
+  ]
+  const batch = prepareAssignments({ ...blankBook(), jobs }, [
+    job('Update rules.', 'new'),
+    job('Review config.'),
+    job('Check release.', 'new')
+  ])
+  expect(batch.added.map((j) => j.text)).toEqual(['Check release.'])
+  expect(batch.jobs).toHaveLength(3)
 })

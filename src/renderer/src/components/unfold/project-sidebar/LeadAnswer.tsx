@@ -1,9 +1,14 @@
 import { LeadReadings } from './LeadReadings'
-import { ArrowUpRight, MessagesSquare } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
+import { ChooseChat } from './LeadPickers'
+import { ChatStatus } from './LeadChats'
+import { ArrowUpRight, MessagesSquare, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { conditional } from '#shared/unfold/lead-division'
-import { job, changed, sameDestination, type Turn } from './lead-book'
+import { job, changed, sameDestination, type Evidence, type Job, type Turn } from './lead-book'
 import { destination, placeOf, matchTicket } from './lead-session-info'
 
 import type { Chat } from './LeadDialogue'
@@ -79,7 +84,7 @@ type Props = {
   visit: (key: string) => void
   continueFrom: (turn: Turn) => void
 }
-export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
+function AnswerDetails({ chat, turn, visit, continueFrom }: Props) {
   const locale = useIntlLocale()
 
   const t = useTranslate()
@@ -131,7 +136,7 @@ export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
           {older.map((c) => c.title).join(', ')}
         </p>
       )}
-      <p className="whitespace-pre-wrap wrap-anywhere">{turn.answer}</p>
+
       {turn.facts?.map((f) => {
         const source = read[f.index]
         if (!source || !source.text?.includes(f.quote)) {
@@ -233,6 +238,255 @@ export function LeadAnswer({ chat, turn, visit, continueFrom }: Props) {
         </details>
       )}
       {turn.read && <LeadReadings chat={chat} turn={turn} />}
+    </div>
+  )
+}
+
+type LinkProps = Pick<Props, 'chat' | 'visit'> & { source: Pick<Evidence, 'key' | 'title'> }
+function ChatLink({ chat, visit, source }: LinkProps) {
+  const t = useTranslate()
+  const line = chat.chats.find((l) => l.key === source.key)
+  if (!line) {
+    return (
+      <span className="text-muted-foreground">
+        {source.title} · {t('unfold.chat.missing', 'Unavailable')}
+      </span>
+    )
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          className="cursor-pointer text-left text-theme-accent underline decoration-current/40 underline-offset-4 hover:decoration-current"
+          onClick={() => visit(line.key)}
+        >
+          <MessageCircle className="mr-1 inline size-3.5 align-[-0.125em]" />
+          {source.title}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <ChatStatus line={line} />
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+function Sources({
+  sources,
+  chat,
+  visit
+}: Pick<Props, 'chat' | 'visit'> & { sources: Evidence[] }) {
+  const t = useTranslate()
+  const [open, toggle] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const keep = () => clearTimeout(timer.current)
+  const leave = () => {
+    keep()
+    timer.current = setTimeout(() => toggle(false), 200)
+  }
+  if (!sources.length) {
+    return null
+  }
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(value) => {
+        keep()
+        toggle(value)
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-auto p-0 text-xs font-normal text-muted-foreground"
+          onMouseEnter={() => {
+            keep()
+            timer.current = setTimeout(() => toggle(true), 180)
+          }}
+          onMouseLeave={leave}
+        >
+          <MessagesSquare />
+          {sources.length === 1
+            ? t('unfold.chat.fromOne', 'From 1 chat')
+            : t('unfold.chat.from', 'From {{count}} chats', { count: sources.length })}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        onOpenAutoFocus={(e) => {
+          if (!document.activeElement?.matches(':focus-visible')) {
+            e.preventDefault()
+          }
+        }}
+        onMouseEnter={keep}
+        onMouseLeave={leave}
+        className="max-h-72 overflow-y-auto p-2 text-sm"
+      >
+        {sources.map((c) => (
+          <div key={c.key} className="p-1.5 wrap-anywhere">
+            <ChatLink
+              chat={chat}
+              source={c}
+              visit={(key) => {
+                toggle(false)
+                visit(key)
+              }}
+            />
+          </div>
+        ))}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function Assignment({
+  row,
+  chat,
+  visit,
+  existing
+}: Pick<Props, 'chat' | 'visit'> & { row: Job; existing: boolean }) {
+  const t = useTranslate()
+  const to = row.to
+  const label =
+    typeof to === 'string' ? (
+      row.subject || row.text
+    ) : (
+      <ChatLink
+        chat={chat}
+        visit={visit}
+        source={{ key: to.key, title: row.startedHere && row.subject ? row.subject : to.label }}
+      />
+    )
+  const review = (
+    <Button
+      size="sm"
+      variant="link"
+      className="h-auto p-0"
+      onClick={() => {
+        chat.setFocusJob(row.id)
+        chat.setTab('tasks')
+        chat.setViewing(false)
+      }}
+    >
+      {t('unfold.chat.review', 'Review draft')}
+    </Button>
+  )
+  if (row.state === 'draft') {
+    return (
+      <p>
+        {label} ·{' '}
+        {row.reason ||
+          (row.to === 'here'
+            ? t('unfold.chat.which', 'Which chat should I use?')
+            : t('unfold.chat.held', 'I saved this for later.'))}{' '}
+        {row.to === 'here' &&
+        row.subject &&
+        !row.condition &&
+        !row.selected &&
+        !row.browser &&
+        !row.tools &&
+        !row.folder &&
+        !row.requirement ? (
+          <ChooseChat row={row} chat={chat} />
+        ) : (
+          review
+        )}
+      </p>
+    )
+  }
+  if (row.state === 'refused' || row.state === 'uncertain') {
+    return (
+      <p>
+        {label} ·{' '}
+        {row.state === 'refused'
+          ? t('unfold.lead.refused', 'Chat unavailable. Open it to continue.')
+          : t(
+              'unfold.lead.unknown',
+              'Delivery uncertain. Check the original chat before trying again.'
+            )}
+      </p>
+    )
+  }
+  if (row.state === 'closed' && !row.sentAt) {
+    return (
+      <p>
+        {label} · {t('unfold.chat.closed', 'Closed without sending.')}
+      </p>
+    )
+  }
+  if (existing) {
+    return (
+      <p>
+        {label} · {t('unfold.chat.already', 'Already sent. I skipped this one.')}
+      </p>
+    )
+  }
+  return (
+    <p>
+      {row.startedHere
+        ? t('unfold.chat.created', 'Started a new chat for')
+        : t('unfold.chat.used', 'Sent to')}{' '}
+      {label}.
+    </p>
+  )
+}
+export function LeadAnswer(props: Props) {
+  const { chat, visit, turn } = props
+  const t = useTranslate()
+  const [details, expand] = useState(false)
+  const read = turn.read ?? turn.sources
+  const facts = (turn.facts ?? []).filter((f) => f.quote && read[f.index]?.text?.includes(f.quote))
+  const sources = [
+    ...new Map(
+      [...turn.sources, ...facts.map((f) => read[f.index])]
+        .filter((s) => !s.note)
+        .map((s) => [s.key, s])
+    ).values()
+  ]
+  return (
+    <div className="space-y-2.5">
+      <Sources sources={sources} chat={chat} visit={visit} />
+      {turn.answer && <p className="whitespace-pre-wrap wrap-anywhere">{turn.answer}</p>}
+      {facts.map(({ index, statement }, i) => {
+        const source = read[index]
+        return (
+          <p key={i}>
+            {source.note ? source.title : <ChatLink chat={chat} visit={visit} source={source} />} ·{' '}
+            <span className="whitespace-pre-wrap">{statement}</span>
+          </p>
+        )
+      })}
+      {turn.assignments?.map((id) => {
+        const row = chat.log.book.jobs.find((j) => j.id === id)
+        return row ? (
+          <Assignment
+            key={id}
+            row={row}
+            chat={chat}
+            visit={visit}
+            existing={!!turn.reused?.includes(id)}
+          />
+        ) : (
+          <p key={id}>{t('unfold.chat.removed', 'This assignment was removed.')}</p>
+        )
+      })}
+      {!turn.assignments && (
+        <div>
+          <Button
+            variant="ghost"
+            size="xs"
+            className="px-0 font-normal text-muted-foreground"
+            aria-expanded={details}
+            onClick={() => expand(!details)}
+          >
+            {t('unfold.chat.details', 'Details')}
+          </Button>
+          {details && <AnswerDetails {...props} />}
+        </div>
+      )}
     </div>
   )
 }

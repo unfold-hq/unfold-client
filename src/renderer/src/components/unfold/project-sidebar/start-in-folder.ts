@@ -10,7 +10,7 @@ import { startThread } from '../../sidebar/threads/start-thread'
 import { placeSession } from './project-folders'
 import { NO_PROJECT, type SidebarProject } from './project-rows'
 
-export function projectDestination(project: SidebarProject) {
+export function projectDestination(project: SidebarProject, requireUnique = false) {
   const state = useAppStore.getState()
   const rows = selectWorktreesByRepo(state)
   const workspaces = [...project.repoIds]
@@ -20,8 +20,9 @@ export function projectDestination(project: SidebarProject) {
     )
   const workspace =
     workspaces.find((row) => row.id === state.activeWorktreeId) ??
-    workspaces.find((row) => row.isMainWorktree) ??
-    workspaces[0]
+    (requireUnique && workspaces.length !== 1
+      ? undefined
+      : (workspaces.find((row) => row.isMainWorktree) ?? workspaces[0]))
   const hostId = getResolvedExecutionHostIdForWorktree(state, workspace?.id)
   return project.key !== NO_PROJECT && workspace && hostId ? { id: workspace.id, hostId } : null
 }
