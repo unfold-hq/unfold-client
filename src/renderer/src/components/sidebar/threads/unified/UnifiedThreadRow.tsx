@@ -166,7 +166,7 @@ export function UnifiedThreadRow({
       className={cn(
         dense ? 'pb-0.5' : 'pb-1',
         // Under a heading, the card starts at its icon's left edge; Snoozed and Done have none, so the words align.
-        archived || snoozed ? 'pl-0.5' : view.threadGroupBy !== 'none' && 'pl-2.5'
+        dense || archived || snoozed ? 'pl-0.5' : view.threadGroupBy !== 'none' && 'pl-2.5'
       )}
     >
       <ThreadRowFrame
@@ -196,8 +196,7 @@ export function UnifiedThreadRow({
             </>
           }
           corner={
-            <span className="flex h-5 min-w-0 items-center">
-              {activity}
+            <span className={cn('flex h-5 min-w-0 items-center', activity && 'gap-1')}>
               {hasMenu && !closing ? (
                 <RowHoverControls time={state} hoverOnly held={snoozeOpen}>
                   <ThreadRowControls
@@ -216,6 +215,7 @@ export function UnifiedThreadRow({
               ) : (
                 state
               )}
+              {activity}
             </span>
           }
         />

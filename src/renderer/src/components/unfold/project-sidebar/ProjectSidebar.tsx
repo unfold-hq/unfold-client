@@ -407,7 +407,7 @@ function ProjectHeader({
         onClick={onToggle}
       >
         <ProjectMark project={project} />
-        <span className="min-w-0 wrap-anywhere">
+        <span className="min-w-0 text-sm font-semibold wrap-anywhere">
           {projectNameOf(project) ?? t('startPage.noProject', 'No project')}
         </span>
         <ChevronDown className={choosing ? 'rotate-180' : ''} />

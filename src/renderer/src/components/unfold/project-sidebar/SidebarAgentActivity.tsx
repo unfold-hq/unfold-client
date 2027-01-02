@@ -121,15 +121,22 @@ function ActivityLabel({
           : `${t('unfold.activity.label', 'Agent activity in {{name}}', { name })} · ${label}`
       }
       className={cn(
-        'pointer-events-auto relative inline-flex min-h-5 min-w-0 cursor-pointer items-center gap-1 rounded-sm px-1 text-xs text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring',
+        'pointer-events-auto relative ml-auto inline-flex min-h-5 min-w-0 cursor-pointer items-center gap-1 rounded-sm text-xs text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring',
         attention && 'text-agent-question-text',
         status === 'failed' && 'text-destructive',
         status === 'unconfirmed' && 'text-status-warning-text',
-        onOpen && 'max-w-full flex-[0_1_auto] text-left wrap-anywhere'
+        onOpen && 'max-w-1/2 text-left wrap-anywhere'
       )}
     >
       {attention && <CornerUpLeft aria-hidden className="size-3 shrink-0" />}
-      <span className={onOpen ? 'min-w-0' : 'whitespace-nowrap'}>{label}</span>
+      {onOpen ? (
+        <>
+          <span className="hidden min-w-0 @min-[16rem]/folder:inline">{label}</span>
+          <span className="@min-[16rem]/folder:hidden">{activityLabel(status, t)}</span>
+        </>
+      ) : (
+        <span className="whitespace-nowrap">{label}</span>
+      )}
     </button>
   )
   if (onOpen) {

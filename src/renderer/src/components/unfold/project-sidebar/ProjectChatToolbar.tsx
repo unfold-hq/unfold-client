@@ -76,17 +76,21 @@ export function ProjectChatToolbar({
       />
       {lacksFolder(project) || search !== null ? null : (
         <>
-          <HeadingButton
-            label={t('unfold.folders.new', 'New folder')}
-            onClick={() => newFolder()}
-            icon={<FolderPlus className="size-3.5" />}
-          />
+          {project.key === NO_PROJECT && (
+            <HeadingButton
+              label={t('unfold.folders.new', 'New folder')}
+              onClick={() => newFolder()}
+              icon={<FolderPlus className="size-3.5" />}
+            />
+          )}
           <HeadingButton
             label={t('unfold.sessions.new', 'New session in {{project}}', { project: label })}
             onClick={() => startInProject(project)}
             icon={<Plus className="size-3.5" />}
           />
-          {project.key !== NO_PROJECT && <ChatFromMenu select={select} from={from} />}
+          {project.key !== NO_PROJECT && (
+            <ChatFromMenu select={select} from={from} newFolder={newFolder} />
+          )}
         </>
       )}
     </div>

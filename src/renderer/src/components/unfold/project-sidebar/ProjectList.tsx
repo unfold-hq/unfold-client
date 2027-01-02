@@ -149,7 +149,7 @@ export function ProjectList({
         const row = (
           <div
             className={cn(
-              'flex h-7 w-full min-w-0 items-center rounded-lg px-2 text-[13px]',
+              'flex min-h-8 w-full min-w-0 flex-wrap items-center gap-x-1 rounded-lg px-2 text-[13px]',
               'transition-colors duration-150 motion-reduce:transition-none',
               hasMenu && 'pr-7',
               selected
@@ -162,10 +162,10 @@ export function ProjectList({
               data-project-row={key}
               aria-current={selected || undefined}
               onClick={() => onOpen(project)}
-              className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
+              className="flex min-h-8 min-w-0 flex-[1_1_7rem] cursor-pointer items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
             >
               <ProjectMark project={project} />
-              <span className="min-w-0 flex-1 truncate">
+              <span className="min-w-0 flex-1 wrap-anywhere">
                 {label}
                 {folder ? (
                   <span className="ml-1.5 font-normal text-muted-foreground">{folder}</span>

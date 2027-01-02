@@ -2,9 +2,9 @@
 
 Klik linksboven op de projectnaam om van project te wisselen. Bij meerdere servers staan de projecten per server bij elkaar. Boven de lijst vind je de actieve agents en **My attention**. Het getal bij **My attention** telt projecten waar werk of een chat op je wacht. Zonder serververbinding zie je er alleen lokale chats.
 
-Naast de projectnaam staat **Project lead**. In een smalle zijbalk herken je die knop aan het kompas. Onder **Chats** staan eerst je mappen en daarna de losse gesprekken. Met het vergrootglas zoek je op titel, ook in ingeklapte mappen en afgeronde gesprekken. Druk op Enter om het eerste resultaat te openen of op Escape om terug te gaan.
+Naast de projectnaam staat **Project lead**. In een smalle zijbalk herken je die knop aan het kompas. Onder **Chats** staan eerst je mappen en daarna de losse gesprekken. Via het pijltje naast **+** maak je met **New folder** een map aan. Met het vergrootglas zoek je op titel, ook in ingeklapte mappen en afgeronde gesprekken. Druk op Enter om het eerste resultaat te openen of op Escape om terug te gaan.
 
-**Reply** vraagt om een antwoord en **Review** om een beoordeling. Als één chat in een ingeklapte map op je wacht, open je die direct via de naam naast de pijl. **No update** betekent dat de actuele status onbekend is. Onder **Activity** onderaan zie je per project welke chats op je wachten, welke bezig zijn en van welke een recente update ontbreekt.
+**Reply** vraagt om een antwoord en **Review** om een beoordeling. Als één chat in een ingeklapte map op je wacht, open je die chat direct via **Reply** of **Review** rechts van de map. In een brede zijbalk staat daar de chattitel. **No update** betekent dat de actuele status onbekend is. Onder **Activity** onderaan zie je per project welke chats op je wachten, welke bezig zijn en van welke een recente update ontbreekt.
 
 ## Begin met één gesprek
 

@@ -37961,6 +37961,7 @@
       "search": "Search chats",
       "closeSearch": "Close search",
       "noMatches": "No matching chats",
+      "moreActions": "More chat actions",
       "other": "Other chats",
       "new": "New session in {{project}}",
       "none": "No sessions in this project yet."

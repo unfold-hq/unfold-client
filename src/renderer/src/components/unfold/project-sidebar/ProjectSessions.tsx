@@ -352,7 +352,7 @@ function ProjectSessions({
                   ) : null
                 )}
                 {own.folders.length > 0 && loose.length > 0 && (
-                  <h3 className="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground">
+                  <h3 className="px-2 pt-3 pb-1.5 text-xs font-medium text-muted-foreground">
                     {t('unfold.sessions.other', 'Other chats')}
                   </h3>
                 )}

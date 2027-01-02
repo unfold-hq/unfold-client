@@ -128,7 +128,7 @@ export function ProjectFolderSection({
         <ContextMenuTrigger asChild>
           <div
             data-glide-key={folder.id}
-            className="group/folder relative flex min-h-8 flex-wrap items-center gap-x-1.5 rounded-lg pr-8 pl-2 text-[13px] text-foreground/85 hover:text-foreground"
+            className="@container/folder group/folder flex min-h-8 flex-wrap items-center gap-x-1 rounded-md pr-2 pl-1.5 hover:bg-worktree-sidebar-accent/60 text-[13px] text-foreground/85 hover:text-foreground"
           >
             {naming ? (
               <>
@@ -164,7 +164,7 @@ export function ProjectFolderSection({
                     foldProjectFolder(projectKey, folder.id, open)
                   }}
                   onDoubleClick={() => onNamingChange(true)}
-                  className="active:bg-worktree-sidebar-accent flex min-h-8 min-w-0 flex-[1_1_6rem] cursor-pointer items-center gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
+                  className="active:bg-worktree-sidebar-accent flex min-h-8 min-w-0 flex-[1_1_5rem] cursor-pointer items-center gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
                 >
                   <ChevronRight
                     className={cn(
@@ -176,9 +176,6 @@ export function ProjectFolderSection({
                   <span className="min-w-0 flex-1 wrap-anywhere font-medium">{folder.name}</span>
                   {showMark ? <ThreadMarkGlyph mark={mark} quiet /> : null}
                 </button>
-                {!open && showActivity && (
-                  <ThreadGroupActivity name={folder.name} threads={threads} onOpen={onOpen} />
-                )}
                 <DropdownMenu
                   onOpenChange={(shown) => {
                     if (shown) {
@@ -192,7 +189,7 @@ export function ProjectFolderSection({
                       aria-label={t('unfold.folders.actions', 'Create in {{name}}', {
                         name: folder.name
                       })}
-                      className="absolute top-1 right-1 flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent focus-visible:ring-2 [@media(hover:hover)]:opacity-0 group-hover/folder:opacity-100 group-focus-within/folder:opacity-100 data-[state=open]:opacity-100"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent focus-visible:ring-2 [@media(hover:hover)]:opacity-0 group-hover/folder:opacity-100 group-focus-within/folder:opacity-100 data-[state=open]:opacity-100"
                     >
                       <Plus className="size-3.5" />
                     </button>
@@ -212,6 +209,9 @@ export function ProjectFolderSection({
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                {!open && showActivity && (
+                  <ThreadGroupActivity name={folder.name} threads={threads} onOpen={onOpen} />
+                )}
               </>
             )}
           </div>
@@ -262,7 +262,12 @@ export function ProjectFolderSection({
       </ContextMenu>
       <CollapsePresence value={open ? children : null}>
         {(render) => (
-          <div className="ml-6 border-l border-worktree-sidebar-section-divider pl-1.5">
+          <div
+            className={cn(
+              'border-l border-worktree-sidebar-section-divider',
+              folder.parentId ? 'ml-3 pl-1' : 'ml-7 pl-3'
+            )}
+          >
             {!hasChildren && threads.length === 0 ? (
               <p className="px-2 pb-1.5 text-xs text-muted-foreground">
                 {t('unfold.folders.empty', 'Drag a session here.')}
