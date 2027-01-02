@@ -7,6 +7,8 @@ import {
   type OwnRelease
 } from '#shared/own-release/own-release'
 import type { UpdateStatus } from '#shared/updater/update-status-types'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
+import { ReleaseProtocolError } from './release-protocol'
 import { translateMain } from '../../i18n/main-i18n'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 
@@ -130,7 +132,16 @@ export class OwnReleaseCheck {
     } catch (error) {
       this.nextCheckAt = Date.now() + RETRY_MS
       console.warn('[own-release] could not look for a new version:', error)
-      this.publishFailure()
+      if (error instanceof ReleaseProtocolError) {
+        this.updater.sendStatus({
+          state: 'error',
+          ...updaterCodedMessage('daemonProtocolDowngrade'),
+          userInitiated: this.isPersonWaiting,
+          retryable: false
+        })
+      } else {
+        this.publishFailure()
+      }
     } finally {
       this.isRunning = false
       this.isPersonWaiting = false
