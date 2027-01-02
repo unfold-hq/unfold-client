@@ -32,7 +32,7 @@ type Props = {
   back: () => void
 }
 
-export function ChatTime({ line }: { line: ThreadLine }) {
+function ChatTime({ line }: { line: ThreadLine }) {
   const at = line.thread.latestTimestamp
   return at > 0 ? <RelativeTimeLabel at={new Date(at).toISOString()} /> : null
 }
@@ -86,8 +86,8 @@ function ChatList({ chat, select }: { chat: Chat; select: (key: string) => void 
     .sort((a, b) => b.line.thread.latestTimestamp - a.line.thread.latestTimestamp)
   const sections = [
     t('unfold.coordination.wait', 'Needs you'),
-    t('unfold.chat.working', 'Working'),
-    t('unfold.chat.other', 'Other chats')
+    t('unfold.leadChats.working', 'Working'),
+    t('unfold.leadChats.other', 'Other chats')
   ]
   return (
     <>
@@ -97,17 +97,17 @@ function ChatList({ chat, select }: { chat: Chat; select: (key: string) => void 
           type="search"
           value={query}
           onChange={(e) => search(e.target.value)}
-          aria-label={t('unfold.chat.search', 'Search chats')}
-          placeholder={t('unfold.chat.search', 'Search chats')}
-          className="pl-9"
+          aria-label={t('unfold.leadChats.search', 'Search chats')}
+          placeholder={t('unfold.leadChats.search', 'Search chats')}
+          inset="leadingIcon"
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-2 pb-4">
         {!rows.length && (
           <p className="p-3 text-sm text-muted-foreground">
             {term
-              ? t('unfold.chat.noResults', 'No matching chats.')
-              : t('unfold.chat.empty', 'No chats in this project yet.')}
+              ? t('unfold.leadChats.noResults', 'No matching chats.')
+              : t('unfold.leadChats.empty', 'No chats in this project yet.')}
           </p>
         )}
         {sections.map((title, i) => {
@@ -120,11 +120,10 @@ function ChatList({ chat, select }: { chat: Chat; select: (key: string) => void 
             <section key={title} className="mt-4">
               {collapse ? (
                 <Button
-                  size="sm"
-                  variant="ghost"
+                  size="xs"
+                  variant="ghost-muted"
                   aria-expanded={expanded}
                   onClick={() => expand(!expanded)}
-                  className="text-xs text-muted-foreground"
                 >
                   {expanded ? <ChevronDown /> : <ChevronRight />}
                   {title} · {matches.length}
@@ -138,7 +137,8 @@ function ChatList({ chat, select }: { chat: Chat; select: (key: string) => void 
                     key={line.key}
                     variant="ghost"
                     onClick={() => select(line.key)}
-                    className="h-auto w-full items-start justify-start gap-2.5 px-3 py-2.5 text-left text-sm whitespace-normal"
+                    size="choice-row"
+                    className="items-start"
                   >
                     {i === 0 ? (
                       <CircleHelp className="mt-0.5 text-agent-question-text" />
@@ -261,7 +261,7 @@ function ChatBody({ chat, visit, line }: Props & { line: ThreadLine }) {
             <>
               <p>{line.thread.responsePreview}</p>
               <p className="text-xs text-muted-foreground">
-                {t('unfold.chat.preview', 'Open the original chat for the full conversation.')}
+                {t('unfold.leadChats.preview', 'Open the original chat for the full conversation.')}
               </p>
             </>
           )}
@@ -277,11 +277,11 @@ function ChatBody({ chat, visit, line }: Props & { line: ThreadLine }) {
         {canReply ? (
           <WordsField
             fieldRef={field}
-            label={t('unfold.chat.to', 'Reply to {{name}}', { name: to.label })}
-            placeholder={t('unfold.chat.reply', 'Reply in this chat…')}
+            label={t('unfold.leadChats.to', 'Reply to {{name}}', { name: to.label })}
+            placeholder={t('unfold.leadChats.reply', 'Reply in this chat…')}
             value={text}
             busy={chat.replying === scope}
-            sendLabel={t('unfold.chat.send', 'Send reply')}
+            sendLabel={t('unfold.leadChats.send', 'Send reply')}
             onChange={(value) => chat.editReply(scope, value)}
             onSend={() => void chat.reply(line, scope)}
           />
@@ -300,7 +300,7 @@ export function LeadChats(props: Props) {
   const { chat, visit, back } = props
   const t = useTranslate()
   const selected = chat.chats.find((line) => line.key === chat.openChat)
-  const title = t('unfold.chat.list', 'Chats')
+  const title = t('unfold.leadChats.list', 'Chats')
   return (
     <>
       <header className="flex min-h-10 shrink-0 items-center gap-2 border-b px-3 py-1 text-sm font-medium">
@@ -308,7 +308,7 @@ export function LeadChats(props: Props) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={t('unfold.chat.back', 'Back to chats')}
+            aria-label={t('unfold.leadChats.back', 'Back to chats')}
             onClick={() => chat.showChat(undefined)}
           >
             <ChevronLeft />
@@ -339,7 +339,7 @@ export function LeadChats(props: Props) {
       ) : (
         chat.openChat && (
           <p className="p-4 text-sm text-muted-foreground">
-            {t('unfold.chat.gone', 'This chat is no longer available in this project.')}
+            {t('unfold.leadChats.gone', 'This chat is no longer available in this project.')}
           </p>
         )
       )}

@@ -76,7 +76,7 @@ export function LeadDialogue({
             variant="ghost"
             onClick={() => chat.setViewing(true)}
           >
-            {t('unfold.chat.list', 'Chats')}
+            {t('unfold.leadChats.list', 'Chats')}
             <ChevronRight />
           </Button>
         </div>
@@ -103,20 +103,20 @@ export function LeadDialogue({
                     </h2>
                     <p className="max-w-sm text-muted-foreground">
                       {t(
-                        'unfold.chat.intro',
+                        'unfold.leadChats.intro',
                         'Ask about this project or give me a task. I’ll use an existing chat or start one if needed.'
                       )}
                     </p>
                     {!!count && (
                       <Button
                         variant="link"
-                        className="h-auto p-0"
+                        size="inline"
                         onClick={() => {
-                          setDraft(t('unfold.chat.example', 'What’s waiting on me?'))
+                          setDraft(t('unfold.leadChats.example', 'What’s waiting on me?'))
                           field.current?.focus()
                         }}
                       >
-                        {t('unfold.chat.example', 'What’s waiting on me?')}
+                        {t('unfold.leadChats.example', 'What’s waiting on me?')}
                       </Button>
                     )}
                   </div>
@@ -142,7 +142,7 @@ export function LeadDialogue({
                       </p>
                       <div className="flex items-center justify-between gap-2 text-muted-foreground">
                         {chat.log.locked
-                          ? t('unfold.chat.checking', 'Checking chats…')
+                          ? t('unfold.leadChats.checking', 'Checking chats…')
                           : t('unfold.guide.reading', 'Thinking about your question…')}
                         <Button
                           variant="outline"
@@ -173,7 +173,7 @@ export function LeadDialogue({
         )}
       </div>
       <aside
-        aria-label={t('unfold.chat.panel', 'Project chats')}
+        aria-label={t('unfold.leadChats.panel', 'Project chats')}
         className={cn(
           'min-h-0 min-w-0 flex-1 flex-col @min-[42rem]/lead:flex @min-[42rem]/lead:border-l @min-[42rem]/lead:flex-[0.86]',
           chat.viewing ? 'flex' : 'hidden'
@@ -190,7 +190,7 @@ function ReviewInput({ chat, review }: { chat: Chat; review: NonNullable<Chat['r
     <section className="space-y-3">
       <h2 className="font-semibold">
         {review.work.length
-          ? t('unfold.chat.checkContext', 'Review what goes to each chat')
+          ? t('unfold.leadChats.checkContext', 'Review what goes to each chat')
           : t('unfold.coordination.reviewInput', 'Review what goes to {{agent}}', {
               agent: review.agent
             })}
@@ -202,8 +202,8 @@ function ReviewInput({ chat, review }: { chat: Chat; review: NonNullable<Chat['r
           {typeof row.to !== 'string'
             ? row.to.label
             : row.to === 'new'
-              ? t('unfold.chat.start', 'New chat')
-              : t('unfold.chat.choose', 'Choose a chat')}
+              ? t('unfold.leadChats.start', 'New chat')
+              : t('unfold.leadChats.choose', 'Choose a chat')}
         </p>
       ))}
       {[...review.read, ...review.notes].map((c, i) => {
@@ -238,7 +238,7 @@ function ReviewInput({ chat, review }: { chat: Chat; review: NonNullable<Chat['r
         </p>
       ))}
       <p className="text-xs text-muted-foreground">
-        {t('unfold.chat.charges', 'Model charges may apply.')}
+        {t('unfold.leadChats.charges', 'Model charges may apply.')}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => void chat.submit(review)}>
@@ -298,7 +298,7 @@ function Compose({
             }
           }}
         >
-          {t('unfold.chat.draft', 'Review draft')}
+          {t('unfold.leadChats.draft', 'Review draft')}
         </Button>
       )}
       <WordsField
@@ -309,7 +309,7 @@ function Compose({
         }
         fieldRef={field}
         label={t('unfold.lead.ask', 'Ask the project lead')}
-        placeholder={t('unfold.chat.ask', 'Ask a question or describe a task…')}
+        placeholder={t('unfold.leadChats.ask', 'Ask a question or describe a task…')}
         value={draft}
         onChange={(value) => {
           if (value === '@' && !selected) {

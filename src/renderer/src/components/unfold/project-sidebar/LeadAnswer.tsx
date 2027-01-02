@@ -249,7 +249,7 @@ function ChatLink({ chat, visit, source }: LinkProps) {
   if (!line) {
     return (
       <span className="text-muted-foreground">
-        {source.title} · {t('unfold.chat.missing', 'Unavailable')}
+        {source.title} · {t('unfold.leadChats.missing', 'Unavailable')}
       </span>
     )
   }
@@ -298,9 +298,8 @@ function Sources({
     >
       <PopoverTrigger asChild>
         <Button
-          variant="ghost"
-          size="sm"
-          className="h-auto p-0 text-xs font-normal text-muted-foreground"
+          variant="link-muted"
+          size="xs"
           onMouseEnter={() => {
             keep()
             timer.current = setTimeout(() => toggle(true), 180)
@@ -309,8 +308,8 @@ function Sources({
         >
           <MessagesSquare />
           {sources.length === 1
-            ? t('unfold.chat.fromOne', 'From 1 chat')
-            : t('unfold.chat.from', 'From {{count}} chats', { count: sources.length })}
+            ? t('unfold.leadChats.fromOne', 'From 1 chat')
+            : t('unfold.leadChats.from', 'From {{count}} chats', { count: sources.length })}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -323,7 +322,7 @@ function Sources({
         }}
         onMouseEnter={keep}
         onMouseLeave={leave}
-        className="max-h-72 overflow-y-auto p-2 text-sm"
+        className="max-h-72 overflow-y-auto scrollbar-sleek"
       >
         {sources.map((c) => (
           <div key={c.key} className="p-1.5 wrap-anywhere">
@@ -362,16 +361,15 @@ function Assignment({
     )
   const review = (
     <Button
-      size="sm"
+      size="inline"
       variant="link"
-      className="h-auto p-0"
       onClick={() => {
         chat.setFocusJob(row.id)
         chat.setTab('tasks')
         chat.setViewing(false)
       }}
     >
-      {t('unfold.chat.review', 'Review draft')}
+      {t('unfold.leadChats.review', 'Review draft')}
     </Button>
   )
   if (row.state === 'draft') {
@@ -380,8 +378,8 @@ function Assignment({
         {label} ·{' '}
         {row.reason ||
           (row.to === 'here'
-            ? t('unfold.chat.which', 'Which chat should I use?')
-            : t('unfold.chat.held', 'I saved this for later.'))}{' '}
+            ? t('unfold.leadChats.which', 'Which chat should I use?')
+            : t('unfold.leadChats.held', 'I saved this for later.'))}{' '}
         {row.to === 'here' &&
         row.subject &&
         !row.condition &&
@@ -413,22 +411,22 @@ function Assignment({
   if (row.state === 'closed' && !row.sentAt) {
     return (
       <p>
-        {label} · {t('unfold.chat.closed', 'Closed without sending.')}
+        {label} · {t('unfold.leadChats.closed', 'Closed without sending.')}
       </p>
     )
   }
   if (existing) {
     return (
       <p>
-        {label} · {t('unfold.chat.already', 'Already sent. I skipped this one.')}
+        {label} · {t('unfold.leadChats.already', 'Already sent. I skipped this one.')}
       </p>
     )
   }
   return (
     <p>
       {row.startedHere
-        ? t('unfold.chat.created', 'Started a new chat for')
-        : t('unfold.chat.used', 'Sent to')}{' '}
+        ? t('unfold.leadChats.created', 'Started a new chat for')
+        : t('unfold.leadChats.used', 'Sent to')}{' '}
       {label}.
     </p>
   )
@@ -450,10 +448,10 @@ export function LeadAnswer(props: Props) {
     <div className="space-y-2.5">
       <Sources sources={sources} chat={chat} visit={visit} />
       {turn.answer && <p className="whitespace-pre-wrap wrap-anywhere">{turn.answer}</p>}
-      {facts.map(({ index, statement }, i) => {
+      {facts.map(({ index, statement, quote }) => {
         const source = read[index]
         return (
-          <p key={i}>
+          <p key={JSON.stringify([index, statement, quote])}>
             {source.note ? source.title : <ChatLink chat={chat} visit={visit} source={source} />} ·{' '}
             <span className="whitespace-pre-wrap">{statement}</span>
           </p>
@@ -470,19 +468,18 @@ export function LeadAnswer(props: Props) {
             existing={!!turn.reused?.includes(id)}
           />
         ) : (
-          <p key={id}>{t('unfold.chat.removed', 'This assignment was removed.')}</p>
+          <p key={id}>{t('unfold.leadChats.removed', 'This assignment was removed.')}</p>
         )
       })}
       {!turn.assignments && (
         <div>
           <Button
-            variant="ghost"
+            variant="link-muted"
             size="xs"
-            className="px-0 font-normal text-muted-foreground"
             aria-expanded={details}
             onClick={() => expand(!details)}
           >
-            {t('unfold.chat.details', 'Details')}
+            {t('unfold.leadChats.details', 'Details')}
           </Button>
           {details && <AnswerDetails {...props} />}
         </div>

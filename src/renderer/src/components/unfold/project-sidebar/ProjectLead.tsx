@@ -364,10 +364,10 @@ function LeadMenu({ lead }: { lead: LeadState }) {
             }}
           >
             {tab === 'context'
-              ? t('unfold.chat.notes', 'Notes and sources')
+              ? t('unfold.leadChats.notes', 'Notes and sources')
               : tab === 'tasks'
-                ? t('unfold.chat.saved', 'Saved work')
-                : t('unfold.chat.activity', 'Activity')}
+                ? t('unfold.leadChats.saved', 'Saved work')
+                : t('unfold.leadChats.activity', 'Activity')}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />

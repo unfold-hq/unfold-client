@@ -74,11 +74,15 @@ export function useLeadChats(chats: ThreadLine[], log: ReturnType<typeof useLead
           message = t('unfold.lead.refused', 'Chat unavailable. Open it to continue.')
         }
       }
-    } finally {
-      report((prev) => ({ ...prev, [scope]: message }))
-      inFlight.current = false
-      setReplying(undefined)
+    } catch {
+      message = t(
+        'unfold.lead.unknown',
+        'Delivery uncertain. Check the original chat before trying again.'
+      )
     }
+    report((prev) => ({ ...prev, [scope]: message }))
+    inFlight.current = false
+    setReplying(undefined)
   }
   return {
     viewing,

@@ -53,11 +53,11 @@ export function projectUpdate(
     sources,
     read: sources,
     answer: noneWaiting
-      ? t('unfold.chat.noneWaiting', 'No chats are marked as waiting for you.')
+      ? t('unfold.leadChats.noneWaiting', 'No chats are marked as waiting for you.')
       : !sources.length
-        ? t('unfold.chat.empty', 'No chats in this project yet.')
+        ? t('unfold.leadChats.empty', 'No chats in this project yet.')
         : visible.length > sources.length
-          ? t('unfold.chat.first', 'Showing the first {{count}} active chats.', {
+          ? t('unfold.leadChats.first', 'Showing the first {{count}} active chats.', {
               count: sources.length
             })
           : '',

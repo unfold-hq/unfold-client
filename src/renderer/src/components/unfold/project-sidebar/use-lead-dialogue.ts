@@ -305,7 +305,7 @@ export function useLeadDialogue(
       setPending('')
       if (!result) {
         setDraft((v) => v || question)
-        setError(t('unfold.chat.check', 'Check saved work before trying again.'))
+        setError(t('unfold.leadChats.check', 'Check saved work before trying again.'))
         return
       }
       setTurns((old) => [
@@ -388,7 +388,7 @@ export function useLeadDialogue(
       if (picked.length || references.length || history.length) {
         setError(
           t(
-            'unfold.chat.explicit',
+            'unfold.leadChats.explicit',
             'Remove the attachments first. You can add sources when you review the draft.'
           )
         )

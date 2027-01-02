@@ -190,7 +190,7 @@ export function useLeadBook(
               confirmed: false,
               reason: automatic
                 ? !checked || checked.busy || !line || !available(line, t)
-                  ? t('unfold.chat.unavailable', 'This chat is busy or unavailable.')
+                  ? t('unfold.leadChats.unavailable', 'This chat is busy or unavailable.')
                   : blocked
                 : row.reason
             })
@@ -244,7 +244,7 @@ export function useLeadBook(
       }
       if (!place || !expected || expected.id !== place.id || expected.hostId !== place.hostId) {
         update(row.id, {
-          reason: t('unfold.chat.workspace', 'Choose a workspace for this project first.')
+          reason: t('unfold.leadChats.workspace', 'Choose a workspace for this project first.')
         })
         return
       }
@@ -330,64 +330,62 @@ export function useLeadBook(
           'Could not confirm delivery. Check the original chat before continuing.'
         )
       )
-    } finally {
-      setLocked(false)
     }
+    setLocked(false)
   }
   async function dispatch(requested: Job[], agent: LeadAgent) {
     if (locked) {
       return
     }
     setLocked(true)
-    try {
-      const workspace = project && projectDestination(project, true)
-      const batch = await navigator.locks.request(key, async () => {
-        for (const row of current.current.book.jobs) {
-          if (
-            row.state !== 'accepted' ||
-            !row.subject ||
-            requested.some((j) => j.text === row.text)
-          ) {
-            continue
-          }
-          const line = find(row)
-          if (!line || !available(line, t)) {
-            continue
-          }
-          const proof = await readBack(line, t, row).catch(() => undefined)
-          if (proof?.reply && current.current.book.jobs.includes(row)) {
-            update(row.id, { ...proof, state: 'closed' })
-          }
+    return sendBatch(requested, agent).finally(() => setLocked(false))
+  }
+  async function sendBatch(requested: Job[], agent: LeadAgent) {
+    const workspace = project && projectDestination(project, true)
+    const batch = await navigator.locks.request(key, async () => {
+      for (const row of current.current.book.jobs) {
+        if (
+          row.state !== 'accepted' ||
+          !row.subject ||
+          requested.some((j) => j.text === row.text)
+        ) {
+          continue
         }
-        const prepared = prepareAssignments(current.current.book, requested)
-        return change((b) => ({ ...b, jobs: prepared.jobs })) ? prepared : undefined
-      })
-      if (!batch) {
-        return
-      }
-      for (const row of batch.added) {
-        if (!mounted.current) {
-          break
+        const line = find(row)
+        if (!line || !available(line, t)) {
+          continue
         }
-        try {
-          if (row.to === 'new') {
-            await launch(row, agent, workspace)
-          } else if (typeof row.to !== 'string') {
-            await deliver(row, true)
-          }
-        } catch {
-          warn(
-            t(
-              'unfold.coordination.unconfirmed',
-              'Could not confirm delivery. Check the original chat before continuing.'
-            )
-          )
+        const proof = await readBack(line, t, row).catch(() => undefined)
+        if (proof?.reply && current.current.book.jobs.includes(row)) {
+          update(row.id, { ...proof, state: 'closed' })
         }
       }
-      return { assignments: batch.ids, reused: batch.reused }
-    } finally {
-      setLocked(false)
+      const prepared = prepareAssignments(current.current.book, requested)
+      return change((b) => ({ ...b, jobs: prepared.jobs })) ? prepared : undefined
+    })
+    if (!batch) {
+      return
     }
+    for (const row of batch.added) {
+      if (!mounted.current) {
+        break
+      }
+      try {
+        if (row.to === 'new') {
+          await launch(row, agent, workspace)
+        } else if (typeof row.to !== 'string') {
+          await deliver(row, true)
+        }
+      } catch {
+        warn(
+          t(
+            'unfold.coordination.unconfirmed',
+            'Could not confirm delivery. Check the original chat before continuing.'
+          )
+        )
+      }
+    }
+    return { assignments: batch.ids, reused: batch.reused }
   }
   return { book, change, update, probe, check, deliver, dispatch, assign, error, locked }
 }
