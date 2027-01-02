@@ -130,6 +130,8 @@ In automatic mode the app waits for five minutes without input, no modal windows
 | Linux x64 deb or rpm with a package marker  | Hand the verified file to the system package installer. The system controls confirmation and privileges.                                |
 | Other desktop installations                 | Check the website manifest daily and offer the download page.                                                                           |
 
+Alpha builds in that last row read `https://unfoldhq.dev/updates/desktop/alpha.json`, built from the reviewed website manifest. Its channel must be `alpha`, and the alpha sequence is compared numerically, so alpha.10 follows alpha.9. Other builds read `/desktop/download/release.json` and compare the build number. Both only offer `https://unfoldhq.dev/desktop`, an address fixed in the app.
+
 The Mac check accepts the same or a newer terminal protocol, because the new app [adopts older daemons](../../../src/main/daemon/providers/lifecycle/daemon-provider-init.ts). A missing, invalid or older protocol blocks the installation and shows why.
 
 ### Android Remote
