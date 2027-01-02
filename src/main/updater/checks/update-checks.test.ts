@@ -9,6 +9,7 @@ vi.mock('electron', () => ({
   app: Object.assign(appBus, { isPackaged: true, getVersion: () => '1.5.0' }),
   powerMonitor: powerBus
 }))
+vi.mock('../releases/looks-for-updates', () => ({ looksForUpdates: () => true }))
 vi.mock('../nudges/nudge-campaign', () => ({ fetchNudge: N, shouldApplyNudge: () => false }))
 import { createUpdaterCollaborators } from '../updater-collaborators'
 const DL: UpdateStatus = { state: 'downloaded', version: '1.6.0' }
