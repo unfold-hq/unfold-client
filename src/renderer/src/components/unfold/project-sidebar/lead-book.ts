@@ -24,6 +24,8 @@ export type Reading = {
   sources: number[]
 }
 export type Turn = {
+  assignments?: string[]
+  reused?: string[]
   branches?: { a: Reading[]; b: Reading[] }
   history?: string[]
   id: number
@@ -53,6 +55,8 @@ export type Destination = {
   agent: string
 }
 export type Job = {
+  subject?: string
+  startedHere?: boolean
   id: string
   text: string
   reason?: string
@@ -88,6 +92,7 @@ export type Activity = {
   events?: string[]
 }
 export type LeadBook = {
+  replies?: Record<string, string>
   answers?: Record<string, string>
   rules?: { phrase: string; to: Destination }[]
   jobs: Job[]
@@ -220,4 +225,27 @@ export function receipt(row: Job, lines: readonly { by: string; text: string }[]
     }
   }
   return { reply }
+}
+
+export function prepareAssignments(book: LeadBook, requested: Job[]) {
+  const jobs = [...book.jobs]
+  const added: Job[] = []
+  const reused: string[] = []
+  const ids = new Set<string>()
+  for (const item of requested) {
+    const same = jobs.find(
+      (j) => (outstanding(j) || j.state === 'draft') && j.text.trim() === item.text.trim()
+    )
+    if (same) {
+      if (!ids.has(same.id)) {
+        reused.push(same.id)
+      }
+      ids.add(same.id)
+    } else {
+      jobs.push(item)
+      added.push(item)
+      ids.add(item.id)
+    }
+  }
+  return { jobs, added, reused, ids: [...ids] }
 }

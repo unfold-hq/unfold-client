@@ -2,7 +2,9 @@ import type { Editor } from './LeadLibrary'
 import { toast } from 'sonner'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import type { LeadAgent, GuideAnswer } from '#shared/unfold/project-consultation'
+import { assignments, projectUpdate } from './lead-assignments'
+import { statusQuestion } from './lead-intent'
+import type { LeadAgent } from '#shared/unfold/project-consultation'
 import { searchProject } from './lead-search'
 import { directRequest } from './lead-request'
 
@@ -10,12 +12,12 @@ import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
 import { sendMessageToAgent } from '@/lib/agent-session/messaging/agent-message-send'
 import { ask } from './use-consultation'
 import { organize, projectSnapshot, proposedChanges, type Change } from './lead-organization'
-import type { ThreadLine } from './project-rows'
+import type { SidebarProject, ThreadLine } from './project-rows'
 
 import { job, type Evidence, type Job, type Reading, type Turn } from './lead-book'
-import { activityOf, destination, matchTicket } from './lead-session-info'
+import { activityOf, destination } from './lead-session-info'
 import { useLeadBook } from './use-lead-book'
-import { conditional } from '#shared/unfold/lead-division'
+import { useLeadChats } from './use-lead-chats'
 type Review = {
   question: string
   snapshot: ReturnType<typeof projectSnapshot>
@@ -23,6 +25,7 @@ type Review = {
   notes: Evidence[]
   earlier: string[]
   agent: LeadAgent
+  work: Job[]
 }
 type Proposal = {
   snapshot: ReturnType<typeof projectSnapshot>
@@ -77,12 +80,18 @@ function useSaveConversation(key: string, turns: Turn[], draft: string) {
     }
   }, [key, turns, draft, t])
 }
-function useLeadState(chats: ThreadLine[], agent: LeadAgent, identity: string) {
+function useLeadState(
+  chats: ThreadLine[],
+  agent: LeadAgent,
+  identity: string,
+  workspace?: SidebarProject
+) {
   const key = `unfold-lead:${identity}`
   const [saved] = useState(() => restore(key))
   const t = useTranslate()
   const activity = chats.map(activityOf)
-  const log = useLeadBook(identity, chats, activity)
+  const log = useLeadBook(identity, chats, activity, workspace)
+  const side = useLeadChats(chats, log)
   const [editor, setEditor] = useState<Editor>()
   const [focusJob, setFocusJob] = useState<string>()
   const [picked, pick] = useState<string[]>([])
@@ -163,10 +172,12 @@ function useLeadState(chats: ThreadLine[], agent: LeadAgent, identity: string) {
     },
     active: (id: number) => serial.current === id,
     busy: () => locked.current,
+    currentChats: () => current.current,
     setTurns,
     setPending,
     setError,
     data: {
+      ...side,
       chats,
       agent,
       editor,
@@ -225,59 +236,11 @@ function askPrepared({ notes, question, agent, snapshot, earlier }: Review) {
     history: earlier
   })
 }
-function proposals(
-  result: GuideAnswer,
-  { question, snapshot }: Review,
-  t: ReturnType<typeof useTranslate>
-) {
-  const parts = result.parts
-  const eligible = snapshot.rows.map((r) => r.line)
-  if (parts.some((part) => part.to !== 'here')) {
-    return parts.map((part) => {
-      const row = typeof part.to === 'number' ? snapshot.rows[part.to] : undefined
-      const to = typeof part.to === 'string' ? part.to : row ? destination(row.line, t) : 'here'
-      const ticket = to !== 'here' && matchTicket(part.text, eligible, t)
-      return ticket || job(part.text, to, part.reason)
-    })
-  } else if (result.handoff && !conditional(question) && result.handoff.prompt === question) {
-    const row = snapshot.rows[result.handoff.index]
-    if (row) {
-      return [matchTicket(question, eligible, t) ?? job(question, destination(row.line, t))]
-    }
-  }
-  return []
-}
-export function useLeadDialogue(
-  project: string,
-  chats: ThreadLine[],
-  agent: LeadAgent,
-  identity: string,
-  projectId?: string
-) {
+function useLeadSubmit(state: ReturnType<typeof useLeadState>) {
   const t = useTranslate()
-  const { begin, finish, active, busy, setTurns, setPending, setError, data } = useLeadState(
-    chats,
-    agent,
-    identity
-  )
-  const {
-    draft,
-    setDraft,
-    target,
-    selectTarget,
-    stage,
-    picked,
-    pick,
-    references,
-    selectNotes,
-    history,
-    includeHistory,
-    turns,
-    setReview,
-    setTab,
-    setProposal,
-    log
-  } = data
+  const { busy, begin, active, finish, setTurns, setPending, setError, data } = state
+  const { chats, agent, log, setReview, setDraft, setProposal, includeHistory, pick, selectNotes } =
+    data
   async function submit(prepared: Review) {
     if (busy()) {
       return
@@ -304,6 +267,41 @@ export function useLeadDialogue(
     setPending(question)
     setDraft('')
     setReview(undefined)
+    if (
+      prepared.work.length ||
+      (!read.length && !notes.length && !prepared.earlier.length && statusQuestion(question))
+    ) {
+      const result = prepared.work.length
+        ? await log.dispatch(prepared.work, agent).catch(() => undefined)
+        : projectUpdate(chats, t, question)
+      if (!active(id)) {
+        return
+      }
+      finish()
+      setPending('')
+      if (!result) {
+        setDraft((v) => v || question)
+        setError(t('unfold.leadChats.check', 'Check saved work before trying again.'))
+        return
+      }
+      setTurns((old) => [
+        ...old,
+        {
+          id,
+          question,
+          at: Date.now(),
+          total: chats.length,
+          ...('answer' in result
+            ? result
+            : { answer: '', sources: [], read: [...read, ...notes], ...result })
+        }
+      ])
+      setProposal(undefined)
+      includeHistory([])
+      pick([])
+      selectNotes([])
+      return
+    }
     const result = await askPrepared(prepared)
     if (!active(id)) {
       return
@@ -344,17 +342,42 @@ export function useLeadDialogue(
     setProposal(
       changes.length ? { snapshot, changes, selected: changes, status: 'review' } : undefined
     )
-    const assignments = proposals(result, prepared, t)
-    if (assignments.length) {
-      stage(assignments)
-    }
     includeHistory([])
     pick([])
     selectNotes([])
   }
+  return submit
+}
+
+export function useLeadDialogue(
+  project: string,
+  chats: ThreadLine[],
+  agent: LeadAgent,
+  identity: string,
+  projectId?: string,
+  workspace?: SidebarProject
+) {
+  const t = useTranslate()
+  const state = useLeadState(chats, agent, identity, workspace)
+  const submit = useLeadSubmit(state)
+  const { begin, finish, active, busy, currentChats, setTurns, setPending, setError, data } = state
+  const {
+    draft,
+    setDraft,
+    target,
+    selectTarget,
+    stage,
+    picked,
+    references,
+    history,
+    turns,
+    setReview,
+    setTab,
+    log
+  } = data
   async function send() {
     const question = draft.trim()
-    if (!question || busy()) {
+    if (!question || busy() || log.locked) {
       return
     }
     if (question.length > 2000) {
@@ -367,6 +390,15 @@ export function useLeadDialogue(
     )
     setError('')
     if (target !== 'here' || direct) {
+      if (picked.length || references.length || history.length) {
+        setError(
+          t(
+            'unfold.leadChats.explicit',
+            'Remove the attachments first. You can add sources when you review the draft.'
+          )
+        )
+        return
+      }
       if (target === 'here' && !direct?.line) {
         setError(
           t('unfold.guide.chooseExplicit', 'No unique match. Choose the destination with @.')
@@ -384,6 +416,8 @@ export function useLeadDialogue(
     const input = chats.filter((line) => picked.includes(line.key))
     if (
       input.length !== picked.length ||
+      picked.length + references.length > 40 ||
+      references.some((r) => (r.text?.length ?? 0) > 800) ||
       references.some(
         (r) =>
           !log.book.notes.some((note) => note.id === r.note && note.versions.length === r.revision)
@@ -424,7 +458,10 @@ export function useLeadDialogue(
       .filter((turn) => history.includes(turn.id))
       .slice(-3)
       .flatMap((turn) => [turn.question.slice(0, 1200), turn.answer.slice(0, 1200)])
-    const prepared = { question, snapshot, read, notes: references, earlier, agent }
+    const work = earlier.length
+      ? []
+      : assignments(question, currentChats(), log.book, [...read, ...references], t)
+    const prepared = { question, snapshot, read, notes: references, earlier, agent, work }
     finish()
     setPending('')
     if (read.length || references.length || earlier.length) {

@@ -77,7 +77,14 @@ function useLead(project: SidebarProject, identity: string) {
   const chats = project.threads.filter(({ thread }) => !thread.plainTerminal)
   const [live, setLive] = useState(false)
   const route = useConsultation({ chats, question, selected, setSelected })
-  const chat = useLeadDialogue(project.key, chats, route.agent, identity, project.unfold?.id)
+  const chat = useLeadDialogue(
+    project.key,
+    chats,
+    route.agent,
+    identity,
+    project.unfold?.id,
+    project
+  )
   function setOpen(next: boolean) {
     if (next) {
       showInProject(project.key, leadPaneOf(project.key))
@@ -347,6 +354,23 @@ function LeadMenu({ lead }: { lead: LeadState }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {(['context', 'tasks', 'status'] as const).map((tab) => (
+          <DropdownMenuItem
+            key={tab}
+            onSelect={() => {
+              chat.setReview(undefined)
+              chat.setViewing(false)
+              chat.setTab(tab)
+            }}
+          >
+            {tab === 'context'
+              ? t('unfold.leadChats.notes', 'Notes and sources')
+              : tab === 'tasks'
+                ? t('unfold.leadChats.saved', 'Saved work')
+                : t('unfold.leadChats.activity', 'Activity')}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {
             if (!lead.question && !lead.done && !route.finished) {

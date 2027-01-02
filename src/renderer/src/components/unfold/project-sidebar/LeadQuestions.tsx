@@ -64,7 +64,7 @@ export function LeadQuestions({
       return { ...b, answers }
     })
   }
-  async function answer(id: string, text: string) {
+  async function answer(id: string, text: string, option?: string) {
     if (sending) {
       return
     }
@@ -74,11 +74,14 @@ export function LeadQuestions({
       'unfold.questions.closed',
       'Question changed or unavailable. Check the source chat. Your draft is saved.'
     )
+    const questions = body?.kind === 'question' ? agentSessionPromptQuestions(body) : []
+    const question = questions[0]
     if (
       !match ||
       body?.kind !== 'question' ||
-      body.questions ||
-      !body.freeTextQuestionId ||
+      questions.length !== 1 ||
+      question.multiSelect ||
+      (option ? !question.options.some((o) => o.id === option) : !question.freeTextQuestionId) ||
       body.resolution.state !== 'pending'
     ) {
       report(error)
@@ -88,7 +91,13 @@ export function LeadQuestions({
     const result = await match.session
       .respond(match.item, {
         kind: 'answers',
-        answers: [{ questionId: body.freeTextQuestionId, optionIds: [], other: text }]
+        answers: [
+          {
+            questionId: question.id,
+            optionIds: option ? [option] : [],
+            other: option ? undefined : text
+          }
+        ]
       })
       .catch(() => null)
     setSending(false)
@@ -104,6 +113,8 @@ export function LeadQuestions({
       {questions.slice(0, chat ? questions.length : 1).map(({ source, item, d, id }) => {
         const body = item.body
         const value = chat?.log.book.answers?.[id] ?? ''
+        const fields = body.kind === 'question' ? agentSessionPromptQuestions(body) : []
+        const field = fields.length === 1 && !fields[0].multiSelect ? fields[0] : undefined
         return (
           <section className="space-y-2 border-l pl-3" key={id}>
             <p className="text-xs text-muted-foreground">
@@ -120,7 +131,24 @@ export function LeadQuestions({
             <Button size="sm" variant="link" onClick={() => visit(line.key, source.thread.paneKey)}>
               {t('unfold.questions.open', 'Review original request')}
             </Button>
-            {chat && body.kind === 'question' && !body.questions && body.freeTextQuestionId && (
+            {chat && field && !field.options.some((o) => o.preview || o.intent) && (
+              <div className="flex flex-wrap gap-2">
+                {field.options.map((o) => (
+                  <Button
+                    key={o.id}
+                    variant="outline"
+                    size="sm"
+                    className="h-auto whitespace-normal"
+                    disabled={sending}
+                    onClick={() => void answer(id, '', o.id)}
+                  >
+                    {o.label}
+                    {o.description && <> · {o.description}</>}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {chat && field?.freeTextQuestionId && (
               <>
                 <Textarea
                   aria-label={t('unfold.questions.draft', 'Answer this question')}
