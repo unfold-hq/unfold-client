@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, CornerUpLeft } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useTranslate } from '@/i18n/use-translate'
+import { nativeChatToolCategory } from '#shared/native-chat/tools/native-chat-tool-icon'
+import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { agentStateLabel } from '@/lib/agent-status/presentation/agent-state-label'
 import { cn } from '@/lib/class-names'
 import { useShallow } from '@/store/shallow'
@@ -16,34 +17,49 @@ import {
   useUnifiedThreads
 } from '../../sidebar/threads/unified/unified-threads-store'
 import {
-  activityDots,
+  leadingStatus,
   threadAgentActivity,
   type SidebarAgentActivity
 } from './sidebar-agent-activity'
 
-const VISIBLE_DOTS = 8
+function activityLabel(status: AgentListStatus, t: Translate, tool?: string): string {
+  switch (status) {
+    case 'waiting':
+      return t('unfold.activity.reply', 'Reply')
+    case 'blocked':
+    case 'permission':
+      return t('unfold.activity.review', 'Review')
+    case 'monitoring':
+      return t('unfold.projectActivity.monitoring', 'Monitoring')
+    case 'unverifiable':
+      return t('unfold.activity.stale', 'No update')
+    case 'working': {
+      const category = nativeChatToolCategory(tool ?? '')
+      if (category === 'read') {
+        return t('unfold.activity.reading', 'Reading')
+      }
+      if (category === 'fileChange') {
+        return t('unfold.activity.editing', 'Editing')
+      }
+      if (category === 'search' || category === 'webSearch' || category === 'listFiles') {
+        return t('unfold.activity.searching', 'Searching')
+      }
+      return t('unfold.projectActivity.working', 'Working')
+    }
+    case 'failed':
+    case 'unconfirmed':
+    case 'idle':
+    case 'interrupted':
+    case 'done':
+      return agentStateLabel(status, t)
+  }
+}
 
-function AgentDot({ state }: { state: AgentListStatus }): React.JSX.Element {
-  return (
-    <span
-      aria-hidden
-      data-agent-dot={state}
-      className={cn(
-        'relative inline-flex size-1.5 shrink-0 rounded-full bg-current',
-        state === 'working'
-          ? 'text-status-success'
-          : agentListStatusNeedsYou(state) || state === 'unconfirmed'
-            ? 'text-status-warning-text'
-            : state === 'failed'
-              ? 'text-destructive'
-              : 'text-muted-foreground/60'
-      )}
-    >
-      {state === 'working' && (
-        <span className="absolute -inset-0.5 rounded-full bg-current text-status-success/30 motion-safe:animate-pulse" />
-      )}
-    </span>
-  )
+export function inputCount(count: number, t: Translate): string {
+  return t('unfold.activity.needsInput', '{{count}} need input', {
+    count,
+    defaultValue_one: '{{count}} needs input'
+  })
 }
 
 function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Element {
@@ -51,7 +67,6 @@ function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Ele
   const state = agentStateLabel(agent.state, t)
   const line = (
     <>
-      <AgentDot state={agent.state} />
       <span className="min-w-0 flex-1 wrap-anywhere">{agent.name || state}</span>
       {agent.name && <span className="text-muted-foreground">{state}</span>}
     </>
@@ -81,87 +96,130 @@ function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Ele
   )
 }
 
-export function AgentActivity({
+function ActivityLabel({
   name,
-  agents
+  agents,
+  status,
+  label,
+  onOpen
 }: {
   name: string
   agents: readonly SidebarAgentActivity[]
-}): React.JSX.Element | null {
+  status: AgentListStatus
+  label: string
+  onOpen?: () => void
+}) {
   const t = useTranslate()
-  const dots = activityDots(agents).sort(
-    (a, b) => AGENT_LIST_STATUS_RANK[a.state] - AGENT_LIST_STATUS_RANK[b.state]
+  const attention = agentListStatusNeedsYou(status)
+  const button = (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={
+        onOpen
+          ? t('unfold.projectActivity.open', 'Open {{session}}', { session: label })
+          : `${t('unfold.activity.label', 'Agent activity in {{name}}', { name })} · ${label}`
+      }
+      className={cn(
+        'pointer-events-auto relative inline-flex min-h-5 min-w-0 cursor-pointer items-center gap-1 rounded-sm px-1 text-xs text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring',
+        attention && 'text-agent-question-text',
+        status === 'failed' && 'text-destructive',
+        status === 'unconfirmed' && 'text-status-warning-text',
+        onOpen && 'max-w-full flex-[0_1_auto] text-left wrap-anywhere'
+      )}
+    >
+      {attention && <CornerUpLeft aria-hidden className="size-3 shrink-0" />}
+      <span className={onOpen ? 'min-w-0' : 'whitespace-nowrap'}>{label}</span>
+    </button>
   )
-  if (!agents.length) {
-    return null
+  if (onOpen) {
+    return button
   }
-  const states = dots.length
-    ? dots.map(({ state }) => state)
-    : [agents.length === 1 ? agents[0]!.state : ('idle' as const)]
-  const counts = new Map<AgentListStatus, number>()
-  for (const state of dots.length ? states : agents.map(({ state }) => state)) {
-    counts.set(state, (counts.get(state) ?? 0) + 1)
-  }
-  const label = [
-    t('unfold.activity.label', 'Agent activity in {{name}}', { name }),
-    ...[...counts].map(([state, count]) => `${agentStateLabel(state, t)} (${count})`)
-  ].join(' · ')
-  const overflow = states.length - VISIBLE_DOTS
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          title={label}
-          className="pointer-events-auto relative inline-flex h-5 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
-        >
-          {states.slice(0, VISIBLE_DOTS).map((state, index) => (
-            <AgentDot key={dots[index]?.id ?? 'idle'} state={state} />
-          ))}
-          {overflow > 0 && (
-            <span aria-hidden className="text-3xs tabular-nums text-muted-foreground">
-              +{overflow}
-            </span>
-          )}
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{button}</PopoverTrigger>
       <PopoverContent
         side="right"
         align="start"
-        aria-label={label}
+        aria-label={name}
         scrollable
         tone="menu"
         className="w-72 max-w-[var(--radix-popover-content-available-width)]"
       >
-        <div className="p-2">
-          {(agents.length !== 1 || agents[0]?.name !== name) && (
-            <p className="px-1 pb-1 text-xs font-semibold wrap-anywhere">{name}</p>
-          )}
-          <ul>
-            {agents.map((agent) => (
-              <AgentDetails key={agent.id} agent={agent} />
-            ))}
-          </ul>
-        </div>
+        <ul className="p-2">
+          {agents.map((agent) => (
+            <AgentDetails key={agent.id} agent={agent} />
+          ))}
+        </ul>
       </PopoverContent>
     </Popover>
   )
 }
 
+export function sessionActivity(thread: SidebarThread, name: string, t: Translate) {
+  const agent = threadAgentActivity(thread, name)
+  if (!agent) {
+    return null
+  }
+  const status = leadingStatus(agent)
+  if (!status) {
+    return null
+  }
+  const tool =
+    agent.state === 'working' ? (thread.currentAgentEntry ?? thread.paneEntry)?.toolName : undefined
+  return (
+    <ActivityLabel
+      name={name}
+      agents={[agent]}
+      status={status}
+      label={activityLabel(status, t, tool)}
+    />
+  )
+}
+
 export function ThreadGroupActivity({
   name,
-  threads
+  threads,
+  onOpen
 }: {
   name: string
   threads: readonly SidebarThread[]
-}): React.JSX.Element | null {
+  onOpen?: (thread: SidebarThread) => void
+}) {
+  const t = useTranslate()
   const current = useUnifiedThreads(
     useShallow((state) => threads.map((thread) => currentThread(state, thread)))
   )
-  const agents = useMemo(
-    () => current.flatMap((thread) => threadAgentActivity(thread) ?? []),
-    [current]
-  )
-  return <AgentActivity name={name} agents={agents} />
+  const rows = current
+    .flatMap((thread) => {
+      const agent = threadAgentActivity(thread)
+      const status = agent && leadingStatus(agent)
+      return agent && status ? [{ thread, agent, status }] : []
+    })
+    .sort((a, b) => AGENT_LIST_STATUS_RANK[a.status] - AGENT_LIST_STATUS_RANK[b.status])
+  const first = rows[0]
+  if (!first) {
+    return null
+  }
+  const { thread, status } = first
+  const waiting = rows.filter((row) => agentListStatusNeedsYou(row.status)).length
+  const agents = rows.map((row) => row.agent)
+  if (waiting === 1 && onOpen) {
+    return (
+      <ActivityLabel
+        name={name}
+        agents={agents}
+        status={status}
+        label={threadRowTitle(thread, thread.worktree.displayName, t)}
+        onOpen={() => onOpen(thread)}
+      />
+    )
+  }
+  const running = rows.filter((row) => row.status === 'working').length
+  const label = waiting
+    ? inputCount(waiting, t)
+    : status === 'working'
+      ? t('unfold.activity.running', '{{total}} running', { total: running })
+      : activityLabel(status, t)
+  return <ActivityLabel name={name} agents={agents} status={status} label={label} />
 }

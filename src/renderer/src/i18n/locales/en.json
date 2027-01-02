@@ -37888,10 +37888,19 @@
   },
   "unfold": {
     "activity": {
+      "reply": "Reply",
+      "review": "Review",
+      "stale": "No update",
+      "reading": "Reading",
+      "editing": "Editing",
+      "searching": "Searching",
+      "needsInput_one": "{{count}} needs input",
+      "needsInput_other": "{{count}} need input",
+      "running": "{{total}} running",
       "label": "Agent activity in {{name}}"
     },
     "projectActivity": {
-      "title": "Live activity",
+      "title": "Activity",
       "open": "Open {{session}}",
       "attention": "Awaiting input",
       "working": "Working",
@@ -37948,6 +37957,11 @@
       "untitled": "New folder"
     },
     "sessions": {
+      "chats": "Chats",
+      "search": "Search chats",
+      "closeSearch": "Close search",
+      "noMatches": "No matching chats",
+      "other": "Other chats",
       "new": "New session in {{project}}",
       "none": "No sessions in this project yet."
     },

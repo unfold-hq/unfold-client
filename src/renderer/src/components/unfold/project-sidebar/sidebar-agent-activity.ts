@@ -7,7 +7,10 @@ import {
 import { deriveAgentChildDisplayState } from '#shared/agent-status/child-work/agent-status-child-work-display'
 import type { AgentChildWorkView } from '#shared/agent-status/child-work/agent-status-child-work-view'
 import { agentVerdictDisplayMark } from '#shared/agent-status/lifecycle/agent-main-agent-verdict'
-import type { AgentListStatus } from '#shared/agent-status/presentation/agent-list-status'
+import {
+  AGENT_LIST_STATUS_RANK,
+  type AgentListStatus
+} from '#shared/agent-status/presentation/agent-list-status'
 import type { AgentPaneThread } from '../../activity/threads/activity-thread-types'
 import type { SidebarThread } from '../../sidebar/threads/thread-record'
 
@@ -18,7 +21,7 @@ export type SidebarAgentActivity = {
   children: readonly SidebarAgentActivity[]
 }
 
-function needsActivityDot(state: AgentListStatus): boolean {
+function isActive(state: AgentListStatus): boolean {
   return state !== 'idle' && state !== 'done' && state !== 'interrupted'
 }
 
@@ -111,14 +114,18 @@ export function threadAgentActivity(
   }
 }
 
-export function activityDots(roots: readonly SidebarAgentActivity[]): SidebarAgentActivity[] {
-  const dots = new Map<string, SidebarAgentActivity>()
-  function visit(agent: SidebarAgentActivity): void {
-    if (needsActivityDot(agent.state)) {
-      dots.set(agent.id, agent)
+export function leadingStatus(agent: SidebarAgentActivity): AgentListStatus | undefined {
+  let status = isActive(agent.state) ? agent.state : undefined
+  for (const child of agent.children) {
+    const next = leadingStatus(child)
+    if (next && (!status || AGENT_LIST_STATUS_RANK[next] < AGENT_LIST_STATUS_RANK[status])) {
+      status = next
     }
-    agent.children.forEach(visit)
   }
-  roots.forEach(visit)
-  return [...dots.values()]
+  return status
+}
+
+export function sessionStatus(thread: SidebarThread): AgentListStatus | undefined {
+  const agent = threadAgentActivity(thread)
+  return agent ? leadingStatus(agent) : undefined
 }

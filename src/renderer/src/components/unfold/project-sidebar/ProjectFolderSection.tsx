@@ -43,6 +43,7 @@ export function ProjectFolderSection({
   folder,
   folders,
   onMove,
+  onOpen,
   onStart,
   onNew,
   threads,
@@ -58,6 +59,7 @@ export function ProjectFolderSection({
   projectKey: string
   folder: ProjectFolder
   folders: readonly ProjectFolder[]
+  onOpen: (thread: SidebarThread) => void
   onMove: (target: string | null) => void
   onStart: (surface: 'chat' | 'terminal') => void
   onNew: () => void
@@ -126,7 +128,7 @@ export function ProjectFolderSection({
         <ContextMenuTrigger asChild>
           <div
             data-glide-key={folder.id}
-            className="group/folder flex h-6.5 items-center gap-1.5 rounded-lg px-2 text-[13px] text-foreground/85 hover:text-foreground"
+            className="group/folder relative flex min-h-8 flex-wrap items-center gap-x-1.5 rounded-lg pr-8 pl-2 text-[13px] text-foreground/85 hover:text-foreground"
           >
             {naming ? (
               <>
@@ -162,7 +164,7 @@ export function ProjectFolderSection({
                     foldProjectFolder(projectKey, folder.id, open)
                   }}
                   onDoubleClick={() => onNamingChange(true)}
-                  className="active:bg-worktree-sidebar-accent flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
+                  className="active:bg-worktree-sidebar-accent flex min-h-8 min-w-0 flex-[1_1_6rem] cursor-pointer items-center gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
                 >
                   <ChevronRight
                     className={cn(
@@ -171,13 +173,12 @@ export function ProjectFolderSection({
                     )}
                   />
                   <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate font-medium">{folder.name}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere font-medium">{folder.name}</span>
                   {showMark ? <ThreadMarkGlyph mark={mark} quiet /> : null}
-                  <span className="text-3xs tabular-nums text-muted-foreground">
-                    {threads.length || null}
-                  </span>
                 </button>
-                {showActivity && <ThreadGroupActivity name={folder.name} threads={threads} />}
+                {!open && showActivity && (
+                  <ThreadGroupActivity name={folder.name} threads={threads} onOpen={onOpen} />
+                )}
                 <DropdownMenu
                   onOpenChange={(shown) => {
                     if (shown) {
@@ -191,7 +192,7 @@ export function ProjectFolderSection({
                       aria-label={t('unfold.folders.actions', 'Create in {{name}}', {
                         name: folder.name
                       })}
-                      className="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent focus-visible:ring-2 [@media(hover:hover)]:opacity-0 group-hover/folder:opacity-100 group-focus-within/folder:opacity-100 data-[state=open]:opacity-100"
+                      className="absolute top-1 right-1 flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-worktree-sidebar-accent focus-visible:ring-2 [@media(hover:hover)]:opacity-0 group-hover/folder:opacity-100 group-focus-within/folder:opacity-100 data-[state=open]:opacity-100"
                     >
                       <Plus className="size-3.5" />
                     </button>
@@ -261,7 +262,7 @@ export function ProjectFolderSection({
       </ContextMenu>
       <CollapsePresence value={open ? children : null}>
         {(render) => (
-          <div className="ml-3.25 border-l border-worktree-sidebar-section-divider pl-1.5">
+          <div className="ml-6 border-l border-worktree-sidebar-section-divider pl-1.5">
             {!hasChildren && threads.length === 0 ? (
               <p className="px-2 pb-1.5 text-xs text-muted-foreground">
                 {t('unfold.folders.empty', 'Drag a session here.')}

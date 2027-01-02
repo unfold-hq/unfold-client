@@ -1,6 +1,10 @@
 # De projectleider in Unfold Desktop
 
-Kies links een project en open **Project lead** boven de chats. Bij meerdere servers zie je ook de servernaam naast het project. Met **My attention** boven de projectlijst vind je projecten waar werk of een chat op je wacht. Het getal naast die knop telt projecten. Zonder serververbinding zie je er alleen lokale chats.
+Klik linksboven op de projectnaam om van project te wisselen. Bij meerdere servers staan de projecten per server bij elkaar. Boven de lijst vind je de actieve agents en **My attention**. Het getal bij **My attention** telt projecten waar werk of een chat op je wacht. Zonder serververbinding zie je er alleen lokale chats.
+
+Naast de projectnaam staat **Project lead**. In een smalle zijbalk herken je die knop aan het kompas. Onder **Chats** staan eerst je mappen en daarna de losse gesprekken. Met het vergrootglas zoek je op titel, ook in ingeklapte mappen en afgeronde gesprekken. Druk op Enter om het eerste resultaat te openen of op Escape om terug te gaan.
+
+**Reply** vraagt om een antwoord en **Review** om een beoordeling. Als één chat in een ingeklapte map op je wacht, open je die direct via de naam naast de pijl. **No update** betekent dat de actuele status onbekend is. Onder **Activity** onderaan zie je per project welke chats op je wachten, welke bezig zijn en van welke een recente update ontbreekt.
 
 ## Begin met één gesprek
 
@@ -69,7 +73,7 @@ Standaard leest de AI per gekozen chat maximaal 8.000 tekens uit de laatste 32 g
 
 ## Start een chat vanuit eerdere gesprekken
 
-Kies in de projectkop het pijltje naast **+** en vervolgens **New chat from…**. Met **Select chats** kun je ook eerst gesprekken aanvinken in de zijbalk. Je vindt die actie ook via een rechtsklik op een chat. De gewone plus blijft een lege sessie openen.
+Kies bij **Chats** het pijltje naast **+** en vervolgens **New chat from…**. Met **Select chats** kun je ook eerst gesprekken aanvinken in de zijbalk. Je vindt die actie ook via een rechtsklik op een chat. De gewone plus blijft een lege sessie openen.
 
 1. Beschrijf wat je wilt meenemen. Zoek op chattitel of map en kies maximaal zes gesprekken. Je selectie blijft bovenaan staan tijdens het zoeken.
 2. Geef eventueel per gesprek een aparte instructie. Met **Suggest with Project lead** zoek je lokaal aanvullende gesprekken. Dezelfde grenzen voor fragmenten en modelkosten als bij **Ask chats** gelden hier.

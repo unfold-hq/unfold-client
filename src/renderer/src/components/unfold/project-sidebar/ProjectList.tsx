@@ -46,6 +46,7 @@ const askByItsShownName = (repo: Repo): void =>
 
 /** Every project on one line, with the one thing in it that asks for the user. */
 export function ProjectList({
+  children,
   projects,
   more,
   selectedKey,
@@ -56,6 +57,7 @@ export function ProjectList({
   groupDialogs,
   onOpen
 }: {
+  children: React.ReactNode
   projects: readonly SidebarProject[]
   more: readonly SidebarProject[]
   selectedKey: string | undefined
@@ -125,6 +127,7 @@ export function ProjectList({
       data-project-list=""
       className="worktree-sidebar-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-1.5"
     >
+      {children}
       {projects.map((project, index) => {
         const { heading, group, key, unfold } = project
         const label = projectNameOf(project) ?? t('startPage.noProject', 'No project')

@@ -11,14 +11,13 @@ import {
 } from 'react'
 import { useChatSources } from './chat-sources'
 import type { ChatSeed } from './ChatFrom'
-import { ProjectChatSources, ChatFromMenu, SelectChat } from './ProjectChatSources'
+import { ProjectChatSources, SelectChat } from './ProjectChatSources'
 import { useLeadConnection } from './ProjectLeadConversation'
 import { ContextMenuItem } from '@/components/ui/context-menu'
-import { LeadRow } from './ProjectLead'
-import { ListChecks, ChevronRight, FolderPlus, Plus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ProjectChatToolbar } from './ProjectChatToolbar'
+import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
+import { ListChecks, ChevronRight } from 'lucide-react'
 import { CollapsePresence } from '@/components/ui/collapse'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
@@ -37,8 +36,7 @@ import { PendingWorktreeRow } from '../../sidebar/worktree-list/rows/PendingWork
 import { ticketOfSession } from '../session-tickets'
 import { FolderMenuItems } from './FolderMenuItems'
 import { NoFolderYet } from './NoFolderYet'
-import { AgentActivity, ThreadGroupActivity } from './SidebarAgentActivity'
-import { threadAgentActivity } from './sidebar-agent-activity'
+import { sessionActivity } from './SidebarAgentActivity'
 import { ProjectFolderSection } from './ProjectFolderSection'
 import { ProjectActivity } from './ProjectActivity'
 import { startInFolder } from './start-in-folder'
@@ -61,7 +59,6 @@ import {
 } from './project-rows'
 import { SessionTicketMark } from './SessionTicketMark'
 import { useSessionDrag, useSessionDrop } from './session-drag'
-import { startInProject } from './use-open-project'
 import { useRowGlide } from './use-row-glide'
 import { useSessionTicketKeys } from './use-session-ticket-keys'
 
@@ -124,6 +121,7 @@ function ProjectSessions({
   scrollerRef: Ref<HTMLDivElement>
 }): React.JSX.Element {
   const t = useTranslate()
+  const [search, setSearch] = useState<string | null>(null)
   const [seed, from] = useState<ChatSeed | null>(null)
   const [selection, select] = useState<string[] | null>(null)
   const [naming, setNaming] = useState<string | null>(null)
@@ -154,10 +152,12 @@ function ProjectSessions({
     () => projectSessionTree(own.folders, { byFolder, loose }),
     [own.folders, byFolder, loose]
   )
-  const projectThreads = useMemo(
-    () => [...project.threads, ...aside.snoozed].map(({ thread }) => thread),
-    [project.threads, aside.snoozed]
-  )
+  const query = search?.trim().toLocaleLowerCase()
+  const matches = query
+    ? contextProject.threads.filter(({ thread }) =>
+        threadRowTitle(thread, thread.worktree.displayName, t).toLocaleLowerCase().includes(query)
+      )
+    : null
   useRowGlide(listRef, tree.order)
   const switching = useSessionSwitch(frontKey)
   useSessionTicketKeys(project.key, project.threads, records)
@@ -165,6 +165,7 @@ function ProjectSessions({
   const place = (keys: readonly string[], folderId: string | null): void =>
     placeSession(project.key, keys, folderId)
   const newFolder = (keys?: readonly string[], parentId?: string): void => {
+    setSearch(null)
     desktopAction('folder_create', project.unfold?.server)()
     setNaming(
       addProjectFolder(project.key, t('unfold.folders.untitled', 'New folder'), keys?.[0], parentId)
@@ -178,7 +179,7 @@ function ProjectSessions({
     const keys = sessionKeysOf(line.thread, records)
     const folderId = keys.map((key) => own.placed[key]).find(Boolean) ?? null
     const folderPath =
-      line.archived && folderId
+      (line.archived || matches) && folderId
         ? ancestry(own.folders, folderId)
             .map((folder) => folder.name)
             .join(' / ')
@@ -206,15 +207,13 @@ function ProjectSessions({
             } else {
               switching.current = { key: line.key, finish }
             }
+            setSearch(null)
             actions.open(line.thread)
           }}
           selected={line.key === frontKey}
           revealed={line.key === revealedKey}
           view={line.thread.worktree.isMainWorktree ? shortView : view}
-          renderActivity={(thread, title) => {
-            const agent = threadAgentActivity(thread, title)
-            return agent && <AgentActivity name={title} agents={[agent]} />
-          }}
+          renderActivity={(thread, title) => sessionActivity(thread, title, t)}
           about={
             ticket && {
               mark: <SessionTicketMark ticket={ticket} />,
@@ -260,6 +259,7 @@ function ProjectSessions({
         onMove={(target) => moveProjectFolder(project.key, folder.id, target)}
         records={records}
         showActivity={view.status}
+        onOpen={actions.open}
         naming={naming === folder.id}
         onNamingChange={(on) => setNaming(on ? folder.id : null)}
         onDropSession={(keys) => place(keys, folder.id)}
@@ -278,32 +278,17 @@ function ProjectSessions({
     !project.others.some(({ kind }) => kind === 'pending' || project.key === NO_PROJECT)
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-project-sessions={project.key}>
-      <div className="group/project-sessions flex h-8 shrink-0 items-center gap-0.5 pr-2 pl-3.5">
-        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground/80">
-          {label}
-        </span>
-        {view.status && <ThreadGroupActivity name={label} threads={projectThreads} />}
-        {lacksFolder(project) ? null : (
-          <>
-            <HeadingButton
-              label={t('unfold.folders.new', 'New folder')}
-              onClick={() => newFolder()}
-              icon={<FolderPlus className="size-3.5" />}
-            />
-            <HeadingButton
-              label={t('unfold.sessions.new', 'New session in {{project}}', { project: label })}
-              onClick={() => startInProject(project)}
-              icon={<Plus className="size-3.5" />}
-            />
-            {project.key !== NO_PROJECT && <ChatFromMenu select={select} from={from} />}
-          </>
-        )}
-      </div>
-      {project.key !== NO_PROJECT && <LeadRow project={project} />}
-      {project.key !== NO_PROJECT && (
-        <ProjectActivity name={label} repoIds={project.repoIds} onOpen={actions.open} />
-      )}
-
+      <ProjectChatToolbar
+        project={project}
+        label={label}
+        search={search}
+        setSearch={setSearch}
+        first={matches?.[0]}
+        open={actions.open}
+        newFolder={newFolder}
+        select={select}
+        from={from}
+      />
       <ProjectChatSources
         key={seed ? JSON.stringify([seed.question, seed.sources.map((row) => row.key)]) : 'closed'}
         links={links}
@@ -324,93 +309,100 @@ function ProjectSessions({
         className="worktree-sidebar-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-2"
       >
         <div ref={listRef}>
-          {renderFolders()}
-          <div
-            {...drop.handlers}
-            data-unfold-sessions=""
-            className={cn(
-              'rounded-lg transition-colors duration-150 motion-reduce:transition-none',
-              own.folders.length > 0 && 'min-h-6 pt-1',
-              drop.over && 'bg-worktree-sidebar-accent/60'
-            )}
-          >
-            {project.others.map((line) =>
-              line.kind === 'pending' ? (
-                <div key={line.key} className="pb-1">
-                  <PendingWorktreeRow
-                    layout="threads"
-                    creationId={line.creationId}
-                    repoName={label}
-                  />
-                </div>
-              ) : line.kind === 'workspace' && project.key === NO_PROJECT ? (
-                <ThreadListWorkspaceRow
-                  wslMark={null}
-                  key={line.key}
-                  worktree={line.worktree}
-                  repo={undefined}
-                  namesHomeHosts={namesHomeHosts}
-                  selected={false}
-                  revealed={line.key === revealedKey}
-                  ungrouped
-                />
-              ) : null
-            )}
-            {loose.map(renderThread)}
-          </div>
+          {matches ? (
+            matches.length ? (
+              matches.map(renderThread)
+            ) : (
+              <p className="px-2 py-1 text-xs text-muted-foreground">
+                {t('unfold.sessions.noMatches', 'No matching chats')}
+              </p>
+            )
+          ) : (
+            <>
+              {renderFolders()}
+              <div
+                {...drop.handlers}
+                data-unfold-sessions=""
+                className={cn(
+                  'rounded-lg transition-colors duration-150 motion-reduce:transition-none',
+                  own.folders.length > 0 && 'min-h-6 pt-1',
+                  drop.over && 'bg-worktree-sidebar-accent/60'
+                )}
+              >
+                {project.others.map((line) =>
+                  line.kind === 'pending' ? (
+                    <div key={line.key} className="pb-1">
+                      <PendingWorktreeRow
+                        layout="threads"
+                        creationId={line.creationId}
+                        repoName={label}
+                      />
+                    </div>
+                  ) : line.kind === 'workspace' && project.key === NO_PROJECT ? (
+                    <ThreadListWorkspaceRow
+                      wslMark={null}
+                      key={line.key}
+                      worktree={line.worktree}
+                      repo={undefined}
+                      namesHomeHosts={namesHomeHosts}
+                      selected={false}
+                      revealed={line.key === revealedKey}
+                      ungrouped
+                    />
+                  ) : null
+                )}
+                {own.folders.length > 0 && loose.length > 0 && (
+                  <h3 className="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground">
+                    {t('unfold.sessions.other', 'Other chats')}
+                  </h3>
+                )}
+                {loose.map(renderThread)}
+              </div>
+            </>
+          )}
         </div>
-        {lacksFolder(project) && project.unfold ? (
-          <NoFolderYet unfold={project.unfold} />
-        ) : isEmpty ? (
-          <p className="px-2 py-1 text-xs text-muted-foreground">
-            {t('unfold.sessions.none', 'No sessions in this project yet.')}
-          </p>
-        ) : null}
-        <AsideSection
-          foldKey={SNOOZED_GROUP_KEY}
-          title={t('threads.snooze.section', 'Snoozed')}
-          open={visible && folds.has(SNOOZED_GROUP_KEY)}
-          lines={aside.snoozed}
-          renderThread={renderThread}
-        />
-        <AsideSection
-          foldKey={ARCHIVED_GROUP_KEY}
-          title={t('threads.done', 'Resolved')}
-          open={visible && folds.has(ARCHIVED_GROUP_KEY)}
-          lines={aside.done}
-          renderThread={renderThread}
-        />
+        {!matches && (
+          <>
+            {lacksFolder(project) && project.unfold ? (
+              <NoFolderYet unfold={project.unfold} />
+            ) : isEmpty ? (
+              <p className="px-2 py-1 text-xs text-muted-foreground">
+                {t('unfold.sessions.none', 'No sessions in this project yet.')}
+              </p>
+            ) : null}
+            <AsideSection
+              foldKey={SNOOZED_GROUP_KEY}
+              title={t('threads.snooze.section', 'Snoozed')}
+              open={visible && folds.has(SNOOZED_GROUP_KEY)}
+              lines={aside.snoozed}
+              renderThread={renderThread}
+            />
+            <AsideSection
+              foldKey={ARCHIVED_GROUP_KEY}
+              title={t('threads.done', 'Resolved')}
+              open={visible && folds.has(ARCHIVED_GROUP_KEY)}
+              lines={aside.done}
+              renderThread={renderThread}
+            />
+          </>
+        )}
       </div>
+      {project.key !== NO_PROJECT && (
+        <ProjectActivity
+          name={label}
+          repoIds={project.repoIds}
+          onOpen={actions.open}
+          folderPath={(thread) => {
+            const id = sessionKeysOf(thread, records)
+              .map((key) => own.placed[key])
+              .find(Boolean)
+            return ancestry(own.folders, id)
+              .map((folder) => folder.name)
+              .join(' / ')
+          }}
+        />
+      )}
     </div>
-  )
-}
-
-function HeadingButton({
-  label,
-  icon,
-  onClick
-}: {
-  label: string
-  icon: ReactNode
-  onClick: () => void
-}): React.JSX.Element {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost-muted"
-          size="icon-xs"
-          aria-label={label}
-          onClick={onClick}
-        >
-          {icon}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
   )
 }
 
