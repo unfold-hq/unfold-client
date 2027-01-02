@@ -1,5 +1,5 @@
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useShallow } from '@/store/shallow'
@@ -94,12 +94,19 @@ export function UnifiedThreadRow({
   /** What the session works on: it names one without a name yet, and its place stands in for the workspace. */
   about?: { mark: ReactNode; title: string; place?: ReactNode }
   moreMenuItems?: ReactNode
-  renderActivity?: (thread: SidebarThread, title: string) => ReactNode
+  renderActivity?: (
+    thread: SidebarThread,
+    title: string,
+    disclosure: { id: string; expanded: boolean; toggle: () => void }
+  ) => { indicator: ReactNode; details?: ReactNode } | undefined
 }): React.JSX.Element {
   const t = useTranslate()
   const [contextOpen, setContextOpen] = useState(false)
   const [snoozeOpen, setSnoozeOpen] = useState(false)
   const menuOpen = contextOpen || snoozeOpen
+  const activityId = useId()
+  const [activityChoice, setActivityChoice] = useState<boolean>()
+  const activityExpanded = activityChoice ?? selected
   const selectRow = useShallow((state: UnifiedThreads) => {
     const record = state.records.get(listed.paneKey)
     return {
@@ -148,8 +155,15 @@ export function UnifiedThreadRow({
     quiet && !archived && (facts.mark === 'working' || facts.mark === 'monitoring')
   const namesProject = archived || snoozed || view.threadGroupBy !== 'repo'
   const mark = archived || snoozed ? undefined : rowMark(thread, facts.mark, view.status)
-  const activity = view.status && !archived ? renderActivity?.(thread, facts.title) : undefined
-  const visibleMark = markWithActivity(mark, activity)
+  const activity =
+    view.status && !archived
+      ? renderActivity?.(thread, facts.title, {
+          id: activityId,
+          expanded: activityExpanded,
+          toggle: () => setActivityChoice(!activityExpanded)
+        })
+      : undefined
+  const visibleMark = markWithActivity(mark, activity?.indicator)
   // Without statuses, unread is the only mark, and it does not stand in for the time.
   const state = (
     <ThreadMarkSwap mark={mark}>
@@ -215,11 +229,12 @@ export function UnifiedThreadRow({
               ) : (
                 state
               )}
-              {activity}
+              {activity?.indicator}
             </span>
           }
         />
       </ThreadRowFrame>
+      {activity?.details}
     </div>
   )
   return (

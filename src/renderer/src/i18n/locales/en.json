@@ -37897,7 +37897,12 @@
       "needsInput_one": "{{count}} needs input",
       "needsInput_other": "{{count}} need input",
       "running": "{{total}} running",
-      "label": "Agent activity in {{name}}"
+      "agents_one": "{{count}} agent",
+      "agents_other": "{{count}} agents",
+      "label": "Agent activity in {{name}}",
+      "openAgent": "Open {{name}}",
+      "openUnnamedAgent": "Open agent",
+      "finishedAgents": "Finished agents ({{value0}})"
     },
     "projectActivity": {
       "title": "Activity",

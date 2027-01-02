@@ -4,6 +4,8 @@ Klik linksboven op de projectnaam om van project te wisselen. Bij meerdere serve
 
 Naast de projectnaam staat **Project lead**. In een smalle zijbalk herken je die knop aan het kompas. Onder **Chats** staan eerst je mappen en daarna de losse gesprekken. Via het pijltje naast **+** maak je met **New folder** een map aan. Met het vergrootglas zoek je op titel, ook in ingeklapte mappen en afgeronde gesprekken. Druk op Enter om het eerste resultaat te openen of op Escape om terug te gaan.
 
+Met het pijltje naast de status van een chat zie je welke agents eraan werken. Klap een agent uit om zijn subtaken te zien. Klik op een agent met een eigen gesprek om dat te openen. Klik op de oorspronkelijke chat om terug te gaan. Afgeronde agents staan onder **Finished agents**.
+
 **Reply** vraagt om een antwoord en **Review** om een beoordeling. Als één chat in een ingeklapte map op je wacht, open je die chat direct via **Reply** of **Review** rechts van de map. In een brede zijbalk staat daar de chattitel. **No update** betekent dat de actuele status onbekend is. Onder **Activity** onderaan zie je per project welke chats op je wachten, welke bezig zijn en van welke een recente update ontbreekt.
 
 ## Begin met één gesprek

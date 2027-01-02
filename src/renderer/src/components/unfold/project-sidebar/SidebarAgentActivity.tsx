@@ -1,4 +1,5 @@
-import { ChevronRight, CornerUpLeft } from 'lucide-react'
+import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
+import { ArrowUpRight, ChevronRight, CornerUpLeft } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { nativeChatToolCategory } from '#shared/native-chat/tools/native-chat-tool-icon'
 import { threadRowTitle } from '../../sidebar/threads/unified/thread-list-title'
@@ -62,51 +63,154 @@ export function inputCount(count: number, t: Translate): string {
   })
 }
 
-function AgentDetails({ agent }: { agent: SidebarAgentActivity }): React.JSX.Element {
+type OpenActivityAgent = (destination: NonNullable<SidebarAgentActivity['destination']>) => void
+
+function AgentDetails({
+  agent,
+  onOpen
+}: {
+  agent: SidebarAgentActivity
+  onOpen?: OpenActivityAgent
+}): React.JSX.Element {
   const t = useTranslate()
-  const state = agentStateLabel(agent.state, t)
+  const status = leadingStatus(agent) ?? agent.state
+  const state = activityLabel(status, t)
   const line = (
     <>
-      <span className="min-w-0 flex-1 wrap-anywhere">{agent.name || state}</span>
-      {agent.name && <span className="text-muted-foreground">{state}</span>}
+      <span className="min-w-0 flex-[1_1_min-content] wrap-anywhere">{agent.name || state}</span>
+      {agent.name && (
+        <span
+          className={cn(
+            'ml-auto text-muted-foreground',
+            agentListStatusNeedsYou(status) && 'text-agent-question-text',
+            status !== agent.state && '[[open]>summary>&]:hidden'
+          )}
+        >
+          {state}
+        </span>
+      )}
+      {agent.name && status !== agent.state && (
+        <span className="ml-auto hidden text-muted-foreground [[open]>summary>&]:inline">
+          {activityLabel(agent.state, t)}
+        </span>
+      )}
     </>
   )
-  const lineClass = 'flex min-h-6 items-center gap-2 rounded-sm px-1 py-0.5 text-xs'
+  const lineClass = 'flex min-h-6 flex-wrap items-center gap-x-1.5 rounded-sm px-1 py-0.5 text-xs'
+  const destination = agent.destination
+  const open = destination && onOpen ? () => onOpen(destination) : undefined
+  const openLabel = agent.name
+    ? t('unfold.activity.openAgent', 'Open {{name}}', { name: agent.name })
+    : t('unfold.activity.openUnnamedAgent', 'Open agent')
   return (
-    <li>
+    <li className="relative">
       {agent.children.length ? (
-        <details className="group/agent-details">
-          <summary className={cn(lineClass, 'cursor-pointer [&::-webkit-details-marker]:hidden')}>
+        <details>
+          <summary
+            className={cn(
+              lineClass,
+              'cursor-pointer list-none hover:bg-accent [&::-webkit-details-marker]:hidden',
+              open && 'pe-7'
+            )}
+          >
             <ChevronRight
               aria-hidden="true"
-              className="size-3 shrink-0 text-muted-foreground group-open/agent-details:rotate-90"
+              className="size-3 shrink-0 text-muted-foreground [[open]>summary>&]:rotate-90"
             />
             {line}
           </summary>
-          <ul className="ml-2 border-l border-border pl-2">
+          <ul className="ms-2 border-s border-worktree-sidebar-section-divider ps-1">
             {agent.children.map((child) => (
-              <AgentDetails key={child.id} agent={child} />
+              <AgentDetails key={child.id} agent={child} onOpen={onOpen} />
             ))}
           </ul>
         </details>
+      ) : open ? (
+        <button
+          type="button"
+          className={cn(lineClass, 'w-full ps-2 text-start hover:bg-accent')}
+          onClick={open}
+        >
+          {line}
+        </button>
       ) : (
-        <div className={cn(lineClass, 'pl-6')}>{line}</div>
+        <div className={cn(lineClass, 'ps-2')}>{line}</div>
+      )}
+      {open && agent.children.length > 0 && (
+        <button
+          type="button"
+          aria-label={openLabel}
+          title={openLabel}
+          onClick={open}
+          className="absolute end-0 top-0 flex size-6 items-center justify-center rounded-sm hover:bg-accent"
+        >
+          <ArrowUpRight className="size-3" aria-hidden />
+        </button>
       )}
     </li>
   )
 }
+
+function SessionAgentBranches({
+  agents,
+  id,
+  expanded,
+  onOpen
+}: {
+  agents: readonly SidebarAgentActivity[]
+  id: string
+  expanded: boolean
+  onOpen: OpenActivityAgent
+}): React.JSX.Element {
+  const t = useTranslate()
+  const finished = agents.filter((agent) => agent.state === 'done' && !agent.children.length)
+  return (
+    <div
+      id={id}
+      hidden={!expanded}
+      className="ms-2 border-s border-worktree-sidebar-section-divider ps-1 pt-0.5"
+    >
+      <ul>
+        {agents
+          .filter((agent) => !finished.includes(agent))
+          .map((agent) => (
+            <AgentDetails key={agent.id} agent={agent} onOpen={onOpen} />
+          ))}
+      </ul>
+      {finished.length > 0 && (
+        <details className="group/finished">
+          <summary className="flex min-h-6 cursor-pointer list-none items-center gap-2 rounded-sm px-1 text-xs text-muted-foreground hover:bg-accent">
+            <ChevronRight className="size-3 group-open/finished:rotate-90" aria-hidden />
+            {t('unfold.activity.finishedAgents', 'Finished agents ({{value0}})', {
+              value0: finished.length
+            })}
+          </summary>
+          <ul className="ms-2 border-s border-worktree-sidebar-section-divider ps-1">
+            {finished.map((agent) => (
+              <AgentDetails key={agent.id} agent={agent} onOpen={onOpen} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  )
+}
+
+type Disclosure = { id: string; expanded: boolean; toggle: () => void }
 
 function ActivityLabel({
   name,
   agents,
   status,
   label,
+  disclosure,
   onOpen
 }: {
   name: string
   agents: readonly SidebarAgentActivity[]
   status: AgentListStatus
   label: string
+  disclosure?: Disclosure
   onOpen?: () => void
 }) {
   const t = useTranslate()
@@ -114,7 +218,9 @@ function ActivityLabel({
   const button = (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={onOpen ?? disclosure?.toggle}
+      aria-expanded={disclosure?.expanded}
+      aria-controls={disclosure?.id}
       aria-label={
         onOpen
           ? t('unfold.projectActivity.open', 'Open {{session}}', { session: label })
@@ -137,9 +243,15 @@ function ActivityLabel({
       ) : (
         <span className="whitespace-nowrap">{label}</span>
       )}
+      {disclosure && (
+        <ChevronRight
+          className={cn('size-3 shrink-0', disclosure.expanded && 'rotate-90')}
+          aria-hidden
+        />
+      )}
     </button>
   )
-  if (onOpen) {
+  if (onOpen || disclosure) {
     return button
   }
   return (
@@ -163,25 +275,80 @@ function ActivityLabel({
   )
 }
 
-export function sessionActivity(thread: SidebarThread, name: string, t: Translate) {
-  const agent = threadAgentActivity(thread, name)
-  if (!agent) {
-    return null
-  }
-  const status = leadingStatus(agent)
-  if (!status) {
-    return null
-  }
+function SessionIndicator({
+  thread,
+  agent,
+  status,
+  disclosure
+}: {
+  thread: SidebarThread
+  agent: SidebarAgentActivity
+  status: AgentListStatus | undefined
+  disclosure?: Disclosure
+}) {
+  const t = useTranslate()
   const tool =
     agent.state === 'working' ? (thread.currentAgentEntry ?? thread.paneEntry)?.toolName : undefined
+  const count = agent.children.length
+  const shown = disclosure?.expanded && status !== undefined ? agent.state : status
+  const label = shown
+    ? activityLabel(shown, t, tool)
+    : t('unfold.activity.agents', '{{count}} agents', {
+        count,
+        defaultValue_one: '{{count}} agent'
+      })
   return (
     <ActivityLabel
-      name={name}
+      name={agent.name}
       agents={[agent]}
-      status={status}
-      label={activityLabel(status, t, tool)}
+      status={shown ?? agent.state}
+      label={label}
+      disclosure={disclosure}
     />
   )
+}
+
+export function renderSessionAgentActivity(
+  thread: SidebarThread,
+  title: string,
+  disclosure: Disclosure,
+  open: (thread: SidebarThread) => void
+) {
+  const agent = threadAgentActivity(thread, title)
+  if (!agent) {
+    return undefined
+  }
+  const status = leadingStatus(agent)
+  if (!status && !agent.children.length) {
+    return undefined
+  }
+  return {
+    indicator: (
+      <SessionIndicator
+        thread={thread}
+        agent={agent}
+        status={status}
+        disclosure={agent.children.length ? disclosure : undefined}
+      />
+    ),
+    details: agent.children.length ? (
+      <SessionAgentBranches
+        agents={agent.children}
+        id={disclosure.id}
+        expanded={disclosure.expanded}
+        onOpen={({ paneKey, agentId }) => {
+          const target =
+            paneKey === thread.paneKey
+              ? thread
+              : thread.waitingWorkers?.find((worker) => worker.paneKey === paneKey)
+          if (target) {
+            open(target)
+            openNativeChatSubagent(paneKey, agentId)
+          }
+        }}
+      />
+    ) : undefined
+  }
 }
 
 export function ThreadGroupActivity({

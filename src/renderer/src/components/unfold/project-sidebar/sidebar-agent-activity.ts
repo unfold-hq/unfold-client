@@ -18,6 +18,7 @@ export type SidebarAgentActivity = {
   id: string
   name: string
   state: AgentListStatus
+  destination?: { paneKey: string; agentId: string }
   children: readonly SidebarAgentActivity[]
 }
 
@@ -28,10 +29,11 @@ function isActive(state: AgentListStatus): boolean {
 function childAgents(
   rows: readonly AgentChildRowModel[],
   pane: string,
-  byId: ReadonlyMap<string, AgentChildWorkView>
+  byId: ReadonlyMap<string, AgentChildWorkView>,
+  navigable: boolean
 ): SidebarAgentActivity[] {
   return rows.flatMap((row) => {
-    const children = childAgents(row.owned, pane, byId)
+    const children = childAgents(row.owned, pane, byId, navigable)
     const source = byId.get(row.id)
     const state =
       source && row.displayState !== 'unverifiable'
@@ -43,6 +45,9 @@ function childAgents(
             id: `${pane}\0${row.id}`,
             name: [row.name, row.idSuffix].filter(Boolean).join(' · '),
             state,
+            ...(navigable && row.providerId
+              ? { destination: { paneKey: pane, agentId: row.providerId } }
+              : {}),
             children
           }
         ]
@@ -76,7 +81,12 @@ function paneActivity(
         current ??
         (entry?.state === 'done' ? 'done' : 'idle'))
   const byId = new Map(liveEntry?.children?.map((child) => [child.id, child]))
-  return { id: thread.paneKey, name, state, children: childAgents(rows, thread.paneKey, byId) }
+  return {
+    id: thread.paneKey,
+    name,
+    state,
+    children: childAgents(rows, thread.paneKey, byId, liveEntry?.structuredHostOwned === true)
+  }
 }
 
 export function threadAgentActivity(

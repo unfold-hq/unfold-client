@@ -1,3 +1,4 @@
+import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 import { useSessionScroll, useSessionSwitch } from './use-session-list'
 import { desktopAction } from '../desktop-measurements'
 import {
@@ -36,7 +37,7 @@ import { PendingWorktreeRow } from '../../sidebar/worktree-list/rows/PendingWork
 import { ticketOfSession } from '../session-tickets'
 import { FolderMenuItems } from './FolderMenuItems'
 import { NoFolderYet } from './NoFolderYet'
-import { sessionActivity } from './SidebarAgentActivity'
+import { renderSessionAgentActivity } from './SidebarAgentActivity'
 import { ProjectFolderSection } from './ProjectFolderSection'
 import { ProjectActivity } from './ProjectActivity'
 import { startInFolder } from './start-in-folder'
@@ -187,6 +188,18 @@ function ProjectSessions({
     if (selection && !line.archived && !line.snoozed && !line.thread.plainTerminal) {
       return <SelectChat key={line.key} selection={selection} select={select} line={line} />
     }
+    const open = (target: ThreadLine['thread']) => {
+      switching.current?.finish('cancelled')
+      const finish = desktopAction('session', project.unfold?.server)
+      if (line.key === frontKey) {
+        finish()
+        switching.current = null
+      } else {
+        switching.current = { key: line.key, finish }
+      }
+      setSearch(null)
+      actions.open(target)
+    }
     const ticket = ticketOfSession(tickets, keys, line.thread.worktree.id)
     return (
       <SessionRow key={line.key} rowKey={line.key} projectKey={project.key} sessionKeys={keys}>
@@ -199,21 +212,15 @@ function ProjectSessions({
           namesHomeHosts={namesHomeHosts}
           actions={actions}
           onSelectThread={() => {
-            switching.current?.finish('cancelled')
-            const finish = desktopAction('session', project.unfold?.server)
-            if (line.key === frontKey) {
-              finish()
-              switching.current = null
-            } else {
-              switching.current = { key: line.key, finish }
-            }
-            setSearch(null)
-            actions.open(line.thread)
+            openNativeChatSubagent(line.thread.paneKey, null)
+            open(line.thread)
           }}
           selected={line.key === frontKey}
           revealed={line.key === revealedKey}
           view={line.thread.worktree.isMainWorktree ? shortView : view}
-          renderActivity={(thread, title) => sessionActivity(thread, title, t)}
+          renderActivity={(thread, title, disclosure) =>
+            renderSessionAgentActivity(thread, title, disclosure, open)
+          }
           about={
             ticket && {
               mark: <SessionTicketMark ticket={ticket} />,
