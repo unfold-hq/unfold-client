@@ -118,9 +118,23 @@ The plugin host reports `host-key` for the local Mac key and `os-keyring` for a 
 
 ## Tell people about a new version
 
-On Apple silicon, the packaged client in `/Applications/Unfold.app` checks [published releases](https://github.com/unfold-hq/unfold-client/releases) at startup and hourly. It includes alpha, beta and RC builds. It downloads the ARM64 ZIP, checks GitHub’s SHA-256 digest, the bundle identity, version, code signature and terminal protocol. Ad hoc signatures check integrity without identifying a publisher. The app asks before reopening. Choosing Later defers the prompt for a day. Active local agents and work owned by the app delay the restart. A manual check can confirm the download while work is active. With background checks enabled, Unfold checks again in five minutes. It keeps the verified ZIP and removes the temporary app bundle. If cleanup fails, it logs a warning and tries again the next time it prepares an update. Normal quit preserves the terminal daemon. Canceling quit discards the pending installation. The previous bundle stays in the profile’s `mac-releases` directory until the next update is prepared. Disable background checks in Settings → General. Older clients need a one-time installation of a build with this feature.
+Packaged Desktop checks [published releases](https://github.com/unfold-hq/unfold-client/releases) at startup and hourly. It stays on the installed channel, skips drafts and respects the configured delay for background checks. It downloads the matching installer while you work and checks its byte count and GitHub SHA-256 digest. The digest checks the download against the release. It does not independently authenticate the publisher.
 
-For other installations, `OwnReleaseCheck` asks `https://unfoldhq.dev/desktop/download/release.json` when the app starts and once a day. It sends no cookies and nothing about the person or the computer beyond what every web request holds. The file holds a number `build` that grows with the version (`release-number.ts`: 0.1.0 is 1000). When it is higher than that of the app, the app shows a notice with a button that opens `https://unfoldhq.dev/desktop`. That address is fixed in the app, so the file can never send people elsewhere. The app downloads and installs nothing by itself. People turn the question off in Settings, General.
+In automatic mode the app waits for five minutes without input, no modal windows, no unfinished local agents and no work that would be interrupted by quitting. It retries in five minutes while busy. Manual checks keep the confirmation step. A veto cancels a pending restart. Use Settings → General to turn off background checks.
+
+| Installation                                | How an update is applied                                                                                                                |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple silicon in `/Applications/Unfold.app` | Check app identity, version, signature and terminal protocol. Keep the previous bundle under `mac-releases` until the next preparation. |
+| Windows x64 installed by NSIS               | Run the installer after normal shutdown and request a relaunch. Windows can require approval.                                           |
+| User-owned Linux x64 AppImage               | Replace the image on its own volume and retain the prior image beside it.                                                               |
+| Linux x64 deb or rpm with a package marker  | Hand the verified file to the system package installer. The system controls confirmation and privileges.                                |
+| Other desktop installations                 | Check the website manifest daily and offer the download page.                                                                           |
+
+### Android Remote
+
+Google Play installs use Play flexible updates. Play can ask for consent to download. The app requests completion while in the background. The standalone ARM64 APK checks the same GitHub release channel and streams the matching asset into Android's package installer. It verifies size and SHA-256 before committing. Android enforces package signing and can require permission and confirmation. Enable notifications to receive the confirmation request. Only the standalone APK build requests the install permission. A Play bundle cannot switch to this route.
+
+Both routes wait at least two minutes after leaving the foreground and recheck process visibility. Android may suspend the app and defer activation. A compatible signing key is necessary for in-place upgrades. Debug builds skip automatic updates. iOS is unchanged.
 
 The first public builds, 2 and 3 of 30 December 2026, had the version of Orca and count as 2 and 3, so they hear about 0.1.0 as well. Homebrew installs 0.1.0 over them; Scoop, apt and dnf see a lower number than 1.4.327 and ask to do that by hand.
 
