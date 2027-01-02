@@ -7,13 +7,15 @@ import { ThreadPlace } from './ThreadRowLines'
 
 /** Where a detailed row says its thread is: its project over the title, its workspace and computer under it. */
 export function threadRowPlaces({
-  thread: { repo },
+  thread: { repo, saved },
+  status,
   title,
   workspace,
   host,
   namesProject,
   view
 }: {
+  status: string
   thread: SidebarThread
   title: string
   workspace: string | undefined
@@ -28,7 +30,9 @@ export function threadRowPlaces({
   const alreadyNamed = namesProject ? project : repo?.displayName
   const named =
     view.workspaceName && workspace !== alreadyNamed && workspace !== title ? workspace : undefined
-  const place = [named, host].filter(Boolean).join(' · ')
+  const place = [named, host, saved?.done && saved.resolvedBy ? status : undefined]
+    .filter(Boolean)
+    .join(' · ')
   return {
     above: project ? (
       <ThreadPlace

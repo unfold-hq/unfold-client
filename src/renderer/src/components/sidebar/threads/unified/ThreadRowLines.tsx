@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
+import { Folder } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { ThreadRenameEditorContext } from './ThreadRenameInput'
 
 /** The project or the workspace a thread is in. */
 export function ThreadPlace({ icon, name }: { icon?: ReactNode; name: string }): React.JSX.Element {
@@ -16,23 +18,28 @@ const META_ROW_TONE_CLASS_NAME =
 
 /** A row's words, with its state at the top right and its agent at the bottom right. */
 export function ThreadRowLines({
+  dense = false,
   title,
   titleClassName,
   above,
   below,
+  folderPath,
   marks,
   corner
 }: {
+  dense?: boolean
   title: string
   titleClassName?: string
   /** A place on its own line over the title; the state moves up beside it. */
   above?: ReactNode
   /** A place on the line under the title. */
   below?: ReactNode
+  folderPath?: string
   marks: ReactNode
   corner: ReactNode
 }): React.JSX.Element {
-  const marksBesideTitle = !!above && !below
+  const editor = useContext(ThreadRenameEditorContext)
+  const marksBesideTitle = (dense || !!above) && !below && !folderPath
   return (
     <>
       {above ? (
@@ -41,17 +48,29 @@ export function ThreadRowLines({
           {corner}
         </div>
       ) : null}
-      <div className="@container/thread-title flex items-start gap-1.5">
+      <div
+        className={cn(
+          '@container/thread-title flex items-start gap-1.5',
+          dense && 'flex-wrap gap-y-0'
+        )}
+      >
         <div
-          aria-hidden
+          aria-hidden={editor ? undefined : true}
           className={cn(
-            'line-clamp-2 min-w-0 flex-1 text-[13px] leading-5 font-medium break-words text-foreground transition-colors duration-150 ease-out motion-reduce:transition-none',
-            titleClassName
+            'min-w-0 flex-1 text-[13px] leading-5 font-medium break-words text-foreground transition-colors duration-150 ease-out motion-reduce:transition-none',
+            !dense && 'line-clamp-2',
+            dense && 'flex-[1_1_min-content]',
+            titleClassName,
+            editor && 'pointer-events-auto relative z-10'
           )}
         >
-          {title}
+          {editor ?? title}
         </div>
-        {above ? null : <div className="flex max-w-1/2 shrink-0 text-xs">{corner}</div>}
+        {above ? null : (
+          <div className={cn('flex shrink-0 text-xs', dense ? 'ml-auto max-w-full' : 'max-w-1/2')}>
+            {corner}
+          </div>
+        )}
         {marksBesideTitle ? (
           <div
             className={cn(
@@ -68,10 +87,21 @@ export function ThreadRowLines({
         <div
           className={cn(
             'mt-0.5 flex h-4.5 items-center justify-end gap-1.5 text-xs not-has-[>*:not(:empty)]:mt-0 not-has-[>*:not(:empty)]:h-0',
+            folderPath && 'h-auto min-h-4.5',
             META_ROW_TONE_CLASS_NAME
           )}
         >
-          {below}
+          {folderPath ? (
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span aria-hidden className="flex items-start gap-1.5">
+                <Folder className="mt-0.5 size-3.5 shrink-0" />
+                <span className="[overflow-wrap:anywhere]">{folderPath}</span>
+              </span>
+              {below}
+            </span>
+          ) : (
+            below
+          )}
           {marks}
         </div>
       )}

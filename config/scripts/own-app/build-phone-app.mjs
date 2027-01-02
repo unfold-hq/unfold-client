@@ -40,7 +40,12 @@ function run(command, args, cwd) {
   const { status, error } = spawnSync(command, args, {
     cwd,
     stdio: 'inherit',
-    env: { ...process.env, EXPO_NO_TELEMETRY: '1', PHONE_APP_VERSION: version }
+    env: {
+      ...process.env,
+      EXPO_NO_TELEMETRY: '1',
+      PHONE_APP_VERSION: version,
+      UNFOLD_PHONE_KIND: values.kind
+    }
   })
   if (error || status !== 0) {
     console.error(error?.message ?? `${command} ended with ${status}`)

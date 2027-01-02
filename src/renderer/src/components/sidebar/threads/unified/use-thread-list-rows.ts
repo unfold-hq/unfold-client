@@ -30,6 +30,7 @@ export function useThreadListRows(
 ) {
   const t = useTranslate()
   const { active, snoozed, archived, workspaces, shownWorkspaces, repoMap, present } = list
+  const { offlineCopies } = list
   const { hostIds, projectFilter, records, folded, repos, projectGroups, emptyRepoIds } = list
   const { threadGroupBy } = view
   const lanes = useThreadListLanes(threadGroupBy, repoMap, active, shownWorkspaces)
@@ -126,8 +127,8 @@ export function useThreadListRows(
             pending,
             // The lanes have a Done of their own.
             archivedLabel: lanes
-              ? t('sidebar.unified.doneThreads', 'Threads marked done')
-              : t('threads.done', 'Done'),
+              ? t('sidebar.unified.doneThreads', 'Resolved threads')
+              : t('threads.done', 'Resolved'),
             snoozedLabel: t('threads.snooze.section', 'Snoozed'),
             groupBy: threadGroupBy,
             lanes,
@@ -135,7 +136,8 @@ export function useThreadListRows(
             opened,
             uncapped: options?.uncapped,
             frontKey,
-            shownWorkspaces
+            shownWorkspaces,
+            offlineCopies
           }),
         opened,
         openMore
@@ -156,7 +158,8 @@ export function useThreadListRows(
       opened,
       openMore,
       frontKey,
-      shownWorkspaces
+      shownWorkspaces,
+      offlineCopies
     ]
   )
   const rows = useMemo(() => build(folded), [build, folded])

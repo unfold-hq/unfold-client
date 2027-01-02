@@ -6,7 +6,10 @@ import { useLinkRoutingPreferenceDialog } from './link-routing-preference-dialog
 function AskOnMount({ openLinksInAppDefault }: { openLinksInAppDefault: boolean }): null {
   const requestPreference = useLinkRoutingPreferenceDialog()
   useEffect(() => {
-    void requestPreference({ url: 'https://github.com/unfold-hq/unfold-client', openLinksInAppDefault })
+    void requestPreference({
+      url: 'https://github.com/unfold-hq/unfold-client',
+      openLinksInAppDefault
+    })
   }, [openLinksInAppDefault, requestPreference])
   return null
 }

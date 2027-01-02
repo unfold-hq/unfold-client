@@ -2,6 +2,7 @@ import type { MarkdownDocument } from '../../../shared/file-listing/file-documen
 import type { BotDeepLinkOutcome } from '../../../shared/bot-deep-link'
 import type { BrowserTabCreateRequest } from '../../../shared/browser/workspaces/browser-tab-create-request'
 import { ipcRenderer } from 'electron'
+import { invokePty } from '../terminal/pty-direct-port-bridge'
 import { subscribeToIpc } from '../subscribe-to-ipc'
 import type { PersistedUIState } from '../../../shared/orca-profiles/persisted-ui-state-types'
 import type { KeybindingActionId } from '../../../shared/keybindings/types'
@@ -30,6 +31,10 @@ export const uiStateAndMenuCommandsApi = {
     const listener = (_event: Electron.IpcRendererEvent) => callback()
     return subscribeToIpc('ui:openSettings', listener)
   },
+  onResolveOwnChat: (callback: (sessionId: string) => void): (() => void) =>
+    subscribeToIpc('ui:resolveOwnChat', (_event: Electron.IpcRendererEvent, sessionId: string) =>
+      callback(sessionId)
+    ),
   onOpenMobilePairing: (callback: (payload: { environmentId?: string }) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, payload: { environmentId?: string }) =>
       callback(payload ?? {})
@@ -52,10 +57,14 @@ export const uiStateAndMenuCommandsApi = {
     const listener = (_event: Electron.IpcRendererEvent) => callback()
     return subscribeToIpc('ui:quitAndStopAllSessions', listener)
   },
-  consumePendingQuitAndStopAllSessions: (): Promise<boolean> =>
+  consumePendingQuitAndStopAllSessions: () =>
     ipcRenderer.invoke('ui:consumePendingQuitAndStopAllSessions'),
-  quitAfterStoppingAllSessions: (): Promise<boolean> =>
-    ipcRenderer.invoke('ui:quitAfterStoppingAllSessions'),
+  stopDaemonSessionsForQuit: (backendIncarnation) =>
+    ipcRenderer.invoke('pty:management:killAll', backendIncarnation),
+  stopPtyForQuit: (quitBackendIncarnation, id) =>
+    invokePty<void | false>('pty:kill', { id, quitBackendIncarnation }),
+  quitAfterStoppingAllSessions: (backendIncarnation?: string): Promise<boolean> =>
+    ipcRenderer.invoke('ui:quitAfterStoppingAllSessions', backendIncarnation),
   onOpenSkillShare: (callback: (shareId: string) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, shareId: string): void => callback(shareId)
     return subscribeToIpc('ui:openSkillShare', listener)

@@ -16,7 +16,9 @@ export function TilingModeRestartBanner(): React.JSX.Element {
     }
     setRestarting(true)
     try {
-      await window.api.app.restart()
+      if ((await window.api.app.restart()) === false && mountedRef.current) {
+        setRestarting(false)
+      }
     } catch {
       if (mountedRef.current) {
         setRestarting(false)

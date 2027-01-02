@@ -13,7 +13,7 @@ type OtherLine = Exclude<ThreadListRow, ThreadListHeader | ThreadLine>
 export const NO_PROJECT = 'no-project'
 
 /** The project of Unfold that a project of the app is. */
-export type UnfoldProject = { id: string; name: string }
+export type UnfoldProject = { id: string; name: string; server?: string }
 
 export type SidebarProject = {
   key: string
@@ -137,4 +137,46 @@ export function threadsByFolder(
     ;(folder ?? loose).push(line)
   }
   return { byFolder, loose }
+}
+
+export function projectSessionTree(
+  folders: ProjectFolders['folders'],
+  { byFolder, loose }: FolderedThreads
+) {
+  const children = new Map<string | undefined, (typeof folders)[number][]>()
+  const subtree = new Map<string, ThreadLine['thread'][]>()
+  const order: string[] = []
+  for (const folder of folders) {
+    const siblings = children.get(folder.parentId) ?? []
+    siblings.push(folder)
+    children.set(folder.parentId, siblings)
+  }
+  function visit(id: string | undefined, visibleHere: boolean): ThreadLine['thread'][] {
+    const all: ThreadLine['thread'][] = []
+    for (const child of children.get(id) ?? []) {
+      if (visibleHere) {
+        order.push(child.id)
+      }
+      const group = visit(child.id, visibleHere && !child.folded)
+      subtree.set(child.id, group)
+      for (const thread of group) {
+        all.push(thread)
+      }
+    }
+    if (id !== undefined) {
+      for (const line of byFolder.get(id) ?? []) {
+        all.push(line.thread)
+        if (visibleHere) {
+          order.push(line.key)
+        }
+      }
+    }
+    return all
+  }
+  visit(undefined, true)
+  return {
+    children,
+    subtree,
+    order: [...order, '|', ...loose.map((line) => line.key)].join('\n')
+  }
 }

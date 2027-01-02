@@ -17,14 +17,14 @@ const STORE_VERSION = 2
 const INSTALLED_DIRECTORY = 'installed'
 const STORE_FILE = 'terminal-restore-hints.json'
 // Bound retention for panes never reopened after migration.
-export const ORCAD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const ORCAD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const MAX_INSTALLED_MIGRATIONS = 256
 
 export type OrcadTerminalRestoreHintPlacement = OrcadMigrationTerminalRestoreHint & {
   worktreeId: string
 }
 
-export type OrcadTerminalRestoreHintMigration = {
+type OrcadTerminalRestoreHintMigration = {
   migrationKey: string
   migrationId: string
 }
@@ -230,7 +230,9 @@ function readStoreDocument(path: string): TerminalRestoreHintStoreDocument | 'ne
     }
   }
   if (NewerStoreVersionSchema.safeParse(value).success) {
-    console.warn('[orcad-migration] keeping a terminal restore hint store from a newer Unfold build')
+    console.warn(
+      '[orcad-migration] keeping a terminal restore hint store from a newer Unfold build'
+    )
     return 'newer-build'
   }
   return unreadableStore()

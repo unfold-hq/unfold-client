@@ -12,6 +12,7 @@ import { createPdfjsViewerAssetsPlugin } from './build-plugins/pdfjs-viewer-asse
 import { createInlinedWasmAssetsPlugin } from './build-plugins/inlined-wasm-assets.ts'
 import { createPierreHighlightsCoreAliasPlugin } from './build-plugins/pierre-highlights-core-alias.ts'
 import { createPierreDiffsShikiStubPlugin } from './build-plugins/pierre-diffs-shiki-stub.ts'
+import { createWebClientDevEntryPlugin } from './build-plugins/web-client-dev-entry.ts'
 import { createXtermDevRebuildPlugin } from './build-plugins/xterm-dev-rebuild.ts'
 import { createViteCacheRetentionPlugin } from './build-plugins/vite-cache-retention.ts'
 import {
@@ -21,7 +22,7 @@ import {
 import { reactPluginOptions } from './build-plugins/react-compiler.ts'
 import { createDarkBuildMarkerPlugin } from './build-plugins/dark-build-marker.ts'
 import { resolveBuildSourceCommit } from './scripts/build-identity/build-source-commit.mjs'
-import { ownVersion } from './scripts/own-app/own-version.mjs'
+import { isReleaseBuild, ownVersion } from './scripts/own-app/own-version.mjs'
 
 const { darkBuildDefines }: { darkBuildDefines: () => Record<string, string> } = createRequire(
   import.meta.url
@@ -46,16 +47,19 @@ export default defineConfig({
     createInlinedWasmAssetsPlugin({ keepInlined: ['pierre-highlights-emitter'] }),
     createPierreHighlightsCoreAliasPlugin(),
     createPierreDiffsShikiStubPlugin(),
+    createWebClientDevEntryPlugin(),
     createXtermDevRebuildPlugin(),
     createViteCacheRetentionPlugin()
   ],
   define: {
     ORCA_BUILD_COMMIT: JSON.stringify(resolveBuildSourceCommit()),
+    UNFOLD_RELEASE_BUILD: JSON.stringify(isReleaseBuild()),
     UNFOLD_DESKTOP_VERSION: JSON.stringify(ownVersion()),
     ...darkBuildDefines()
   },
   resolve: {
     alias: {
+      'node:events': resolve('node_modules/events/events.js'),
       ...markdownParserAliases,
       '@renderer': resolve('src/renderer/src'),
       '@': resolve('src/renderer/src')

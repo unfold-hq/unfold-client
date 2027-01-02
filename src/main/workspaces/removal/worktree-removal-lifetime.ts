@@ -22,7 +22,9 @@ class WorktreeRemovalLifetime {
     this.drain = drain
     this.ready = load().then(() => {
       if (this.closing) {
-        throw new Error('Unfold stopped while preparing workspace deletion. Restart Unfold and retry.')
+        throw new Error(
+          'Unfold stopped while preparing workspace deletion. Restart Unfold and retry.'
+        )
       }
     })
     return this.ready

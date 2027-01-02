@@ -2,12 +2,12 @@ import { useContext } from 'react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
-import type { NativeChatBackgroundTaskBlock } from '../../../../../../shared/native-chat/native-chat-types'
-import { nativeChatBackgroundTaskRun } from '../../../../../../shared/native-chat/transcript/turns/native-chat-background-task-run'
+import type { NativeChatBackgroundTaskBlock } from '#shared/native-chat/native-chat-types'
+import { nativeChatBackgroundTaskRun } from '#shared/native-chat/transcript/turns/native-chat-background-task-run'
 import {
   nativeChatLooksLikeCommand,
   nativeChatTidyCommand
-} from '../../../../../../shared/native-chat/tools/native-chat-tidy-command'
+} from '#shared/native-chat/tools/native-chat-tidy-command'
 import { sayBackgroundTaskTranslated } from '@/lib/agent-status/presentation/background-task-words-text'
 import { NativeChatLiveSweep } from '../../conversation/turns/NativeChatLiveClock'
 import { NativeChatEventRow } from '../../messages/events/NativeChatEventRow'
@@ -22,11 +22,13 @@ import {
  *  well, then its time. A command opens to what it ran and reported. */
 export function NativeChatBackgroundTaskRun({
   block,
+  displayedTitle,
   showsCommand = true,
   countsTime = true
 }: {
   block: NativeChatBackgroundTaskBlock
   /** False where the command is already shown above the row: output then reads open, without a disclosure. */
+  displayedTitle?: string
   showsCommand?: boolean
   /** False where the block is read once: a running time would count on past the task's end. */
   countsTime?: boolean
@@ -93,19 +95,28 @@ export function NativeChatBackgroundTaskRun({
           ) : null
         }
       >
-        <span
-          // An opening row's button carries the whole name instead.
-          title={opens ? undefined : row.label}
-          className={cn(
-            'truncate',
-            working ? 'relative text-muted-foreground' : 'text-chat-foreground'
-          )}
-        >
-          {name}
-          {working ? <NativeChatLiveSweep words={name} /> : null}
-        </span>
+        {displayedTitle &&
+        (displayedTitle === name || nativeChatLooksLikeCommand(row.label)) ? null : (
+          <span
+            // An opening row's button carries the whole name instead.
+            title={opens ? undefined : row.label}
+            className={cn(
+              'truncate',
+              working ? 'relative text-muted-foreground' : 'text-chat-foreground'
+            )}
+          >
+            {name}
+            {working ? <NativeChatLiveSweep words={name} /> : null}
+          </span>
+        )}
         {stateWords === null ? null : (
-          <span className={cn('ml-1 shrink-0', (failed || badExit) && 'text-destructive')}>
+          <span
+            className={cn(
+              'ml-1 shrink-0',
+              working && !showsCommand && 'font-medium text-status-warning-text',
+              (failed || badExit) && 'text-destructive'
+            )}
+          >
             {stateWords}
           </span>
         )}

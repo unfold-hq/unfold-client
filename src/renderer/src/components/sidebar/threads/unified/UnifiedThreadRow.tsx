@@ -1,5 +1,5 @@
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useShallow } from '@/store/shallow'
@@ -17,6 +17,7 @@ import { ThreadRowControls } from './ThreadRowControls'
 import { ThreadRowFrame } from './ThreadRowFrame'
 import { ThreadRowLines } from './ThreadRowLines'
 import { ThreadHoverCard } from './ThreadHoverCard'
+import type { ThreadWslMark } from './ThreadWslMarks'
 import { ThreadRowMarks } from './ThreadRowMarks'
 import { ThreadMarkState } from './ThreadRowState'
 import { ThreadMarkSwap } from './ThreadMarkSwap'
@@ -46,6 +47,20 @@ function rowMark(
   return mark === 'woke' ? mark : threadCornerMark(thread, mark)
 }
 
+function useActivityDisclosure(selected: boolean) {
+  const id = useId()
+  const [choice, setChoice] = useState<boolean>()
+  const expanded = choice ?? selected
+  return { id, expanded, toggle: () => setChoice(!expanded) }
+}
+
+function markWithActivity(
+  mark: ThreadMark | undefined,
+  activity: ReactNode
+): ThreadMark | undefined {
+  return !activity || mark === 'unread' || mark === 'woke' || mark === 'limited' ? mark : undefined
+}
+
 function snoozeMenuState(thread: SidebarThread, snoozed: boolean, snoozable: boolean) {
   if (thread.plainTerminal) {
     return undefined
@@ -55,33 +70,48 @@ function snoozeMenuState(thread: SidebarThread, snoozed: boolean, snoozable: boo
 
 /** One thread in the thread list. */
 export function UnifiedThreadRow({
+  dense = false,
   thread: listed,
   archived,
   snoozed,
   namesHomeHosts,
   actions,
+  onSelectThread,
   selected,
   revealed,
+  wslMark = null,
   view,
+  folderPath,
   about,
-  moreMenuItems
+  moreMenuItems,
+  renderActivity
 }: {
+  dense?: boolean
   thread: SidebarThread
   archived: boolean
   snoozed: boolean
   namesHomeHosts: boolean
   actions: UnifiedThreadActions
+  onSelectThread?: () => void
   selected: boolean
   revealed: boolean
+  wslMark?: ThreadWslMark | null
   view: UnifiedSidebarView
+  folderPath?: string
   /** What the session works on: it names one without a name yet, and its place stands in for the workspace. */
   about?: { mark: ReactNode; title: string; place?: ReactNode }
   moreMenuItems?: ReactNode
+  renderActivity?: (
+    thread: SidebarThread,
+    title: string,
+    disclosure: { id: string; expanded: boolean; toggle: () => void }
+  ) => { indicator: ReactNode; details?: ReactNode } | undefined
 }): React.JSX.Element {
   const t = useTranslate()
   const [contextOpen, setContextOpen] = useState(false)
   const [snoozeOpen, setSnoozeOpen] = useState(false)
   const menuOpen = contextOpen || snoozeOpen
+  const disclosure = useActivityDisclosure(selected)
   const selectRow = useShallow((state: UnifiedThreads) => {
     const record = state.records.get(listed.paneKey)
     return {
@@ -130,6 +160,10 @@ export function UnifiedThreadRow({
     quiet && !archived && (facts.mark === 'working' || facts.mark === 'monitoring')
   const namesProject = archived || snoozed || view.threadGroupBy !== 'repo'
   const mark = archived || snoozed ? undefined : rowMark(thread, facts.mark, view.status)
+  const activity =
+    view.status && !archived ? renderActivity?.(thread, facts.title, disclosure) : undefined
+  const { indicator, details } = activity ?? {}
+  const visibleMark = markWithActivity(mark, indicator)
   // Without statuses, unread is the only mark, and it does not stand in for the time.
   const state = (
     <ThreadMarkSwap mark={mark}>
@@ -138,27 +172,29 @@ export function UnifiedThreadRow({
       ) : view.timestamp && !(mark && view.status) ? (
         <ThreadRowTime at={thread.latestTimestamp} layout="corner" />
       ) : null}
-      {mark ? <ThreadMarkState mark={mark} /> : null}
+      {visibleMark ? <ThreadMarkState mark={visibleMark} /> : null}
     </ThreadMarkSwap>
   )
   const row = (
     <div
       className={cn(
-        'pb-1',
+        dense ? 'pb-0.5' : 'pb-1',
         // Under a heading, the card starts at its icon's left edge; Snoozed and Done have none, so the words align.
-        archived || snoozed ? 'pl-0.5' : view.threadGroupBy !== 'none' && 'pl-2.5'
+        dense || archived || snoozed ? 'pl-0.5' : view.threadGroupBy !== 'none' && 'pl-2.5'
       )}
     >
       <ThreadRowFrame
-        layout="detailed"
-        label={facts.label}
+        layout={dense ? 'dense' : 'detailed'}
+        label={folderPath ? `${facts.label}, ${folderPath}` : facts.label}
         selected={selected}
         revealed={revealed}
         dimmed={recedingBusy}
         lit={menuOpen}
-        onOpen={() => actions.open(thread)}
+        onOpen={onSelectThread ?? (() => actions.open(thread))}
       >
         <ThreadRowLines
+          dense={dense}
+          folderPath={folderPath}
           title={facts.title}
           titleClassName={cn(
             // Colour alone: a change of weight would wrap the title anew; hover and focus match selection.
@@ -170,11 +206,11 @@ export function UnifiedThreadRow({
           marks={
             <>
               {about?.mark}
-              <ThreadRowMarks thread={shown} view={view} />
+              <ThreadRowMarks thread={shown} wslMark={wslMark} view={view} />
             </>
           }
           corner={
-            <span className="flex h-5 min-w-0 items-center">
+            <span className={cn('flex h-5 min-w-0 items-center', activity && 'gap-1')}>
               {hasMenu && !closing ? (
                 <RowHoverControls time={state} hoverOnly held={snoozeOpen}>
                   <ThreadRowControls
@@ -193,10 +229,12 @@ export function UnifiedThreadRow({
               ) : (
                 state
               )}
+              {indicator}
             </span>
           }
         />
       </ThreadRowFrame>
+      {details}
     </div>
   )
   return (
@@ -213,9 +251,7 @@ export function UnifiedThreadRow({
             onOpenChange={setContextOpen}
             moreItems={moreMenuItems}
             openThreadItems={
-              thread.saved
-                ? undefined
-                : (close) => <OpenThreadMenuItems thread={thread} onClose={close} />
+              thread.saved ? undefined : () => <OpenThreadMenuItems thread={thread} />
             }
           >
             {row}

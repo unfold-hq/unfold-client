@@ -28,7 +28,7 @@ function PeekCard({ id }: { id: string }): React.JSX.Element {
   const t = useTranslate()
   const { open, title, rowTop } = usePeek()
   const { look, problem } = useWorkLook(id)
-  const { draft } = useAgentWords(id)
+  const draft = useAgentWords(id).drafts.get(look?.question?.id ?? '') ?? ''
   const card = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const node = card.current

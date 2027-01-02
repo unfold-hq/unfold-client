@@ -23,6 +23,8 @@ ORCA terminal rename --terminal <handle> --title '<name>' --json
 ORCA terminal set-pane-title --terminal <handle> --title '<name>' --json
 ```
 
+Only when the user explicitly asks you to resolve your own chat, run `ORCA chat resolve --json` in the local desktop chat after verifying the requested work. Leave it open if anything needs attention. The command requests resolution after the final answer. It cannot confirm closure. Remote clients and older desktops may lack this action.
+
 A chat has no terminal handle, so only the first works on it. The second names a whole tab, the third one pane of a split tab.
 
 ## After you send

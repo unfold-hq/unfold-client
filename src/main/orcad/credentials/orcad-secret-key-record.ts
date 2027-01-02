@@ -39,7 +39,7 @@ type RecordRead =
   | { kind: 'record'; stored: StoredKeyState }
   | { kind: 'unreadable'; reason: string }
 
-function parseStoredState(raw: string): StoredKeyState | null {
+export function parseStoredState(raw: string): StoredKeyState | null {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)

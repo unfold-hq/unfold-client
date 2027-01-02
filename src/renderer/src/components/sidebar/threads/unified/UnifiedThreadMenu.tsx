@@ -1,9 +1,21 @@
+import { isMacPlatform } from '@/lib/keyboard/native-chat-shortcut'
+import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
 import { useState, type ReactNode, type TouchEvent } from 'react'
-import { Bell, BellOff, Check, Clock, Undo2, SquareArrowOutUpRight, Trash2 } from 'lucide-react'
+import {
+  Bell,
+  BellOff,
+  Check,
+  Clock,
+  Pencil,
+  Undo2,
+  SquareArrowOutUpRight,
+  Trash2
+} from 'lucide-react'
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuShortcut,
   ContextMenuSeparator,
   ContextMenuSub,
   ContextMenuSubContent,
@@ -12,9 +24,13 @@ import {
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
+import { ThreadRenameEditorContext, ThreadRenameInput } from './ThreadRenameInput'
+import { useThreadRename } from './use-thread-rename'
 import { SnoozeMenuItems } from '../snooze/SnoozeMenuItems'
 import type { SidebarThread } from '../thread-record'
 import { shownThreadTitle } from './thread-list-title'
+import { ThreadStartWslHostMenuItem } from './ThreadStartWslHostMenuItem'
+import { readTerminalBell } from './read-terminal-bell'
 import { captureThreadMenuTarget } from './thread-menu-target'
 import type { UnifiedThreadActions } from './unified-threads-store'
 
@@ -47,14 +63,25 @@ export function UnifiedThreadMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const [target, setTarget] = useState<ReturnType<typeof captureThreadMenuTarget> | null>(null)
+  const { rowRef, capture, available, editing, begin, editor } = useThreadRename(
+    thread,
+    onOpenChange
+  )
   const open = !!target
   const changeOpen = (next: boolean): void => {
     setTarget(next ? captureThreadMenuTarget(thread.paneKey) : null)
-    onOpenChange?.(next)
+    if (next) {
+      capture()
+    }
+    onOpenChange?.(next || editing)
   }
   const select = (action: () => void) => () => target?.run(action)
-  // Only activity events carry read state, including a running turn.
-  const markable = !archived && !thread.saved && (thread.unread || thread.latestEvent !== null)
+  // Only activity events and a terminal's bell carry read state. A snoozed thread shows none.
+  const markable =
+    !archived &&
+    snooze !== 'snoozed' &&
+    !thread.saved &&
+    (thread.unread || thread.latestEvent !== null)
   return (
     <ContextMenu open={open} onOpenChange={changeOpen}>
       <ContextMenuTrigger
@@ -92,15 +119,41 @@ export function UnifiedThreadMenu({
           )
         }}
       >
-        {children}
+        <div ref={rowRef} className="min-w-0">
+          <ThreadRenameEditorContext value={editor ? <ThreadRenameInput {...editor} /> : null}>
+            {children}
+          </ThreadRenameEditorContext>
+        </div>
       </ContextMenuTrigger>
-      <ContextMenuContent onTouchStart={keepTouchFromHoverCard}>
+      <ContextMenuContent
+        onTouchStart={keepTouchFromHoverCard}
+        onCloseAutoFocus={(event) => {
+          if (editing) {
+            event.preventDefault()
+          }
+        }}
+      >
+        <ThreadStartWslHostMenuItem thread={thread} />
         <ContextMenuItem onSelect={select(() => actions.open(thread))}>
           <SquareArrowOutUpRight />
           {thread.saved
             ? t('threads.reopenInNewTab', 'Open in a new tab')
             : t('components.sidebar.agentRowMenu.open', 'Open')}
         </ContextMenuItem>
+        {available && doneDisabled !== 'closing' ? (
+          <ContextMenuItem
+            onSelect={(event) => {
+              event.preventDefault()
+              target?.run(() => {
+                begin(target)
+                setTarget(null)
+              })
+            }}
+          >
+            <Pencil />
+            {t('threads.rename', 'Rename')}
+          </ContextMenuItem>
+        ) : null}
         {thread.waitingWorkers?.map((worker) => (
           <ContextMenuItem key={worker.paneKey} onSelect={select(() => actions.open(worker))}>
             <SquareArrowOutUpRight />
@@ -112,9 +165,11 @@ export function UnifiedThreadMenu({
         {markable ? (
           <ContextMenuItem
             onSelect={select(() =>
-              thread.unread
-                ? appStoreActions.acknowledgeAgents([thread.paneKey], undefined, 'explicit')
-                : appStoreActions.unacknowledgeAgents([thread.paneKey])
+              thread.plainTerminal
+                ? readTerminalBell(thread)
+                : thread.unread
+                  ? appStoreActions.acknowledgeAgents([thread.paneKey], undefined, 'explicit')
+                  : appStoreActions.unacknowledgeAgents([thread.paneKey])
             )}
           >
             {thread.unread ? <BellOff /> : <Bell />}
@@ -129,15 +184,18 @@ export function UnifiedThreadMenu({
             onSelect={select(() => actions.restore(thread.paneKey))}
           >
             <Undo2 />
-            {t('threads.markNotDone', 'Mark as not done')}
+            {t('threads.markNotDone', 'Reopen')}
           </ContextMenuItem>
         ) : (
           <ContextMenuItem
             disabled={!!doneDisabled}
-            onSelect={select(() => actions.archive(thread.paneKey))}
+            onSelect={select(() => actions.archive(thread.paneKey, { undoToast: true }))}
           >
             <Check />
-            {t('threads.markDone', 'Mark as done')}
+            {t('threads.markDone', 'Resolve')}
+            {isMacPlatform() && !doneDisabled && chatPaneKeySessionId(thread.paneKey) ? (
+              <ContextMenuShortcut>⌥⌘↵</ContextMenuShortcut>
+            ) : null}
             {doneDisabled === 'running' ? (
               <span className="ml-auto pl-4 text-xs">{t('threads.running', 'Running')}</span>
             ) : null}

@@ -1,6 +1,6 @@
 # Build Unfold Desktop
 
-Unfold Desktop is Orca without any call to its makers, under our own name. It sends no usage data, asks the makers for no updates, news or switches, has no account, relay, sharing or feedback, and loads no runtime or plugin list from them. The phone app follows the same rule.
+Unfold Desktop is Orca without any call to its makers, under our own name. By default it sends no usage data. It asks the makers for no updates, news or switches, has no account, relay, sharing or feedback, and loads no runtime or plugin list from them. The phone app follows the same rule.
 
 ## Three layers
 
@@ -17,6 +17,14 @@ GitHub, the model providers and a plugin's own server stay reachable. Those are 
 These keep their Orca name on purpose, because plugins, agents and scripts rely on them: the command `orca`, `orca://` links, `ORCA_*` variables, `.orca` folders and plugin ids.
 
 `make-icons.mjs` draws every icon from Unfold's mark (`pnpm run build:icons`).
+
+## Project context
+
+Open **Context** in the project sidebar and choose **Add context**. Each addition requires a destination. Local references and instructions live in this desktop profile under the folder's repository ID. The app adds instructions to ordinary local chat messages, including first prompts. Slash commands skip them. **Add to draft** inserts a file path or link into the current local chat for review. Removing a reference leaves the original file alone.
+
+Shared instructions and links use the project's existing message to current and future agents. Shared files open the project's browser settings because they require a browser session. Choose **Add files on request** on a server that offers it. Older servers only have automatic attachments. Refresh the panel after adding files. The file delivery label and download link require a plugin that reports them.
+
+**What can this agent access?** shows project MCP settings and the active chat's reported options and skills. Open the chat's server list or use `/mcp` to search server and tool names. Providers that only report a tool count cannot supply individual names. A listing does not grant authorization.
 
 ## The walks through the projects
 
@@ -85,7 +93,7 @@ The desktop app and the phone app share one version. It is not the version of Or
 
 The workflows run on GitHub-hosted Ubuntu runners.
 
-- The Mac app is packed, signed and zipped on Linux. `sign-app.mjs` uses `codesign` on a Mac and `rcodesign` elsewhere; `mac-signature.mjs` first takes the makers' signature out, because `rcodesign` would keep its rights and its hardened runtime.
+- The Mac app is packed, signed and zipped on Linux. A macOS runner checks both Finder version fields against the release version and creates a DMG from that same ZIP. About Unfold and Settings show the version, channel (local for development builds) and short source commit. `sign-app.mjs` uses `codesign` on a Mac and `rcodesign` elsewhere; `mac-signature.mjs` first takes the makers' signature out, because `rcodesign` would keep its rights and its hardened runtime.
 - `native/own-app-prebuilt` contains the two Swift helpers. Refresh them on macOS with `prebuilt-parts.mjs record <part>` when their sources change. CI builds the Windows launchers from Rust source.
 - `take-server-parts.mjs` takes the compiled parts of the light server from the official Linux app. The package always held those bytes.
 - electron-builder asks `fpm` for the deb and the rpm. `fpm-with-nfpm.mjs` answers with `nfpm`, because `fpm` needs `ar` and `rpmbuild`.
@@ -106,11 +114,29 @@ There is one for Windows, one for Linux and one for Macs with an Apple chip, and
 - Nothing is signed by Apple or Microsoft, so a person confirms the first start once.
 - The Mac app never uses the login keychain for its own secrets. macOS ties a keychain item to one signed build, so with our signature every release would ask for the login password. The app seals its secrets with a key of its own, `unfold-secret-key.json` in its data folder, readable by the person only (`src/main/host/own-key-storage.ts`), and Chromium gets `use-mock-keychain`. That is weaker than the keychain: a program that can read the person's files can open them, as with an SSH key without a passphrase. With a Developer ID certificate the keychain can come back. What a version up to 0.4.0 sealed is not read again, so the person signs in once more.
 
+The plugin host reports `host-key` for the local Mac key and `os-keyring` for a system key store. If it reports `unavailable`, the bundled Unfold plugin looks for a separate file and misses an existing encrypted login.
+
 ## Tell people about a new version
 
-Desktop alphas check `https://unfoldhq.dev/updates/desktop/alpha.json` at startup and once a day. This feed is built from the reviewed website manifest. Its channel must be `alpha`. Desktop compares the three version numbers and the alpha sequence numerically, so alpha.10 follows alpha.9. A stable or RC response cannot trigger an alpha offer. Other builds keep the separate `/desktop/download/release.json` check using the build number.
+Packaged Desktop checks [published releases](https://github.com/unfold-hq/unfold-client/releases) at startup and hourly. It stays on the installed channel, skips drafts and respects the configured delay for background checks. It downloads the matching installer while you work and checks its byte count and GitHub SHA-256 digest. The digest checks the download against the release. It does not independently authenticate the publisher.
 
-The update prompt opens the fixed address `https://unfoldhq.dev/desktop`. The app downloads and installs nothing by itself. People can turn off checks in Settings, General. Already published builds keep their original check until the next manual upgrade.
+In automatic mode the app waits for five minutes without input, no modal windows, no unfinished local agents and no work that would be interrupted by quitting. It retries in five minutes while busy. Manual checks keep the confirmation step. A veto cancels a pending restart. Use Settings → General to turn off background checks.
+
+| Installation                                | How an update is applied                                                                                                                |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple silicon in `/Applications/Unfold.app` | Check app identity, version, signature and terminal protocol. Keep the previous bundle under `mac-releases` until the next preparation. |
+| Windows x64 installed by NSIS               | Run the installer after normal shutdown and request a relaunch. Windows can require approval.                                           |
+| User-owned Linux x64 AppImage               | Replace the image on its own volume and retain the prior image beside it.                                                               |
+| Linux x64 deb or rpm with a package marker  | Hand the verified file to the system package installer. The system controls confirmation and privileges.                                |
+| Other desktop installations                 | Check the website manifest daily and offer the download page.                                                                           |
+
+Alpha builds in that last row read `https://unfoldhq.dev/updates/desktop/alpha.json`, built from the reviewed website manifest. Its channel must be `alpha`, and the alpha sequence is compared numerically, so alpha.10 follows alpha.9. Other builds read `/desktop/download/release.json` and compare the build number. Both only offer `https://unfoldhq.dev/desktop`, an address fixed in the app.
+
+### Android Remote
+
+Google Play installs use Play flexible updates. Play can ask for consent to download. The app requests completion while in the background. The standalone ARM64 APK checks the same GitHub release channel and streams the matching asset into Android's package installer. It verifies size and SHA-256 before committing. Android enforces package signing and can require permission and confirmation. Enable notifications to receive the confirmation request. Only the standalone APK build requests the install permission. A Play bundle cannot switch to this route.
+
+Both routes wait at least two minutes after leaving the foreground and recheck process visibility. Android may suspend the app and defer activation. A compatible signing key is necessary for in-place upgrades. Debug builds skip automatic updates. iOS is unchanged.
 
 The first public builds, 2 and 3 of 30 December 2026, had the version of Orca and count as 2 and 3, so they hear about 0.1.0 as well. Homebrew installs 0.1.0 over them; Scoop, apt and dnf see a lower number than 1.4.327 and ask to do that by hand.
 
@@ -157,6 +183,27 @@ The import is one commit, `chore: import Orca <version>`, without the makers' ow
 3. Look for new addresses: `check-no-maker-hosts.mjs` on the official app lists them. Add new ones to `maker-hosts.mjs`.
 4. Run the typecheck and the tests of the touched folders, build and check, the phone app too.
 5. Put the new downloads and their checksums in `official-app.json`.
-6. Start it in a closed network and compare what it asks for with the official app.
+6. Start it in a closed network and compare what it asks for with the official app. Use a fresh profile for each build, allow only loopback traffic, and record attempted destinations for the same interval after the window loads. Include child processes such as the GitLab CLI. Repeat with the previous Unfold release to identify changes introduced by the import.
+7. Test a Mac upgrade with a disposable profile and a local test server. Sign in once, change a setting and restart. Replace the app at the same path and start it twice more. Verify authenticated requests without another login, the saved setting, and the unchanged private key and its permissions. Both version fields in the main bundle must show the Unfold build version. Keep the upstream version in the packaged JavaScript manifest for compatibility.
 
 The makers' own updater stays off: `looksForUpdates()` in `src/main/updater/releases/looks-for-updates.ts` is its one switch.
+
+## Review retained upstream code
+
+[The fork inventory](upstream-exceptions.json) records files outside the application import graph and exports with no reader. Reserved features may support future Unfold work. Disabled features stay disconnected by design. Neither state grants runtime access or turns a feature on.
+
+Run `pnpm check:unused-export-ratchet` after an import. A file exemption uses its full path. An export exemption also requires its exact name. Remove entries when a file becomes reachable, an export acquires a reader or upstream removes it. Duplicate and stale entries fail the check. Review new findings individually and keep the upstream baselines separate. Check the actual data flow before connecting accounts, sharing or diagnostics.
+
+The Linux package omits the upstream package repository resources. Unfold ships its own installers and does not enroll the machine in Orca's update repositories.
+
+## Optional desktop measurements
+
+In project view, a connected user can enable measurements in Settings. Choose separately for each connected server account. With multiple servers connected, project actions go only to the project’s server. App-wide measurements pause. Older versions of the plugin or server may not support it. Only fixed action names, outcomes and rounded elapsed milliseconds leave the renderer, with the current consent revision. No session identifiers, text, filenames or paths are collected. Switching off deletes the account’s samples on the server when confirmed.
+
+Samples wait in memory for up to 15 seconds, with a limit of 50 per batch. Offline or excess samples can be lost. Frame timings use two animation callbacks as a presentation estimate. Output samples start at the visible chat commit when its journal grows, at most once per second. Startup measures renderer navigation through the first measurement mount. Neither measures process launch or agent readiness. The personal dashboard includes today and six previous UTC days. Shared results cover seven completed days and require five people per action and outcome.
+
+## GitHub Packages
+
+Every published release has one [installer package](https://github.com/orgs/unfold-hq/packages/container/package/unfold-client) version. The version omits the leading `v` from the release tag. Each installer and `SHA256SUMS` is a separate file. To download all files for a release with [ORAS](https://oras.land/), use an empty directory and run `oras pull ghcr.io/unfold-hq/unfold-client:0.1.0-alpha.5`. Verify them with `sha256sum -c SHA256SUMS`.
+
+The [Release workflow](../../../.github/workflows/release.yml) checks the files against the published asset digests and checksum list before uploading. It reads back the registry manifest and compares every file name and digest. If the registry cannot serve the manifest yet, the job retries the read up to five times over 62 seconds. A mismatch fails immediately. A failed package upload leaves the release available. To retry or publish an older release, run Release on development with only `package_version` set. Drafts are excluded. This path does not build the app or create a release.

@@ -59,12 +59,17 @@ export const appApi = {
       () => ipcRenderer.invoke('app:relaunch'),
       awaitBeforeUnloadCheckpoint
     ),
-  restart: (): Promise<void> =>
-    prepareAndInvokeAppRestart(
+  restart: async (): Promise<void | false> => {
+    const approval: unknown = await ipcRenderer.invoke('app:confirmRestart')
+    if (typeof approval !== 'string') {
+      return false
+    }
+    await prepareAndInvokeAppRestart(
       window,
-      () => ipcRenderer.invoke('app:restart'),
+      () => ipcRenderer.invoke('app:restart', approval),
       awaitBeforeUnloadCheckpoint
-    ),
+    )
+  },
   desktopCoreOwner: {
     getStatus: (): Promise<DesktopCoreOwnerStatus> =>
       ipcRenderer.invoke(DESKTOP_CORE_OWNER_GET_STATUS_CHANNEL),

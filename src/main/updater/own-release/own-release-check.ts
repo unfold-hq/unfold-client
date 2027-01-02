@@ -38,12 +38,17 @@ export class OwnReleaseCheck {
   constructor(
     private readonly updater: {
       isWanted: () => boolean
+      automatic?: () => boolean
+      delayDays?: () => number
       currentStatus: () => UpdateStatus
       sendStatus: (status: UpdateStatus) => void
     }
   ) {}
 
-  start(): void {
+  private windowsDirectory?: string
+
+  start(windowsDirectory?: string): void {
+    this.windowsDirectory = windowsDirectory
     if (this.isStarted) {
       return
     }
@@ -97,6 +102,30 @@ export class OwnReleaseCheck {
     this.isRunning = true
     this.nextCheckAt = Date.now() + DAY_MS
     try {
+      if (app.isPackaged) {
+        const { offerDesktopUpdate } = await import('./desktop-restart')
+        const result = await offerDesktopUpdate(
+          this.isPersonWaiting,
+          this.updater.isWanted,
+          this.updater.automatic ?? (() => false),
+          this.updater.delayDays?.() ?? 0,
+          this.windowsDirectory
+        )
+        if (result === 'unsupported') {
+          this.publish(await fetchOwnRelease())
+          return
+        }
+        this.nextCheckAt =
+          Date.now() + (result === 'busy' ? 5 * 60_000 : result === 'later' ? DAY_MS : RETRY_MS)
+        if (this.isPersonWaiting) {
+          this.updater.sendStatus(
+            result === 'current'
+              ? { state: 'not-available', userInitiated: true }
+              : { state: 'idle' }
+          )
+        }
+        return
+      }
       this.publish(await fetchOwnRelease())
     } catch (error) {
       this.nextCheckAt = Date.now() + RETRY_MS
@@ -128,8 +157,8 @@ export class OwnReleaseCheck {
       this.updater.sendStatus({
         state: 'error',
         message: translateMain(
-          'ownRelease.unreachable',
-          'unfoldhq.dev did not answer. Try again later.'
+          'ownRelease.checkFailed',
+          'Unfold could not check or prepare the update. Try again later.'
         ),
         userInitiated: true
       })

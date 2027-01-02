@@ -1,3 +1,4 @@
+import type { GitLabReview } from '#shared/gitlab/review'
 import type {
   GitLabIssueUpdate,
   GitLabMRInlineCommentInput,
@@ -10,6 +11,7 @@ import {
   addMRComment,
   addMRInlineComment,
   resolveMRDiscussion,
+  submitMRReview,
   updateMRReviewers
 } from '../../../gitlab/merge-requests/merge-request-review-mutations'
 import {
@@ -109,6 +111,24 @@ export class RuntimeGitLabMutationCommands {
       repo.path,
       iid,
       input,
+      repo.issueSourcePreference,
+      getRepoRoutingConnectionId(repo),
+      projectRef,
+      ...this.deps.getLocalGitArgs(repo)
+    )
+  }
+
+  async submitGitLabRepoMRReview(
+    repoSelector: string,
+    iid: number,
+    review: GitLabReview,
+    projectRef?: GitLabProjectRef | null
+  ) {
+    const repo = await this.deps.resolveRepo(repoSelector)
+    return submitMRReview(
+      repo.path,
+      iid,
+      review,
       repo.issueSourcePreference,
       getRepoRoutingConnectionId(repo),
       projectRef,

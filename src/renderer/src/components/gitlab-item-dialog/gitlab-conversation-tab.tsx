@@ -1,7 +1,8 @@
+import { GitLabReply } from './ReviewControls'
 import { LoaderCircle } from 'lucide-react'
 import { TabsContent } from '@/components/ui/tabs'
 import { useTranslate } from '@/i18n/use-translate'
-import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
+import type { GitLabWorkItem } from '#shared/gitlab/gitlab-types'
 import { CommentCard } from './gitlab-item-dialog-parts'
 import type { GitLabItemDialogState } from './use-gitlab-item-dialog-state'
 import type { GitLabReviewActions } from './use-gitlab-review-actions'
@@ -14,7 +15,7 @@ type Props = {
 
 export function GitLabConversationTab({ item, state, reviewActions }: Props) {
   const t = useTranslate()
-  const { details, loading, resolvingThreadId } = state
+  const { details, error, loading, resolvingThreadId } = state
   const isMR = item.type === 'mr'
   return (
     <TabsContent value="conversation" className="mt-0 space-y-3">
@@ -22,17 +23,21 @@ export function GitLabConversationTab({ item, state, reviewActions }: Props) {
         <div className="flex items-center justify-center py-12">
           <LoaderCircle className="size-5 animate-spin text-muted-foreground" />
         </div>
-      ) : details?.comments?.length ? (
+      ) : error && !details ? null : details?.comments?.length ? (
         details.comments.map((comment) => (
-          <CommentCard
-            key={comment.id}
-            comment={comment}
-            canResolve={isMR}
-            resolving={resolvingThreadId === comment.threadId}
-            onResolve={(threadId, resolved) =>
-              void reviewActions.handleResolveDiscussion(threadId, resolved)
-            }
-          />
+          <div key={comment.id}>
+            <CommentCard
+              comment={comment}
+              canResolve={isMR}
+              resolving={resolvingThreadId === comment.threadId}
+              onResolve={(threadId, resolved) =>
+                void reviewActions.handleResolveDiscussion(threadId, resolved)
+              }
+            />
+            {isMR && comment.threadId && (
+              <GitLabReply discussionId={comment.threadId} actions={reviewActions} />
+            )}
+          </div>
         ))
       ) : (
         <p className="text-sm text-muted-foreground">

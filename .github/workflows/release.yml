@@ -12,6 +12,9 @@ on:
       - native/own-app-prebuilt/**
   workflow_dispatch:
     inputs:
+      package_version:
+        description: Publish an existing release to GitHub Packages without building it. Enter its version without v and leave the build version empty.
+        required: false
       version:
         description: Build the files of this release again, such as 0.1.0. Leave empty to release the selected branch.
         required: false
@@ -20,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event.pull_request.number || 'main' }}
+  group: release-${{ github.event.pull_request.number || (inputs.package_version && format('package-{0}', inputs.package_version)) || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -30,7 +33,7 @@ env:
 
 jobs:
   version:
-    if: github.event_name == 'pull_request' || (github.ref_type == 'branch' && contains(fromJSON('["development","rc","main"]'), github.ref_name))
+    if: github.event_name == 'pull_request' || (inputs.package_version == '' && github.ref_type == 'branch' && contains(fromJSON('["development","rc","main"]'), github.ref_name))
     name: Decide the version
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -217,6 +220,42 @@ jobs:
           shopt -s nullglob
           node "$TOOLS"/release-page.mjs add installers/*.{AppImage,deb,rpm,exe,zip}
 
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: matrix.system == 'mac-arm64'
+        with:
+          name: mac-archive
+          path: installers/*.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  dmg:
+    needs: [version, desktop]
+    runs-on: macos-15-intel
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: mac-archive
+      - name: Create and verify the Mac disk image
+        run: |
+          base="Unfold-Desktop-$VERSION-mac-arm64"
+          ditto -x -k "$base.zip" staging
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            test "$(plutil -extract "$key" raw staging/Unfold.app/Contents/Info.plist)" = "$VERSION"
+          done
+          ln -s /Applications staging/Applications
+          hdiutil create -volname Unfold -srcfolder staging -format UDZO "$base.dmg"
+          hdiutil verify "$base.dmg"
+      - if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "v$VERSION" "Unfold-Desktop-$VERSION-mac-arm64.dmg" --clobber
+
   phone:
     name: Build the Android app
     needs: version
@@ -254,8 +293,8 @@ jobs:
 
   publish:
     name: Show the release
-    needs: [version, desktop, phone]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.desktop.result == 'success' && needs.phone.result == 'success' }}
+    needs: [version, desktop, phone, dmg]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.desktop.result == 'success' && needs.phone.result == 'success' && needs.dmg.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -281,4 +320,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           UNFOLD_DESKTOP_VERSION: ${{ needs.version.outputs.version }}
-        run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip .apk
+        run: node "$TOOLS"/release-page.mjs publish .AppImage .deb .rpm .exe .zip .dmg .apk
+
+  packages:
+    name: Publish installers to GitHub Packages
+    needs: [version, publish]
+    if: >-
+      ${{ !cancelled() && github.repository == 'unfold-hq/unfold-client' &&
+          github.ref_type == 'branch' && contains(fromJSON('["development","rc","main"]'), github.ref_name) &&
+          (needs.publish.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.package_version != '')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
+        with:
+          version: 1.5.0
+      - name: Verify the release, publish one version and check the registry digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.package_version || needs.version.outputs.version }}
+        run: bash .github/release-tools/publish-package.sh "$VERSION"

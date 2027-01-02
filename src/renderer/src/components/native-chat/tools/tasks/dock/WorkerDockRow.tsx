@@ -1,12 +1,13 @@
+import { nativeChatLooksLikeCommand } from '#shared/native-chat/tools/native-chat-tidy-command'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AgentSessionCommandDetailTuple } from '../../../../../../../shared/agent-session/background-tasks/agent-session-command-details'
+import type { AgentSessionCommandDetailTuple } from '#shared/agent-session/background-tasks/agent-session-command-details'
 import { memo, useId, useState } from 'react'
 import { cn } from '@/lib/class-names'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { WorkerDockRowAction } from './WorkerDockRowAction'
 import { WorkerDockRowDetail } from './WorkerDockRowDetail'
 import { WorkerDockWorkflowTree } from './WorkerDockWorkflowTree'
-import type { WorkflowRunView } from '../../../../../../../shared/agent-status/presentation/workflow-run-view'
+import type { WorkflowRunView } from '#shared/agent-status/presentation/workflow-run-view'
 import type { WorkerDockExpandedDetail } from './worker-dock-open'
 import { WorkerDockRowHoverCard, type WorkerDockRowDetails } from './WorkerDockRowHoverCard'
 import { WorkerDockRowLine, WorkerDockWorkflowProgress } from './WorkerDockRowLine'
@@ -27,8 +28,8 @@ import {
 } from '../../../messages/events/NativeChatEventRow'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { ActivityRowButton } from '@/components/bots/work/ActivityRowButton'
-import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
-import { workerDockActivityBadge } from '../../../../../../../shared/orchestration/workers/worker-activity-badge'
+import type { WorkerDockEntry } from '#shared/orchestration/dock/worker-dock'
+import { workerDockActivityBadge } from '#shared/orchestration/workers/worker-activity-badge'
 
 export type WorkerDockRowView = WorkerDockEntry & {
   retired?: boolean
@@ -249,12 +250,14 @@ export const WorkerDockRow = memo(function WorkerDockRow({
             title={
               <WorkerDockRowLine
                 title={
-                  // A command reads as mono; a loading row is muted.
                   <span
                     className={cn(
                       // The shared row's 13px, following the chat's label size.
                       'text-[length:calc(var(--chat-ui-size,14px)*13/14)]',
-                      row?.kind === 'command' && 'font-mono text-xs font-normal',
+                      row?.kind === 'command' &&
+                        (nativeChatLooksLikeCommand(words.title)
+                          ? 'font-mono text-xs font-normal'
+                          : 'font-medium'),
                       !row && 'text-muted-foreground'
                     )}
                   >

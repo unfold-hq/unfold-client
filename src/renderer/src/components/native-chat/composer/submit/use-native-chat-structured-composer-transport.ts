@@ -1,3 +1,4 @@
+import { withLocalInstructions } from '@/lib/project-context/local-context'
 import { openNativeChatAccountUsageModal } from '@/components/native-chat/usage/native-chat-account-usage-modal'
 import { useNativeChatMcpTray } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
@@ -44,7 +45,7 @@ function nativeChatSessionAttachmentNotReadyNotice(
       )
 }
 
-export function nativeChatForkCommand(
+function nativeChatForkCommand(
   { fork, sideChat }: NativeChatPaneForks,
   isWorking: boolean,
   agent: AgentType
@@ -176,12 +177,14 @@ export function useNativeChatStructuredComposerTransport(args: {
         if (sendBlockedReason !== null) {
           return false
         }
+        const message =
+          props.target.kind === 'local' ? withLocalInstructions(worktreeId, text) : text
         const requiresSession =
           attachments.length > 0 ||
           request[0]?.prepareAttachments !== undefined ||
           Boolean(request[0]?.skills?.length)
         let abandoned = false
-        const admission = sendThroughLaunch(text, requiresSession, () => {
+        const admission = sendThroughLaunch(message, requiresSession, () => {
           if (
             abandoned ||
             (starting && useAppStore.getState().getTab(props.tabId)?.entityId !== props.sessionId)
@@ -189,7 +192,7 @@ export function useNativeChatStructuredComposerTransport(args: {
             return false
           }
           return controller.send(
-            text,
+            message,
             attachments.map(({ path, connectionId }) => ({
               path,
               previewUri: path,

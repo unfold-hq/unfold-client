@@ -30,8 +30,7 @@ export function reenterPackagedElectron(): void {
   if (!packagedElectron || process.platform === 'win32') {
     return
   }
-  const execve = process.execve
-  if (!execve) {
+  if (!process.execve) {
     throw new RuntimeClientError(
       'unsupported_runtime',
       'The installed Unfold runtime is unavailable. Reinstall Unfold and try again.'
@@ -50,13 +49,8 @@ export function reenterPackagedElectron(): void {
       'The installed Unfold app is unavailable. Reinstall Unfold and try again.'
     )
   }
-  execve.call(
-    process,
-    packagedElectron,
-    [packagedElectron, entryScript, ...process.argv.slice(2)],
-    {
-      ...process.env,
-      ELECTRON_RUN_AS_NODE: '1'
-    }
-  )
+  process.execve(packagedElectron, [packagedElectron, entryScript, ...process.argv.slice(2)], {
+    ...process.env,
+    ELECTRON_RUN_AS_NODE: '1'
+  })
 }

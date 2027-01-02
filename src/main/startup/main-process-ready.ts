@@ -1,6 +1,7 @@
-import { isDesktopCoreOwnerBackend } from '../../shared/backend/desktop-core-owner-switch'
+import { isDesktopCoreOwnerBackend } from '#shared/backend/desktop-core-owner-switch'
 import { BrowserHubClosedError } from '../browser/hub/browser-hub-loader'
 import { mainProcessState as state } from './main-process-state'
+import { prepareOwnKey } from '../host/own-key-storage'
 import { markHostShuttingDown } from '../host/host-shutdown-state'
 import { quitTeardownStartGate } from '../host/quit-teardown-start-gate'
 import { releaseDesktopActivationAfter } from './serve-launch/serve-desktop-activation'
@@ -17,6 +18,7 @@ export async function initializeMainProcessReady(
     )
   }
   try {
+    await prepareOwnKey()
     if (isDesktopCoreOwnerBackend() && !state.isServeMode) {
       const { initializeBackendOwnedMainProcessReady } =
         await import('./main-process-ready-backend')

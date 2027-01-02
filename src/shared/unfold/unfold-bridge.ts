@@ -1,3 +1,4 @@
+import type { LeadRequest, LeadResult } from './project-consultation'
 import type { AgentSessionRewindPartlyRestored } from '../agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRewindReason } from '../agent-session/lifecycle/rewind/agent-session-rewind-reasons'
 import type { PlaneApi } from './plane'
@@ -36,6 +37,7 @@ export type BroughtBack =
 export type CaughtUp = { ok: true; commit: string } | { ok: false; message: string }
 
 export type UnfoldBridgeApi = PointingApi & {
+  consultProject: (input: LeadRequest) => Promise<LeadResult>
   plane: PlaneApi
   request: (args: { name: string; input?: unknown }) => Promise<UnfoldAnswer>
   /** Hears what the plugin tells while at least one listener stands. */

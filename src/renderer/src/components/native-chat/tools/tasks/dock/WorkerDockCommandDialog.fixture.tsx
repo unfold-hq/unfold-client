@@ -8,16 +8,16 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { defineFixture } from '../../../../../component-fixtures/component-fixture'
 import { nativeChatAppearanceStyle } from '../../../appearance/native-chat-appearance-style'
 import { NativeChatStructuredSessionStatus } from '../NativeChatStructuredSessionStatus'
-import type { StructuredSessionBackgroundTasksView } from '../../../../../../../shared/agent-session/view/structured-session-background-tasks-view'
-import type { AgentChildWorkView } from '../../../../../../../shared/agent-status/child-work/agent-status-child-work-view'
-import type { AgentSessionSubscribeEvent } from '../../../../../../../shared/agent-session/agent-session-wire'
-import { createCommandDetailAuthority } from '../../../../../../../shared/agent-session/view/live-read/command-detail-authority'
+import type { StructuredSessionBackgroundTasksView } from '#shared/agent-session/view/structured-session-background-tasks-view'
+import type { AgentChildWorkView } from '#shared/agent-status/child-work/agent-status-child-work-view'
+import type { AgentSessionSubscribeEvent } from '#shared/agent-session/agent-session-wire'
+import { createCommandDetailAuthority } from '#shared/agent-session/view/live-read/command-detail-authority'
 import {
   getOrCreateStructuredReadOwner,
   retireStructuredAgentSessionReadOwner,
   structuredReadOwnerKey
 } from '@/runtime/native-chat/session-read/structured-agent-session-read-owner-registry'
-import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 const SESSION = 'fixture-command-session'
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
@@ -44,6 +44,7 @@ const COMMANDS = {
       'pnpm vitest run src/components/sample --reporter=dot --coverage=false 2>&1 | tail -80'
     ].join('\n')
   },
+  described: { preview: 'Check which files have changed', exact: 'git status --short' },
   short: { preview: "/fixture/bin/zsh -lc 'git status --short'", exact: 'git status --short' }
 } as const
 
@@ -70,6 +71,7 @@ function tasks(scene: Scene): StructuredSessionBackgroundTasksView {
   return {
     show: true,
     isMonitoring: true,
+    holdsWork: true,
     tasks: [],
     settledTasks: [],
     children: [view(scene)],
@@ -219,7 +221,7 @@ async function openCommand(frame: HTMLElement) {
   const row = [...frame.querySelectorAll<HTMLButtonElement>('button')].find(
     (button) =>
       !button.hasAttribute('data-worker-dock-pill') &&
-      /fixture|git status/.test(button.textContent ?? '')
+      /fixture|git status|Check which files/.test(button.textContent ?? '')
   )
   row?.click()
   await new Promise((resolve) => setTimeout(resolve, 300))
@@ -238,6 +240,7 @@ export const commandLong600 = scene('long', true, 600)
 export const commandLong320 = scene('long', true, 320)
 export const commandHeredoc600 = scene('heredoc', true, 600)
 export const commandHeredoc320 = scene('heredoc', true, 320)
+export const commandDescribed320 = scene('described', true, 320)
 export const commandShort600 = scene('short', true, 600)
 export const commandShort320 = scene('short', true, 320)
 export const commandFallback600 = scene('long', false, 600)

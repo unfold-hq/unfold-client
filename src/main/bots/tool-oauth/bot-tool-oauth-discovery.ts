@@ -7,7 +7,7 @@ import type {
   OAuthProtectedResourceMetadata
 } from '@modelcontextprotocol/sdk/shared/auth.js'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { getMainHttpClient } from '../../network/http-client'
 import {
   OAuthFetchRefused,
@@ -27,7 +27,7 @@ export type BotToolAuthServer = {
   scope?: string
 }
 
-export type BotToolAuthNeed =
+type BotToolAuthNeed =
   /** The app answered an MCP request without a sign-in and names no authorization server. */
   | { kind: 'none' }
   | ({ kind: 'oauth' } & BotToolAuthServer)
@@ -329,7 +329,7 @@ export async function discoverBotToolAuth(
  * names can't be used. `required`: the app refused an unauthenticated request, so a missing metadata
  * document falls back to its own origin (MCP 2025-03-26) instead of meaning "no sign-in".
  */
-export async function findAuthServer(
+async function findAuthServer(
   url: string,
   challenge: { resourceMetadataUrl?: URL; scope?: string },
   options: BotToolDiscoveryOptions,

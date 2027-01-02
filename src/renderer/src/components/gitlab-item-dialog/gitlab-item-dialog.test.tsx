@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
+import type { GitLabWorkItem } from '#shared/gitlab/gitlab-types'
+import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import GitLabItemDialog from './GitLabItemDialog'
 
 const api = vi.hoisted(() => ({
@@ -33,13 +34,15 @@ const mergeRequest = (number: number): GitLabWorkItem => ({
 })
 
 const dialog = (item: GitLabWorkItem | null) => (
-  <GitLabItemDialog
-    item={item}
-    repoPath="/repo"
-    repoId="repo"
-    onClose={() => {}}
-    onItemChanged={() => {}}
-  />
+  <ConfirmationDialogProvider>
+    <GitLabItemDialog
+      item={item}
+      repoPath="/repo"
+      repoId="repo"
+      onClose={() => {}}
+      onItemChanged={() => {}}
+    />
+  </ConfirmationDialogProvider>
 )
 
 it('sends only the edited fields after a failed save rereads a teammate change', async () => {
@@ -62,6 +65,8 @@ it('sends only the edited fields after a failed save rereads a teammate change',
   await screen.findAllByText('urgent')
   expect(await save()).toEqual({
     body: 'New text',
+    baseBody: 'Old text',
+    unconfirmedBodies: ['New text'],
     addLabels: ['ready'],
     removeLabels: ['bug']
   })
@@ -71,6 +76,8 @@ it('sends only the edited fields after a failed save rereads a teammate change',
   fireEvent.change(screen.getByDisplayValue('ready'), { target: { value: 'bug' } })
   expect(await save()).toEqual({
     body: 'Old text',
+    baseBody: 'Old text',
+    unconfirmedBodies: ['New text'],
     addLabels: ['bug'],
     removeLabels: ['ready']
   })

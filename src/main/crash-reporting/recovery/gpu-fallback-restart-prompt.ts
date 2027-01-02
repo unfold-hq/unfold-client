@@ -3,7 +3,7 @@ import { translateMain } from '../../i18n/main-i18n'
 
 export type GpuFallbackRestartDecision = 'restart' | 'continue'
 
-export function gpuFallbackRestartOptions(): MessageBoxOptions {
+function gpuFallbackRestartOptions(): MessageBoxOptions {
   return {
     type: 'warning',
     buttons: [
@@ -12,7 +12,10 @@ export function gpuFallbackRestartOptions(): MessageBoxOptions {
     ],
     defaultId: 0,
     cancelId: 1,
-    title: translateMain('gpuFallback.restartPrompt.title', 'Restart Unfold in Safe Graphics Mode?'),
+    title: translateMain(
+      'gpuFallback.restartPrompt.title',
+      'Restart Unfold in Safe Graphics Mode?'
+    ),
     message: translateMain(
       'gpuFallback.restartPrompt.message',
       "Unfold's graphics process has crashed repeatedly."

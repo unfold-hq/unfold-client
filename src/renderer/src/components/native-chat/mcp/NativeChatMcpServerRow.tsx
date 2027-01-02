@@ -48,6 +48,7 @@ export function PendingLabel({ pending, children }: { pending: boolean; children
 const DETAIL_INSET = 'mr-2 mb-1.5 ml-8'
 
 export function NativeChatMcpServerRow({
+  query = '',
   server,
   runtime,
   hostName,
@@ -61,6 +62,7 @@ export function NativeChatMcpServerRow({
   openUrl,
   atRest = false
 }: {
+  query?: string
   server: AgentSessionMcpServer
   /** Where the agent runs: only an agent on this computer receives the browser's sign-in callback. */
   runtime: 'local' | 'remote'
@@ -83,6 +85,10 @@ export function NativeChatMcpServerRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const name = server.name
+  const matching = query && !name.toLowerCase().includes(query)
+  const names = server.toolNames
+    ?.filter((tool) => !matching || tool.toLowerCase().includes(query))
+    .sort()
   const refusal = agentSessionMcpRowFailure(server, failure, signIn)
   const enabled = pending?.action === 'toggle' ? pending.enabled : server.status !== 'disabled'
   const statusLine = signIn
@@ -190,6 +196,20 @@ export function NativeChatMcpServerRow({
           />
         ) : null}
       </div>
+      {names?.length ? (
+        <details key={query} open={Boolean(query)} className="ml-8 mr-3 pb-1 text-xs">
+          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+            {t('unfold.tools.show', 'Tool names ({{total}})', { total: names.length })}
+          </summary>
+          <ul className="select-text py-1 font-mono">
+            {names.map((tool) => (
+              <li key={tool} className="break-all py-0.5">
+                {tool}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {signIn?.finish === 'callback' && runtime === 'remote' ? (
         <McpSignInAddressBox
           key={signIn.url}

@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { AgentSessionMcpServer } from '../../../../../shared/agent-session/options/protocol/agent-session-mcp'
-import type { AgentSessionMcpPanelState } from '../../../../../shared/agent-session/view/use-agent-session-mcp-panel'
+import type { AgentSessionMcpServer } from '#shared/agent-session/options/protocol/agent-session-mcp'
+import type { AgentSessionMcpPanelState } from '#shared/agent-session/view/use-agent-session-mcp-panel'
 import { NativeChatThreadGoalBanner } from '../session/goals/NativeChatThreadGoalBanner'
 import { NativeChatMcpTrayView } from './NativeChatMcpTray'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
@@ -78,6 +78,7 @@ function fixture(
   return defineFixture({
     width: options.width ?? 640,
     interact: async (frame) => {
+      frame.querySelector('details')?.setAttribute('open', '')
       const language = options.language ?? 'en'
       await loadRendererUiLanguage(language)
       useAppStore.setState(({ settings }) =>
@@ -148,6 +149,15 @@ function fixture(
   })
 }
 
+export const searchableTools = fixture({
+  servers: [
+    server('docs', 'connected', {
+      source: 'project',
+      toolCount: 3,
+      toolNames: ['find_document', 'read_document', 'list_folders']
+    })
+  ]
+})
 export const groupedList = fixture({ servers: CLAUDE_SERVERS })
 
 export const localSignIn = fixture({

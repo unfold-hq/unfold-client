@@ -42,15 +42,26 @@ async function startApp() {
   vi.resetModules()
   const { ElectronSecretStore } = await import('./electron-secret-store')
   const { createDesktopSecretsHost } = await import('./desktop-secrets-host')
-  const { OWN_KEY_FILE } = await import('./own-key-storage')
+  const { OWN_KEY_FILE, prepareOwnKey } = await import('./own-key-storage')
   const { keepChromiumOffMacosKeychain } =
     await import('../startup/chromium-policy/no-macos-keychain')
-  const { PluginSecretsStore } = await import('../plugins/storage/plugin-secrets-store')
+  const { PluginSecretsStore, pluginSecretsProtection } =
+    await import('../plugins/storage/plugin-secrets-store')
+  const { UNSCOPED_PLUGIN_HOST_CALL } =
+    await import('../plugins/workers/host-api/plugin-host-call-scope')
+  const { setSecretStore } = await import('#shared/secure-storage/secret-store')
+  setSecretStore(new ElectronSecretStore())
   keepChromiumOffMacosKeychain()
+  await prepareOwnKey()
   return {
     store: new ElectronSecretStore(),
     host: createDesktopSecretsHost(),
-    plugin: new PluginSecretsStore(join(folder.path, 'plugins'), 'acme.demo'),
+    pluginSecretsProtection,
+    plugin: new PluginSecretsStore(
+      join(folder.path, 'plugins'),
+      'acme.demo',
+      UNSCOPED_PLUGIN_HOST_CALL
+    ),
     keyFile: join(folder.path, OWN_KEY_FILE)
   }
 }
@@ -70,13 +81,14 @@ it('keeps secrets across starts on a Mac without touching the keychain', async (
   const first = await startApp()
   const sealed = first.store.encryptString('token')
   expect(sealed.toString('latin1')).not.toContain('token')
-  expect(first.plugin.set('credential', 'signed in')).toEqual({ ok: true, value: true })
+  expect(await first.plugin.set('credential', 'signed in')).toEqual({ ok: true, value: true })
   expect((await stat(first.keyFile)).mode & 0o777).toBe(0o600)
 
   const second = await startApp()
   expect(second.store.decryptString(sealed)).toBe('token')
   expect(await second.store.asyncProtection?.unsealAsync(sealed)).toBe('token')
-  expect(second.plugin.get('credential')).toEqual({ ok: true, value: 'signed in' })
+  expect(second.pluginSecretsProtection()).toBe('host-key')
+  expect(await second.plugin.get('credential')).toEqual({ ok: true, value: 'signed in' })
 })
 
 it('tells Chromium to stay off the keychain and still counts as real protection', async () => {
@@ -97,17 +109,17 @@ it('tells Chromium to stay off the keychain and still counts as real protection'
 
 it('reads a sign-in that an earlier version left in the keychain as signed out', async () => {
   const { plugin } = await startApp()
-  plugin.set('other', 'kept')
+  await plugin.set('other', 'kept')
   const vault = join(folder.path, 'plugins', 'acme.demo', 'secrets.json.enc')
   const held = JSON.parse(await readFile(vault, 'utf8'))
   held.ciphertexts.credential = Buffer.from('v10sealed by the keychain').toString('base64')
   await writeFile(vault, JSON.stringify(held))
 
   const { plugin: next } = await startApp()
-  expect(next.get('credential')).toEqual({ ok: true, value: null })
-  expect(next.set('credential', 'signed in again')).toEqual({ ok: true, value: true })
-  expect(next.get('credential')).toEqual({ ok: true, value: 'signed in again' })
-  expect(next.get('other')).toEqual({ ok: true, value: 'kept' })
+  expect(await next.get('credential')).toEqual({ ok: true, value: null })
+  expect(await next.set('credential', 'signed in again')).toEqual({ ok: true, value: true })
+  expect(await next.get('credential')).toEqual({ ok: true, value: 'signed in again' })
+  expect(await next.get('other')).toEqual({ ok: true, value: 'kept' })
 })
 
 it('refuses a damaged key instead of making a new one over it', async () => {

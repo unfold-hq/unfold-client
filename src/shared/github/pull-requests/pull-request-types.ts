@@ -2,7 +2,7 @@ import type { GitHubRepositoryIdentity } from '../repositories/repository-identi
 
 export type PRState = 'open' | 'closed' | 'merged' | 'draft'
 
-export type IssueState = 'open' | 'closed'
+type IssueState = 'open' | 'closed'
 
 export type CheckStatus = 'pending' | 'success' | 'failure' | 'neutral'
 
@@ -63,6 +63,7 @@ export type PRInfo = {
   reviewDecision?: PRReviewDecision | null
   autoMergeEnabled?: boolean
   autoMergeAllowed?: boolean | null
+  mergeQueuePosition?: number
   mergeQueueRequired?: boolean | null
   /** False only when GitHub reports the viewer lacks write access to the PR's repository. */
   viewerCanMerge?: boolean | null

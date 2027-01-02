@@ -1,3 +1,4 @@
+import { changeDesktopChoice, useDesktopMeasurements } from './desktop-measurements'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { projectViewUpdate, showsProjectView } from '#shared/unfold/project-view-settings'
 import { useTranslate } from '@/i18n/use-translate'
@@ -8,10 +9,12 @@ function SettingSwitch({
   title,
   text,
   checked,
+  disabled,
   onChange
 }: {
   title: string
   text: string
+  disabled?: boolean
   checked: boolean
   onChange: (on: boolean) => void
 }): React.JSX.Element {
@@ -21,7 +24,12 @@ function SettingSwitch({
         <Label>{title}</Label>
         <p className="text-xs text-muted-foreground">{text}</p>
       </div>
-      <Switch aria-label={title} checked={checked} onCheckedChange={onChange} />
+      <Switch
+        disabled={disabled ?? false}
+        aria-label={title}
+        checked={checked}
+        onCheckedChange={onChange}
+      />
     </div>
   )
 }
@@ -35,6 +43,7 @@ export function ProjectViewSetting({
 }): React.JSX.Element {
   const t = useTranslate()
   const on = showsProjectView(settings)
+  const channels = useDesktopMeasurements()
   return (
     <>
       <SettingSwitch
@@ -46,6 +55,36 @@ export function ProjectViewSetting({
         checked={on}
         onChange={(next) => void updateSettings(projectViewUpdate(next, settings))}
       />
+      {channels.map((channel) => (
+        <div key={channel.account.server}>
+          <SettingSwitch
+            title={t(
+              'unfold.measure.title',
+              'Share desktop performance with {{server}} as {{user}}',
+              { server: channel.account.server, user: channel.account.user }
+            )}
+            text={t(
+              'unfold.measure.detail',
+              'Share action names, outcomes and timings without content or paths. With multiple servers, only actions in this server’s projects count. Turning this off deletes your measurements here.'
+            )}
+            disabled={!channel.choice}
+            checked={channel.choice?.enabled === true}
+            onChange={(enabled) => changeDesktopChoice(channel, enabled)}
+          />
+          {!channel.choice && !channel.failed && (
+            <p role="status">{t('unfold.measure.busy', 'Checking your choice…')}</p>
+          )}
+          {channel.failed && (
+            <button
+              type="button"
+              className="text-sm underline"
+              onClick={() => changeDesktopChoice(channel)}
+            >
+              {t('unfold.measure.retry', 'Could not confirm your choice. Retry')}
+            </button>
+          )}
+        </div>
+      ))}
       {on ? (
         <SettingSwitch
           title={t('unfold.plane.setting', 'Plane at the edge of your screen')}

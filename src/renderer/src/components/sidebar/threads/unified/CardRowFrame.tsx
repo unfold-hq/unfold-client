@@ -1,5 +1,7 @@
-import type { MouseEventHandler, ReactNode } from 'react'
+import { useContext, type MouseEventHandler, type ReactNode } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { ThreadRenameEditorContext } from './ThreadRenameInput'
 
 export type CardRowLayout = 'compact' | 'full'
 
@@ -10,6 +12,7 @@ export function CardRowFrame({
   icon,
   title,
   selected,
+  unread = false,
   expanded,
   onOpen,
   end
@@ -18,10 +21,13 @@ export function CardRowFrame({
   icon?: ReactNode
   title: string
   selected?: boolean
+  unread?: boolean
   expanded?: boolean
   onOpen: MouseEventHandler<HTMLButtonElement>
   end?: ReactNode
 }): React.JSX.Element {
+  const editor = useContext(ThreadRenameEditorContext)
+  const t = useTranslate()
   const compact = layout === 'compact'
   const isTab = layout === 'tab'
   return (
@@ -41,7 +47,11 @@ export function CardRowFrame({
         <button
           type="button"
           draggable={false}
-          aria-label={title}
+          aria-label={
+            unread
+              ? t('workspace.activity.unreadLabel', '{{status}} · Unread', { status: title })
+              : title
+          }
           aria-expanded={expanded}
           data-earlier-threads-toggle={expanded === undefined ? undefined : ''}
           onClick={onOpen}
@@ -61,14 +71,16 @@ export function CardRowFrame({
           </span>
         ) : null}
         <span
-          aria-hidden
+          aria-hidden={editor ? undefined : true}
           className={cn(
             'pointer-events-none min-w-0 flex-1 truncate',
-            selected ? 'text-foreground' : 'text-muted-foreground',
+            editor && 'pointer-events-auto relative z-10',
+            selected || unread ? 'text-foreground' : 'text-muted-foreground',
+            unread && 'font-semibold',
             !icon && 'tabular-nums group-hover/compact-agent-row:text-worktree-sidebar-foreground'
           )}
         >
-          {title}
+          {editor ?? title}
         </span>
         {compact || isTab ? (
           end

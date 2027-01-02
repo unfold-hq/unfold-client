@@ -1,6 +1,6 @@
 import { dialog, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import type { MarkdownDocument } from '../../shared/file-listing/file-document'
-import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'
+import { registerFloatingWorkspaceReads } from '../backend/backend-desktop-groups-ipc-registration'
 import {
   announceRuntimeRelaunch,
   relaunchApp,
@@ -9,7 +9,11 @@ import {
 } from '../startup/quit/app-relaunch'
 import { resolveSenderWindow } from '../window/app-window-routing'
 import { isFullTrustUIRenderer } from './ui'
-import { routeAppRestartRequest } from './renderer-requests/app-restart-request'
+import {
+  confirmAppRestart,
+  consumeRestartApproval,
+  routeAppRestartRequest
+} from './renderer-requests/app-restart-request'
 import { quitProcess } from '../startup/quit/process-quit-request'
 import type { Store } from '../persistence/loading-store/store'
 import { destroySystemTray, inspectSystemTrayForQA } from '../tray/system-tray'
@@ -59,7 +63,7 @@ async function pickFloatingMarkdownDocument(
 
 async function pickFloatingWorkspaceDirectory(
   event: IpcMainInvokeEvent,
-  store: Store
+  trustDirectory: (path: string) => Promise<void>
 ): Promise<string | null> {
   const parentWindow = resolveSenderWindow(event.sender)
   const options = {
@@ -74,9 +78,7 @@ async function pickFloatingWorkspaceDirectory(
   }
   const selectedDir = result.filePaths[0]
   // Only picker-approved paths may become the floating terminal cwd.
-  const { trustFloatingWorkspaceDirectory } =
-    await import('../workspaces/paths/floating-workspace-directory')
-  await trustFloatingWorkspaceDirectory(store, selectedDir)
+  await trustDirectory(selectedDir)
   return selectedDir
 }
 
@@ -128,9 +130,15 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
     })
   })
 
-  ipcMain.handle('app:restart', async (event) => {
+  ipcMain.handle('app:confirmRestart', async (event) => {
     if (routeAppRestartRequest(event.sender) === 'handed-to-main-window') {
-      return
+      return false
+    }
+    return confirmAppRestart(event.sender)
+  })
+  ipcMain.handle('app:restart', async (event, approval: unknown) => {
+    if (!consumeRestartApproval(event.sender, approval)) {
+      throw new Error('Restart requires confirmation')
     }
     relaunchApp('admin-restart')
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
@@ -141,31 +149,27 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
 
   ipcMain.handle('app:restartAsAdministrator', async () => {
     const { prepareWindowsAdministratorRestart } =
-      await import('../windows/windows-administrator-restart')
+      await import('../startup/quit/windows-administrator-restart')
     relaunchApp('windows-administrator', undefined, prepareWindowsAdministratorRestart())
     await runBeforeRelaunchCleanup(options.onBeforeRelaunch)
     await announceRuntimeRelaunch()
     setTimeout(quitProcess, 150)
   })
 
-  ipcMain.handle(
-    'app:getFloatingTerminalCwd',
-    async (_event, args?: FloatingTerminalCwdRequest) => {
-      const { resolveFloatingTerminalCwd } =
-        await import('../workspaces/paths/floating-workspace-directory')
-      return resolveFloatingTerminalCwd(store, args)
-    }
-  )
-
-  ipcMain.handle('app:getFloatingMarkdownDirectory', async () => {
-    const { ensureDefaultFloatingWorkspacePath } =
+  registerFloatingWorkspaceReads(store, ipcMain)
+  registerFloatingWorkspacePickers(async (path) => {
+    const { trustFloatingWorkspaceDirectory } =
       await import('../workspaces/paths/floating-workspace-directory')
-    return ensureDefaultFloatingWorkspacePath()
+    await trustFloatingWorkspaceDirectory(store, path)
   })
+}
 
+export function registerFloatingWorkspacePickers(
+  trustDirectory: (path: string) => Promise<void>
+): void {
   ipcMain.handle('app:pickFloatingMarkdownDocument', (event) => pickFloatingMarkdownDocument(event))
 
   ipcMain.handle('app:pickFloatingWorkspaceDirectory', (event) =>
-    pickFloatingWorkspaceDirectory(event, store)
+    pickFloatingWorkspaceDirectory(event, trustDirectory)
   )
 }

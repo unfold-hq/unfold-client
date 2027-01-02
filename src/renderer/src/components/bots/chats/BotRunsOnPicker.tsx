@@ -5,9 +5,9 @@ import { botCreateDefaultUnavailableHint } from '../create/bot-create-default-ho
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { cn } from '@/lib/class-names'
-import { UNRESOLVED_OWNER_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { isBotAgent, type BotAgent } from '../../../../../shared/bot-types'
-import { agentMenuRowTooOld } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { UNRESOLVED_OWNER_HOST_ID } from '#shared/execution-host/execution-host'
+import { isBotAgent, type BotAgent } from '#shared/bot-types'
+import { agentMenuRowTooOld } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 import { chatUnavailableLabel } from '../../agent/launch-menu/agent-menu-row-presentation'
 import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
 import { COMBOBOX_FIELD_SHELL } from '../../new-workspace/type-ahead/type-ahead-combobox-styles'
@@ -97,9 +97,13 @@ export function BotRunsOnPicker({
       ? botCreateDefaultUnavailableHint(hostChoice.defaultUnavailable, t)
       : null) ??
     (otherAccount
-      ? t('bots.new.computerAccountHint', 'Where the bot runs, signed in to Unfold as {{account}}.', {
-          account: otherAccount
-        })
+      ? t(
+          'bots.new.computerAccountHint',
+          'Where the bot runs, signed in to Unfold as {{account}}.',
+          {
+            account: otherAccount
+          }
+        )
       : null)
   const noAgents = model.state === 'settled' && choices.length === 0
   const computerRef = useRef<HTMLDivElement>(null)

@@ -7,8 +7,19 @@ import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspa
 import { useAppStore } from '@/store'
 import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
-import { activateAndRevealWorktreeWithOutcome } from '@/lib/workspace/activation/worktree-activation'
+import {
+  buildGitLabWorkItemWorkspaceIndex,
+  findGitLabWorkItemWorkspace
+} from '@/lib/work-items/gitlab/gitlab-work-item-workspace-attachment'
+import {
+  activateAndRevealWorkspaceWithOutcome,
+  activateAndRevealWorktreeWithOutcome
+} from '@/lib/workspace/activation/worktree-activation'
 import { workspaceNavigationRequested } from '@/lib/workspace/activation/worktree-activation-outcome'
+import { withWorkspaceActivityStamps } from '@/store/slices/worktrees/session/workspace-activity-stamps'
+import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
+import { folderWorkspaceToWorktree } from '#shared/folder-workspaces/folder-workspace-worktree'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import {
@@ -16,11 +27,13 @@ import {
   getGitLabWorkItemWorkspaceSeed
 } from './task-page-source-context'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCatalog'>) {
+export function useTaskPageWorkspaceActions(groups: {
+  repoCatalog: Pick<TaskPageGroups['repoCatalog'], 'repos'>
+}) {
   const { repos } = groups.repoCatalog
   const { openModal } = appStoreActions
   const openComposerForItem = useCallback(
-    (item: GitHubWorkItem): void => {
+    (item: GitHubWorkItem, prompt?: string): void => {
       const linkedWorkItem: LinkedWorkItemSummary = {
         provider: 'github',
         type: item.type,
@@ -34,6 +47,7 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
           : {})
       }
       openModal('new-workspace-composer', {
+        ...(prompt ? { initialPrompt: prompt, initialNote: prompt } : {}),
         linkedWorkItem,
         initialGitHubWorkItem: item,
         taskSourceContext: getTaskPageRepoSourceContext(getWorkItemRepo(repos, item), 'github'),
@@ -87,7 +101,7 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
     [handleUseWorkItem]
   )
   const openComposerForGitLabItem = useCallback(
-    (item: GitLabWorkItem): void => {
+    (item: GitLabWorkItem, prompt?: string): void => {
       const linkedWorkItem: LinkedWorkItemSummary = {
         provider: 'gitlab',
         type: item.type,
@@ -101,6 +115,7 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
           : {})
       }
       openModal('new-workspace-composer', {
+        ...(prompt ? { initialPrompt: prompt, initialNote: prompt } : {}),
         linkedWorkItem,
         taskSourceContext: getTaskPageRepoSourceContext(
           getWorkItemRepo(repos, item),
@@ -121,5 +136,43 @@ export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCa
     },
     [openComposerForGitLabItem]
   )
-  return { handleUseWorkItem, handleOpenOrUseGitHubWorkItem, handleUseGitLabItem }
+  const handleOpenOrUseGitLabItem = useCallback(
+    (item: GitLabWorkItem): void => {
+      const state = useAppStore.getState()
+      const workspaces = withWorkspaceActivityStamps(
+        [...state.allWorktrees(), ...selectFolderWorkspaces(state).map(folderWorkspaceToWorktree)],
+        state
+      )
+      const attached = findGitLabWorkItemWorkspace(
+        buildGitLabWorkItemWorkspaceIndex(workspaces),
+        item,
+        getWorkItemRepo(repos, item)
+      )
+      if (!attached) {
+        handleUseGitLabItem(item)
+        return
+      }
+      const outcome = activateAndRevealWorkspaceWithOutcome(attached.id, {
+        navigationIntent: 'user-open',
+        // Two paired servers can reach one SSH host, so its id alone is ambiguous.
+        executionHostId: attached.runtimeOwnerEnvironmentId
+          ? toRuntimeExecutionHostId(attached.runtimeOwnerEnvironmentId)
+          : attached.hostId
+      })
+      if (!workspaceNavigationRequested(outcome)) {
+        handleUseGitLabItem(item)
+        return
+      }
+      state.recordFeatureInteraction('gitlab-tasks')
+    },
+    [handleUseGitLabItem, repos]
+  )
+  return {
+    openComposerForItem,
+    openComposerForGitLabItem,
+    handleUseWorkItem,
+    handleOpenOrUseGitHubWorkItem,
+    handleUseGitLabItem,
+    handleOpenOrUseGitLabItem
+  }
 }

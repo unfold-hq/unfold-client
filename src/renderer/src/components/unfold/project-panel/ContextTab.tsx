@@ -22,7 +22,7 @@ export function ContextTab({
   onChooseProject?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { output: project, problem } = useUnfoldAnswer('project', { id: projectId })
+  const { output: project, problem, again } = useUnfoldAnswer('project', { id: projectId })
   useEffect(seeWords, [])
   if (!project) {
     return problem ? (
@@ -37,9 +37,22 @@ export function ContextTab({
     )
   }
   const { about } = project
-  const says = about.brief.trim() || project.goal.trim()
+  const says = [project.goal.trim(), about.brief.trim()].filter(Boolean).join('\n\n')
   return (
     <div className="flex flex-col gap-3 px-1 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-1 px-2">
+        <h3 className="text-xs font-medium break-words">
+          {t('unfold.context.sharedHeading', 'Shared · {{project}}', { project: project.name })}
+        </h3>
+        <Button size="xs" variant="ghost" onClick={() => void again()}>
+          {t('unfold.context.refresh', 'Refresh')}
+        </Button>
+      </div>
+      {problem && (
+        <p className="px-2 text-xs text-destructive" role="alert">
+          {problem}
+        </p>
+      )}
       <BotPanelSection title={t('unfold.context.brief', 'What every agent reads')}>
         <Body>
           {says ? (
@@ -61,7 +74,16 @@ export function ContextTab({
             <ul className="flex list-disc flex-col gap-1 pl-4 marker:text-muted-foreground">
               {project.notes.map((note) => (
                 <li key={note} className="text-foreground/90">
-                  {note}
+                  {/^https?:\/\/[^\s]+$/i.test(note) ? (
+                    <button
+                      className="break-all text-left underline"
+                      onClick={(event) => openAppHttpLink(note, { event })}
+                    >
+                      {note}
+                    </button>
+                  ) : (
+                    note
+                  )}
                 </li>
               ))}
             </ul>
@@ -70,12 +92,21 @@ export function ContextTab({
       ) : null}
       {about.files.length > 0 ? (
         <BotPanelSection title={t('unfold.context.files', 'Files')} summary={about.files.length}>
-          {about.files.map(({ name, bytes }) => (
-            <div key={name} className="flex h-7 items-center gap-2 px-2 text-xs">
+          {about.files.map((file) => (
+            <div key={file.name} className="flex items-center gap-2 px-2 py-1 text-xs">
               <FileText className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate text-foreground">{name}</span>
+              <div className="min-w-0 flex-1 break-all text-foreground">
+                <SharedFile page={project.page} file={file} />
+                {'onDemand' in file && typeof file.onDemand === 'boolean' && (
+                  <p className="text-muted-foreground">
+                    {file.onDemand
+                      ? t('unfold.context.request', 'On request')
+                      : t('unfold.context.every', 'Every start')}
+                  </p>
+                )}
+              </div>
               <span className="text-2xs tabular-nums text-muted-foreground">
-                {formatFileSize(bytes)}
+                {formatFileSize(file.bytes)}
               </span>
             </div>
           ))}
@@ -132,5 +163,24 @@ function InUnfold({
         ) : null}
       </div>
     </BotPanelSection>
+  )
+}
+
+function SharedFile({
+  page,
+  file
+}: {
+  page: string
+  file: { name: string; id?: string }
+}): React.JSX.Element {
+  const match = /^(https?:\/\/[^#]+\/)#projects\/(cp-[0-9a-f]{12})$/.exec(page)
+  if (!match || !file.id || !/^pf-[0-9a-f]{12}$/.test(file.id)) {
+    return <>{file.name}</>
+  }
+  const url = `${match[1]}api/client-projects/${match[2]}/files/${file.id}`
+  return (
+    <button className="text-left underline" onClick={(event) => openAppHttpLink(url, { event })}>
+      {file.name}
+    </button>
   )
 }

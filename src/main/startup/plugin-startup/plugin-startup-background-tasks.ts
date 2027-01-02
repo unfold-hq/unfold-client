@@ -1,11 +1,11 @@
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
-import type { DesktopCore } from '../../core-desktop/desktop-core'
+import type { PluginStartupState } from './plugin-startup-state'
 import type { Store } from '../../persistence/loading-store/store'
 import type { PluginService } from '../../plugins/plugin-service'
 import type { PluginMarketplaceServicesPair } from './lazy-plugin-marketplace-services'
 
 export function createOfficialMarketplaceSeedRequester(_input: {
-  core: DesktopCore
+  core: PluginStartupState
   store: Store
   ensureMarketplaceServices: () => Promise<PluginMarketplaceServicesPair>
 }): () => void {
@@ -13,7 +13,7 @@ export function createOfficialMarketplaceSeedRequester(_input: {
 }
 
 export function createPluginAutoUpdateStartupController(input: {
-  core: DesktopCore
+  core: PluginStartupState
   pluginService: PluginService
   delayMs: number
   isAutoUpdateWanted: () => boolean

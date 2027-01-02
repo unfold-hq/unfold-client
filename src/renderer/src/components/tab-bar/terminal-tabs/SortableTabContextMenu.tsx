@@ -1,3 +1,4 @@
+import { backgroundAgentGroup } from './background-agent-actions'
 import { CopyX, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
 import {
   ContextMenuItem,
@@ -42,6 +43,7 @@ type SortableTabContextMenuProps = {
   onCloseToLeft: (tabId: string) => void
   onCloseSplitPane?: () => void
   onRenameOpen: () => void
+  renameBlockedReason?: string | null
   onSetTabColor: (tabId: string, color: string | null) => void
   onTogglePin: () => void
   /** Only terminal-backed agent tabs can switch view; structured chats have no terminal beneath them. */
@@ -71,6 +73,7 @@ export function SortableTabContextMenu({
   onCloseOthers,
   onCloseSplitPane,
   onRenameOpen,
+  renameBlockedReason,
   onSetTabColor,
   onTogglePin,
   canToggleViewMode = false,
@@ -169,10 +172,16 @@ export function SortableTabContextMenu({
         <CopyX className="size-3.5" />
         {t('auto.components.tab.bar.SortableTabContextMenu.8d16f9cd30', 'Close Others')}
       </ContextMenuItem>
+      <ContextMenuItem onSelect={() => backgroundAgentGroup(tab.worktreeId, tab.id, true)}>
+        {t('backgroundTabs.idleTabs', 'Hide idle and completed agent tabs')}
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => backgroundAgentGroup(tab.worktreeId, tab.id, false)}>
+        {t('backgroundTabs.allTabs', 'Hide all unpinned agent tabs')}
+      </ContextMenuItem>
       <CloseSplitPaneMenuItem menuKind="context" onCloseSplitPane={onCloseSplitPane} />
       <ContextMenuSeparator />
       {closable ? (
-        <ContextMenuItem onSelect={onRenameOpen}>
+        <ContextMenuItem blockedReason={renameBlockedReason} onSelect={onRenameOpen}>
           <Pencil className="size-3.5" />
           {t('auto.components.tab.bar.SortableTabContextMenu.2f697b3c31', 'Change Title')}
           {renameShortcut ? <ContextMenuShortcut>{renameShortcut}</ContextMenuShortcut> : null}

@@ -246,7 +246,7 @@ export function DoneHeader({
       onClick={onToggle}
       className="enabled:hover:bg-worktree-sidebar-accent flex h-7 w-full items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground enabled:hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
     >
-      {t('threads.done', 'Done')}
+      {t('threads.done', 'Resolved')}
       <span className="text-2xs font-normal tabular-nums">{count}</span>
       {count > 0 && (
         <ChevronRight className={cn('ml-auto size-3.5 shrink-0', expanded && 'rotate-90')} />

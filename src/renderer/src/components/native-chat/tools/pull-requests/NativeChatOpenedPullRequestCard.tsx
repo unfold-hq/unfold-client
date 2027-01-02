@@ -1,3 +1,19 @@
+import { openChatReview } from './open-chat-review'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useIsolatedStatusAnnouncement } from '@/hooks/use-status-announcement'
+import { Button } from '@/components/ui/button'
+import { WorkItemStateBadge } from '@/components/github/work-item-state-badge'
+import { presentGitHubPRMergeState } from '@/components/github/github-pr-merge-state'
+import { usePullRequestStateActions } from '@/components/pull-request-page/actions/pull-request-state-actions'
+import { PRActionsMergeMenu } from '@/components/github-item-dialog/land-pull-request/pr-actions-merge-menu'
+import { NativeChatGitHubPeekChecksStatus } from '../../links/previews/NativeChatGitHubPeekChecksStatus'
+import {
+  githubPreviewRepoAuthorityKey,
+  findGitHubPreviewRouteRepo
+} from '../../links/previews/native-chat-github-route-repo'
+import { resolveRepoSlug } from '@/lib/workspace/catalog/repo-slug-index'
+import { githubRepoIdentityKey } from '#shared/github/repositories/repository-identity-key'
+import { buildTaskSourceContextFromRepo } from '#shared/work-items/task-source-context'
 import {
   createContext,
   createElement,
@@ -5,19 +21,20 @@ import {
   useEffect,
   useEffectEvent,
   useRef,
+  useMemo,
   useState
 } from 'react'
-import { GitPullRequest } from 'lucide-react'
+import { GitPullRequest, RefreshCw } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { getReviewStateIcon } from '@/components/github/review-state-presentation'
 import { DiffLineCounts } from '@/components/right-sidebar/source-control/listing/diff-line-counts'
-import type { GitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
-import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
+import type { GitHubIssueOrPRLink } from '#shared/github/repositories/links'
+import type { GitHubWorkItem } from '#shared/github/work-items/work-item-types'
 import {
   nativeChatOpenedPullRequestKey,
   type NativeChatOpenedPullRequest
-} from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
+} from '#shared/native-chat/tools/native-chat-opened-pull-requests'
 import { NATIVE_CHAT_OPENED_PULL_REQUESTS_SETTING_SECTION_ID } from '../../../settings/chat/native-chat-opened-pull-requests-setting-target'
 import { NativeChatCardHideButton } from '../../messages/disclosure/NativeChatCardHideButton'
 import { NativeChatEventRow } from '../../messages/events/NativeChatEventRow'
@@ -29,6 +46,7 @@ import {
 } from '../../links/previews/native-chat-github-link-preview'
 import {
   githubLinkBelongsToRepo,
+  githubLinkOnRepoHost,
   type NativeChatGitHubRepo
 } from '../../links/previews/native-chat-github-repo'
 import { NativeChatLinkPeekContext } from '../../links/previews/native-chat-link-peek-context'
@@ -63,19 +81,67 @@ function pullRequestName(
     : `${repo}#${pullRequest.number}`
 }
 
-function previewLink(
-  githubRepo: NativeChatGitHubRepo | null,
-  pullRequest: NativeChatOpenedPullRequest
-): { repo: NativeChatGitHubRepo['repo']; link: GitHubIssueOrPRLink } | null {
-  // Main answers only for the chat's own remotes; another repo's pull request keeps its name alone.
-  return githubRepo &&
+type Target = { writable: boolean; repo: NativeChatGitHubRepo['repo']; link: GitHubIssueOrPRLink }
+
+function usePreviewTarget(pullRequest: NativeChatOpenedPullRequest): Target | null {
+  const { githubRepo, githubRoutingAuthorityKey } = useContext(NativeChatLinkPeekContext)
+  const repos = useAppStoreKey('repos')
+  const own =
     pullRequest.provider === 'github' &&
+    githubRepo &&
     githubLinkBelongsToRepo(githubRepo, pullRequest.slug)
-    ? {
-        repo: githubRepo.repo,
-        link: { slug: pullRequest.slug, number: pullRequest.number, type: 'pr' }
-      }
-    : null
+      ? githubRepo.repo
+      : null
+  const { number, slug, provider } = pullRequest
+  const { owner, repo, host } =
+    provider === 'github' ? slug : { owner: null, repo: null, host: null }
+  const link = useMemo<GitHubIssueOrPRLink | null>(
+    () =>
+      owner && repo ? { slug: { owner, repo, host: host ?? undefined }, number, type: 'pr' } : null,
+    [owner, repo, host, number]
+  )
+  const [match, setMatch] = useState<{
+    target: Target
+    catalog: typeof repos
+    authority: typeof githubRoutingAuthorityKey
+  } | null>(null)
+  useEffect(() => {
+    if (own || !githubRoutingAuthorityKey || !link) {
+      return
+    }
+    let cancelled = false
+    void findGitHubPreviewRouteRepo(repos, githubRoutingAuthorityKey, link)
+      .then(async (candidate) => {
+        if (
+          candidate &&
+          (await resolveRepoSlug(candidate)) === githubRepoIdentityKey(link.slug) &&
+          !cancelled
+        ) {
+          setMatch({
+            target: { repo: candidate, link, writable: true },
+            catalog: repos,
+            authority: githubRoutingAuthorityKey
+          })
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [own, githubRoutingAuthorityKey, repos, link])
+  if (!link) {
+    return null
+  }
+  if (own) {
+    return { repo: own, link, writable: true }
+  }
+  return match?.target.link === link &&
+    match.catalog === repos &&
+    match.authority === githubRoutingAuthorityKey
+    ? match.target
+    : githubRepo && githubLinkOnRepoHost(githubRepo, link.slug)
+      ? { repo: githubRepo.repo, link, writable: false }
+      : null
 }
 
 type HeldDetails = {
@@ -87,9 +153,12 @@ type HeldDetails = {
 }
 
 /** Title, counts and state read from the pull request; a failed reread keeps the last answer. */
-function usePullRequestDetails(target: ReturnType<typeof previewLink>): {
+function usePullRequestDetails(target: Target | null): {
   item: GitHubWorkItem | null
   settled: boolean
+  failed: boolean
+  refresh: () => void
+  merged: () => void
 } {
   const changeKey = useContext(NativeChatPullRequestChangeContext)
   // A chat in a hidden tab stays mounted; it rereads when shown again, not while hidden.
@@ -164,59 +233,18 @@ function usePullRequestDetails(target: ReturnType<typeof previewLink>): {
       document.removeEventListener('visibilitychange', reread)
     }
   }, [polls, delay, tick])
-  return { item: current.item, settled: current.settled }
+  return {
+    item: current.item,
+    settled: current.settled,
+    failed: current.failures > 0,
+    refresh: () => setTick((v) => v + 1),
+    merged: () =>
+      setHeld((last) =>
+        last.key === key && last.item ? { ...last, item: { ...last.item, state: 'merged' } } : last
+      )
+  }
 }
 
-function OpenedPullRequestRow({
-  pullRequest
-}: {
-  pullRequest: NativeChatOpenedPullRequest
-}): React.JSX.Element {
-  const { githubRepo } = useContext(NativeChatLinkPeekContext)
-  const onLinkClick = useNativeChatLinkClick()
-  const target = previewLink(githubRepo, pullRequest)
-  const { item, settled } = usePullRequestDetails(target)
-  return (
-    <a
-      href={pullRequest.url}
-      onClick={(event) => {
-        if (onLinkClick) {
-          onLinkClick(event, pullRequest.url)
-        }
-      }}
-      className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 text-chat-foreground no-underline hover:bg-chat-code-surface"
-    >
-      {createElement((item && getReviewStateIcon(item.state)) || GitPullRequest, {
-        'aria-hidden': true,
-        className: cn(
-          'size-3.5 shrink-0',
-          item ? STATE_TEXT_TONE[item.state] : 'text-chat-foreground-faint'
-        )
-      })}
-      <span className="flex h-[1lh] min-w-0 flex-1 items-baseline gap-2">
-        <span className="shrink-0 text-chat-foreground-faint">
-          {pullRequestName(pullRequest, githubRepo)}
-        </span>
-        {item ? (
-          <span className="min-w-0 flex-1 truncate">{item.title}</span>
-        ) : (
-          // Holds the title's place so nothing moves when it arrives.
-          <span className="min-w-0 flex-1 self-center">
-            {settled ? null : (
-              <span
-                aria-hidden
-                className="block h-3 w-40 max-w-full rounded bg-chat-code-surface"
-              />
-            )}
-          </span>
-        )}
-        {item ? <DiffLineCounts added={item.additions} removed={item.deletions} size="sm" /> : null}
-      </span>
-    </a>
-  )
-}
-
-/** The opened pull request's state glyph and tone once read, else the plain mark. */
 function PullRequestStateIcon({ item }: { item: GitHubWorkItem | null }): React.JSX.Element {
   return createElement((item && getReviewStateIcon(item.state)) || GitPullRequest, {
     'aria-hidden': true,
@@ -224,44 +252,173 @@ function PullRequestStateIcon({ item }: { item: GitHubWorkItem | null }): React.
   })
 }
 
-/** "Opened orca#3 · title": one pull request, its name opening it. */
-function OneOpenedPullRequest({
+function ChatMerge({
+  item,
+  target,
+  details
+}: {
+  item: GitHubWorkItem
+  target: Target
+  details: ReturnType<typeof usePullRequestDetails>
+}) {
+  const t = useTranslate()
+  const { announce, statusRegion } = useIsolatedStatusAnnouncement()
+  const { repo } = target
+  const presentation = presentGitHubPRMergeState(item, t)
+  const actions = usePullRequestStateActions({
+    item,
+    headSha: item.headSha,
+    verdictReady: false,
+    repoPath: repo.path,
+    repoId: repo.id,
+    sourceContext: buildTaskSourceContextFromRepo({ provider: 'github', projectId: repo.id, repo }),
+    projectOrigin: undefined,
+    localState: item.state,
+    onStateChange: (state) => {
+      if (state === 'merged') {
+        details.merged()
+      }
+    },
+    announce,
+    onMutated: details.refresh
+  })
+  const disabled =
+    !actions.canMergeWithRepoContext || actions.mergePending || !presentation.directMergeAvailable
+  return (
+    <>
+      {statusRegion}
+      <span title={presentation.tooltip} className="text-xs text-muted-foreground">
+        {presentation.label}
+      </span>
+      {presentation.directMergeAvailable && item.headSha && (
+        <div className="ml-auto">
+          <PRActionsMergeMenu
+            itemUrl={item.url}
+            mergePending={actions.mergePending}
+            mergeDisabled={disabled}
+            canMergeWithRepoContext={actions.canMergeWithRepoContext}
+            mergePresentation={presentation}
+            mergeMethods={actions.mergeMethods}
+            onMerge={(method) => actions.merge(method, disabled)}
+            onAutoMerge={() => actions.setAutoMerge(presentation)}
+          />
+        </div>
+      )}
+    </>
+  )
+}
+
+function OpenedPullRequestRow({
   pullRequest,
   action,
   timestamp
 }: {
   pullRequest: NativeChatOpenedPullRequest
-  action: React.ReactNode
+  action?: React.ReactNode
   timestamp?: number | null
-}): React.JSX.Element {
+}) {
   const t = useTranslate()
   const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const onLinkClick = useNativeChatLinkClick()
-  const { item, settled } = usePullRequestDetails(previewLink(githubRepo, pullRequest))
+  const { githubRoutingAuthorityKey } = useContext(NativeChatLinkPeekContext)
+  const [opening, setOpening] = useState(false)
+  const target = usePreviewTarget(pullRequest)
+  const details = usePullRequestDetails(target)
+  const { item, failed, settled, refresh } = details
+  async function review() {
+    setOpening(true)
+    const preferred = target?.writable ? target.repo : undefined
+    await openChatReview(
+      pullRequest.url,
+      githubRoutingAuthorityKey ?? (preferred ? githubPreviewRepoAuthorityKey(preferred) : null),
+      preferred
+    ).finally(() => setOpening(false))
+  }
   return (
-    <NativeChatEventRow
-      icon={<PullRequestStateIcon item={item} />}
-      action={action}
-      timestamp={timestamp}
-    >
-      {/* One line: the title truncates, and a placeholder holds its place until it arrives. */}
-      <span className="flex min-w-0 items-center">
+    <div className="rounded-lg border border-border/50 bg-card/50 px-3 py-2">
+      <NativeChatEventRow
+        icon={<PullRequestStateIcon item={item} />}
+        action={action}
+        timestamp={timestamp}
+      >
         <a
           href={pullRequest.url}
           onClick={(event) => onLinkClick?.(event, pullRequest.url)}
-          className="shrink-0 rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="rounded-sm underline-offset-2 hover:underline focus-visible:ring-1 focus-visible:ring-ring"
         >
-          {t('components.native-chat.openedPullRequests.one', 'Opened {{name}}', {
-            name: pullRequestName(pullRequest, githubRepo)
-          })}
+          {item
+            ? pullRequestName(pullRequest, githubRepo)
+            : t('components.native-chat.openedPullRequests.one', 'Opened {{name}}', {
+                name: pullRequestName(pullRequest, githubRepo)
+              })}
         </a>
-        {item ? (
-          <span className="min-w-0 truncate text-chat-foreground">{`\u00a0· ${item.title}`}</span>
-        ) : settled ? null : (
-          <span aria-hidden className="ml-2 block h-3 w-40 min-w-0 rounded bg-chat-code-surface" />
-        )}
-      </span>
-    </NativeChatEventRow>
+        {item && <DiffLineCounts added={item.additions} removed={item.deletions} size="sm" />}
+      </NativeChatEventRow>
+      <Button
+        size="sm"
+        variant="outline"
+        className="mt-1"
+        disabled={opening}
+        onClick={() => void review()}
+      >
+        {t('settings.bots.tidyUp.review', 'Review')}
+      </Button>
+      {item && (
+        <div className="mt-1 break-words text-sm font-medium text-chat-foreground">
+          {item.title}
+        </div>
+      )}
+      {!target && (
+        <div className="mt-1 text-xs text-muted-foreground">
+          {t('unfold.reviews.statusUnavailable', 'Status unavailable')}
+        </div>
+      )}
+      {target && (
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          {item && (
+            <>
+              <WorkItemStateBadge item={item} closedIssue="neutral" />
+              {item.baseRefName && (
+                <span className="break-all font-mono text-xs text-muted-foreground">
+                  → {item.baseRefName}
+                </span>
+              )}
+            </>
+          )}
+          {!settled && (
+            <span className="text-xs">
+              {t('auto.components.github.pr.merge.state.f958920f3a', 'Checking')}
+            </span>
+          )}
+          {failed ? (
+            <Button size="sm" variant="outline" onClick={refresh}>
+              {t('common.retry', 'Retry')}
+            </Button>
+          ) : (
+            item && (
+              <>
+                <NativeChatGitHubPeekChecksStatus item={item} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={t('bots.github.connection.refresh', 'Refresh')}
+                  onClick={refresh}
+                >
+                  <RefreshCw className="size-3.5" />
+                </Button>
+                {target.writable &&
+                  item.type === 'pr' &&
+                  item.state === 'open' &&
+                  item.repoId === target.repo.id &&
+                  item.number === target.link.number && (
+                    <ChatMerge item={item} target={target} details={details} />
+                  )}
+              </>
+            )
+          )}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -292,7 +449,14 @@ export function NativeChatOpenedPullRequestCard({
     />
   )
   if (pullRequests.length === 1 && first) {
-    return <OneOpenedPullRequest pullRequest={first} action={hide} timestamp={timestamp} />
+    return (
+      <OpenedPullRequestRow
+        key={nativeChatOpenedPullRequestKey(first)}
+        pullRequest={first}
+        action={hide}
+        timestamp={timestamp}
+      />
+    )
   }
   const heading = t(
     'components.native-chat.openedPullRequests.many',

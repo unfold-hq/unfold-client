@@ -3,8 +3,8 @@ import {
   rereadOrchestrationSessionWorkersOnNewRow,
   useOrchestrationSessionsWorkers
 } from '@/lib/orchestration-session-workers'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { OrchestrationSessionWorker } from '../../../../shared/orchestration-session-workers'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { OrchestrationSessionWorker } from '#shared/orchestration-session-workers'
 
 /** Ask the host again for the chat's workers, as a started worker warrants. */
 const NativeChatWorkersRereadContext = createContext<(() => void) | null>(null)
@@ -48,13 +48,13 @@ export function NativeChatWorkersProvider({
 }
 
 /** The feed polls only while a worker runs; a new transcript row may be the command that started one. */
-export function useRereadWorkersOnNewRows(rowCount: number): void {
+export function useRereadWorkersOnNewRows(rowCount: number, visible = true): void {
   const reread = useContext(NativeChatWorkersRereadContext)
   const seen = useRef(rowCount)
   useEffect(() => {
-    if (rowCount !== seen.current) {
+    if (visible && rowCount !== seen.current) {
       seen.current = rowCount
       reread?.()
     }
-  }, [reread, rowCount])
+  }, [reread, rowCount, visible])
 }

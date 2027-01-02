@@ -1,10 +1,10 @@
 import type {
   AgentSessionMcpServer,
   AgentSessionMcpServerStatus
-} from '../../../../shared/agent-session/options/protocol/agent-session-mcp'
+} from '#shared/agent-session/options/protocol/agent-session-mcp'
 import type { CodexAppServerRpc } from '../../app-server/codex-app-server-session'
-import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export type CodexMcpRequest = CodexAppServerRpc['request']
 
@@ -147,6 +147,7 @@ function codexMcpServerRow(
     name: entry.name,
     status,
     source: entry.pluginId ? 'plugin' : null,
+    toolNames: status === 'connected' && entry.tools ? Object.keys(entry.tools) : undefined,
     toolCount: status === 'connected' ? Object.keys(entry.tools ?? {}).length : null,
     error: status === 'failed' ? readableCodexMcpError(entry.toolsError) : null,
     // Codex's OAuth callback listener lives in the app-server, which only a running chat keeps up.
@@ -165,7 +166,7 @@ function codexMcpServerRow(
 export const CODEX_MCP_TOML_KEY = /^[\w-]+$/
 
 /** Codex reports rmcp's error chain with Rust type paths; keep its innermost cause. */
-export function readableCodexMcpError(raw: string | null | undefined): string | null {
+function readableCodexMcpError(raw: string | null | undefined): string | null {
   const text = (raw ?? '')
     .replace(/\s*\[[^\]]*\]/g, '')
     .replace(/\s+/g, ' ')

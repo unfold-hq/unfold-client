@@ -1,3 +1,4 @@
+import { ProjectContext } from './ProjectContext'
 import { useState } from 'react'
 import { Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import { PanelNotice } from './PanelNotice'
 import { ProjectChoice } from './ProjectChoice'
 import { TicketsTab } from './TicketsTab'
 import { chooseUnfoldProject, useUnfoldProjectOf } from './unfold-project-of'
+import { DesktopChats } from '../desktop-chats/DesktopChats'
 import { WorkTab } from './WorkTab'
 
 export default function ProjectPanel({ tab }: { tab: UnfoldTab }): React.JSX.Element {
@@ -33,6 +35,19 @@ function PanelOfUnfold({ tab }: { tab: ProjectTab }): React.JSX.Element {
   const hasProjects = useAppStoreKey('repos', (repos) => repos.length > 0)
   const phase = useUnfoldNow(({ state }) => state?.connection.phase)
   const problem = useUnfoldNow((now) => now.problem)
+  if (tab === 'unfold-context' && project && phase !== 'ready') {
+    return (
+      <ProjectContext key={project.key}>
+        {phase ? (
+          <SignInNotice phase={phase} />
+        ) : problem ? (
+          <PanelNotice title={t('unfold.noAnswer', 'Unfold does not answer')}>
+            {problem}
+          </PanelNotice>
+        ) : null}
+      </ProjectContext>
+    )
+  }
   if (!phase) {
     return problem ? (
       <PanelNotice title={t('unfold.noAnswer', 'Unfold does not answer')}>{problem}</PanelNotice>
@@ -101,9 +116,19 @@ function PanelOfProject({
   const { output: here, problem, alone } = useUnfoldProjectOf(project)
   const [choosing, setChoosing] = useState(false)
   // A folder without a repository, such as one with only notes, is seldom a project of Unfold.
-  const cannotBe = here?.id === '' && here.repository === '' && here.choices.length > 0
+  const cannotBe =
+    here?.id === '' &&
+    here.repository === '' &&
+    here.choices.length > 0 &&
+    !here.choices.some((choice) => choice.server)
+  const wrap = (content: React.JSX.Element) =>
+    tab === 'unfold-context' ? (
+      <ProjectContext projectId={choosing ? undefined : here?.id}>{content}</ProjectContext>
+    ) : (
+      content
+    )
   if (alone || (cannotBe && !choosing)) {
-    return (
+    return wrap(
       <PanelNotice
         title={t('unfold.alone', '{{name}} is not in Unfold', { name: project.name })}
         action={
@@ -126,14 +151,16 @@ function PanelOfProject({
     )
   }
   if (!here) {
-    return problem ? (
-      <PanelNotice title={t('unfold.noAnswer', 'Unfold does not answer')}>{problem}</PanelNotice>
-    ) : (
-      <DelayedLoadingStatus label={t('unfold.reading', 'Reading Unfold')} className="mx-4 my-5" />
+    return wrap(
+      problem ? (
+        <PanelNotice title={t('unfold.noAnswer', 'Unfold does not answer')}>{problem}</PanelNotice>
+      ) : (
+        <DelayedLoadingStatus label={t('unfold.reading', 'Reading Unfold')} className="mx-4 my-5" />
+      )
     )
   }
   if (!here.id || choosing) {
-    return (
+    return wrap(
       <ProjectChoice
         name={project.name}
         here={here}
@@ -145,20 +172,24 @@ function PanelOfProject({
       />
     )
   }
+  if (tab === 'unfold-context') {
+    return wrap(
+      <ContextTab
+        projectId={here.id}
+        onChooseProject={project.path ? () => setChoosing(true) : undefined}
+      />
+    )
+  }
   return (
     <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
+      <DesktopChats id={here.id} repo={project.repoId} />
       {tab === 'unfold-work' ? (
         <WorkTab
           projectId={here.id}
           onShowTickets={() => appStoreActions.setRightSidebarTab('unfold-tickets')}
         />
-      ) : tab === 'unfold-tickets' ? (
-        <TicketsTab project={project} projectId={here.id} />
       ) : (
-        <ContextTab
-          projectId={here.id}
-          onChooseProject={project.path ? () => setChoosing(true) : undefined}
-        />
+        <TicketsTab project={project} projectId={here.id} />
       )}
     </div>
   )

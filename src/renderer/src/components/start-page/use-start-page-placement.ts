@@ -1,3 +1,5 @@
+import { withLocalInstructions } from '@/lib/project-context/local-context'
+import { botMentionsAt } from '#shared/bots/turns/bot-mention-context'
 import {
   type ComposerHostPairing,
   readComposerHostPairing
@@ -35,6 +37,7 @@ import {
 } from '#shared/execution-host/execution-host'
 import type { StartPageQuickTab } from '@/lib/workspace/creation/start-page-composer-props'
 import type { Worktree } from '#shared/worktree/types'
+import { lastStartPageContactSaver } from './last-start-page-contact'
 
 const NO_WORKSPACES: readonly Worktree[] = []
 const NO_PLACES: Readonly<Record<string, string | null>> = {}
@@ -78,6 +81,11 @@ function lastUsedWorkspace(
   )
 }
 
+type ThreadOptions = NonNullable<Parameters<typeof startThread>[2]> & {
+  /** Runs once the agent has what it was sent, or has started with nothing to send. */
+  onArrived?: () => void
+}
+
 /** Opens the thread, or starts it in the background once the user left the page for something else. */
 async function openThread(
   place: Parameters<typeof startThread>[0],
@@ -85,7 +93,7 @@ async function openThread(
   isCancelled: () => boolean,
   isInFront: () => boolean,
   onClose: (outcome: ComposerSubmitOutcome) => void,
-  options: NonNullable<Parameters<typeof startThread>[2]>
+  { onArrived, ...options }: ThreadOptions
 ): Promise<void> {
   const sends = Boolean(
     options.launch?.prompt ||
@@ -102,6 +110,9 @@ async function openThread(
     onOpening: putAway,
     onStarted: (arrived) => {
       sent.arrived = arrived
+      if (onArrived) {
+        void Promise.resolve(arrived).then((didArrive) => didArrive && onArrived())
+      }
     }
   }
   let intent: ChatOpenIntent | undefined
@@ -262,15 +273,22 @@ export function useStartPagePlacement(args: StartPagePlacementArgs) {
     if (starting || (projectless ? !projectlessHostId : !place)) {
       return
     }
+    const forgetContact = projectless && agent ? lastStartPageContactSaver(null) : undefined
     await whileStarting(setStarting, () =>
       openThread(place, projectlessHostId, isCancelled, isInFront, onClose, {
         agent,
         ...(projectless && { projectlessPairing }),
+        onArrived: forgetContact,
         ...(agent === null && terminalCommand ? { terminalCommand } : {}),
         launch: {
           ...(agent && prompt.trim()
             ? {
-                prompt,
+                prompt:
+                  !projectless &&
+                  place?.hostId === 'local' &&
+                  (!choice?.executionHostId || choice.executionHostId === 'local')
+                    ? withLocalInstructions(place.id, prompt)
+                    : prompt,
                 ...(promptImages.length
                   ? { promptAttachments: imageSendAttachments(promptImages) }
                   : {}),
@@ -281,7 +299,10 @@ export function useStartPagePlacement(args: StartPagePlacementArgs) {
                     : 'auto-submit'
               }
             : {}),
-          requestedSurface: choice?.requestedSurface,
+          requestedSurface:
+            choice?.route === 'structured-native-chat' && botMentionsAt(prompt).length
+              ? 'chat'
+              : choice?.requestedSurface,
           selectedExecutionHostId: choice?.executionHostId,
           launchSource: 'new_workspace_composer',
           ...readPickerInputs().launchInputs
@@ -313,6 +334,7 @@ export function useStartPagePlacement(args: StartPagePlacementArgs) {
     readLastUsed: () => lastUsedWorkspace(useAppStore.getState(), workspaces, hostId),
     places,
     sourceWorktreeId: (workspace ?? projectWorkspaces.find((row) => row.isMainWorktree))?.id,
+    sourceRepoId: offered ? repoId : undefined,
     choose: (next: Worktree | null) => setPlaces({ ...places, [projectKey]: next?.id ?? null }),
     startsThread: projectless || workspace !== null,
     start,

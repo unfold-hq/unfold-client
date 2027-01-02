@@ -5,10 +5,10 @@ import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-conte
 import { askUnfold } from '../connection/unfold-client'
 import { readAnswer } from '../connection/use-unfold-answer'
 
-type Sent = { id: string; at: number; text: string; underway: boolean }
+type Sent = { id: string; questionId: string; at: number; text: string; underway: boolean }
 
 export type AgentWords = {
-  draft: string
+  drafts: ReadonlyMap<string, string>
   /** What the person said from here, also where Unfold's own record does not show it yet. */
   sent: readonly Sent[]
   busy: boolean
@@ -20,7 +20,7 @@ export type AgentWords = {
 
 const TOLD_MS = 8000
 
-const NOTHING: AgentWords = { draft: '', sent: [], busy: false, passedOn: '', problem: '' }
+const NOTHING: AgentWords = { drafts: new Map(), sent: [], busy: false, passedOn: '', problem: '' }
 
 const useWords = create<{ byId: Readonly<Record<string, AgentWords>> }>(() => ({ byId: {} }))
 
@@ -35,7 +35,23 @@ export function useAgentWords(id: string): AgentWords {
   return useWords(({ byId }) => byId[id] ?? NOTHING)
 }
 
-export const writeToAgent = (id: string, draft: string): void => keep(id, { draft, problem: '' })
+export function writeToAgent(id: string, draft: string, questionId = ''): void {
+  const drafts = new Map(wordsOf(id).drafts)
+  if (draft) {
+    drafts.set(questionId, draft)
+  } else {
+    drafts.delete(questionId)
+  }
+  keep(id, { drafts, problem: '' })
+}
+
+function answeredQuestion(words: AgentWords, questionId: string | undefined): boolean {
+  return !!questionId && words.sent.some((line) => line.questionId === questionId && !line.underway)
+}
+
+export function useAnsweredQuestion(id: string, questionId: string | undefined): boolean {
+  return useWords(({ byId }) => answeredQuestion(byId[id] ?? NOTHING, questionId))
+}
 
 /**
  * Passes words on to the agents. They stand in the talk at once, and come back into the field when they
@@ -46,25 +62,31 @@ export async function sayToAgent(
   text: string
 ): Promise<boolean> {
   const words = text.trim()
-  if (!words || wordsOf(id).busy) {
+  const questionId = question?.id ?? ''
+  if (!words || wordsOf(id).busy || answeredQuestion(wordsOf(id), questionId)) {
     return false
   }
   const one: Sent = {
     id: createNonSecureContextUuid(),
+    questionId,
     at: Date.now(),
     text: words,
     underway: true
   }
-  const typed = wordsOf(id).draft.trim() === words
+  const drafts = new Map(wordsOf(id).drafts)
+  const typed = drafts.get(questionId)?.trim() === words
+  if (typed) {
+    drafts.delete(questionId)
+  }
   keep(id, {
     busy: true,
     problem: '',
     passedOn: '',
     sent: [...wordsOf(id).sent, one],
-    ...(typed ? { draft: '' } : {})
+    drafts
   })
   try {
-    await askUnfold('work-say', { id, text: words, questionId: question?.id ?? '' })
+    await askUnfold('work-say', { id, text: words, questionId })
     keep(id, {
       busy: false,
       passedOn: say,
@@ -78,11 +100,15 @@ export async function sayToAgent(
     await readAnswer('work-look', { id }).catch(() => undefined)
     return true
   } catch (error) {
+    const restored = new Map(wordsOf(id).drafts)
+    if (typed && !restored.has(questionId)) {
+      restored.set(questionId, words)
+    }
     keep(id, {
       busy: false,
       problem: errorMessage(error),
       sent: wordsOf(id).sent.filter((other) => other !== one),
-      ...(typed ? { draft: wordsOf(id).draft || words } : {})
+      drafts: restored
     })
     return false
   }

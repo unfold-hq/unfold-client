@@ -2,12 +2,13 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
 
 /** `cards` sits among the workspace cards, on their columns; the thread list draws the other two. */
-type Layout = 'cards' | 'compact' | 'detailed'
+type Layout = 'cards' | 'compact' | 'detailed' | 'dense'
 
 const LAYOUT_CLASS_NAMES: Record<Layout, string> = {
   cards: 'ml-1 pr-3.5 pl-1.25',
   // Both start under a heading's icon and end where its count does.
   compact: 'px-2.25',
+  dense: 'px-2 py-1',
   detailed: 'px-2.25 py-1.75'
 }
 

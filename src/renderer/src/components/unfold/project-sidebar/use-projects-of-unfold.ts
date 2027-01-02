@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { UnfoldInput } from '#shared/unfold/unfold-bridge'
-import { useUnfoldFollowed, useUnfoldNow } from '../connection/use-unfold'
+import { useUnfoldFollowed, useUnfoldNow, useProjectRevision } from '../connection/use-unfold'
 import { readAnswer, useKeptAnswers } from '../connection/use-unfold-answer'
 import { STANDS_ALONE } from '../project-panel/unfold-project-of'
 import { withoutFolder, type SidebarProject, type UnfoldProject } from './project-rows'
@@ -24,10 +24,13 @@ type Asked = { key: string; input: UnfoldInput<'project-here'> }
  */
 export function useProjectsOfUnfold(projects: readonly SidebarProject[]): ListedProjects {
   useUnfoldFollowed()
+  const revision = useProjectRevision()
   const [seen] = useState(rememberedProjects)
   const signedIn = useUnfoldNow(({ state }) => state?.connection.phase === 'ready')
   const answered = useUnfoldNow(({ state }) =>
-    state?.projects.length ? state.projects : undefined
+    state?.connection.phase === 'ready' && (state.projects.length || state.spaces?.length)
+      ? state.projects
+      : undefined
   )
   const signedOut = useUnfoldNow(
     ({ state }) => state !== null && state.connection.phase !== 'ready'
@@ -77,7 +80,7 @@ export function useProjectsOfUnfold(projects: readonly SidebarProject[]): Listed
     return () => {
       left = true
     }
-  }, [asked, signedIn])
+  }, [asked, signedIn, revision])
   const idByKey = useMemo(
     () => ({
       ...seen.idByKey,
@@ -92,33 +95,52 @@ export function useProjectsOfUnfold(projects: readonly SidebarProject[]): Listed
   )
   useEffect(() => {
     if (asksDone && answered) {
-      rememberProjects({ projects: answered.map(({ id, name }) => ({ id, name })), idByKey })
+      rememberProjects({
+        projects: answered.map(({ id, name, server }) => ({ id, name, server })),
+        idByKey
+      })
     }
   }, [asksDone, answered, idByKey])
   return useMemo(() => {
     if (!inUnfold) {
       return { projects, more: [] }
     }
+    const servers = [...new Set(inUnfold.map((row) => row.server))]
+    const grouped = servers.some(Boolean)
     const named = projects.map((project) => {
-      const id = chosen?.[project.key] === STANDS_ALONE ? undefined : idByKey[project.key]
+      const selection = chosen?.[project.key]
+      const id =
+        selection === STANDS_ALONE
+          ? undefined
+          : selection || (grouped ? undefined : idByKey[project.key])
       const unfold = id ? inUnfold.find((one) => one.id === id) : undefined
-      return unfold ? { ...project, unfold: { id: unfold.id, name: unfold.name } } : project
+      return unfold ? { ...project, unfold } : project
     })
     if (!known) {
       return { projects: named, more: [] }
     }
     const here = new Set(named.map(({ unfold }) => unfold?.id))
-    const away = inUnfold
-      .filter(({ id }) => !here.has(id))
-      .map(({ id, name }) => withoutFolder({ id, name }))
+    const away = inUnfold.filter(({ id }) => !here.has(id)).map((row) => withoutFolder(row))
     const byItself = new Set(
-      away.filter(({ unfold }) => listed?.[unfold.id] === undefined).slice(0, LISTED_BY_ITSELF)
+      servers.flatMap((server) =>
+        away
+          .filter(({ unfold }) => unfold.server === server && listed?.[unfold.id] === undefined)
+          .slice(0, LISTED_BY_ITSELF)
+      )
     )
     const onList = (project: (typeof away)[number]): boolean =>
       listed?.[project.unfold.id] ?? byItself.has(project)
+    const byServer = (rows: SidebarProject[]) => {
+      if (!grouped) {
+        return rows
+      }
+      return [...new Set([...servers, undefined])].flatMap((server) =>
+        rows.filter((row) => row.unfold?.server === server)
+      )
+    }
     return {
-      projects: [...named, ...away.filter(onList)],
-      more: away.filter((project) => !onList(project))
+      projects: byServer([...named, ...away.filter(onList)]),
+      more: byServer(away.filter((project) => !onList(project)))
     }
   }, [projects, inUnfold, idByKey, chosen, known, listed])
 }

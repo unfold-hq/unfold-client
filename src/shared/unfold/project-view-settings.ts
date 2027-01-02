@@ -5,7 +5,7 @@ import type { PlaneSpot } from './plane'
 import type { Talks } from './talk'
 import type { TicketSheets } from './ticket-sheet'
 
-export type ProjectFolder = { id: string; name: string; folded?: boolean }
+export type ProjectFolder = { id: string; name: string; parentId?: string; folded?: boolean }
 
 /** The user's own folders of one project, and the folder each session was put in, by session key. */
 export type ProjectFolders = {

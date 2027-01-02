@@ -1,3 +1,4 @@
+import { closeFocusedReviews } from '@/lib/workspace/tabs/review-tabs'
 import type { KeybindingContext } from '../../../../../shared/keybindings/types'
 import {
   toVisibleTabType,
@@ -183,6 +184,9 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
   const state = useAppStore.getState()
   if (command.type === 'close') {
     if (!command.target) {
+      if (!command.worktreeId && closeFocusedReviews()) {
+        return true
+      }
       if (selectEmptyFloatingWorkspacePanelVisible(state)) {
         window.dispatchEvent(new Event(TOGGLE_FLOATING_TERMINAL_EVENT))
         return true
@@ -238,11 +242,12 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
       command.bulk || command.skipEmptyCheck
         ? undefined
         : captureWorkspaceEmptiedReaction(target.worktreeId)
-    const close = () =>
+    const close = (pinConfirmed = false) =>
       commands.closeItem(tab.id, {
         whenEmptied,
         skipRunningProcessConfirm: command.bulk,
-        beforeClose: command.beforeClose
+        beforeClose: command.beforeClose,
+        pinConfirmed
       })
     if (tab.contentType === 'terminal' || command.bulk) {
       close()
@@ -250,7 +255,7 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
       guardPinnedTabClose({
         isPinned: tab.isPinned === true,
         tabLabel: resolvePinnedTabLabel(state, target.worktreeId, tab.id),
-        onClose: close,
+        onClose: () => close(tab.isPinned === true),
         unsentNotes
       })
     }

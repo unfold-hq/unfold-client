@@ -1,10 +1,11 @@
+import { revealTabs } from '@/lib/workspace/tabs/close/background-tabs'
 import { isAutomaticWorkspaceOpen } from '@/lib/workspace/activation/automatic-workspace-open'
 import { isGroupUnderStartPage } from '@/lib/workspace/creation/worktree-creation-surface'
 import type { TabsSlice } from './tabs-slice-contract'
 import { findTabAndWorktree, findTabByEntityInGroup } from './tab-group-state'
 import { recordRecentTabActivation } from './tab-selection-history'
 import { selectActiveTabForWorktree } from './active-tab-selection'
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
 import {
   clearCreatedTabSelectionsForWorktree,
@@ -228,6 +229,7 @@ export function createTabsFocusActions(
 
       if (outcome.activated) {
         const { tab } = outcome.activated
+        revealTabs([tab.id])
         if (opts?.recordFocus !== false && isEditorTabContentType(tab.contentType)) {
           noteUserFilePick(tab.entityId)
         }

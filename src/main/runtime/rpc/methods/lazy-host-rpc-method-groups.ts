@@ -4,7 +4,13 @@ export const LAZY_HOST_RPC_METHOD_GROUPS = [
   prefixRpcMethodGroup(
     [],
     async () => (await import('./host-management/desktop-window')).DESKTOP_WINDOW_METHODS,
-    { exactNames: ['desktop.openWindowInBackground', 'desktop.openMobilePairing'] }
+    {
+      exactNames: [
+        'desktop.openWindowInBackground',
+        'desktop.openMobilePairing',
+        'desktop.resolveOwnChat'
+      ]
+    }
   ),
   prefixRpcMethodGroup(
     ['agentHooks.'],
@@ -44,8 +50,7 @@ export const LAZY_HOST_RPC_METHOD_GROUPS = [
         'workspaceCleanup.scan',
         'workspaceCleanup.scanStream',
         'workspaceCleanup.getCachedScan'
-      ],
-      streamingNames: ['workspaceCleanup.scanStream']
+      ]
     }
   ),
   prefixRpcMethodGroup(
@@ -58,8 +63,7 @@ export const LAZY_HOST_RPC_METHOD_GROUPS = [
         'workspaceSpace.cancel',
         'workspaceSpace.getCachedAnalysis',
         'workspaceSpace.getAnalysisPage'
-      ],
-      streamingNames: ['workspaceSpace.analyzeStream']
+      ]
     }
   )
 ] as const satisfies readonly LazyRpcMethodGroup[]

@@ -136,7 +136,7 @@ async function runCheck(avd, seconds, [program, ...args]) {
       signal,
       program: program === 'adb' ? adb : program,
       args,
-      env: { ...process.env, ANDROID_SERIAL: device },
+      env: { ...process.env, ANDROID_SERIAL: device, UNFOLD_CHECK_AVD_ID: id },
       stdio: 'inherit'
     })
     signal.throwIfAborted()

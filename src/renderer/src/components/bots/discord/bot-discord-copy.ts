@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
-import { BOT_DISCORD_OFF } from '../../../../../shared/connector-bot-discord-contract'
-import type { Bot } from '../../../../../shared/bot-types'
+import { BOT_DISCORD_OFF } from '#shared/connector-bot-discord-contract'
+import type { Bot } from '#shared/bot-types'
 import { HOW_TO_ASK_ESCAPED } from '../connectors/BotHowToAsk'
 import { hostSetupErrorMessage } from '@/lib/host-copy/bot-host-copy'
 
@@ -61,7 +61,10 @@ export function botDiscordErrorMessage(code: string, hostName: string | null): s
     case 'discord_unavailable':
       return translate('bots.discord.errors.unavailable', 'Discord did not answer. Try again.')
     case 'signed_out':
-      return translate('bots.discord.errors.signedOut', 'Sign in to Unfold Cloud to connect Discord.')
+      return translate(
+        'bots.discord.errors.signedOut',
+        'Sign in to Unfold Cloud to connect Discord.'
+      )
     case 'cloud_unreachable':
       return translate(
         'bots.discord.errors.unreachable',
